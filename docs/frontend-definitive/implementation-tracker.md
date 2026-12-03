@@ -1,5 +1,7 @@
 # Tiến độ bàn giao ARVESSA
 
+Các kết quả sau mốc eebc5b8 được theo dõi tại [bảng F0–F8](../quality-closure/progress.md).
+
 | Phase | Kết quả và bằng chứng | Trạng thái |
 |---|---|---|
 | 0 · Khôi phục | Mốc f43b9df, sao lưu nguồn cũ, [route](route-inventory.md), [baseline](current-baseline.md). Commit 90d9687. | Đã kiểm tra |
