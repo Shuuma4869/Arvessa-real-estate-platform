@@ -1,0 +1,5681 @@
+[
+  {
+    "name": "Stillwater",
+    "bytes": 31746304,
+    "sceneTriangles": 2350401,
+    "drawPrimitives": 57,
+    "textures": [
+      {
+        "name": "nor_gl",
+        "bytes": 16390,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 150894,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 40456,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 73068,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 211904,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 498578,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 650446,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 373820,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 22612,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_1",
+        "bytes": 638948,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_0",
+        "bytes": 95316,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_nor_gl_1k",
+        "bytes": 327272,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_diff_1k",
+        "bytes": 214734,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_rough_1k",
+        "bytes": 123498,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_nor_gl_1k",
+        "bytes": 291592,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_diff-jacaranda_tree_leaves_alpha",
+        "bytes": 167218,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_rough_1k",
+        "bytes": 93380,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_nor_gl_1k",
+        "bytes": 552262,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_diff_1k",
+        "bytes": 478928,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_rough_1k",
+        "bytes": 306296,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_nor_gl_2k",
+        "bytes": 175640,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_diff_2k",
+        "bytes": 259182,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_rough_2k",
+        "bytes": 164650,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_nor_gl_2k",
+        "bytes": 177710,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_diff_2k",
+        "bytes": 317482,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_rough_2k",
+        "bytes": 156374,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_nor_gl",
+        "bytes": 586172,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_diff_1k",
+        "bytes": 371346,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_rough",
+        "bytes": 131478,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_nor_gl_1k",
+        "bytes": 125588,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_diff-island_tree_02_leaves_alpha",
+        "bytes": 41932,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_rough_1k",
+        "bytes": 184504,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_branches_diff_1k",
+        "bytes": 211418,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_nor_gl",
+        "bytes": 198048,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_diff-shrub_02_alpha",
+        "bytes": 153474,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_rough",
+        "bytes": 88868,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_nor_gl",
+        "bytes": 454806,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_diff-grass_medium_01_alpha",
+        "bytes": 159544,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_rough",
+        "bytes": 289266,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_nor_gl",
+        "bytes": 137108,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_diff-fern_02_alpha",
+        "bytes": 118748,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_rough",
+        "bytes": 100252,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      }
+    ],
+    "compressedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 92,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_mesh_gpu_instancing'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/2"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/3"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/4"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/5"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/6"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/7"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/8"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/9"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/10"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/11"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/12"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/13"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/14"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/15"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/16"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/17"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/18"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/19"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/20"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/21"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/22"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/23"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/24"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/25"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/26"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/27"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/28"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/29"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/30"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/31"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/32"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/33"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/34"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/35"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/36"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/37"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/38"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/39"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/40"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/41"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/42"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/43"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/44"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/155"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/156"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/157"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/165"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/166"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/167"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/172"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/173"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/178"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/179"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/184"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/185"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/207"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/208"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/209"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/214"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/215"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/216"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/221"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/222"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/223"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/228"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/229"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/230"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/235"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/236"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/237"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/242"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/243"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/244"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/249"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/250"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/251"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/256"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/257"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/258"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/263"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/264"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/265"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/270"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/271"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/272"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/277"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/278"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/279"
+        }
+      ],
+      "truncated": false
+    },
+    "decodedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 91,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_mesh_gpu_instancing'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/2"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/3"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/4"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/5"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/6"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/7"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/8"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/9"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/10"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/11"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/12"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/13"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/14"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/15"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/16"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/17"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/18"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/19"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/20"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/21"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/22"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/23"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/24"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/25"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/26"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/27"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/28"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/29"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/30"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/31"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/32"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/33"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/34"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/35"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/36"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/37"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/38"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/39"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/40"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/41"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/42"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/43"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/44"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/169"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/170"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/171"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/172"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/173"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/174"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/175"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/176"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/181"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/182"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/187"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/188"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/207"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/208"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/209"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/214"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/215"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/216"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/221"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/222"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/223"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/228"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/229"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/230"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/235"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/236"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/237"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/242"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/243"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/244"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/249"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/250"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/251"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/256"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/257"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/258"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/263"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/264"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/265"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/270"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/271"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/272"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/277"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/278"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/279"
+        }
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "name": "A0302",
+    "bytes": 18082932,
+    "sceneTriangles": 663948,
+    "drawPrimitives": 52,
+    "textures": [
+      {
+        "name": "nor_gl",
+        "bytes": 16390,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 150894,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 40456,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_nor_gl_1k",
+        "bytes": 629328,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_diff_1k",
+        "bytes": 363062,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_rough_1k",
+        "bytes": 500964,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_nor_gl_1k",
+        "bytes": 18886,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_diff_1k",
+        "bytes": 217960,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_arm_1k",
+        "bytes": 59562,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_nor_gl_1k",
+        "bytes": 185368,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_diff_1k",
+        "bytes": 325092,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_arm_1k",
+        "bytes": 352164,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 73068,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 211904,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 498578,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 455042,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 493286,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 1946,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 381280,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 237772,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_1",
+        "bytes": 638948,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_0",
+        "bytes": 95316,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_nor_gl_2k",
+        "bytes": 240604,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_diff_2k",
+        "bytes": 176816,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_metal-modern_arm_chair_01_legs_rough",
+        "bytes": 202882,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_nor_gl_2k",
+        "bytes": 92536,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_diff_2k",
+        "bytes": 56748,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_metal-modern_arm_chair_01_pillow_rough",
+        "bytes": 90552,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_nor_gl",
+        "bytes": 137580,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_diff_2k",
+        "bytes": 130180,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_rough",
+        "bytes": 194418,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_nor_gl.png",
+        "bytes": 172756,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_diff_2k",
+        "bytes": 101722,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
+        "bytes": 202472,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_nor_gl_2k",
+        "bytes": 175640,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_diff_2k",
+        "bytes": 259182,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_rough_2k",
+        "bytes": 164650,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_nor_gl_2k",
+        "bytes": 177710,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_diff_2k",
+        "bytes": 317482,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_rough_2k",
+        "bytes": 156374,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      }
+    ],
+    "compressedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 1,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        }
+      ],
+      "truncated": false
+    },
+    "decodedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    }
+  },
+  {
+    "name": "Stillwater-balanced",
+    "bytes": 23011252,
+    "sceneTriangles": 2350401,
+    "drawPrimitives": 57,
+    "textures": [
+      {
+        "name": "nor_gl",
+        "bytes": 1636,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 10588,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 4260,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 1358,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 22044,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 47722,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 67616,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 34932,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 1176,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_1",
+        "bytes": 60836,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_0",
+        "bytes": 11636,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_nor_gl_1k",
+        "bytes": 59812,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_diff_1k",
+        "bytes": 37086,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_rough_1k",
+        "bytes": 13956,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_nor_gl_1k",
+        "bytes": 52918,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_diff-jacaranda_tree_leaves_alpha",
+        "bytes": 27926,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_rough_1k",
+        "bytes": 2802,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_nor_gl_1k",
+        "bytes": 74684,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_diff_1k",
+        "bytes": 53896,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_rough_1k",
+        "bytes": 14706,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_nor_gl_2k",
+        "bytes": 13166,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_diff_2k",
+        "bytes": 18954,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_rough_2k",
+        "bytes": 11638,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_nor_gl_2k",
+        "bytes": 22666,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_diff_2k",
+        "bytes": 49934,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_rough_2k",
+        "bytes": 6018,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_nor_gl",
+        "bytes": 84728,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_diff_1k",
+        "bytes": 41538,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_rough",
+        "bytes": 5702,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_nor_gl_1k",
+        "bytes": 16608,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_diff-island_tree_02_leaves_alpha",
+        "bytes": 5594,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_rough_1k",
+        "bytes": 26078,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_branches_diff_1k",
+        "bytes": 39810,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_nor_gl",
+        "bytes": 26316,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_diff-shrub_02_alpha",
+        "bytes": 17460,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_rough",
+        "bytes": 8222,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_nor_gl",
+        "bytes": 66642,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_diff-grass_medium_01_alpha",
+        "bytes": 28394,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_rough",
+        "bytes": 37760,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_nor_gl",
+        "bytes": 16232,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_diff-fern_02_alpha",
+        "bytes": 33888,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_rough",
+        "bytes": 17296,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      }
+    ],
+    "compressedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 92,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_mesh_gpu_instancing'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/2"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/3"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/4"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/5"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/6"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/7"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/8"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/9"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/10"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/11"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/12"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/13"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/14"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/15"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/16"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/17"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/18"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/19"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/20"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/21"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/22"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/23"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/24"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/25"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/26"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/27"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/28"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/29"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/30"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/31"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/32"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/33"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/34"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/35"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/36"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/37"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/38"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/39"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/40"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/41"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/42"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/43"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/44"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/155"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/156"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/157"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/165"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/166"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/167"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/172"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/173"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/178"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/179"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/184"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/185"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/207"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/208"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/209"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/214"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/215"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/216"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/221"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/222"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/223"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/228"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/229"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/230"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/235"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/236"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/237"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/242"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/243"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/244"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/249"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/250"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/251"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/256"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/257"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/258"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/263"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/264"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/265"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/270"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/271"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/272"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/277"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/278"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/279"
+        }
+      ],
+      "truncated": false
+    },
+    "decodedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 91,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_mesh_gpu_instancing'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/2"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/3"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/4"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/5"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/6"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/7"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/8"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/9"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/10"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/11"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/12"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/13"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/14"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/15"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/16"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/17"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/18"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/19"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/20"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/21"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/22"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/23"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/24"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/25"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/26"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/27"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/28"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/29"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/30"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/31"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/32"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/33"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/34"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/35"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/36"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/37"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/38"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/39"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/40"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/41"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/42"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/43"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/44"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/169"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/170"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/171"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/172"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/173"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/174"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/175"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/176"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/181"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/182"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/187"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/188"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/207"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/208"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/209"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/214"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/215"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/216"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/221"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/222"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/223"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/228"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/229"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/230"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/235"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/236"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/237"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/242"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/243"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/244"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/249"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/250"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/251"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/256"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/257"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/258"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/263"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/264"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/265"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/270"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/271"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/272"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/277"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/278"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/279"
+        }
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "name": "A0302-balanced",
+    "bytes": 9952784,
+    "sceneTriangles": 663948,
+    "drawPrimitives": 52,
+    "textures": [
+      {
+        "name": "nor_gl",
+        "bytes": 1636,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 10588,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 4260,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_nor_gl_1k",
+        "bytes": 58962,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_diff_1k",
+        "bytes": 58172,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_rough_1k",
+        "bytes": 64202,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_nor_gl_1k",
+        "bytes": 1766,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_diff_1k",
+        "bytes": 34074,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_arm_1k",
+        "bytes": 8348,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_nor_gl_1k",
+        "bytes": 10200,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_diff_1k",
+        "bytes": 28964,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_arm_1k",
+        "bytes": 62656,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 1358,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 22044,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 47722,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 52500,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 22694,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 550,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 31272,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 10816,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_1",
+        "bytes": 60836,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_0",
+        "bytes": 11636,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_nor_gl_2k",
+        "bytes": 18930,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_diff_2k",
+        "bytes": 19520,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_metal-modern_arm_chair_01_legs_rough",
+        "bytes": 10858,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_nor_gl_2k",
+        "bytes": 11814,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_diff_2k",
+        "bytes": 2866,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_metal-modern_arm_chair_01_pillow_rough",
+        "bytes": 3922,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_nor_gl",
+        "bytes": 3086,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_diff_2k",
+        "bytes": 9614,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_rough",
+        "bytes": 13946,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_nor_gl.png",
+        "bytes": 18034,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_diff_2k",
+        "bytes": 10642,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
+        "bytes": 16750,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_nor_gl_2k",
+        "bytes": 13166,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_diff_2k",
+        "bytes": 18954,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_rough_2k",
+        "bytes": 11638,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_nor_gl_2k",
+        "bytes": 22666,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_diff_2k",
+        "bytes": 49934,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_rough_2k",
+        "bytes": 6018,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      }
+    ],
+    "compressedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 1,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        }
+      ],
+      "truncated": false
+    },
+    "decodedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    }
+  },
+  {
+    "name": "A0302-light",
+    "bytes": 6320652,
+    "sceneTriangles": 311319,
+    "drawPrimitives": 52,
+    "textures": [
+      {
+        "name": "nor_gl",
+        "bytes": 426,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 2264,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 1372,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_nor_gl_1k",
+        "bytes": 12210,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_diff_1k",
+        "bytes": 21736,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "throw_pillows_01_rough_1k",
+        "bytes": 12924,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_nor_gl_1k",
+        "bytes": 526,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_diff_1k",
+        "bytes": 11128,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "antique_ceramic_vase_01_arm_1k",
+        "bytes": 3360,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_nor_gl_1k",
+        "bytes": 3050,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_diff_1k",
+        "bytes": 8196,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "wicker_basket_01_arm_1k",
+        "bytes": 20366,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 276,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 5566,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 11694,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 5010,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 1612,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 200,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 6524,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 3096,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_1",
+        "bytes": 11370,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_0",
+        "bytes": 5416,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_nor_gl_2k",
+        "bytes": 5328,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_diff_2k",
+        "bytes": 6212,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_legs_metal-modern_arm_chair_01_legs_rough",
+        "bytes": 2912,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_nor_gl_2k",
+        "bytes": 4054,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_diff_2k",
+        "bytes": 912,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_arm_chair_01_pillow_metal-modern_arm_chair_01_pillow_rough",
+        "bytes": 1112,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_nor_gl",
+        "bytes": 774,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_diff_2k",
+        "bytes": 2902,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_rough",
+        "bytes": 4592,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_nor_gl.png",
+        "bytes": 5782,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_diff_2k",
+        "bytes": 3758,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
+        "bytes": 6368,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_nor_gl_2k",
+        "bytes": 3538,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_diff_2k",
+        "bytes": 5322,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_rough_2k",
+        "bytes": 3444,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_nor_gl_2k",
+        "bytes": 8770,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_diff_2k",
+        "bytes": 18790,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_rough_2k",
+        "bytes": 1822,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      }
+    ],
+    "compressedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 1,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        }
+      ],
+      "truncated": false
+    },
+    "decodedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    }
+  },
+  {
+    "name": "Stillwater-light",
+    "bytes": 5999292,
+    "sceneTriangles": 1557978,
+    "drawPrimitives": 57,
+    "textures": [
+      {
+        "name": "nor_gl",
+        "bytes": 816,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 3578,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 2014,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 452,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 7332,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 14896,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 8922,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Diffuse",
+        "bytes": 7924,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 318,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_1",
+        "bytes": 15872,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Image_0",
+        "bytes": 6606,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_nor_gl_1k",
+        "bytes": 26430,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_diff_1k",
+        "bytes": 20554,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_branches_rough_1k",
+        "bytes": 7720,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_nor_gl_1k",
+        "bytes": 18688,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_diff-jacaranda_tree_leaves_alpha",
+        "bytes": 11512,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_leaves_rough_1k",
+        "bytes": 842,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_nor_gl_1k",
+        "bytes": 21848,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_diff_1k",
+        "bytes": 16976,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "jacaranda_tree_trunk_rough_1k",
+        "bytes": 6520,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_nor_gl_2k",
+        "bytes": 4784,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_diff_2k",
+        "bytes": 7836,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_pot_rough_2k",
+        "bytes": 5414,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_nor_gl_2k",
+        "bytes": 11894,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_diff_2k",
+        "bytes": 28124,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "potted_plant_02_leaves_rough_2k",
+        "bytes": 2710,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_nor_gl",
+        "bytes": 27078,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_diff_1k",
+        "bytes": 13266,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_rough",
+        "bytes": 2952,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_nor_gl_1k",
+        "bytes": 8778,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_diff-island_tree_02_leaves_alpha",
+        "bytes": 3020,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_leaves_rough_1k",
+        "bytes": 13148,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "island_tree_02_branches_diff_1k",
+        "bytes": 21650,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_nor_gl",
+        "bytes": 11212,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_diff-shrub_02_alpha",
+        "bytes": 8218,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "shrub_02_rough",
+        "bytes": 4500,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_nor_gl",
+        "bytes": 22820,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_diff-grass_medium_01_alpha",
+        "bytes": 12530,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "grass_medium_01_rough",
+        "bytes": 15486,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_nor_gl",
+        "bytes": 7094,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_diff-fern_02_alpha",
+        "bytes": 27958,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "fern_02_rough",
+        "bytes": 8076,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      }
+    ],
+    "compressedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 92,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_mesh_gpu_instancing'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/2"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/3"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/4"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/5"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/6"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/7"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/8"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/9"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/10"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/11"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/12"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/13"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/14"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/15"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/16"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/17"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/18"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/19"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/20"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/21"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/22"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/23"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/24"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/25"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/26"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/27"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/28"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/29"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/30"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/31"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/32"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/33"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/34"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/35"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/36"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/37"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/38"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/39"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/40"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/41"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/42"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/43"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/44"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/155"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/156"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/157"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/165"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/166"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/167"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/172"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/173"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/178"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/179"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/184"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/185"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/207"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/208"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/209"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/214"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/215"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/216"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/221"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/222"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/223"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/228"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/229"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/230"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/235"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/236"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/237"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/242"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/243"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/244"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/249"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/250"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/251"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/256"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/257"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/258"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/263"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/264"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/265"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/270"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/271"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/272"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/277"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/278"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/279"
+        }
+      ],
+      "truncated": false
+    },
+    "decodedValidation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 91,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_mesh_gpu_instancing'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/1"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/2"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/3"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/4"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/5"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/6"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/7"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/8"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/9"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/10"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/11"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/12"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/13"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/14"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/15"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/16"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/17"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/18"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/19"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/20"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/21"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/22"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/23"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/24"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/25"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/26"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/27"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/28"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/29"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/30"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/31"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/32"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/33"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/34"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/35"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/36"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/37"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/38"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/39"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/40"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/41"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/42"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/43"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/44"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/169"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/170"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/171"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/172"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/173"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/174"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/175"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/176"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/181"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/182"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/187"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/188"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/207"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/208"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/209"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/214"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/215"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/216"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/221"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/222"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/223"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/228"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/229"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/230"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/235"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/236"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/237"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/242"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/243"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/244"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/249"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/250"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/251"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/256"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/257"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/258"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/263"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/264"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/265"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/270"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/271"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/272"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/277"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/278"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/accessors/279"
+        }
+      ],
+      "truncated": false
+    }
+  }
+]

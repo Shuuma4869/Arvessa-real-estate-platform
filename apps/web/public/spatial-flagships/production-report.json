@@ -1,0 +1,1840 @@
+{
+  "visualApproval": "PENDING",
+  "tool": "glTF Transform 4.5.1 + Khronos glTF Validator",
+  "models": [
+    {
+      "name": "A0302",
+      "rawBytes": 82578428,
+      "webBytes": 18082932,
+      "validation": {
+        "numErrors": 0,
+        "numWarnings": 23,
+        "numInfos": 73,
+        "numHints": 0,
+        "messages": [
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/0/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/1/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/1/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/2/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/2/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/3/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/3/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/4/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/4/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/5/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/5/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/6/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/6/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/7/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/7/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/8/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/8/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/9/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/9/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/10/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/10/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/11/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/11/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/12/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/12/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/13/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/13/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/14/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/14/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/15/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/15/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/16/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/17/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/18/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/18/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/19/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/19/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/20/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/20/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/21/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/21/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/22/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/22/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/23/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/23/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/24/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/24/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/25/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/25/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/26/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/26/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/27/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/27/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/28/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/28/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/29/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/29/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/30/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/30/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/31/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/31/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/32/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/32/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/33/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/33/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/34/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/34/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/35/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/35/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/36/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/36/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/37/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/37/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/38/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/38/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/39/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/39/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/40/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/40/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/41/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/41/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/42/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/42/attributes/TEXCOORD_1"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/1/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/2/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/3/primitives/0/material"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/1"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/2"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/3"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/12"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/13"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/14"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/15"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/20"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/21"
+          }
+        ],
+        "truncated": false
+      },
+      "file": "A0302.glb",
+      "bytes": 82578428,
+      "scene_triangles": 663948,
+      "export_seconds": 37.525006899999426,
+      "texture_max_dimension": 1024,
+      "mobile": false,
+      "source_scene": "A0302.blend",
+      "quality": "balanced derivative; visual approval pending",
+      "tree_decimation_ratio": 0.018,
+      "plant_soil_decimation_ratio": 0.12,
+      "exterior_pot_and_trunk_ratio": null,
+      "balancedBytes": 9952784,
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "mobileBytes": 6320652
+    },
+    {
+      "name": "Stillwater",
+      "rawBytes": 162038148,
+      "webBytes": 31746304,
+      "validation": {
+        "numErrors": 0,
+        "numWarnings": 25,
+        "numInfos": 70,
+        "numHints": 0,
+        "messages": [
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/0/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/1/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/2/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/3/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/4/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/5/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/6/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/7/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/8/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/9/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/10/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/13/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/14/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/15/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/16/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/17/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/18/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/19/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/20/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/21/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/22/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/23/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/1/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/1/primitives/1/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/2/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/3/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/4/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/5/primitives/0/material"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/6/primitives/0/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/7/primitives/0/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/8/primitives/0/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/9/primitives/0/attributes/TEXCOORD_0"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/10/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/10/primitives/1/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/10/primitives/2/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/11/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/12/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/13/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/14/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/15/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/16/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/17/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/18/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/19/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/20/primitives/0/material"
+          },
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/21/primitives/0/material"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/40"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/41"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/42"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/43"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/44"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/49"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/54"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/59"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/64"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/65"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/66"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/67"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/68"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/73"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/78"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/83"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/88"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/89"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/90"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/91"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/92"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/97"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/102"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/107"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/208"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/209"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/210"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/211"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/212"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/217"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/222"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/227"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/232"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/233"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/234"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/235"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/236"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/241"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/246"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/251"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/256"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/257"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/258"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/259"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/260"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/265"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/270"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/275"
+          },
+          {
+            "code": "IMAGE_FEATURES_UNSUPPORTED",
+            "message": "Image contains unsupported features like non-default colorspace information, non-square pixels, or animation.",
+            "severity": 1,
+            "pointer": "/images/33"
+          }
+        ],
+        "truncated": false
+      },
+      "file": "Stillwater.glb",
+      "bytes": 162038148,
+      "scene_triangles": 3724648,
+      "export_seconds": 169.81757410000137,
+      "texture_max_dimension": 1024,
+      "mobile": false,
+      "source_scene": "Stillwater.blend",
+      "quality": "balanced derivative; visual approval pending",
+      "tree_decimation_ratio": 0.018,
+      "plant_soil_decimation_ratio": 0.005,
+      "exterior_pot_and_trunk_ratio": 0.2,
+      "balancedBytes": 23011252
+    }
+  ],
+  "photographs": [
+    {
+      "file": "Stillwater-day.png",
+      "sourceSHA256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          50,
+          -89,
+          25
+        ],
+        "target": [
+          0,
+          -2.5,
+          8.2
+        ],
+        "lens": 46
+      },
+      "seconds": 246,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-day.webp",
+      "webBytes": 269146,
+      "sha256": "41b27580fd4fc26da2d54e89e7c786408736af969f864b0f43e77c96499a1e72"
+    },
+    {
+      "file": "Stillwater-golden.png",
+      "sourceSHA256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          -46,
+          -81,
+          18
+        ],
+        "target": [
+          -2,
+          -3,
+          7.5
+        ],
+        "lens": 41
+      },
+      "seconds": 153.19,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-golden.webp",
+      "webBytes": 277420,
+      "sha256": "16256545d016c52b2c66e8d8b7d97c737bb17f8c4e5484704f9e8cf94170b294"
+    },
+    {
+      "file": "Stillwater-night.png",
+      "sourceSHA256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 112,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          33,
+          -67,
+          9
+        ],
+        "target": [
+          0,
+          -2,
+          8.4
+        ],
+        "lens": 34
+      },
+      "seconds": 133.84,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-night.webp",
+      "webBytes": 155400,
+      "sha256": "790c6e8308ab1a54827b40cbedb770063676e41e495eeff7bbcbce78bbb47e19"
+    },
+    {
+      "file": "Stillwater-aerial.png",
+      "sourceSHA256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          70,
+          -78,
+          92
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "lens": 46
+      },
+      "seconds": 156.88,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-aerial.webp",
+      "webBytes": 333202,
+      "sha256": "3de8ac40d2b663bb32cb5e4782a8f585b4bbc534dc8165d828410998288fbc2f"
+    },
+    {
+      "file": "Stillwater-entrance.png",
+      "sourceSHA256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 112,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          -9.8,
+          -24.8,
+          2.2
+        ],
+        "target": [
+          -16.4,
+          -11.5,
+          2
+        ],
+        "lens": 35
+      },
+      "seconds": 243.64,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-entrance.webp",
+      "webBytes": 179104,
+      "sha256": "e20e68239bb14d6a04992916493b5e91fd73b764a434101b921dfed90bd9dca8"
+    },
+    {
+      "file": "Stillwater-landscape.png",
+      "sourceSHA256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          -31,
+          -26.1,
+          1.8
+        ],
+        "target": [
+          3,
+          -16.9,
+          1.85
+        ],
+        "lens": 35
+      },
+      "seconds": 154.52,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-landscape.webp",
+      "webBytes": 220420,
+      "sha256": "a605d9344457aa92c6dbb9123fbe724e9b1db147a24a65964c88e3cc9143aa48"
+    },
+    {
+      "file": "Stillwater-facade.png",
+      "sourceSHA256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          32,
+          -34,
+          9.5
+        ],
+        "target": [
+          20,
+          -6,
+          12
+        ],
+        "lens": 47
+      },
+      "seconds": 153.2,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-facade.webp",
+      "webBytes": 163774,
+      "sha256": "229fb8151e9a5fb07d0dd6f0240a7477f14e3a13226b36f66f47cccb7b681d0c"
+    },
+    {
+      "file": "Stillwater-showroom.png",
+      "sourceSHA256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          62,
+          -98,
+          53
+        ],
+        "target": [
+          0,
+          0,
+          6
+        ],
+        "lens": 44
+      },
+      "seconds": 77.69,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-showroom.webp",
+      "webBytes": 199960,
+      "sha256": "53cd3a6e77b0277e09a3483e6cd46f75ad3b3aede7042ccf6ad51c2812e3e2e1"
+    },
+    {
+      "file": "A0302-living.png",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "compute_device": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 64,
+      "width": 1280,
+      "height": 880,
+      "seconds": 67.10662439999999,
+      "denoise": true,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "max_bounces": 10,
+      "camera": {
+        "position": [
+          5.679999828338623,
+          -8.390000343322754,
+          1.4900000095367432
+        ],
+        "rotation": [
+          1.4810818433761597,
+          -2.270273213866858e-08,
+          0.9014587998390198
+        ],
+        "lens": 25.0,
+        "type": "PERSP",
+        "target": [
+          2.28,
+          -5.7,
+          1.1
+        ],
+        "sensorWidthMM": 36.0
+      },
+      "visual_approval": "PENDING",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "webFile": "tour/A0302-living.webp",
+      "webBytes": 73088,
+      "sha256": "6ac334f17beeaf8370a187485e2817dfed654fc7b04897c14aa4e30fb6336d23"
+    },
+    {
+      "file": "A0302-kitchen.png",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "compute_device": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 64,
+      "width": 1280,
+      "height": 880,
+      "seconds": 60.76158170000008,
+      "denoise": true,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "max_bounces": 10,
+      "camera": {
+        "position": [
+          5.869999885559082,
+          -8.329999923706055,
+          1.5800000429153442
+        ],
+        "rotation": [
+          1.495469331741333,
+          -4.974769396426382e-08,
+          -0.685387134552002
+        ],
+        "lens": 26.0,
+        "type": "PERSP",
+        "target": [
+          8.47,
+          -5.15,
+          1.27
+        ],
+        "sensorWidthMM": 36.0
+      },
+      "visual_approval": "PENDING",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "webFile": "tour/A0302-kitchen.webp",
+      "webBytes": 107294,
+      "sha256": "a11e6e71b57d3e344c1b9e9cb777e15f96db46b8235e833f1535074af31a96a4"
+    },
+    {
+      "file": "A0302-dollhouse.png",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "compute_device": "HIP / AMD Radeon(TM) Graphics",
+      "samples": 128,
+      "width": 1600,
+      "height": 1200,
+      "seconds": 62.289581999999996,
+      "denoise": true,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "max_bounces": 10,
+      "camera": {
+        "position": [
+          14.252941131591797,
+          -16.4360294342041,
+          22.0
+        ],
+        "rotation": [
+          0.5899726748466492,
+          2.2508618968686278e-08,
+          0.6829516887664795
+        ],
+        "lens": 48.0,
+        "type": "PERSP",
+        "target": [
+          5.126470691848922,
+          -5.218014811346224,
+          0.4
+        ],
+        "sensorWidthMM": 36.0
+      },
+      "visual_approval": "PENDING",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "webFile": "A0302-dollhouse.webp",
+      "webBytes": 157694,
+      "sha256": "8f233ae9944c097035611bb4faf09a91ac2fac657ecb71a311c1b2126a12060d"
+    },
+    {
+      "room": "living",
+      "source": "A0302.blend",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "camera": [
+        3.799999952316284,
+        -6.800000190734863,
+        1.5499999523162842
+      ],
+      "rotation": [
+        1.5707964897155762,
+        -0.0,
+        0.0
+      ],
+      "width": 2048,
+      "height": 1024,
+      "samples": 64,
+      "seconds": 169.62,
+      "engine": "CYCLES",
+      "blender": "4.5.9 LTS",
+      "device": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "transform": "AgX",
+      "panorama": "A0302-living-360.webp",
+      "bytes": 127282,
+      "sha256": "4daf079ffe71e675e82629c0fda5ba6879d271ead3c4aed7881a648587858d12",
+      "file": "A0302-living-360.png",
+      "webFile": "tour/A0302-living-360.webp",
+      "webBytes": 127282
+    },
+    {
+      "file": "A0302-bedroom-1.png",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "compute_device": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 64,
+      "width": 1280,
+      "height": 880,
+      "seconds": 59.29330049999999,
+      "denoise": true,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "max_bounces": 10,
+      "camera": {
+        "position": [
+          2.9600000381469727,
+          -3.4700000286102295,
+          1.4199999570846558
+        ],
+        "rotation": [
+          1.4416236877441406,
+          1.3424934053318793e-08,
+          0.44780397415161133
+        ],
+        "lens": 23.0,
+        "type": "PERSP",
+        "target": [
+          1.86,
+          -1.18,
+          1.09
+        ],
+        "sensorWidthMM": 36.0
+      },
+      "visual_approval": "PENDING",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "webFile": "tour/A0302-bedroom-1.webp",
+      "webBytes": 60596,
+      "sha256": "95694b4362ec13cd0eb810d1c04e9b289cca8f1735401bb449e3420c8ffb32b2"
+    },
+    {
+      "file": "A0302-bedroom-2.png",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "CPU",
+      "compute_device": [
+        "CPU"
+      ],
+      "samples": 64,
+      "width": 1280,
+      "height": 880,
+      "seconds": 402.7312509999974,
+      "denoise": true,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "max_bounces": 10,
+      "camera": {
+        "position": [
+          6.800000190734863,
+          -3.4600000381469727,
+          1.4500000476837158
+        ],
+        "rotation": [
+          1.4458656311035156,
+          -1.9594779132603435e-09,
+          0.35485121607780457
+        ],
+        "lens": 22.0,
+        "type": "PERSP",
+        "target": [
+          5.97,
+          -1.22,
+          1.15
+        ],
+        "sensorWidthMM": 36.0
+      },
+      "visual_approval": "PENDING",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "webFile": "tour/A0302-bedroom-2.webp",
+      "webBytes": 75504,
+      "sha256": "5fcd2ba9d3570d599214343b1c9f02cf16d371fa4d405d7bfa40609b6a88db6a"
+    },
+    {
+      "file": "A0302-bath-1.png",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "CPU",
+      "compute_device": [
+        "CPU"
+      ],
+      "samples": 64,
+      "width": 1280,
+      "height": 880,
+      "seconds": 367.9118574000022,
+      "denoise": true,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "max_bounces": 10,
+      "camera": {
+        "position": [
+          9.15999984741211,
+          -1.399999976158142,
+          1.440000057220459
+        ],
+        "rotation": [
+          1.4583910703659058,
+          -4.2244760578569185e-08,
+          0.49394145607948303
+        ],
+        "lens": 20.0,
+        "type": "PERSP",
+        "target": [
+          8.53,
+          -0.23,
+          1.29
+        ],
+        "sensorWidthMM": 36.0
+      },
+      "visual_approval": "PENDING",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "webFile": "tour/A0302-bath-1.webp",
+      "webBytes": 73744,
+      "sha256": "1b6c48aafb59067b3df84cdc6f019ba273f7fef77548cc2c75b15067f35aa93f"
+    },
+    {
+      "file": "A0302-bath-2.png",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "compute_device": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 64,
+      "width": 1280,
+      "height": 880,
+      "seconds": 68.34435940000003,
+      "denoise": true,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "max_bounces": 10,
+      "camera": {
+        "position": [
+          9.420000076293945,
+          -3.4700000286102295,
+          1.4600000381469727
+        ],
+        "rotation": [
+          1.4452564716339111,
+          -5.598690577812704e-08,
+          0.5512415766716003
+        ],
+        "lens": 22.0,
+        "type": "PERSP",
+        "target": [
+          8.59,
+          -2.12,
+          1.26
+        ],
+        "sensorWidthMM": 36.0
+      },
+      "visual_approval": "PENDING",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "webFile": "tour/A0302-bath-2.webp",
+      "webBytes": 42066,
+      "sha256": "eaef83ca857e2fe051b8abaf98b9f109a4f8ea9b130abd0eb6b2655b5d3ca20b"
+    }
+  ],
+  "environment": {
+    "source": ".agent-work\\photoreal\\library\\kloofendal_48d_partly_cloudy_puresky\\environment.hdr",
+    "sourceDimensions": [
+      2048,
+      1024
+    ],
+    "webDimensions": [
+      512,
+      256
+    ],
+    "webBytes": 377187,
+    "purpose": "Lower-cost real-time environment convolution; Cycles keeps original HDRI"
+  }
+}

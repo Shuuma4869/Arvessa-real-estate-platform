@@ -1,5 +1,6 @@
 "use client";
 import { ArtImage } from "@/components/art-image";
+import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
 import { useState } from "react";
 import { useDemo } from "@/services/store";
@@ -21,13 +22,7 @@ export function Appointments() {
   const { data, session } = useDemo();
   const [edit, setEdit] = useState<Appointment | null | undefined>(),
     [calendar, setCalendar] = useState(false);
-  const rows = data.appointments.filter((a) =>
-    session?.role === "buyer"
-      ? a.customerId === session.id
-      : session?.role === "sales"
-        ? a.staff === session.id
-        : true,
-  );
+  const rows = data.appointments.filter(a => appointmentInScope(a, session));
   const writable = !!session && canWrite(session.role, "appointments");
   return (
     <>
@@ -352,6 +347,10 @@ export function Marketing() {
   const [edit, setEdit] = useState<Campaign | null | undefined>(),
     [selected, setSelected] = useState("");
   const c = data.campaigns.find((c) => c.id === selected);
+  const pending = data.approvals.some(
+    (a) =>
+      a.kind === "campaign" && a.recordId === c?.id && a.status === "PENDING",
+  );
   return (
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
@@ -401,6 +400,7 @@ export function Marketing() {
             {session && canWrite(session.role, "campaigns") && (
               <>
                 <Button
+                  disabled={pending}
                   className="secondary"
                   onClick={() => {
                     setEdit(c);
@@ -411,6 +411,9 @@ export function Marketing() {
                 </Button>
                 <Action
                   label="Gửi duyệt nội dung"
+                  disabled={
+                    pending || !["Bản nháp", "Cần chỉnh sửa"].includes(c.status)
+                  }
                   action={() =>
                     run({
                       type: "request",
@@ -424,6 +427,7 @@ export function Marketing() {
                 />
                 <Action
                   label="Xóa bản nháp"
+                  disabled={pending || c.status !== "Bản nháp"}
                   confirm
                   action={async () => {
                     await run({

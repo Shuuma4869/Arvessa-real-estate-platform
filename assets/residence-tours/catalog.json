@@ -1,0 +1,322 @@
+[
+  {
+    "name": "1br-living",
+    "beds": 1,
+    "room": "living",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -1.6799999999999997,
+      1.55,
+      1.7000000000000002
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "4d41d1dfd054699fbed5e58e07b94c0df2afc03f9f677ac1cfc2fb9ad45756fc",
+    "bytes": 476228
+  },
+  {
+    "name": "1br-kitchen",
+    "beds": 1,
+    "room": "kitchen",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      2.5199999999999996,
+      1.55,
+      1.7000000000000002
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "fc10ceaba877e3f7a31cd12363e10189c589738b3c2c410f2493c0bd28701cc6",
+    "bytes": 332692
+  },
+  {
+    "name": "1br-bedroom-1",
+    "beds": 1,
+    "room": "bedroom-1",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -1.2000000000000002,
+      1.55,
+      -3.7
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "14d3ff13883a28237a522c71ba562c90a59af4a62d6c667e36b94d7eda617558",
+    "bytes": 204646
+  },
+  {
+    "name": "1br-balcony",
+    "beds": 1,
+    "room": "balcony",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      0,
+      1.55,
+      4.8
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "3636e1a5ddf640a7c1b665f5f1b2ebeff7a91cce734c766ba0a60c46f42280cd",
+    "bytes": 471020
+  },
+  {
+    "name": "2br-living",
+    "beds": 2,
+    "room": "living",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -2.2399999999999998,
+      1.55,
+      1.7000000000000002
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "8104d388087bcd19162661d4832b6f1847869c62091da28f584ab6b69b4e227e",
+    "bytes": 801532
+  },
+  {
+    "name": "2br-kitchen",
+    "beds": 2,
+    "room": "kitchen",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      3.3599999999999994,
+      1.55,
+      1.7000000000000002
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "25f5f297d4f66cf35eae602bb8d714df42308ec7e75a863207435931e9a716b5",
+    "bytes": 356342
+  },
+  {
+    "name": "2br-bedroom-1",
+    "beds": 2,
+    "room": "bedroom-1",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -3.4,
+      1.55,
+      -3.7
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "dbab8e5f596176eef148d270a2be98aa1652b29d5ab5ed939a3ea560ee4e549c",
+    "bytes": 182858
+  },
+  {
+    "name": "2br-balcony",
+    "beds": 2,
+    "room": "balcony",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      0,
+      1.55,
+      4.8
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "ec5c108ef311258a8b22918f0bd187787e2b177203683b1bd18c6047b543946a",
+    "bytes": 492674
+  },
+  {
+    "name": "3br-living",
+    "beds": 3,
+    "room": "living",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -2.8,
+      1.55,
+      1.7000000000000002
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "078849f42ded85e2ba6db81eb5828231db55dddd4935e3459f8f41fc1ad393c9",
+    "bytes": 937200
+  },
+  {
+    "name": "3br-kitchen",
+    "beds": 3,
+    "room": "kitchen",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      4.2,
+      1.55,
+      1.7000000000000002
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "c1ce65153bdda23c6678156dab14a0f2c7b9c257da07a8002cf45d1552e2aa37",
+    "bytes": 368398
+  },
+  {
+    "name": "3br-bedroom-1",
+    "beds": 3,
+    "room": "bedroom-1",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -5.066666666666666,
+      1.55,
+      -3.7
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "74fff79e88715ee5609f9714f2c1841004a9e4aa9fdbe1c8c3ab54793e19b718",
+    "bytes": 175262
+  },
+  {
+    "name": "3br-balcony",
+    "beds": 3,
+    "room": "balcony",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      0,
+      1.55,
+      4.8
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "b12af54f9d6c8897b3d3d4288c7459e7a7d2d8fbdec700de3f81bdf611d665d0",
+    "bytes": 511766
+  },
+  {
+    "name": "2br-gallery-living",
+    "beds": 2,
+    "room": "living",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -2.6999999999999997,
+      1.55,
+      1.7000000000000002
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "b9007d1fc0973ff29ab9f071c68fecd840d6f5b7674831b884cbbbd0941493f4",
+    "bytes": 782366
+  },
+  {
+    "name": "2br-gallery-kitchen",
+    "beds": 2,
+    "room": "kitchen",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      3.3000000000000007,
+      1.55,
+      1.7000000000000002
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "681daf717076362db454e934986397eff17482b8ca0d58aec4eed877aa44104a",
+    "bytes": 330440
+  },
+  {
+    "name": "2br-gallery-bedroom-1",
+    "beds": 2,
+    "room": "bedroom-1",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -3.6,
+      1.55,
+      -3.7
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "6e72540f8656a631eaf35a1a1fce4f2290cf52fcfcdbc915eedbd2a752577e6e",
+    "bytes": 188794
+  },
+  {
+    "name": "2br-gallery-balcony",
+    "beds": 2,
+    "room": "balcony",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      0,
+      1.55,
+      4.8
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "e7d64ec0253a37ffe425c7f2908b08cd7857952f87d38d6b9e0acd52d235bf06",
+    "bytes": 480254
+  },
+  {
+    "name": "3br-terrace-living",
+    "beds": 3,
+    "room": "living",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -2.8,
+      1.55,
+      1.0250000000000004
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "142265583da68c4082018b8ec9b9edeedabcd60890da4552ae0c280091e9aada",
+    "bytes": 951142
+  },
+  {
+    "name": "3br-terrace-kitchen",
+    "beds": 3,
+    "room": "kitchen",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      4.2,
+      1.55,
+      1.0250000000000004
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "cb528bd6982d0e1b3a31ff66e657aeb3cfb8a607acbba741f407c6528f3cd90c",
+    "bytes": 381424
+  },
+  {
+    "name": "3br-terrace-bedroom-1",
+    "beds": 3,
+    "room": "bedroom-1",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      -5.066666666666666,
+      1.55,
+      -4.375
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "b5ca850e3b17986c8c1989c149b1fde1d3af37737c18aaf60a4a14cf4f22f35e",
+    "bytes": 177274
+  },
+  {
+    "name": "3br-terrace-balcony",
+    "beds": 3,
+    "room": "balcony",
+    "width": 4096,
+    "height": 2048,
+    "projection": "equirectangular",
+    "camera": [
+      0,
+      1.55,
+      4.799999999999999
+    ],
+    "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
+    "sha256": "4cfb303327f148c895a242d015f92e450a1b90f7eadcfcba4cd51cff3a030d21",
+    "bytes": 537630
+  }
+]

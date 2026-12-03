@@ -1,0 +1,708 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { profileFrame } from "./profile-frame";
+import { interactionResolution } from "./interaction-resolution";
+import {
+  modelStudio,
+  contactFootprint,
+  studioReflections,
+} from "./model-studio";
+import { residenceLayout } from "./residence-layout";
+
+export type ModelQuality = "light" | "balanced" | "high";
+type Props = {
+  sceneName: "Stillwater" | "A0302";
+  selected: string;
+  onSelect: (id: string) => void;
+  reset: number;
+  view: "perspective" | "aerial" | "plate";
+  quality?: ModelQuality;
+  onFallback?: () => void;
+};
+type UnitPosition = { id: string; blender: number[]; size: number[] };
+
+/** A real GLB preview. Offline Cycles photographs are a separate, labelled view. */
+export default function FlagshipCanvas({
+  sceneName,
+  selected,
+  onSelect,
+  reset,
+  view,
+  quality,
+  onFallback,
+}: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const selection = useRef(selected),
+    callback = useRef(onSelect);
+  selection.current = selected;
+  callback.current = onSelect;
+  const [status, setStatus] = useState("Đang tải mô hình và vật liệu…");
+  const [failure, setFailure] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [metrics, setMetrics] = useState("");
+  const pose = useRef({ view, reset });
+  pose.current = { view, reset };
+  const [measurementSeconds, setMeasurementSeconds] = useState(30);
+  const benchmarkDuration = useRef(30);
+  benchmarkDuration.current = measurementSeconds;
+  const benchmarkRequest = useRef(false);
+  const [benchmarkResult, setBenchmarkResult] = useState("");
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    delete el.dataset.loaded;
+    delete el.dataset.frameProfile;
+    delete el.dataset.firstFrameMs;
+    delete el.dataset.benchmark;
+    el.dataset.frames = "0";
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    const start = performance.now();
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+      setFailure(true);
+      onFallback?.();
+      setStatus(
+        "Thiết bị chưa mở được WebGL. Có thể xem các ảnh render bên cạnh.",
+      );
+      return;
+    }
+    const gl = renderer.getContext();
+    const adapterInfo = gl.getExtension("WEBGL_debug_renderer_info");
+    const adapter = String(
+      gl.getParameter(adapterInfo?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
+    );
+    const softwareAuto =
+      !quality &&
+      /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
+        adapter,
+      );
+    const tier =
+      quality ??
+      (softwareAuto || connection?.saveData || window.innerWidth < 650
+        ? "light"
+        : "balanced");
+    el.dataset.quality = tier;
+    renderer.domElement.dataset.renderer = adapter;
+    setFailure(false);
+    setStatus("Đang tải mô hình và vật liệu…");
+    setBenchmarkResult("");
+    const interior = sceneName === "A0302";
+    let disposed = false,
+      frame = 0,
+      dirty = true;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x242825);
+    scene.fog = new THREE.FogExp2(0x302d29, interior ? 0.006 : 0.0017);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
+    renderer.setPixelRatio(
+      Math.min(
+        devicePixelRatio,
+        softwareAuto || el.clientWidth < 650 ? 1 : 1.5,
+      ),
+    );
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    renderer.domElement.setAttribute(
+      "aria-label",
+      interior
+        ? "Mô hình GLB căn A0302, kéo để xoay"
+        : "Mô hình GLB Stillwater, kéo để xoay và chọn căn",
+    );
+    renderer.domElement.setAttribute("tabindex", "0");
+    el.append(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.listenToKeyEvents(renderer.domElement);
+    controls.enableDamping = false;
+    controls.minDistance = interior ? 6 : 35;
+    controls.maxDistance = interior ? 30 : 170;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    const target = interior
+      ? new THREE.Vector3(5.12, 0.3, 5.22)
+      : new THREE.Vector3(0, 5, 0);
+    const cameraGoal = new THREE.Vector3();
+    const targetGoal = new THREE.Vector3();
+    const initialCamera = new THREE.Vector3();
+    const initialTarget = new THREE.Vector3();
+    let poseStart = -1;
+    let appliedPose = "";
+    const compose = () => {
+      const preset = pose.current.view;
+      targetGoal.copy(target);
+      if (interior) {
+        cameraGoal.set(16, 17, 19);
+        if (preset === "plate") {
+          cameraGoal.set(14.252941, 22, 16.436029);
+          targetGoal.set(5.126471, 0.4, 5.218014);
+        }
+      } else if (preset === "aerial") {
+        cameraGoal.set(60, 80, 70);
+      } else if (preset === "plate") {
+        cameraGoal.set(62, 53, 98);
+        targetGoal.set(0, 6, 0);
+      } else {
+        cameraGoal.set(52, 32, 85);
+      }
+      // Blender uses horizontal sensor fit at the aspect ratio of the offline plate.
+      const aspect = Math.max(
+        0.4,
+        el.clientWidth / Math.max(1, el.clientHeight),
+      );
+      const film = preset === "plate" ? (interior ? 48 : 44) : 40;
+      camera.fov = THREE.MathUtils.radToDeg(
+        2 *
+          Math.atan(
+            18 /
+              film /
+              (preset === "plate"
+                ? aspect
+                : Math.min(aspect, interior ? 1.33 : 1.5)),
+          ),
+      );
+      camera.updateProjectionMatrix();
+    };
+    compose();
+    camera.position.copy(cameraGoal);
+    controls.target.copy(targetGoal);
+    controls.update();
+    const invalidate = () => {
+      dirty = true;
+    };
+    controls.addEventListener("change", invalidate);
+    const releaseResolution = interactionResolution(
+      renderer,
+      controls,
+      invalidate,
+    );
+    scene.add(
+      new THREE.HemisphereLight(0xe6efff, 0x745236, interior ? 0.58 : 0.28),
+    );
+    const sun = new THREE.DirectionalLight(0xffe3be, 2.55);
+    sun.position.set(
+      interior ? -2 : -32,
+      interior ? 13 : 47,
+      interior ? 8 : -12,
+    );
+    sun.castShadow = true;
+    const shadowSize = softwareAuto ? 256 : tier === "light" ? 512 : 1024;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    const radius = interior ? 13 : 52;
+    Object.assign(sun.shadow.camera, {
+      left: -radius,
+      right: radius,
+      top: radius,
+      bottom: -radius,
+      near: 1,
+      far: 140,
+    });
+    sun.shadow.normalBias = interior ? 0.04 : 0.12;
+    sun.shadow.bias = -0.0003;
+    sun.target.position.copy(target);
+    scene.add(sun, sun.target);
+    const rim = new THREE.DirectionalLight(0xbacfe5, 0.78);
+    rim.position.set(30, 22, -35);
+    scene.add(rim);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    let env: THREE.WebGLRenderTarget | undefined;
+    const textures = new Set<THREE.Texture>(),
+      geometries = new Set<THREE.BufferGeometry>(),
+      materials = new Set<THREE.Material>();
+    const disposeTree = (root: THREE.Object3D) =>
+      root.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        geometries.add(o.geometry);
+        for (const material of Array.isArray(o.material)
+          ? o.material
+          : [o.material]) {
+          materials.add(material);
+          for (const value of Object.values(material))
+            if (value instanceof THREE.Texture) textures.add(value);
+        }
+      });
+    new HDRLoader().load(
+      "/spatial-flagships/daylight.hdr",
+      (texture) => {
+        if (disposed) {
+          texture.dispose();
+          return;
+        }
+        env = studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
+        scene.environment = env.texture;
+        scene.environmentIntensity = interior ? 0.86 : 0.62;
+        texture.dispose();
+        invalidate();
+      },
+      undefined,
+      () => {
+        /* Hemisphere and direct light remain usable if HDRI fails. */
+      },
+    );
+    const studio = modelStudio(interior);
+    scene.add(studio);
+    disposeTree(studio);
+    let contactTarget: THREE.WebGLRenderTarget | undefined;
+    const pickers: THREE.Mesh[] = [];
+    const pickerMaterial = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    materials.add(pickerMaterial);
+    const addPicker = (
+      id: string,
+      size: [number, number, number],
+      position: [number, number, number],
+    ) => {
+      const geometry = new THREE.BoxGeometry(...size);
+      geometries.add(geometry);
+      const mesh = new THREE.Mesh(geometry, pickerMaterial);
+      mesh.position.set(...position);
+      mesh.userData.id = id;
+      mesh.layers.set(1);
+      pickers.push(mesh);
+      scene.add(mesh);
+    };
+    if (interior) {
+      renderer.domElement.dataset.rooms = String(
+        residenceLayout(2, 107).rooms.length,
+      );
+    }
+    if (interior) {
+      const layout = residenceLayout(2, 107),
+        scale = Math.sqrt(107 / (layout.width * layout.depth));
+      layout.rooms.forEach((room) =>
+        addPicker(
+          room.id,
+          [room.w * scale, 0.08, room.d * scale],
+          [(room.x + room.w / 2) * scale, 0.08, (room.z + room.d / 2) * scale],
+        ),
+      );
+    } else {
+      fetch("/spatial-flagships/stillwater-interaction.json")
+        .then((r) => {
+          if (!r.ok) throw new Error("Inventory");
+          return r.json();
+        })
+        .then((units: UnitPosition[]) => {
+          if (disposed) return;
+          units.forEach((u) =>
+            addPicker(
+              u.id,
+              [u.size[0], u.size[2], 0.14],
+              [u.blender[0], u.blender[2], -u.blender[1]],
+            ),
+          );
+          invalidate();
+        })
+        .catch(() => {
+          if (!disposed)
+            setStatus(
+              "Không tải được vùng chọn căn. Dùng danh sách căn bên cạnh.",
+            );
+        });
+    }
+    const marker = new THREE.Box3Helper(new THREE.Box3(), 0xb08c4e);
+    marker.visible = false;
+    scene.add(marker);
+    geometries.add(marker.geometry);
+    materials.add(marker.material as THREE.Material);
+    const modelUrl = `/spatial-flagships/${sceneName}${tier === "high" ? "" : `-${tier}`}.glb`;
+    const abort = new AbortController();
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    void fetch(modelUrl, { signal: abort.signal })
+      .then(async (response) => {
+        if (!response.ok) throw Error("GLB " + response.status);
+        const bytes = await response.arrayBuffer();
+        if (disposed) return;
+        const decodeStart = performance.now();
+        const gltf = await loader.parseAsync(bytes, "/spatial-flagships/");
+
+        disposeTree(gltf.scene);
+        if (disposed) {
+          geometries.forEach((g) => g.dispose());
+          materials.forEach((m) => m.dispose());
+          textures.forEach((t) => t.dispose());
+          return;
+        }
+        el.dataset.decodeMs = String(
+          Math.round(performance.now() - decodeStart),
+        );
+        el.dataset.assetBytes = String(bytes.byteLength);
+        gltf.scene.traverse((o) => {
+          if (o instanceof THREE.Mesh) {
+            o.castShadow = true;
+            o.receiveShadow = true;
+            // Thin glazing does not cast opaque shadow-map rectangles.
+            const surfaces = Array.isArray(o.material)
+              ? o.material
+              : [o.material];
+            if (
+              surfaces.some(
+                (m) =>
+                  m instanceof THREE.MeshPhysicalMaterial && m.transmission > 0,
+              )
+            ) {
+              o.castShadow = false;
+            }
+            for (const m of surfaces) {
+              if (
+                m instanceof THREE.MeshStandardMaterial &&
+                /architectural glazing|laminated glass|low iron architectural glass/i.test(
+                  m.name,
+                )
+              ) {
+                m.roughness = 0.105;
+                m.envMapIntensity = 1.25;
+                o.castShadow = false;
+                if (tier !== "high") {
+                  m.transparent = true;
+                  m.opacity = 0.28;
+                  m.depthWrite = false;
+                  // At grazing angles the glass reads as the reflection of the room.
+                  m.onBeforeCompile = (shader) => {
+                    shader.fragmentShader = shader.fragmentShader.replace(
+                      "#include <opaque_fragment>",
+                      "diffuseColor.a = mix(diffuseColor.a, .87, pow(1. - abs(dot(normal, normalize(vViewPosition))), 4.));\n#include <opaque_fragment>",
+                    );
+                  };
+                }
+              }
+              // The balanced preview uses environment-reflective alpha glass.
+              // Full screen-space refraction remains available in high quality.
+              if (
+                tier !== "high" &&
+                m instanceof THREE.MeshPhysicalMaterial &&
+                m.transmission > 0
+              ) {
+                m.transmission = 0;
+                m.transparent = true;
+                const water = /water/i.test(m.name);
+                const facade = /architectural glazing/i.test(m.name);
+                if (water || facade) {
+                  // In the transmission-free preview the reflected environment needs a
+                  // dark substrate. White diffuse alpha makes the pool and glazing milky.
+                  m.color.set(water ? 0x244b4c : 0x546661);
+                  m.metalness = water ? 0.58 : 0.68;
+                  m.roughness = water ? 0.1 : 0.14;
+                }
+                m.opacity = water ? 0.68 : facade ? 0.56 : 0.18;
+                m.depthWrite = false;
+              }
+              if (
+                m instanceof THREE.MeshStandardMaterial &&
+                /leaves/i.test(m.name)
+              ) {
+                m.side = THREE.DoubleSide;
+                m.alphaTest = 0.35;
+                m.transparent = false;
+              }
+            }
+          }
+        });
+        scene.add(gltf.scene);
+        const bounds = new THREE.Box3().setFromObject(gltf.scene);
+        const footprint = contactFootprint(
+          renderer,
+          gltf.scene,
+          bounds,
+          studio.position.y + 0.002,
+          interior,
+        );
+        contactTarget = footprint.target;
+        scene.add(footprint.plane);
+        disposeTree(footprint.plane);
+        let estimatedTextureBytes = 0;
+        textures.forEach((texture) => {
+          const image = texture.image as
+            { width?: number; height?: number } | undefined;
+          estimatedTextureBytes +=
+            ((image?.width || 0) * (image?.height || 0) * 4 * 4) / 3;
+        });
+        el.dataset.textureBytesEstimate = String(
+          Math.round(estimatedTextureBytes),
+        );
+        renderer.shadowMap.needsUpdate = true;
+        el.dataset.loaded = "true";
+        el.dataset.loadMs = String(Math.round(performance.now() - start));
+        setStatus("");
+        invalidate();
+      })
+      .catch(() => {
+        if (!disposed) {
+          onFallback?.();
+          setFailure(true);
+          setStatus("Chưa tải được mô hình. Thử lại hoặc xem ảnh render.");
+        }
+      });
+    let down = { x: 0, y: 0 };
+    const ray = new THREE.Raycaster(),
+      pointer = new THREE.Vector2();
+    ray.layers.set(1);
+    const press = (event: PointerEvent) => {
+      poseStart = -1;
+      down = { x: event.clientX, y: event.clientY };
+    };
+    const release = (event: PointerEvent) => {
+      if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > 7)
+        return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.set(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        (-(event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      ray.setFromCamera(pointer, camera);
+      const hit = ray.intersectObjects(pickers)[0];
+      if (hit) callback.current(hit.object.userData.id);
+    };
+    const lost = (event: Event) => {
+      event.preventDefault();
+      onFallback?.();
+      setFailure(true);
+      setStatus("WebGL đã tạm dừng. Bấm thử lại để khôi phục mô hình.");
+    };
+    renderer.domElement.addEventListener("pointerdown", press);
+    renderer.domElement.addEventListener("pointerup", release);
+    renderer.domElement.addEventListener("webglcontextlost", lost);
+    const resize = new ResizeObserver(() => {
+      if (!el.clientWidth || !el.clientHeight) return;
+      renderer.setSize(el.clientWidth, el.clientHeight);
+      camera.aspect = el.clientWidth / el.clientHeight;
+      compose();
+      camera.updateProjectionMatrix();
+      invalidate();
+    });
+    resize.observe(el);
+    let previousSelection = "";
+    let benchmarkStart = 0,
+      benchmarkLast = 0;
+    let sampleStart = 0;
+    let sampleDurationMs = 0;
+    let frameTimes: number[] = [];
+    const benchmarkOrigin = new THREE.Vector3();
+    const tick = () => {
+      if (disposed) return;
+      frame = requestAnimationFrame(tick);
+      const now = performance.now();
+      const nextPose = pose.current.view + pose.current.reset;
+      if (nextPose !== appliedPose) {
+        compose();
+        initialCamera.copy(camera.position);
+        initialTarget.copy(controls.target);
+        poseStart = now;
+        appliedPose = nextPose;
+      }
+      if (poseStart >= 0) {
+        const fraction = matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 1
+          : Math.min(1, (now - poseStart) / 420);
+        const t = 1 - (1 - fraction) ** 3;
+        camera.position.lerpVectors(initialCamera, cameraGoal, t);
+        controls.target.lerpVectors(initialTarget, targetGoal, t);
+        controls.update();
+        dirty = true;
+        if (fraction === 1) poseStart = -1;
+      }
+      if (benchmarkRequest.current && el.dataset.loaded === "true") {
+        benchmarkRequest.current = false;
+        benchmarkStart = now;
+        benchmarkLast = 0;
+        sampleStart = 0;
+        sampleDurationMs = benchmarkDuration.current * 1000;
+        frameTimes = [];
+        benchmarkOrigin.copy(camera.position).sub(controls.target);
+        controls.enabled = false;
+        setBenchmarkResult(`Đang đo ${benchmarkDuration.current} giây xoay…`);
+      }
+      if (benchmarkStart) {
+        const elapsed = now - benchmarkStart;
+        if (elapsed >= 1000) {
+          if (!sampleStart) sampleStart = now;
+          if (benchmarkLast) frameTimes.push(now - benchmarkLast);
+          benchmarkLast = now;
+        }
+        camera.position
+          .copy(benchmarkOrigin)
+          .applyAxisAngle(new THREE.Vector3(0, 1, 0), (elapsed / 1000) * 0.17)
+          .add(controls.target);
+        camera.lookAt(controls.target);
+        dirty = true;
+        if (
+          sampleStart &&
+          now - sampleStart >= sampleDurationMs &&
+          frameTimes.length
+        ) {
+          const sorted = [...frameTimes].sort((a, b) => a - b);
+          const duration = frameTimes.reduce((a, b) => a + b, 0);
+          const gl = renderer.getContext(),
+            debug = gl.getExtension("WEBGL_debug_renderer_info");
+          const measurement = {
+            framebufferProfile: JSON.parse(el.dataset.frameProfile || "null"),
+            drawingBuffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
+            durationMs: duration,
+            frames: frameTimes.length,
+            fps: (frameTimes.length / duration) * 1000,
+            p50FrameMs: sorted[Math.floor(sorted.length * 0.5)],
+            p99FrameMs:
+              sorted[
+                Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))
+              ],
+            gpuTextures: renderer.info.memory.textures,
+            gpuGeometries: renderer.info.memory.geometries,
+            modelBytes: Number(el.dataset.assetBytes),
+            decodeMs: Number(el.dataset.decodeMs),
+            p95FrameMs:
+              sorted[
+                Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))
+              ],
+            renderer: debug
+              ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
+              : "Unavailable",
+            width: el.clientWidth,
+            height: el.clientHeight,
+            dpr: renderer.getPixelRatio(),
+            loadMs: Number(el.dataset.loadMs),
+            firstFrameMs: Number(el.dataset.firstFrameMs),
+            drawCalls: renderer.info.render.calls,
+            triangles: renderer.info.render.triangles,
+            textureBytesEstimate: Number(el.dataset.textureBytesEstimate),
+            userAgent: navigator.userAgent,
+          };
+          el.dataset.benchmark = JSON.stringify(measurement);
+          setBenchmarkResult(
+            `${measurement.fps.toFixed(1)} FPS · p95 ${measurement.p95FrameMs.toFixed(1)} ms · ${measurement.frames} khung hình đo`,
+          );
+          benchmarkStart = 0;
+          controls.enabled = true;
+          camera.position.copy(benchmarkOrigin).add(controls.target);
+          controls.update();
+        }
+      }
+      if (
+        previousSelection !== selection.current ||
+        (!marker.visible && pickers.length)
+      ) {
+        previousSelection = selection.current;
+        const mesh = pickers.find((p) => p.userData.id === previousSelection);
+        marker.visible = Boolean(mesh);
+        if (mesh) {
+          marker.box.setFromObject(mesh);
+          marker.updateMatrixWorld(true);
+        }
+        dirty = true;
+      }
+      if (!dirty || document.hidden) return;
+      dirty = false;
+      if (
+        el.dataset.loaded === "true" &&
+        !el.dataset.frameProfile &&
+        el.dataset.firstFrameMs
+      ) {
+        const sample = profileFrame(
+          renderer.getContext() as WebGL2RenderingContext,
+          () => renderer.render(scene, camera),
+        );
+        el.dataset.frameProfile = JSON.stringify(sample);
+      } else {
+        renderer.render(scene, camera);
+      }
+      if (el.dataset.loaded === "true" && !el.dataset.firstFrameMs)
+        el.dataset.firstFrameMs = String(Math.round(performance.now() - start));
+      el.dataset.selection = previousSelection;
+      el.dataset.drawCalls = String(renderer.info.render.calls);
+      el.dataset.triangles = String(renderer.info.render.triangles);
+      el.dataset.frames = String(Number(el.dataset.frames || 0) + 1);
+      el.dataset.camera = camera.position
+        .toArray()
+        .map((v) => v.toFixed(2))
+        .join(",");
+      setMetrics(
+        `${renderer.info.render.triangles.toLocaleString("vi-VN")} tam giác/khung (các lượt render) · ${renderer.info.render.calls} draw calls`,
+      );
+    };
+    tick();
+    return () => {
+      disposed = true;
+      abort.abort();
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      releaseResolution();
+      controls.dispose();
+      renderer.domElement.removeEventListener("pointerdown", press);
+      renderer.domElement.removeEventListener("pointerup", release);
+      renderer.domElement.removeEventListener("webglcontextlost", lost);
+      geometries.forEach((g) => g.dispose());
+      materials.forEach((m) => m.dispose());
+      textures.forEach((texture) => {
+        texture.dispose();
+        if (
+          typeof ImageBitmap !== "undefined" &&
+          texture.image instanceof ImageBitmap
+        )
+          texture.image.close();
+      });
+      contactTarget?.dispose();
+      env?.dispose();
+      pmrem.dispose();
+      sun.shadow.map?.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
+    };
+  }, [sceneName, attempt, quality, onFallback]);
+  return (
+    <div className="flagship-model-shell">
+      <div ref={host} className="flagship-model" data-testid="flagship-model" />
+      {status && (
+        <div className="flagship-loading" role="status">
+          {status}
+          {failure && (
+            <button
+              onClick={() => {
+                setFailure(false);
+                setStatus("Đang mở lại mô hình…");
+                setAttempt((n) => n + 1);
+              }}
+            >
+              Thử lại
+            </button>
+          )}
+        </div>
+      )}
+      <p className="flagship-model-caption">
+        GLB tương tác · Kéo để xoay · Cuộn để zoom <span>{metrics}</span>
+      </p>
+      {!status && (
+        <div className="flagship-benchmark">
+          <select
+            aria-label="Thời lượng đo"
+            value={measurementSeconds}
+            onChange={(e) => setMeasurementSeconds(Number(e.target.value))}
+          >
+            <option value={5}>5 giây</option>
+            <option value={30}>30 giây</option>
+          </select>
+          <button
+            onClick={() => {
+              benchmarkRequest.current = true;
+            }}
+          >
+            Đo hiệu năng xoay
+          </button>
+          <output aria-live="polite">{benchmarkResult}</output>
+        </div>
+      )}
+    </div>
+  );
+}

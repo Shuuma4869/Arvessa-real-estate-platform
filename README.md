@@ -5,16 +5,25 @@
 **Architecture · Vision · Experience**  
 *Luxury Architectural Digital Brand*
 
+[Hồ sơ nghiệm thu hình ảnh](docs/quality-closure/review.html) · [Tiến độ F0–F8](docs/quality-closure/progress.md) · [Kiểm thử nghiệp vụ](docs/quality-closure/workflows.md)
+
 Nền tảng bất động sản cao cấp kết hợp khám phá không gian, hành trình người mua và CRM doanh nghiệp. Architecture tạo nền tảng; Vision định hướng quyết định; Experience nối toàn bộ hành trình sử dụng.
 
-Đây là frontend demo gồm một ứng dụng Next.js + React + TypeScript tại `apps/web`. Workspace phát triển hiện tại là `D:\ARVESSA`; người dùng clone có thể chọn thư mục khác, ứng dụng không phụ thuộc đường dẫn này. Logo nền tảng được kế thừa; hướng thị giác hiện tại là **Cinematic Luxury Architecture × Luminous Glass × Immersive 3D**. Bộ ảnh AI nguyên bản, ba concept so sánh và nguồn tài sản được lưu trong dự án.
+Đây là frontend demo gồm một ứng dụng Next.js + React + TypeScript tại `apps/web`. Workspace phát triển hiện tại là `D:\ARVESSA`; người dùng clone có thể chọn thư mục khác, ứng dụng không phụ thuộc đường dẫn này. Nhận diện **Architectural Aperture** và hướng **Architectural Atelier** kết hợp pearl, forest, bronze; các tài liệu Blue Hour cũ được giữ như lịch sử thiết kế. Bộ ảnh AI nguyên bản, ba concept so sánh và nguồn tài sản được lưu trong dự án.
 
 Repository chính thức: [Shuuma4869/Arvessa-real-estate-platform](https://github.com/Shuuma4869/Arvessa-real-estate-platform), nhánh công bố `main`. Bắt đầu kiểm toán từ [bản bàn giao frontend](docs/frontend-handover.md) và [kiểm tra trước công bố](docs/publish-verification.md).
 
+- [Visual Flagship Rebuild: audit, gates và bằng chứng](docs/visual-rebuild/gates.md).
+- Hai cảnh có nguồn Blender đóng gói và bản GLB tương tác tại `/spatial-review`. [The Stillwater](docs/quality-closure/stillwater.md) · [Căn A0302](docs/quality-closure/interior.md).
+- Thư viện nội thất ý tưởng có 20 panorama theo bố cục. Tour A0302 dùng thêm tám điểm đứng đăng ký với bản Blender riêng. [Danh mục panorama](assets/residence-tours/catalog.json) · [Ma trận 84 căn](docs/quality-closure/evidence/spatial/residence-coverage.json).
 - [Ba visual directions](design/visual-concepts.html) và [lý do chọn Blue Hour](design/visual-direction.md).
-- [Visual Asset Library](assets/visual-library/catalog.html): 8 ảnh gốc, prompt và 25 bản WebP, gồm crop hero riêng cho mobile.
+- [Visual Asset Library](assets/visual-library/catalog.html): 10 ảnh gốc, prompt và 31 bản WebP, gồm crop hero riêng cho mobile.
 - [Nguồn và phạm vi sử dụng ảnh](docs/visual-asset-library.md).
 - [Nghiệm thu nền tảng](docs/qa-report.md) và [nghiệm thu nâng cấp thị giác](docs/visual-qa-report.md).
+
+## Hồ sơ đối chiếu tại eebc5b8
+
+[Ảnh trước/sau và video tương tác](docs/frontend-definitive/review.html) · [Bản bàn giao, số đo và điều kiện nghiệm thu](docs/frontend-definitive/final-review.md)
 
 ## Chạy dự án
 

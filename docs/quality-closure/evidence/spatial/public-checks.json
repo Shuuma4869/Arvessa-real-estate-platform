@@ -1,0 +1,34 @@
+{
+  "browser": "159.0.8154.6",
+  "viewportChecks": [
+    {
+      "width": 1440,
+      "viewportEmulated": false,
+      "planRooms": 8,
+      "planSelection": "bedroom-2",
+      "sourceSceneLink": "/spatial-review?view=model",
+      "collection": {
+        "startTitle": "Cedar House",
+        "endTitle": "Horizon Bay",
+        "gesture": "mouse drag",
+        "occlusionChangedPixels": 0,
+        "occlusionInspectedPixels": 80704
+      }
+    },
+    {
+      "width": 390,
+      "viewportEmulated": true,
+      "planRooms": 8,
+      "planSelection": "bedroom-2",
+      "sourceSceneLink": "/spatial-review?view=model",
+      "collection": {
+        "startTitle": "Cedar House",
+        "endTitle": "Horizon Bay",
+        "gesture": "emulated Chromium touch swipe",
+        "occlusionChangedPixels": 0,
+        "occlusionInspectedPixels": 51604
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-02T17:58:40.479Z",
+  "browser": "159.0.8154.6",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 960,
+      "decoded": [
+        {
+          "key": "day",
+          "sha256": "41b27580fd4fc26da2d54e89e7c786408736af969f864b0f43e77c96499a1e72",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "golden",
+          "sha256": "16256545d016c52b2c66e8d8b7d97c737bb17f8c4e5484704f9e8cf94170b294",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "aerial",
+          "sha256": "3de8ac40d2b663bb32cb5e4782a8f585b4bbc534dc8165d828410998288fbc2f",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "night",
+          "sha256": "790c6e8308ab1a54827b40cbedb770063676e41e495eeff7bbcbce78bbb47e19",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "entrance",
+          "sha256": "e20e68239bb14d6a04992916493b5e91fd73b764a434101b921dfed90bd9dca8",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "landscape",
+          "sha256": "a605d9344457aa92c6dbb9123fbe724e9b1db147a24a65964c88e3cc9143aa48",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "facade",
+          "sha256": "229fb8151e9a5fb07d0dd6f0240a7477f14e3a13226b36f66f47cccb7b681d0c",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "showroom",
+          "sha256": "53cd3a6e77b0277e09a3483e6cd46f75ad3b3aede7042ccf6ad51c2812e3e2e1",
+          "width": 1600,
+          "height": 1068
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "decoded": [
+        {
+          "key": "day",
+          "sha256": "41b27580fd4fc26da2d54e89e7c786408736af969f864b0f43e77c96499a1e72",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "golden",
+          "sha256": "16256545d016c52b2c66e8d8b7d97c737bb17f8c4e5484704f9e8cf94170b294",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "aerial",
+          "sha256": "3de8ac40d2b663bb32cb5e4782a8f585b4bbc534dc8165d828410998288fbc2f",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "night",
+          "sha256": "790c6e8308ab1a54827b40cbedb770063676e41e495eeff7bbcbce78bbb47e19",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "entrance",
+          "sha256": "e20e68239bb14d6a04992916493b5e91fd73b764a434101b921dfed90bd9dca8",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "landscape",
+          "sha256": "a605d9344457aa92c6dbb9123fbe724e9b1db147a24a65964c88e3cc9143aa48",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "facade",
+          "sha256": "229fb8151e9a5fb07d0dd6f0240a7477f14e3a13226b36f66f47cccb7b681d0c",
+          "width": 1600,
+          "height": 1068
+        },
+        {
+          "key": "showroom",
+          "sha256": "53cd3a6e77b0277e09a3483e6cd46f75ad3b3aede7042ccf6ad51c2812e3e2e1",
+          "width": 1600,
+          "height": 1068
+        }
+      ],
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

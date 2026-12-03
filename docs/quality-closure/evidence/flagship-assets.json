@@ -1,0 +1,377 @@
+{
+  "sources": {
+    "Stillwater": {
+      "scene": "Stillwater",
+      "sourceSha256": "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349",
+      "archiveSha256": "e1fab4513d94054b96a36814d8f743d982709488fb1289355d2c6991f154e3a6",
+      "archive": ".agent-work/closure-eebc5b8/portable-sources/Stillwater-7fb07ad1c34a.blend",
+      "bytes": 433887177,
+      "blender": "4.5.9 LTS",
+      "reopened": true,
+      "embeddedImages": 68,
+      "externalLibraries": 0,
+      "objects": 5128
+    },
+    "A0302": {
+      "scene": "A0302",
+      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "archiveSha256": "54a890ac7a5adcac30866733aa4bcff2835821d05d95426ffa7c49d97a90d2dd",
+      "archive": ".agent-work/quality-closure/portable-sources/A0302-3d0406c8d33e.blend",
+      "bytes": 287650277,
+      "blender": "4.5.9 LTS",
+      "reopened": true,
+      "embeddedImages": 57,
+      "externalLibraries": 0,
+      "objects": 1105
+    }
+  },
+  "licenses": {
+    "modern_arm_chair_01": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 9
+    },
+    "modern_coffee_table_01": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 4
+    },
+    "potted_plant_02": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 8
+    },
+    "oak_veneer_01": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 3
+    },
+    "kloofendal_48d_partly_cloudy_puresky": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 1
+    },
+    "marble_01": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 3
+    },
+    "grass_ground": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 3
+    },
+    "jacaranda_tree": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 11
+    },
+    "dining_chair_02": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 5
+    },
+    "belfast_sunset_puresky": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 1
+    },
+    "fabric_pattern_05": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 3
+    },
+    "GlamVelvetSofa": {
+      "license": "CC-BY-4.0",
+      "verifiedFiles": 1
+    },
+    "ambientcg_marble014": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 4
+    },
+    "island_tree_02": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 11
+    },
+    "fern_02": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 5
+    },
+    "grass_medium_01": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 6
+    },
+    "shrub_02": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 6
+    },
+    "throw_pillows_01": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 5
+    },
+    "wicker_basket_01": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 5
+    },
+    "antique_ceramic_vase_01": {
+      "license": "CC0-1.0",
+      "verifiedFiles": 5
+    }
+  },
+  "models": {
+    "Stillwater": {
+      "bytes": 31746304,
+      "imageBytes": 9931202,
+      "meshoptBytes": 21705135,
+      "textureCount": 42,
+      "sceneTriangles": 2350401,
+      "drawPrimitives": 57,
+      "decodedErrors": 0,
+      "decodedWarnings": 0,
+      "sha256": "49902f4e1a0502d4e23859648de2948e8ae74794513da8bd9e0d6df0c3e282b0"
+    },
+    "A0302": {
+      "bytes": 18082932,
+      "imageBytes": 8997570,
+      "meshoptBytes": 9006091,
+      "textureCount": 40,
+      "sceneTriangles": 663948,
+      "drawPrimitives": 52,
+      "decodedErrors": 0,
+      "decodedWarnings": 0,
+      "sha256": "0cbd8b6a92ce1588adac165d7b07449cc986cde210fc47f614ad7bed2c250216"
+    },
+    "Stillwater-balanced": {
+      "bytes": 23011252,
+      "imageBytes": 1196234,
+      "meshoptBytes": 21705135,
+      "textureCount": 42,
+      "sceneTriangles": 2350401,
+      "drawPrimitives": 57,
+      "decodedErrors": 0,
+      "decodedWarnings": 0,
+      "sha256": "6f55d5e7ed4f2b0c9bb409bbdf57dc44759ec9b5c93ba13adbac6587f601bf14"
+    },
+    "A0302-balanced": {
+      "bytes": 9952784,
+      "imageBytes": 867614,
+      "meshoptBytes": 9006091,
+      "textureCount": 40,
+      "sceneTriangles": 663948,
+      "drawPrimitives": 52,
+      "decodedErrors": 0,
+      "decodedWarnings": 0,
+      "sha256": "c2b958bd39c0b93ccb17cfd3358a855dca7a9c7567504d6a18538828065d5686"
+    },
+    "A0302-light": {
+      "bytes": 6320652,
+      "imageBytes": 234714,
+      "meshoptBytes": 6007184,
+      "textureCount": 40,
+      "sceneTriangles": 311319,
+      "drawPrimitives": 52,
+      "decodedErrors": 0,
+      "decodedWarnings": 0,
+      "sha256": "97c0dae3ac163ff11935be3a8f55be7ccfbad53f2806dc61ae7b967c5a71df40"
+    },
+    "Stillwater-light": {
+      "bytes": 5999292,
+      "imageBytes": 468368,
+      "meshoptBytes": 5421737,
+      "textureCount": 42,
+      "sceneTriangles": 1557978,
+      "drawPrimitives": 57,
+      "decodedErrors": 0,
+      "decodedWarnings": 0,
+      "sha256": "21e74bcf4fc8c5cb309eb1c96ea52a4990f074657b4d508fbb0caf0b82fabad5"
+    }
+  },
+  "stations": {
+    "living": {
+      "camera": [
+        3.8,
+        -6.8,
+        1.55
+      ],
+      "portals": [
+        "kitchen",
+        "hall",
+        "balcony"
+      ],
+      "panoramaSha256": "4daf079ffe71e675e82629c0fda5ba6879d271ead3c4aed7881a648587858d12"
+    },
+    "kitchen": {
+      "camera": [
+        7.12,
+        -6.24,
+        1.55
+      ],
+      "portals": [
+        "living"
+      ],
+      "panoramaSha256": "0262cc3539a54199dbeef705d4b8afb2d45f89b6bfc2e2a70dd0a12e69512ed9"
+    },
+    "hall": {
+      "camera": [
+        4.8,
+        -4.19,
+        1.55
+      ],
+      "portals": [
+        "bedroom-1",
+        "bedroom-2",
+        "bath-2",
+        "living"
+      ],
+      "panoramaSha256": "f67f3db96ec19f344ee38eafc63deff929c2d0c4d1c9ffd86821548589162c6c"
+    },
+    "bedroom-1": {
+      "camera": [
+        3.37,
+        -3.05,
+        1.55
+      ],
+      "portals": [
+        "hall"
+      ],
+      "panoramaSha256": "517ee14aae798e51ca6fb16ef62c6d232c639e7d1d7cb774dcd8f66eff494bc6"
+    },
+    "bedroom-2": {
+      "camera": [
+        7.45,
+        -3.06,
+        1.55
+      ],
+      "portals": [
+        "hall",
+        "bath-1"
+      ],
+      "panoramaSha256": "95c67d0d5b62c3c33cddf78514ac1f631f04ecf3f02e858c1b4d008ab3244920"
+    },
+    "bath-1": {
+      "camera": [
+        9.17,
+        -1.2,
+        1.48
+      ],
+      "portals": [
+        "bedroom-2"
+      ],
+      "panoramaSha256": "54e6aad933dafd828037ec609f20187c2b0df9f5fa4bb182a50ed92c839bcddf"
+    },
+    "bath-2": {
+      "camera": [
+        9.18,
+        -3.16,
+        1.48
+      ],
+      "portals": [
+        "hall"
+      ],
+      "panoramaSha256": "d080cd53c902823bb4b03cb8a320c3a3b6c48cbefb99765e623c957dfba45fb1"
+    },
+    "balcony": {
+      "camera": [
+        5.3,
+        -9.51,
+        1.55
+      ],
+      "portals": [
+        "living"
+      ],
+      "panoramaSha256": "2c791926e5b5658795f22b56dff871a2034d1956cc6b43bf89140463936c091a"
+    }
+  },
+  "anchors": {
+    "inventoryUnits": 48,
+    "unitsPerFloor": 4,
+    "manifestSha256": "baa9a989ca232371e499610e3f1f8a8747e164d6c588d08a91ab5aa9116df34c"
+  },
+  "photographs": [
+    {
+      "webFile": "Stillwater-day.webp",
+      "sha256": "41b27580fd4fc26da2d54e89e7c786408736af969f864b0f43e77c96499a1e72",
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "webFile": "Stillwater-golden.webp",
+      "sha256": "16256545d016c52b2c66e8d8b7d97c737bb17f8c4e5484704f9e8cf94170b294",
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "webFile": "Stillwater-night.webp",
+      "sha256": "790c6e8308ab1a54827b40cbedb770063676e41e495eeff7bbcbce78bbb47e19",
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "webFile": "Stillwater-aerial.webp",
+      "sha256": "3de8ac40d2b663bb32cb5e4782a8f585b4bbc534dc8165d828410998288fbc2f",
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "webFile": "Stillwater-entrance.webp",
+      "sha256": "e20e68239bb14d6a04992916493b5e91fd73b764a434101b921dfed90bd9dca8",
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "webFile": "Stillwater-landscape.webp",
+      "sha256": "a605d9344457aa92c6dbb9123fbe724e9b1db147a24a65964c88e3cc9143aa48",
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "webFile": "Stillwater-facade.webp",
+      "sha256": "229fb8151e9a5fb07d0dd6f0240a7477f14e3a13226b36f66f47cccb7b681d0c",
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "webFile": "Stillwater-showroom.webp",
+      "sha256": "53cd3a6e77b0277e09a3483e6cd46f75ad3b3aede7042ccf6ad51c2812e3e2e1",
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "webFile": "tour/A0302-living.webp",
+      "sha256": "6ac334f17beeaf8370a187485e2817dfed654fc7b04897c14aa4e30fb6336d23",
+      "width": 1280,
+      "height": 880
+    },
+    {
+      "webFile": "tour/A0302-kitchen.webp",
+      "sha256": "a11e6e71b57d3e344c1b9e9cb777e15f96db46b8235e833f1535074af31a96a4",
+      "width": 1280,
+      "height": 880
+    },
+    {
+      "webFile": "A0302-dollhouse.webp",
+      "sha256": "8f233ae9944c097035611bb4faf09a91ac2fac657ecb71a311c1b2126a12060d",
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "webFile": "tour/A0302-living-360.webp",
+      "sha256": "4daf079ffe71e675e82629c0fda5ba6879d271ead3c4aed7881a648587858d12",
+      "width": 2048,
+      "height": 1024
+    },
+    {
+      "webFile": "tour/A0302-bedroom-1.webp",
+      "sha256": "95694b4362ec13cd0eb810d1c04e9b289cca8f1735401bb449e3420c8ffb32b2",
+      "width": 1280,
+      "height": 880
+    },
+    {
+      "webFile": "tour/A0302-bedroom-2.webp",
+      "sha256": "5fcd2ba9d3570d599214343b1c9f02cf16d371fa4d405d7bfa40609b6a88db6a",
+      "width": 1280,
+      "height": 880
+    },
+    {
+      "webFile": "tour/A0302-bath-1.webp",
+      "sha256": "1b6c48aafb59067b3df84cdc6f019ba273f7fef77548cc2c75b15067f35aa93f",
+      "width": 1280,
+      "height": 880
+    },
+    {
+      "webFile": "tour/A0302-bath-2.webp",
+      "sha256": "eaef83ca857e2fe051b8abaf98b9f109a4f8ea9b130abd0eb6b2655b5d3ca20b",
+      "width": 1280,
+      "height": 880
+    }
+  ]
+}
