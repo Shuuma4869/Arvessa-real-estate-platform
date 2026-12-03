@@ -106,7 +106,7 @@ export default function FlagshipCanvas({
     renderer.setPixelRatio(
       Math.min(
         devicePixelRatio,
-        softwareAuto ? 0.8 : el.clientWidth < 650 ? 1 : 1.5,
+        softwareAuto || el.clientWidth < 650 ? 1 : 1.5,
       ),
     );
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
