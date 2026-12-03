@@ -63,10 +63,6 @@ export default function FlagshipCanvas({
     const connection = (
       navigator as Navigator & { connection?: { saveData?: boolean } }
     ).connection;
-    const tier =
-      quality ??
-      (connection?.saveData || window.innerWidth < 650 ? "light" : "balanced");
-    el.dataset.quality = tier;
     const start = performance.now();
     let renderer: THREE.WebGLRenderer;
     try {
@@ -79,6 +75,23 @@ export default function FlagshipCanvas({
       );
       return;
     }
+    const gl = renderer.getContext();
+    const adapterInfo = gl.getExtension("WEBGL_debug_renderer_info");
+    const adapter = String(
+      gl.getParameter(adapterInfo?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
+    );
+    const softwareAuto =
+      !quality &&
+      /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
+        adapter,
+      );
+    const tier =
+      quality ??
+      (softwareAuto || connection?.saveData || window.innerWidth < 650
+        ? "light"
+        : "balanced");
+    el.dataset.quality = tier;
+    renderer.domElement.dataset.renderer = adapter;
     setFailure(false);
     setStatus("Đang tải mô hình và vật liệu…");
     setBenchmarkResult("");
@@ -91,7 +104,10 @@ export default function FlagshipCanvas({
     scene.fog = new THREE.FogExp2(0x302d29, interior ? 0.006 : 0.0017);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
     renderer.setPixelRatio(
-      Math.min(devicePixelRatio, el.clientWidth < 650 ? 1 : 1.5),
+      Math.min(
+        devicePixelRatio,
+        softwareAuto ? 0.8 : el.clientWidth < 650 ? 1 : 1.5,
+      ),
     );
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -180,7 +196,7 @@ export default function FlagshipCanvas({
       interior ? 8 : -12,
     );
     sun.castShadow = true;
-    const shadowSize = tier === "light" ? 512 : 1024;
+    const shadowSize = softwareAuto ? 256 : tier === "light" ? 512 : 1024;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     const radius = interior ? 13 : 52;
     Object.assign(sun.shadow.camera, {
@@ -222,7 +238,7 @@ export default function FlagshipCanvas({
           texture.dispose();
           return;
         }
-        env = studioReflections(pmrem, texture);
+        env = studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
         scene.environment = env.texture;
         scene.environmentIntensity = interior ? 0.86 : 0.62;
         texture.dispose();

@@ -164,6 +164,7 @@ export function contactFootprint(
 export function studioReflections(
   generator: THREE.PMREMGenerator,
   sky: THREE.DataTexture,
+  size: number,
 ) {
   const env = new THREE.Scene();
   sky.mapping = THREE.EquirectangularReflectionMapping;
@@ -190,7 +191,7 @@ export function studioReflections(
     env.add(source);
   }
   try {
-    return generator.fromScene(env, 0.015, 0.1, 80);
+    return generator.fromScene(env, 0.015, 0.1, 80, { size });
   } finally {
     panel.dispose();
     daylight.dispose();
