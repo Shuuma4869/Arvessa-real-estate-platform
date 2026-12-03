@@ -3,16 +3,23 @@
 Run with Python, Pillow and NumPy after render-room-tour.py. Coordinates use
 the same yaw convention as panorama-canvas.tsx. No model is synthesized here.
 """
+import argparse
 import hashlib
 import json
 import math
+import shutil
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 root = Path(__file__).resolve().parents[2]
-input_dir = root / '.agent-work/definitive/interior-v2/tour'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--source-dir', type=Path, default=root / '.agent-work/definitive/interior-v2')
+parser.add_argument('--evidence-dir', type=Path, default=root / 'docs/frontend-definitive/evidence')
+parser.add_argument('--editorial', action='store_true', help='Publish the dedicated editorial cameras, with provenance checks for the v3 source.')
+options = parser.parse_args()
+input_dir = options.source_dir / 'tour'
 public = root / 'apps/web/public/spatial-flagships/tour'
 public.mkdir(exist_ok=True)
 stations = json.loads((root / 'apps/web/src/features/spatial/a0302-tour.json').read_text())
@@ -50,38 +57,88 @@ def perspective(panorama, yaw, pitch, field_of_view):
     colors = (1-fy)*((1-fx)*image[iy,ix]+fx*image[iy,nx])+fy*((1-fx)*image[ny,ix]+fx*image[ny,nx])
     return Image.fromarray(np.uint8(np.round(colors)))
 
+def load_json(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+def published(path):
+    return dict(webFile=path.relative_to(public.parent).as_posix(),
+                webBytes=path.stat().st_size, sha256=digest(path))
+
+source_dir = input_dir.parent
+editorial = {}
+if options.editorial:
+    fingerprint = digest(source_dir / 'A0302.blend')
+    if load_json(options.evidence_dir / 'restore-A0302.json')['sourceSha256'] != fingerprint:
+        raise ValueError('This source differs from the reopened portable source.')
+    for label in ('living', 'kitchen', 'bedroom-1', 'bedroom-2', 'bath-1', 'bath-2', 'dollhouse'):
+        folder = source_dir if label == 'dollhouse' else source_dir / 'plates'
+        capture = load_json(folder / f'A0302-{label}.render.json')
+        png = folder / capture['file']
+        with Image.open(png) as image:
+            if image.size != (capture['width'], capture['height']) or capture.get('sourceSha256') != fingerprint:
+                raise ValueError(f'Editorial plate mismatch: {label}')
+        editorial[label] = (png, capture)
+    for room, station in stations.items():
+        record = load_json(input_dir / (room+'.json'))
+        if record.get('sourceSha256') != fingerprint or math.dist(station['blender'], record['camera']) > 1e-5:
+            raise ValueError(f'Panorama camera or source mismatch: {room}')
+
 report = []
 for room in stations:
     name = f'A0302-{room}-360'
-    png = input_dir / (name+'.png')
-    record = json.loads((input_dir / (room+'.json')).read_text())
-    panorama = Image.open(png)
+    record = load_json(input_dir / (room+'.json'))
+    panorama = Image.open(input_dir / (name+'.png'))
     assert panorama.size == (record['width'], record['height']) and panorama.width == 2*panorama.height
     result = public / (name+'.webp')
     panorama.save(result, quality=92, method=6)
-    record.update(panorama=result.name, bytes=result.stat().st_size,
-                  sha256=hashlib.sha256(result.read_bytes()).hexdigest(), views=[])
+    record.update(panorama=result.name, bytes=result.stat().st_size, sha256=digest(result), views=[])
     for label, (station, yaw, pitch, hfov) in views.items():
         if station != room:
             continue
         view = public / f'A0302-{label}.webp'
-        perspective(panorama,yaw,pitch,hfov).save(view, quality=91, method=6)
-        record['views'].append(dict(file=view.name,yaw=yaw,pitch=pitch,horizontalFov=hfov))
+        if label in editorial:
+            source, capture = editorial[label]
+            with Image.open(source) as full_frame:
+                full_frame.convert('RGB').save(view, quality=92, method=6)
+            record['views'].append(dict(file=view.name, camera=capture['camera'], projection='perspective', sha256=digest(view)))
+        else:
+            perspective(panorama,yaw,pitch,hfov).save(view, quality=91, method=6)
+            record['views'].append(dict(file=view.name,yaw=yaw,pitch=pitch,horizontalFov=hfov, projection='from equirectangular',sha256=digest(view)))
     report.append(record)
-evidence = root / 'docs/frontend-definitive/evidence'
-(evidence / 'room-tour.json').write_text(json.dumps(report,indent=2)+'\n')
 
-# Publish the cutaway from the same saved assembly as the room cameras.
-source_dir = input_dir.parent
+evidence = options.evidence_dir
+evidence.mkdir(parents=True, exist_ok=True)
+(evidence / 'room-tour.json').write_text(json.dumps(report, indent=2)+'\n')
 cutaway = Image.open(source_dir / 'A0302-dollhouse.png').convert('RGB')
 web_file = public.parent / 'A0302-dollhouse.webp'
 cutaway.save(web_file, quality=92, method=6)
-capture = json.loads((source_dir / 'A0302-dollhouse.render.json').read_text())
-capture.update(webFile=web_file.name, webBytes=web_file.stat().st_size)
+capture = load_json(source_dir / 'A0302-dollhouse.render.json')
+capture.update(published(web_file))
+new_photos = [capture]
+if options.editorial:
+    for label, (_, record) in editorial.items():
+        if label == 'dollhouse':
+            continue
+        image = public / f'A0302-{label}.webp'
+        record.update(published(image))
+        new_photos.append(record)
+    # Preserve the original public URLs for saved links and older review packages.
+    for label in ('living', 'kitchen', 'living-360'):
+        name = f'A0302-{label}.webp'
+        shutil.copyfile(public / name, public.parent / name)
+    pano = next(r.copy() for r in report if r['room'] == 'living')
+    pano.pop('views')
+    pano.update(file='A0302-living-360.png', **published(public / pano['panorama']))
+    new_photos.append(pano)
+
 manifest = public.parent / 'production-report.json'
-production = json.loads(manifest.read_text())
+production = load_json(manifest)
 photos = production['photographs']
-index = next((i for i, photo in enumerate(photos) if photo['file'] == capture['file']), len(photos))
-if index == len(photos) or photos[index] != capture:
-    photos[index:index + 1] = [capture]
-    manifest.write_text(json.dumps(production, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+for new in new_photos:
+    index = next((i for i, photo in enumerate(photos) if photo['file'] == new['file']), len(photos))
+    photos[index:index + 1] = [new]
+manifest.write_text(json.dumps(production, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

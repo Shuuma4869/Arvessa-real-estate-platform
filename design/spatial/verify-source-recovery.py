@@ -1,4 +1,5 @@
 """Pack an immutable local source copy and reopen it with all file textures embedded."""
+import argparse
 import hashlib
 import json
 import pathlib
@@ -7,16 +8,22 @@ import sys
 import bpy
 
 root = pathlib.Path(__file__).resolve().parents[2]
-scene_id = sys.argv[sys.argv.index('--')+1]
+parser = argparse.ArgumentParser()
+parser.add_argument('scene', choices=('A0302','Stillwater'))
+parser.add_argument('--source', type=pathlib.Path)
+parser.add_argument('--evidence-dir', type=pathlib.Path, default=root/'docs/frontend-definitive/evidence')
+parser.add_argument('--archive-dir', type=pathlib.Path, default=root/'.agent-work/definitive/portable-sources')
+options = parser.parse_args(sys.argv[sys.argv.index('--')+1:])
+scene_id = options.scene
 folders = {'A0302': 'interior-v2', 'Stillwater': 'exterior-v2'}
 edition = root / '.agent-work/definitive'
-source = edition / folders[scene_id] / (scene_id+'.blend')
+source = (options.source or edition / folders[scene_id] / (scene_id+'.blend')).resolve()
 def digest(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 source_hash = digest(source)
-archive = edition / 'portable-sources' / (scene_id+'-'+source_hash[:12]+'.blend')
-archive.parent.mkdir(exist_ok=True)
+archive = options.archive_dir.resolve() / (scene_id+'-'+source_hash[:12]+'.blend')
+archive.parent.mkdir(parents=True, exist_ok=True)
 if not archive.exists():
     bpy.ops.wm.open_mainfile(filepath=str(source))
     bpy.ops.file.pack_all()
@@ -32,5 +39,6 @@ record = dict(scene=scene_id, sourceSha256=source_hash, archiveSha256=digest(arc
               archive=str(archive.relative_to(root)).replace(chr(92),'/'), bytes=archive.stat().st_size,
               blender=bpy.app.version_string, reopened=True, embeddedImages=len(images),
               externalLibraries=len(bpy.data.libraries), objects=len(bpy.context.scene.objects))
-(root/'docs/frontend-definitive/evidence'/('restore-'+scene_id+'.json')).write_text(json.dumps(record,indent=2)+'\n')
+options.evidence_dir.mkdir(parents=True,exist_ok=True)
+(options.evidence_dir/('restore-'+scene_id+'.json')).write_text(json.dumps(record,indent=2)+'\n')
 print(json.dumps(record), flush=True)

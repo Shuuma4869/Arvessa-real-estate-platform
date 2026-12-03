@@ -6,7 +6,9 @@ args = sys.argv[sys.argv.index('--') + 1:]
 name = args[0]
 assert name in ['A0302', 'Stillwater']
 source = pathlib.Path(args[1]).resolve() if len(args) > 1 else CACHE / (name + '.blend')
-OUT = source.parent / 'web-raw'
+mobile = '--mobile' in args
+if mobile and name != 'Stillwater': raise ValueError('Mobile source recipe is specific to Stillwater')
+OUT = source.parent / ('mobile-raw' if mobile else 'web-raw')
 OUT.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=str(source))
 start = time.perf_counter()
@@ -16,6 +18,17 @@ for obj in list(bpy.context.scene.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     elif obj.name == 'Surrounding ground':
         bpy.data.objects.remove(obj, do_unlink=True)
+
+# In a 350 px canvas centimetre-wide trims project to much less than a
+# pixel. Keep their full silhouettes and material breaks; remove the costly
+# roundover tessellation on those parts before the material batches are joined.
+if mobile:
+    for obj in bpy.context.scene.objects:
+        if obj.type != 'MESH': continue
+        for modifier in list(obj.modifiers):
+            if modifier.type == 'BEVEL':
+                if modifier.width <= .028: obj.modifiers.remove(modifier)
+                else: modifier.segments = 1
 
 # Decimate unique source meshes once, then reuse them for all instances.
 groups = {}
@@ -29,7 +42,8 @@ for objects in groups.values():
     # At exterior viewing distance, pots/soil and trunks cost more triangles
     # than their visible contribution. Keep leaves and the interior unchanged.
     if name == 'Stillwater':
-        if source == 'potted_plant_02' and 'dirt' in obj.name: ratio = .005
+        if source == 'island_tree_02': ratio = .025 if mobile else .065
+        elif source == 'potted_plant_02' and 'dirt' in obj.name: ratio = .005
         elif source == 'potted_plant_02' and '_pot.' in obj.name: ratio = .2
         elif source == 'jacaranda_tree' and 'trunk' in obj.name: ratio = .2
     if ratio < 1:
@@ -40,7 +54,7 @@ for objects in groups.values():
         for other in objects[1:]: other.data = obj.data
 
 # Convert and batch architecture; imported plants/trees retain shared geometry.
-architecture = [o for o in bpy.context.scene.objects if o.type in ['MESH', 'CURVE'] and o.get('source_asset') not in ['jacaranda_tree', 'potted_plant_02']]
+architecture = [o for o in bpy.context.scene.objects if o.type in ['MESH', 'CURVE'] and not o.get('garden_instance') and o.get('source_asset') not in ['jacaranda_tree', 'potted_plant_02']]
 bpy.ops.object.select_all(action='DESELECT')
 for obj in architecture: obj.select_set(True)
 if architecture:
@@ -53,7 +67,7 @@ if architecture:
 for im in bpy.data.images:
     if im.type != 'IMAGE' or not im.size[0] or im.name.endswith('.hdr'): continue
     w, h = im.size
-    ratio = min(1, 1024 / max(w, h))
+    ratio = min(1, (512 if mobile else 1024) / max(w, h))
     if ratio < 1: im.scale(round(w * ratio), round(h * ratio))
 
 target = OUT / (name + '.glb')
@@ -65,7 +79,7 @@ for obj in bpy.context.scene.objects:
     if obj.type == 'MESH':
         obj.data.calc_loop_triangles(); triangles += len(obj.data.loop_triangles)
 report = {'file':target.name,'bytes':target.stat().st_size,'scene_triangles':triangles,
-    'export_seconds':time.perf_counter()-start,'texture_max_dimension':1024,
+    'export_seconds':time.perf_counter()-start,'texture_max_dimension':512 if mobile else 1024,'mobile':mobile,
     'source_scene':name+'.blend','quality':'balanced derivative; visual approval pending',
     'tree_decimation_ratio':.018,'plant_soil_decimation_ratio':.005 if name == 'Stillwater' else .12,
     'exterior_pot_and_trunk_ratio':.2 if name == 'Stillwater' else None}

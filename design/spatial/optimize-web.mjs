@@ -1,3 +1,4 @@
+import { repairTangents } from "./repair-tangents.mjs";
 import { readFile, writeFile, mkdir, copyFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -13,7 +14,7 @@ const source = resolve(root, option("--source-dir") || ".agent-work/photoreal/fl
 const selected = option("--scene");
 if (selected && !["A0302", "Stillwater"].includes(selected)) throw Error("Unknown source scene");
 const scenes = selected ? [selected] : ["A0302", "Stillwater"];
-const output = resolve(root, "apps/web/public/spatial-flagships");
+const output = resolve(root, option("--output-dir") || "apps/web/public/spatial-flagships");
 await mkdir(output, { recursive: true });
 const lock = JSON.parse(
   await readFile(resolve(here, "assets.lock.json"), "utf8"),
@@ -88,24 +89,7 @@ for (const name of process.argv.includes("--images-only") ? [] : scenes) {
   ]) {
     if (step === "meshopt") {
       const meshDocument = await io.read(input);
-      for (const mesh of meshDocument.getRoot().listMeshes())
-        for (const primitive of mesh.listPrimitives()) {
-          const tangent = primitive.getAttribute("TANGENT"),
-            normal = primitive.getAttribute("NORMAL");
-          if (!tangent || !normal) continue;
-          const t = [],
-            n = [];
-          for (let i = 0; i < tangent.getCount(); i++) {
-            tangent.getElement(i, t);
-            if (Math.hypot(t[0], t[1], t[2]) > 0.5) continue;
-            normal.getElement(i, n);
-            const axis = Math.abs(n[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
-            const dot = axis[0] * n[0] + axis[1] * n[1] + axis[2] * n[2];
-            const vector = axis.map((v, j) => v - dot * n[j]);
-            const length = Math.hypot(...vector);
-            tangent.setElement(i, [...vector.map((v) => v / length), 1]);
-          }
-        }
+      repairTangents(meshDocument);
       const repaired = resolve(source, `web-raw/${name}-tangent-repaired.glb`);
       await io.write(repaired, meshDocument);
       input = repaired;

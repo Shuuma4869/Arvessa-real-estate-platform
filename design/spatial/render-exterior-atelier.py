@@ -13,7 +13,7 @@ import sys
 import time
 
 HERE=pathlib.Path(__file__).resolve().parent
-OUT=HERE.parents[1]/".agent-work/definitive/exterior-v2"
+
 sys.path.insert(0,str(HERE))
 from production import camera, environment, box, material, area
 import production
@@ -29,6 +29,10 @@ shots={
     "showroom": ((62,-98,53),(0,0,6),44),
 }
 args=sys.argv[sys.argv.index("--")+1:]
+watergarden="--water-garden" in args
+if watergarden:
+    args.remove("--water-garden")
+OUT=HERE.parents[1]/(".agent-work/closure-eebc5b8/exterior" if watergarden else ".agent-work/definitive/exterior-v2")
 quality=args[0]
 if quality not in {"draft","final"}: raise ValueError(quality)
 directory=OUT/quality

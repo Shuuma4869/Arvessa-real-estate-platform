@@ -1,5 +1,5 @@
 """Render a review view from the saved source without rebuilding assets."""
-import bpy, pathlib, sys
+import bpy, hashlib, pathlib, sys
 directory = pathlib.Path(__file__).resolve().parent
 root = directory.parents[1]
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
@@ -20,3 +20,10 @@ for o in scene.objects:
 camera('Dollhouse',(W+4,-D-6,22),(W/2,-D/2,.4),48)
 area('Cutaway daylight',(W/2,-D/2,8),(W/2,-D/2,0),800,8,(1,.95,.87))
 render('A0302-dollhouse',1600,1200)
+
+metadata = source.parent / 'A0302-dollhouse.render.json'
+record = json.loads(metadata.read_text())
+with source.open('rb') as stream:
+    record['sourceSha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
+record['camera'].update(target=[W/2,-D/2,.4], sensorWidthMM=scene.camera.data.sensor_width)
+metadata.write_text(json.dumps(record, indent=2)+'\n')
