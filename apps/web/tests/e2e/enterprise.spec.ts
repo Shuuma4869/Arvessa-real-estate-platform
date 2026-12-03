@@ -119,14 +119,18 @@ test("luồng quên mật khẩu xác minh mã và giữ hồ sơ khách sau t�
   const password = page.getByLabel("Mật khẩu mô phỏng");
   await password.fill("short");
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
-  await expect(page.locator("form [role=alert]")).toContainText("chữ hoa và số");
+  await expect(page.locator("form [role=alert]")).toContainText(
+    "chữ hoa và số",
+  );
   const demoPassword = "DemoOnly7X";
   await password.fill(demoPassword);
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
   const otp = page.getByLabel("Mã xác minh demo");
   await otp.fill("111111");
   await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
-  await expect(page.locator("form [role=alert]")).toContainText("Mã demo chưa đúng");
+  await expect(page.locator("form [role=alert]")).toContainText(
+    "Mã demo chưa đúng",
+  );
   await otp.fill("246810");
   await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
   await expect(page).toHaveURL(/\/buyer\/dashboard$/);
@@ -142,6 +146,12 @@ test("xuất báo cáo theo dự án và kỳ, lưu cấu hình quản trị qua
   page,
 }) => {
   await signIn(page, "admin");
+  await page.goto("/management/dashboard");
+  const stock = page.getByRole("link", { name: /Căn còn trống/ });
+  const available = await stock.locator("strong").innerText();
+  expect(Number(available)).toBeGreaterThan(0);
+  await stock.click();
+  await expect(page).toHaveURL(/\/management\/inventory$/);
   await page.goto("/crm/reports");
   await page.getByLabel("Dự án báo cáo").selectOption("stillwater");
   await page.getByLabel("Kỳ báo cáo giao dịch").selectOption("7");
@@ -165,5 +175,50 @@ test("xuất báo cáo theo dự án và kỳ, lưu cấu hình quản trị qua
     "ARVESSA Concierge",
   );
   await page.goto("/management/security");
-  await expect(page.getByRole("row").filter({ has: page.getByRole("cell", { name: "cms", exact: true }) }).first()).toContainText("Quản trị công ty");
+  await expect(
+    page
+      .getByRole("row")
+      .filter({ has: page.getByRole("cell", { name: "cms", exact: true }) })
+      .first(),
+  ).toContainText("Quản trị công ty");
+});
+
+test("yêu cầu hỗ trợ đi từ khách sang chăm sóc rồi mở lại cùng hội thoại", async ({
+  page,
+}) => {
+  const title = "Kiểm tra tủ bếp khi bàn giao";
+  const row = page.getByRole("row").filter({ hasText: title });
+  const dialog = page.getByRole("dialog");
+  async function openTicket() {
+    await row.getByRole("button", { name: /Mở hồ sơ/ }).click();
+  }
+  async function editStatus(status: string) {
+    await dialog.getByRole("button", { name: /Cập nhật/ }).click();
+    await dialog.getByLabel("Trạng thái").selectOption(status);
+    await dialog.getByRole("button", { name: "Lưu hồ sơ demo" }).click();
+    await expect(row).toContainText(status);
+  }
+  await signIn(page, "buyer");
+  await page.goto("/buyer/support");
+  await page.getByRole("button", { name: "Tạo yêu cầu hỗ trợ" }).click();
+  await expect(dialog.getByLabel("Trạng thái")).toHaveCount(0);
+  await dialog.getByLabel("Tiêu đề").fill(title);
+  await dialog.getByLabel("Nội dung yêu cầu").fill("Nhờ kiểm tra bản lề.");
+  await dialog.getByRole("button", { name: "Lưu hồ sơ demo" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(row).toContainText("Mới");
+  await signIn(page, "support");
+  await page.goto("/crm/support");
+  await openTicket();
+  await dialog.getByLabel("Nội dung trả lời").fill("Đã kiểm tra hai bản lề.");
+  await dialog.getByRole("button", { name: "Gửi vào hội thoại demo" }).click();
+  await expect(dialog).toContainText("Đã kiểm tra hai bản lề.");
+  await editStatus("Đã giải quyết");
+  await signIn(page, "buyer");
+  await page.goto("/buyer/support");
+  await openTicket();
+  await expect(dialog).toContainText("Đã kiểm tra hai bản lề.");
+  await editStatus("Mở lại");
+  await page.reload();
+  await expect(row).toContainText("Mở lại");
 });
