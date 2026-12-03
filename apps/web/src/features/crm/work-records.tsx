@@ -1,5 +1,6 @@
 "use client";
 import { ArtImage } from "@/components/art-image";
+import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
 import { useState } from "react";
 import { useDemo } from "@/services/store";
@@ -21,13 +22,7 @@ export function Appointments() {
   const { data, session } = useDemo();
   const [edit, setEdit] = useState<Appointment | null | undefined>(),
     [calendar, setCalendar] = useState(false);
-  const rows = data.appointments.filter((a) =>
-    session?.role === "buyer"
-      ? a.customerId === session.id
-      : session?.role === "sales"
-        ? a.staff === session.id
-        : true,
-  );
+  const rows = data.appointments.filter(a => appointmentInScope(a, session));
   const writable = !!session && canWrite(session.role, "appointments");
   return (
     <>

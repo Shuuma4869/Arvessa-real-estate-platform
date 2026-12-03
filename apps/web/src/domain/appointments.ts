@@ -1,5 +1,15 @@
 import { Appointment, Role } from "./types";
 
+export function appointmentInScope(
+  appointment: Appointment,
+  session: { role: Role; id: string } | null,
+) {
+  if (!session) return false;
+  if (session.role === "buyer") return appointment.customerId === session.id;
+  if (session.role === "sales") return appointment.staff === session.id;
+  return true;
+}
+
 const pending = "Chờ xác nhận";
 const confirmed = "Đã xác nhận";
 const checkedIn = "Đã check-in";

@@ -208,8 +208,20 @@ export function EntityForm({
       setBusy(false);
     }
   };
+  const ticketStatus =
+    entity === "tickets" && record && "status" in record
+      ? record.status
+      : undefined;
+  const canReopen = ticketStatus === "Đã giải quyết";
   const displayed = fields[entity].filter(
     (f) =>
+      !(entity === "tickets" && record && f.key === "message") &&
+      !(
+        entity === "tickets" &&
+        session?.role === "buyer" &&
+        f.key === "status" &&
+        !canReopen
+      ) &&
       !(
         session?.role === "buyer" &&
         ["customerId", "assignee", "staff", "notes"].includes(f.key)
@@ -229,7 +241,12 @@ export function EntityForm({
                     session.role,
                     record && "status" in record ? record.status : undefined,
                   )
-                : f.options;
+                : entity === "tickets" &&
+                    f.key === "status" &&
+                    session?.role === "buyer" &&
+                    canReopen
+                  ? ["Đã giải quyết", "Mở lại"]
+                  : f.options;
             const options =
               f.type === "staff"
                 ? data.employees

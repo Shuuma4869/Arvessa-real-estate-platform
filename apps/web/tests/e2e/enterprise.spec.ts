@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 async function signIn(page: Page, role: string) {
@@ -77,4 +78,92 @@ test("khách đổi giờ sau xác nhận, chuyên viên duyệt lại và khác
   await expect(
     page.getByRole("row").filter({ hasText: "A0302" }),
   ).toContainText("Đã xác nhận");
+});
+
+test("bàn giao lịch thay đổi cả dashboard và danh sách của chuyên viên", async ({
+  page,
+}) => {
+  await signIn(page, "sales");
+  await page.goto("/crm/dashboard");
+  const upcoming = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Lịch hẹn sắp tới" }) });
+  await expect(upcoming.getByText("Tham quan căn A0302")).toBeVisible();
+  await signIn(page, "admin");
+  await page.goto("/management/teams");
+  await page.getByRole("button", { name: "Chuyển giao hồ sơ demo" }).click();
+  await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goto("/crm/appointments");
+  await expect(
+    page.getByRole("row").filter({ hasText: "A0302" }),
+  ).toContainText("Quang Phạm");
+  await signIn(page, "sales");
+  await page.goto("/crm/dashboard");
+  await expect(
+    upcoming.getByText("Chưa có lịch hẹn trong khoảng đã chọn"),
+  ).toBeVisible();
+  await expect(upcoming.getByText("Tham quan căn A0302")).toHaveCount(0);
+  await upcoming.getByRole("link", { name: /Xem lịch/ }).click();
+  await expect(page).toHaveURL(/\/crm\/appointments$/);
+  await expect(page.getByRole("row").filter({ hasText: "A0302" })).toHaveCount(
+    0,
+  );
+});
+
+test("luồng quên mật khẩu xác minh mã và giữ hồ sơ khách sau tải lại", async ({
+  page,
+}) => {
+  await page.goto("/forgot-password");
+  await page.getByRole("button", { name: "Mở quy trình đặt lại demo" }).click();
+  const password = page.getByLabel("Mật khẩu mô phỏng");
+  await password.fill("short");
+  await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
+  await expect(page.locator("form [role=alert]")).toContainText("chữ hoa và số");
+  const demoPassword = "DemoOnly7X";
+  await password.fill(demoPassword);
+  await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
+  const otp = page.getByLabel("Mã xác minh demo");
+  await otp.fill("111111");
+  await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
+  await expect(page.locator("form [role=alert]")).toContainText("Mã demo chưa đúng");
+  await otp.fill("246810");
+  await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
+  await expect(page).toHaveURL(/\/buyer\/dashboard$/);
+  await page.reload();
+  await expect(page.getByLabel("Chuyển vai trò demo")).toBeVisible();
+  const storage = await page.evaluate(() =>
+    JSON.stringify([localStorage, sessionStorage]),
+  );
+  expect(storage).not.toContain(demoPassword);
+});
+
+test("xuất báo cáo theo dự án và kỳ, lưu cấu hình quản trị qua lần tải lại", async ({
+  page,
+}) => {
+  await signIn(page, "admin");
+  await page.goto("/crm/reports");
+  await page.getByLabel("Dự án báo cáo").selectOption("stillwater");
+  await page.getByLabel("Kỳ báo cáo giao dịch").selectOption("7");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Xuất giỏ hàng CSV" }).click(),
+  ]);
+  const file = await download.path();
+  if (!file) throw new Error("Thiếu CSV báo cáo.");
+  const records = (await readFile(file, "utf8")).trim().split(/\r?\n/).slice(1);
+  expect(records).toHaveLength(48);
+  expect(records.every((row) => row.includes("stillwater"))).toBe(true);
+  await page.goto("/management/settings");
+  await page.getByLabel("Tên tổ chức demo").fill("ARVESSA Concierge");
+  await page.getByRole("button", { name: "Lưu cấu hình demo" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Đã lưu" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Tên tổ chức demo")).toHaveValue(
+    "ARVESSA Concierge",
+  );
+  await page.goto("/management/security");
+  await expect(page.getByRole("row").filter({ has: page.getByRole("cell", { name: "cms", exact: true }) }).first()).toContainText("Quản trị công ty");
 });

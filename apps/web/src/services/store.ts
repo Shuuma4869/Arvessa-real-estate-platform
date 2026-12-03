@@ -158,10 +158,16 @@ export const useDemo = create<Store>((set, get) => ({
   },
   notify: (notice) => set({ notice }),
   run: async (command) => {
+    const origin = get().session;
     const execute = async () => {
-      await new Promise((r) => setTimeout(r, 160));
+      if (["hold", "pay", "reconcile", "approve"].includes(command.type))
+        await new Promise((resolve) => setTimeout(resolve, 160));
       const work = () => {
         const session = get().session;
+        if (origin !== session)
+          throw new Error(
+            "Phiên thao tác đã thay đổi. Vui lòng thực hiện lại.",
+          );
         if (session && session.expiresAt <= Date.now()) {
           get().logout();
           throw new Error("Phiên đã hết hạn. Đăng nhập lại để tiếp tục.");

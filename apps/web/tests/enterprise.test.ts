@@ -209,3 +209,37 @@ it("khóa nội dung chiến dịch đang duyệt và mở lại khi bị trả 
   run(save, admin);
   expect(state.campaigns[0].status).toBe("Bản nháp");
 });
+
+it("khách có thể mở lại ticket đã giải quyết và giữ nguyên người xử lý", () => {
+  const support: Actor = { role: "support", id: "staff-support" };
+  const save = (values: Record<string, string>, actor: Actor) =>
+    run(
+      {
+        type: "save",
+        entity: "tickets",
+        values: { title: "Hồ sơ bàn giao", ...values },
+      },
+      actor,
+    );
+  const id = save(
+    { assignee: "staff-finance", status: "Đã giải quyết" },
+    buyer,
+  );
+  const current = () => state.tickets.find((ticket) => ticket.id === id)!;
+  expect(current()).toMatchObject({
+    customerId: buyer.id,
+    assignee: support.id,
+    status: "Mới",
+  });
+  save({ id, status: "Đã giải quyết", assignee: "staff-leader" }, support);
+  save({ id, status: "Chuyển cấp", assignee: "staff-sales" }, buyer);
+  expect(current()).toMatchObject({
+    assignee: "staff-leader",
+    status: "Đã giải quyết",
+  });
+  save({ id, status: "Mở lại" }, buyer);
+  expect(current()).toMatchObject({
+    assignee: "staff-leader",
+    status: "Mở lại",
+  });
+});

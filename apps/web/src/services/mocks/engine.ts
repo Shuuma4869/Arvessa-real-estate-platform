@@ -822,23 +822,33 @@ export function executeCommand(
             status: v.status || "Chưa làm",
           };
           break;
-        case "tickets":
+        case "tickets": {
+          const ticket = old && "messages" in old ? old : undefined;
+          const isBuyer = actor.role === "buyer";
+          const reopened =
+            ticket?.status === "Đã giải quyết" && v.status === "Mở lại";
           record = {
             id,
             customerId,
             title: required(v.title, "tiêu đề"),
             priority: v.priority || "Vừa",
-            assignee: v.assignee || "staff-support",
-            status: v.status || "Mới",
+            assignee:
+              (isBuyer ? ticket?.assignee : v.assignee) || "staff-support",
+            status: isBuyer
+              ? reopened
+                ? "Mở lại"
+                : ticket?.status || "Mới"
+              : v.status || ticket?.status || "Mới",
             messages:
               old && "messages" in old
                 ? old.messages
                 : [event(v.message || "Đã tạo yêu cầu hỗ trợ")],
             attachment: v.attachment || "",
             rating: Number(v.rating) || 0,
-            createdAt: old && "createdAt" in old ? old.createdAt : now,
+            createdAt: ticket?.createdAt ?? now,
           };
           break;
+        }
         case "campaigns":
           assert(
             !campaignPending(id),

@@ -1,5 +1,6 @@
 "use client";
 import { ArtImage } from "@/components/art-image";
+import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
 import Link from "next/link";
 import { useState } from "react";
@@ -31,8 +32,19 @@ export default function Dashboard({ scope }: { scope: Scope }) {
   const own = (id: string) => !buyer || id === session?.id;
   const reservations = data.reservations.filter((r) => own(r.buyerId)),
     appointments = data.appointments.filter(
-      (a) => own(a.customerId) && a.status !== "Đã hủy",
+      (a) => appointmentInScope(a, session) && a.status !== "Đã hủy",
     );
+  const upcoming = appointments
+    .filter((a) => {
+      const starts = Date.parse(a.date);
+      return (
+        ["Chờ xác nhận", "Đã xác nhận"].includes(a.status) &&
+        starts >= now &&
+        starts < now + days * 86400000
+      );
+    })
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+    .slice(0, 4);
   const leads = data.leads.filter(
     (l) => session?.role !== "sales" || l.assignee === session.id,
   );
@@ -383,30 +395,25 @@ export default function Dashboard({ scope }: { scope: Scope }) {
               Xem lịch ↗
             </Link>
           </div>
-          {appointments
-            .filter(
-              (a) =>
-                new Date(a.date).getTime() >= now &&
-                new Date(a.date).getTime() < now + days * 86400000,
-            )
-            .slice(0, 4)
-            .map((a) => (
-              <div className="activity-row" key={a.id}>
-                <span className="activity-icon">
-                  <CalendarDays />
-                </span>
-                <div>
-                  <h3>Tham quan căn {a.propertyId}</h3>
-                  <p>
-                    {dateTime(a.date)}
-                    <br />
-                    {data.customers.find((c) => c.id === a.customerId)?.name}
-                  </p>
-                </div>
-                <Badge>{a.status}</Badge>
+          {upcoming.map((a) => (
+            <div className="activity-row" key={a.id}>
+              <span className="activity-icon">
+                <CalendarDays />
+              </span>
+              <div>
+                <h3>Tham quan căn {a.propertyId}</h3>
+                <p>
+                  {dateTime(a.date)}
+                  <br />
+                  {data.customers.find((c) => c.id === a.customerId)?.name}
+                </p>
               </div>
-            ))}
-          {!appointments.length && <Empty title="Chưa có lịch hẹn" />}
+              <Badge>{a.status}</Badge>
+            </div>
+          ))}
+          {!upcoming.length && (
+            <Empty title="Chưa có lịch hẹn trong khoảng đã chọn" />
+          )}
         </section>
       </div>
       <div className="dashboard-grid">
