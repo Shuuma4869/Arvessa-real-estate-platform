@@ -62,41 +62,49 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       surface.needsUpdate = true;
     });
   });
-  requests.push(
-    new GLTFLoader()
-      .loadAsync(library + "velvet-sofa.glb")
-      .then(({ scene: sofa }) => {
-        sofa.traverse((node) => {
-          if (!(node instanceof THREE.Mesh)) return;
-          node.castShadow = node.receiveShadow = true;
-          if (disposed) node.geometry.dispose();
-          else geometries.add(node.geometry);
-          for (const surface of Array.isArray(node.material)
-            ? node.material
-            : [node.material]) {
-            for (const value of Object.values(surface))
-              if (value instanceof THREE.Texture) {
-                if (disposed) value.dispose();
-                else textures.add(value);
-              }
-            if (disposed) surface.dispose();
-            else materials.add(surface);
+  type Placement = { x: number; z: number; height: number; angle?: number };
+  function furnish(file: string, placements: Placement[]) {
+    requests.push(new GLTFLoader().loadAsync(library + file).then(({scene}) => {
+      scene.traverse(node => {
+        if (!(node instanceof THREE.Mesh)) return;
+        node.castShadow = node.receiveShadow = true;
+        if (disposed) node.geometry.dispose(); else geometries.add(node.geometry);
+        for (const surface of Array.isArray(node.material) ? node.material : [node.material]) {
+          for (const value of Object.values(surface)) {
+            if (value instanceof THREE.Texture) {
+              if (disposed) value.dispose(); else textures.add(value);
+            }
           }
-        });
-        if (disposed) return;
-        const box = new THREE.Box3().setFromObject(sofa);
-        const width = box.max.x - box.min.x;
-        const scale = 3.03 / width;
-        const center = box.getCenter(new THREE.Vector3());
-        sofa.scale.setScalar(scale);
-        sofa.position.set(
-          2.05 - center.x * scale,
-          0.065 - box.min.y * scale,
-          6.24 - center.z * scale,
-        );
-        root.add(sofa);
-      }),
-  );
+          if (disposed) surface.dispose(); else materials.add(surface);
+        }
+      });
+      if (disposed) return;
+      const bounds = new THREE.Box3().setFromObject(scene);
+      const center = bounds.getCenter(new THREE.Vector3());
+      for (const {x,z,height,angle=0} of placements) {
+        const model = scene.clone(true);
+        const pivot = new THREE.Group();
+        model.position.sub(new THREE.Vector3(center.x,bounds.min.y,center.z));
+        pivot.scale.setScalar(height / (bounds.max.y - bounds.min.y));
+        pivot.rotation.y = angle;
+        pivot.position.set(x,0.067,z);
+        pivot.add(model); root.add(pivot);
+      }
+    }));
+  }
+  const living = layout.rooms.find(r => r.kind === "living")!;
+  const kitchen = layout.rooms.find(r => r.kind === "kitchen")!;
+  const tableX = kitchen.x + kitchen.w/2;
+  furnish("velvet-sofa.glb", [{x:2.2,z:6.32,height:0.89}]);
+  furnish("modern_arm_chair_01.glb", [{x:living.w-1.04,z:8.12,height:0.94,angle:-2.4}]);
+  furnish("dining_chair_02.glb", [-0.72,0.72].flatMap(offset => [
+    {x:tableX+offset,z:7.13,height:0.87,angle:Math.PI},
+    {x:tableX+offset,z:8.91,height:0.87},
+  ]));
+  furnish("potted_plant_02.glb", [
+    {x:living.w-0.48,z:5.88,height:1.32}, {x:0.6,z:8.94,height:0.9,angle:0.9},
+    {x:layout.width-0.52,z:8.94,height:0.78}, {x:layout.width-1.2,z:layout.depth-0.52,height:1.41,angle:1.4},
+  ]);
   const ready = Promise.all(requests);
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0xb8d7d3,
@@ -255,9 +263,11 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       );
     }
   }
-  box(layout.width, 0.07, 1.8, oak, layout.width / 2, 0.02, 10.5);
+  const terraceDepth = layout.depth - 9.6;
+  const deckCentre = 9.6 + terraceDepth / 2;
+  box(layout.width, 0.07, terraceDepth, oak, layout.width / 2, 0.02, deckCentre);
   for (let i = 0; i < Math.floor(layout.width / 0.15); i++)
-    box(0.012, 0.01, 1.8, wood, i * 0.15, 0.06, 10.5);
+    box(0.012, 0.01, terraceDepth, wood, i * 0.15, 0.06, deckCentre);
   box(layout.width, 2.8, 0.18, wall, layout.width / 2, 1.4, 0);
   box(0.18, 2.8, enclosed ? 9.6 : 4, wall, 0, 1.4, enclosed ? 4.8 : 2);
   box(
@@ -321,16 +331,23 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       cyl(0.18, 0.04, bronze, 2.4, 0.57, 7.8);
       box(0.45, 0.04, 0.32, ink, 2.05, 0.58, 7.7, 0.2);
       ball(2.5, 0.72, 7.7, terracotta, 0.12, 0.18, 0.12);
-      round(0.8, 0.25, 0.8, terracotta, r.w - 1, 0.4, 8.25);
-      round(0.8, 0.55, 0.2, terracotta, r.w - 1, 0.7, 8.55);
+
       box(0.45, 0.45, 2.1, wood, 0.38, 0.35, 8.1);
       box(0.09, 0.9, 1.6, black, 0.19, 1.3, 8.1);
-      plant(r.w - 0.45, 5.65, 1.2);
-      plant(0.5, 9.1, 0.8);
+
       cyl(0.035, 1.65, bronze, 4, 0.85, 5.6);
       ball(4, 1.8, 5.6, emissive, 0.25, 0.16, 0.25);
     }
     if (r.kind === "kitchen") {
+      if (layout.family === "gallery") {
+        // A flush oak slider leaves a clear walk from hall to dining bay.
+        box(0.12, 2.75, 1.1, wall, r.x, 1.38, 5.75);
+        box(0.12, 2.75, 1.95, wall, r.x, 1.38, 8.625);
+        box(0.09, 2.2, 1.05, oak, r.x - 0.08, 1.1, 8.18);
+        for (let rail = 0; rail < 6; rail++)
+          box(0.045, 0.58, 0.075, bronze, r.x, 2.48, 6.4 + rail * 0.24);
+        box(0.15, 0.08, 1.45, bronze, r.x, 2.2, 6.98);
+      }
       for (let i = 0; i < Math.floor(r.w / 0.65); i++) {
         box(0.63, 0.85, 0.65, oak, r.x + 0.35 + i * 0.65, 0.45, 5.6);
         box(0.32, 0.035, 0.045, bronze, r.x + 0.35 + i * 0.65, 0.78, 5.96);
@@ -347,15 +364,14 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       round(2.4, 0.12, 1.1, wood, cx, 0.8, 8.05, 0.2);
       for (const side of [-1, 1]) {
         box(0.12, 0.74, 0.7, wood, cx + side * 0.85, 0.38, 8.05);
-        chair(cx + side * 0.7, 7.1);
-        chair(cx + side * 0.7, 8.95);
+
       }
       for (const side of [-1, 1]) {
         cyl(0.035, 1.1, bronze, cx + side * 0.55, 2.3, 8.05);
         ball(cx + side * 0.55, 1.7, 8.05, emissive, 0.2, 0.15, 0.2);
       }
       cyl(0.18, 0.22, stone, cx, 0.97, 8.05);
-      plant(r.x + r.w - 0.45, 9.1, 0.7);
+
     }
   }
   // Sliding glazing, curtains and an open-air loggia.
@@ -368,16 +384,25 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
   for (const x of [0.35, layout.width - 0.35])
     for (let i = 0; i < 5; i++)
       cyl(0.045, 2.65, cream, x + i * 0.07, 1.4, 9.45);
-  box(layout.width, 0.05, 0.08, bronze, layout.width / 2, 1.05, 11.35);
-  box(layout.width, 0.9, 0.025, glass, layout.width / 2, 0.55, 11.35);
+  box(layout.width, 0.05, 0.08, bronze, layout.width / 2, 1.05, layout.depth - 0.05);
+  box(layout.width, 0.9, 0.025, glass, layout.width / 2, 0.55, layout.depth - 0.05);
   for (let i = 0; i < Math.ceil(layout.width); i++)
-    box(0.035, 1, 0.04, bronze, i, 0.54, 11.35);
+    box(0.035, 1, 0.04, bronze, i, 0.54, layout.depth - 0.05);
   cyl(0.42, 0.06, stone, 2, 0.62, 10.5);
   cyl(0.06, 0.58, bronze, 2, 0.32, 10.5);
   chair(1.15, 10.5);
   chair(2.85, 10.5);
-  for (let i = 0; i < 4; i++)
-    plant(layout.width - 1.6 + i * 0.32, 10.7, 0.7 + i * 0.05);
+
+  if (layout.family === "terrace") {
+    const end = layout.depth - 0.53;
+    round(3.3, 0.4, 0.85, stone, layout.width * 0.53, 0.23, end);
+    round(3.1, 0.14, 0.72, cream, layout.width * 0.53, 0.51, end);
+    round(3.2, 0.49, 0.16, terracotta, layout.width * 0.53, 0.63, end + 0.31);
+    for (const x of [1.2, layout.width - 1.2]) {
+      box(1.75, 0.35, 0.68, stone, x, 0.23, end);
+      for (let n = 0; n < 3; n++) plant(x - 0.54 + n * 0.51, end, 0.76 + n * 0.12);
+    }
+  }
   // Surroundings appear through the real glazing in panorama mode.
   if (enclosed) {
     blue.envMapIntensity = 0.08;

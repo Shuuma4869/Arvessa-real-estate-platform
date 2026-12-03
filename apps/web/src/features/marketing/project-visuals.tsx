@@ -9,6 +9,7 @@ import { Modal, SectionTitle } from "@/components/ui";
 import { projectGallery } from "@/lib/visual-assets";
 import { compactMoney } from "@/domain/format";
 import "./public-spatial.css";
+import "./district-study.css";
 const BuildingCanvas = dynamic(() => import("../spatial/building-canvas"), {
   ssr: false,
 });
@@ -33,7 +34,18 @@ export function ProjectVisuals({ project }: { project: Project }) {
     spot === "garden" || project.towers.includes(spot)
       ? spot
       : project.towers[0];
-  const images = projectGallery(project.id, project.image);
+  const districtStudy = project.id === "cedar" || project.id === "horizon";
+  const figures = projectGallery(project.id, project.image).map((src,i) => ({
+    src, label: ["Kiến trúc","Nội thất","Tiện ích"][i] || "Phối cảnh", medium:"Phối cảnh ý tưởng bằng AI"
+  }));
+  if (districtStudy) {
+    for (const [view, label] of [["aerial","Toàn khu"],["facade","Chi tiết mặt đứng"]]) {
+      figures.push({src:`/images/district-studies/${project.id}-${view}.webp`, label, medium:"Ảnh từ mô hình tương tác ARVESSA"});
+    }
+  }
+  const siteNote = project.id === "cedar" ? "Hành lang gỗ viền sân, vườn ở giữa và mái hiên có lam che nắng."
+    : project.id === "horizon" ? "Các lớp hiên hướng ra lối dạo, mái che cong và khoảng sân bậc ven nước."
+    : "Đường nội khu nối hai tháp với sảnh, hồ bơi và lối dạo ven mặt nước.";
   const candidates = properties.filter(
     (unit) =>
       (active === "garden" || unit.tower === active) &&
@@ -55,9 +67,10 @@ export function ProjectVisuals({ project }: { project: Project }) {
         eyebrow="THE SITE / INTERACTIVE STUDY"
         title="Mỗi vị trí, một góc nhìn."
       />
-      <div className="masterplan-layout">
+      <div className="masterplan-layout" data-project={project.id} data-interactive={started}>
         <div
-          className={`masterplan district-stage ${!started && project.id === "stillwater" ? "district-still" : ""}`}
+          className={`masterplan district-stage ${!started && (project.id === "stillwater" || districtStudy) ? "district-still" : ""}`}
+          style={!started && districtStudy ? { backgroundImage:`linear-gradient(0deg,#122a2455,transparent 55%), url(/images/district-studies/${project.id}-aerial.webp)` } : undefined}
           aria-label="Sơ đồ tổng mặt bằng concept"
         >
           {started && (
@@ -125,7 +138,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
               >
                 <option value="aerial">Phối cảnh tổng thể</option>
                 <option value="north">Hướng Bắc · nhìn từ trên</option>
-                <option value="waterfront">Dọc bờ nước</option>
+                <option value="waterfront">{project.id === "cedar" ? "Dọc hành lang vườn" : "Dọc bờ nước"}</option>
               </select>
               <button aria-pressed={labels} onClick={() => setLabels(!labels)}>
                 Nhãn tháp
@@ -146,6 +159,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
               ? "Khoảng sân chung kết nối các lối tiếp cận và mặt nước. Sơ đồ này là nghiên cứu tổ chức không gian."
               : `${project.floors} tầng · ${project.unitsPerFloor} căn mỗi tầng. Mở mô hình 3D để chọn tầng, xem vị trí và trạng thái từng căn.`}
           </p>
+          <p className="district-design-note">{siteNote}</p>
           <div className="district-filter">
             <label>
               Tầng
@@ -220,8 +234,8 @@ export function ProjectVisuals({ project }: { project: Project }) {
           </p>
         </div>
       </div>
-      <div className={`project-gallery gallery-count-${images.length}`}>
-        {images.map((src, i) => (
+      <div className={`project-gallery gallery-count-${figures.length}`}>
+        {figures.map(({src,label,medium}, i) => (
           <button
             key={src}
             onClick={() => setPhoto(i)}
@@ -229,27 +243,19 @@ export function ProjectVisuals({ project }: { project: Project }) {
           >
             <ArtImage
               src={src}
-              alt={`Nghiên cứu kiến trúc ${project.name} — ảnh AI ${i + 1}`}
+              alt={`${project.name} · ${label} · ${medium}`}
               width={1600}
               height={1000}
               loading="lazy"
             />
             <span>
-              {
-                [
-                  "01 / ARCHITECTURE",
-                  "02 / INTERIOR STUDY",
-                  "03 / LIFE BY THE WATER",
-                ][i]
-              }{" "}
-              ↗
+              {label}               ↗
             </span>
           </button>
         ))}
       </div>
       <p className="fine-print">
-        Phối cảnh AI phục vụ nghiên cứu kiến trúc. Không mô tả hiện trạng hoặc
-        tiêu chuẩn bàn giao của từng căn.
+        {districtStudy ? "Ảnh sa bàn và mặt đứng trích từ mô hình ARVESSA. Ảnh kiến trúc thể hiện ý tưởng bằng AI." : "Phối cảnh AI phục vụ nghiên cứu kiến trúc."} Mặt bằng khu đất minh họa cho dự án demo.
       </p>
       {photo !== null && (
         <Modal
@@ -257,13 +263,13 @@ export function ProjectVisuals({ project }: { project: Project }) {
           onClose={() => setPhoto(null)}
         >
           <ArtImage
-            src={images[photo]}
-            alt={`Phối cảnh AI ${project.name}`}
+            src={figures[photo].src}
+            alt={`${figures[photo].label} · ${project.name}`}
             width={1600}
             height={1000}
             sizes="90vw"
           />
-          <p className="fine-print">Concept AI · Không phải ảnh hiện trạng</p>
+          <p className="fine-print">{figures[photo].medium}</p>
         </Modal>
       )}
     </section>

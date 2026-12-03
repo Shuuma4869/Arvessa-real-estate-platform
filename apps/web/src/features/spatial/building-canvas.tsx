@@ -295,7 +295,7 @@ export default function BuildingCanvas({
               : lastView === "north"
                 ? [0, 92, 0.2]
                 : lastView === "aerial"
-                  ? [25, 72, 44]
+                  ? (district ? [28, 50, 66] : [25, 72, 44])
                   : [45, 34, 57]) as [number, number, number]),
         );
         target.set(0, h, 0);

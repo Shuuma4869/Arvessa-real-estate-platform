@@ -17,6 +17,7 @@ export default function PanoramaCanvas({
   onFallback,
   reset,
   apartmentTour = false,
+  tourAsset,
 }: {
   layout: ResidenceLayout;
   room: string;
@@ -24,6 +25,7 @@ export default function PanoramaCanvas({
   onFallback: () => void;
   reset: number;
   apartmentTour?: boolean;
+  tourAsset?: string;
 }) {
   const host = useRef<HTMLDivElement>(null),
     select = useRef(onRoom);
@@ -70,7 +72,7 @@ export default function PanoramaCanvas({
     new THREE.TextureLoader().load(
       apartmentTour
         ? `/spatial-flagships/tour/A0302-${room}-360.webp`
-        : `/images/tours/${layout.beds}br-${room}.webp`,
+        : `/images/tours/${tourAsset || `${layout.beds}br`}-${room}.webp`,
       (t) => {
         if (disposed) {
           t.dispose();
@@ -245,7 +247,7 @@ export default function PanoramaCanvas({
       canvas.remove();
       dots.forEach((d) => d.button.remove());
     };
-  }, [layout, room, onFallback, reset, apartmentTour]);
+  }, [layout, room, onFallback, reset, apartmentTour, tourAsset]);
   return (
     <div className="panorama-canvas" ref={host}>
       {loading && (

@@ -5,7 +5,13 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { profileFrame } from "./profile-frame";
 import { interactionResolution } from "./interaction-resolution";
+import {
+  modelStudio,
+  contactFootprint,
+  studioReflections,
+} from "./model-studio";
 import { residenceLayout } from "./residence-layout";
 
 export type ModelQuality = "light" | "balanced" | "high";
@@ -14,7 +20,7 @@ type Props = {
   selected: string;
   onSelect: (id: string) => void;
   reset: number;
-  view: "perspective" | "aerial";
+  view: "perspective" | "aerial" | "plate";
   quality?: ModelQuality;
   onFallback?: () => void;
 };
@@ -39,12 +45,18 @@ export default function FlagshipCanvas({
   const [failure, setFailure] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [metrics, setMetrics] = useState("");
+  const pose = useRef({ view, reset });
+  pose.current = { view, reset };
+  const [measurementSeconds, setMeasurementSeconds] = useState(30);
+  const benchmarkDuration = useRef(30);
+  benchmarkDuration.current = measurementSeconds;
   const benchmarkRequest = useRef(false);
   const [benchmarkResult, setBenchmarkResult] = useState("");
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     delete el.dataset.loaded;
+    delete el.dataset.frameProfile;
     delete el.dataset.firstFrameMs;
     delete el.dataset.benchmark;
     el.dataset.frames = "0";
@@ -55,6 +67,7 @@ export default function FlagshipCanvas({
       quality ??
       (connection?.saveData || window.innerWidth < 650 ? "light" : "balanced");
     el.dataset.quality = tier;
+    const start = performance.now();
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -66,13 +79,16 @@ export default function FlagshipCanvas({
       );
       return;
     }
+    setFailure(false);
+    setStatus("Đang tải mô hình và vật liệu…");
+    setBenchmarkResult("");
     const interior = sceneName === "A0302";
     let disposed = false,
       frame = 0,
       dirty = true;
-    const start = performance.now();
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(interior ? 0x343d38 : 0xdde2db);
+    scene.background = new THREE.Color(0x242825);
+    scene.fog = new THREE.FogExp2(0x302d29, interior ? 0.006 : 0.0017);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
     renderer.setPixelRatio(
       Math.min(devicePixelRatio, el.clientWidth < 650 ? 1 : 1.5),
@@ -100,14 +116,50 @@ export default function FlagshipCanvas({
     const target = interior
       ? new THREE.Vector3(5.12, 0.3, 5.22)
       : new THREE.Vector3(0, 5, 0);
-    camera.position.set(
-      ...((interior
-        ? [15, 22, 18]
-        : view === "aerial"
-          ? [64, 83, 75]
-          : [66, 35, 88]) as [number, number, number]),
-    );
-    controls.target.copy(target);
+    const cameraGoal = new THREE.Vector3();
+    const targetGoal = new THREE.Vector3();
+    const initialCamera = new THREE.Vector3();
+    const initialTarget = new THREE.Vector3();
+    let poseStart = -1;
+    let appliedPose = "";
+    const compose = () => {
+      const preset = pose.current.view;
+      targetGoal.copy(target);
+      if (interior) {
+        cameraGoal.set(16, 17, 19);
+        if (preset === "plate") {
+          cameraGoal.set(14.252941, 22, 16.436029);
+          targetGoal.set(5.126471, 0.4, 5.218014);
+        }
+      } else if (preset === "aerial") {
+        cameraGoal.set(60, 80, 70);
+      } else if (preset === "plate") {
+        cameraGoal.set(62, 53, 98);
+        targetGoal.set(0, 6, 0);
+      } else {
+        cameraGoal.set(52, 32, 85);
+      }
+      // Blender uses horizontal sensor fit at the aspect ratio of the offline plate.
+      const aspect = Math.max(
+        0.4,
+        el.clientWidth / Math.max(1, el.clientHeight),
+      );
+      const film = preset === "plate" ? (interior ? 48 : 44) : 40;
+      camera.fov = THREE.MathUtils.radToDeg(
+        2 *
+          Math.atan(
+            18 /
+              film /
+              (preset === "plate"
+                ? aspect
+                : Math.min(aspect, interior ? 1.33 : 1.5)),
+          ),
+      );
+      camera.updateProjectionMatrix();
+    };
+    compose();
+    camera.position.copy(cameraGoal);
+    controls.target.copy(targetGoal);
     controls.update();
     const invalidate = () => {
       dirty = true;
@@ -118,9 +170,15 @@ export default function FlagshipCanvas({
       controls,
       invalidate,
     );
-    scene.add(new THREE.HemisphereLight(0xfaf5e8, 0x555b48, 0.8));
-    const sun = new THREE.DirectionalLight(0xffeed6, 2.3);
-    sun.position.set(-30, 60, 30);
+    scene.add(
+      new THREE.HemisphereLight(0xe6efff, 0x745236, interior ? 0.58 : 0.28),
+    );
+    const sun = new THREE.DirectionalLight(0xffe3be, 2.55);
+    sun.position.set(
+      interior ? -2 : -32,
+      interior ? 13 : 47,
+      interior ? 8 : -12,
+    );
     sun.castShadow = true;
     const shadowSize = tier === "light" ? 512 : 1024;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
@@ -137,6 +195,9 @@ export default function FlagshipCanvas({
     sun.shadow.bias = -0.0003;
     sun.target.position.copy(target);
     scene.add(sun, sun.target);
+    const rim = new THREE.DirectionalLight(0xbacfe5, 0.78);
+    rim.position.set(30, 22, -35);
+    scene.add(rim);
     const pmrem = new THREE.PMREMGenerator(renderer);
     let env: THREE.WebGLRenderTarget | undefined;
     const textures = new Set<THREE.Texture>(),
@@ -161,9 +222,9 @@ export default function FlagshipCanvas({
           texture.dispose();
           return;
         }
-        env = pmrem.fromEquirectangular(texture);
+        env = studioReflections(pmrem, texture);
         scene.environment = env.texture;
-        scene.environmentIntensity = 0.7;
+        scene.environmentIntensity = interior ? 0.86 : 0.62;
         texture.dispose();
         invalidate();
       },
@@ -172,6 +233,10 @@ export default function FlagshipCanvas({
         /* Hemisphere and direct light remain usable if HDRI fails. */
       },
     );
+    const studio = modelStudio(interior);
+    scene.add(studio);
+    disposeTree(studio);
+    let contactTarget: THREE.WebGLRenderTarget | undefined;
     const pickers: THREE.Mesh[] = [];
     const pickerMaterial = new THREE.MeshBasicMaterial({
       transparent: true,
@@ -189,22 +254,11 @@ export default function FlagshipCanvas({
       const mesh = new THREE.Mesh(geometry, pickerMaterial);
       mesh.position.set(...position);
       mesh.userData.id = id;
+      mesh.layers.set(1);
       pickers.push(mesh);
       scene.add(mesh);
     };
     if (interior) {
-      const stage = new THREE.PlaneGeometry(200, 200);
-      const surface = new THREE.MeshStandardMaterial({
-        color: 0x424c44,
-        roughness: 1,
-      });
-      const ground = new THREE.Mesh(stage, surface);
-      ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -0.31;
-      ground.receiveShadow = true;
-      scene.add(ground);
-      geometries.add(stage);
-      materials.add(surface);
       renderer.domElement.dataset.rooms = String(
         residenceLayout(2, 107).rooms.length,
       );
@@ -248,9 +302,17 @@ export default function FlagshipCanvas({
     scene.add(marker);
     geometries.add(marker.geometry);
     materials.add(marker.material as THREE.Material);
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
-      `/spatial-flagships/${sceneName}${tier === "high" ? "" : `-${tier}`}.glb`,
-      (gltf) => {
+    const modelUrl = `/spatial-flagships/${sceneName}${tier === "high" ? "" : `-${tier}`}.glb`;
+    const abort = new AbortController();
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    void fetch(modelUrl, { signal: abort.signal })
+      .then(async (response) => {
+        if (!response.ok) throw Error("GLB " + response.status);
+        const bytes = await response.arrayBuffer();
+        if (disposed) return;
+        const decodeStart = performance.now();
+        const gltf = await loader.parseAsync(bytes, "/spatial-flagships/");
+
         disposeTree(gltf.scene);
         if (disposed) {
           geometries.forEach((g) => g.dispose());
@@ -258,6 +320,10 @@ export default function FlagshipCanvas({
           textures.forEach((t) => t.dispose());
           return;
         }
+        el.dataset.decodeMs = String(
+          Math.round(performance.now() - decodeStart),
+        );
+        el.dataset.assetBytes = String(bytes.byteLength);
         gltf.scene.traverse((o) => {
           if (o instanceof THREE.Mesh) {
             o.castShadow = true;
@@ -275,6 +341,28 @@ export default function FlagshipCanvas({
               o.castShadow = false;
             }
             for (const m of surfaces) {
+              if (
+                m instanceof THREE.MeshStandardMaterial &&
+                /architectural glazing|laminated glass|low iron architectural glass/i.test(
+                  m.name,
+                )
+              ) {
+                m.roughness = 0.105;
+                m.envMapIntensity = 1.25;
+                o.castShadow = false;
+                if (tier !== "high") {
+                  m.transparent = true;
+                  m.opacity = 0.28;
+                  m.depthWrite = false;
+                  // At grazing angles the glass reads as the reflection of the room.
+                  m.onBeforeCompile = (shader) => {
+                    shader.fragmentShader = shader.fragmentShader.replace(
+                      "#include <opaque_fragment>",
+                      "diffuseColor.a = mix(diffuseColor.a, .87, pow(1. - abs(dot(normal, normalize(vViewPosition))), 4.));\n#include <opaque_fragment>",
+                    );
+                  };
+                }
+              }
               // The balanced preview uses environment-reflective alpha glass.
               // Full screen-space refraction remains available in high quality.
               if (
@@ -284,7 +372,16 @@ export default function FlagshipCanvas({
               ) {
                 m.transmission = 0;
                 m.transparent = true;
-                m.opacity = 0.22;
+                const water = /water/i.test(m.name);
+                const facade = /architectural glazing/i.test(m.name);
+                if (water || facade) {
+                  // In the transmission-free preview the reflected environment needs a
+                  // dark substrate. White diffuse alpha makes the pool and glazing milky.
+                  m.color.set(water ? 0x244b4c : 0x546661);
+                  m.metalness = water ? 0.58 : 0.68;
+                  m.roughness = water ? 0.1 : 0.14;
+                }
+                m.opacity = water ? 0.68 : facade ? 0.56 : 0.18;
                 m.depthWrite = false;
               }
               if (
@@ -299,6 +396,17 @@ export default function FlagshipCanvas({
           }
         });
         scene.add(gltf.scene);
+        const bounds = new THREE.Box3().setFromObject(gltf.scene);
+        const footprint = contactFootprint(
+          renderer,
+          gltf.scene,
+          bounds,
+          studio.position.y + 0.002,
+          interior,
+        );
+        contactTarget = footprint.target;
+        scene.add(footprint.plane);
+        disposeTree(footprint.plane);
         let estimatedTextureBytes = 0;
         textures.forEach((texture) => {
           const image = texture.image as
@@ -314,20 +422,20 @@ export default function FlagshipCanvas({
         el.dataset.loadMs = String(Math.round(performance.now() - start));
         setStatus("");
         invalidate();
-      },
-      undefined,
-      () => {
+      })
+      .catch(() => {
         if (!disposed) {
           onFallback?.();
           setFailure(true);
           setStatus("Chưa tải được mô hình. Thử lại hoặc xem ảnh render.");
         }
-      },
-    );
+      });
     let down = { x: 0, y: 0 };
     const ray = new THREE.Raycaster(),
       pointer = new THREE.Vector2();
+    ray.layers.set(1);
     const press = (event: PointerEvent) => {
+      poseStart = -1;
       down = { x: event.clientX, y: event.clientY };
     };
     const release = (event: PointerEvent) => {
@@ -355,6 +463,7 @@ export default function FlagshipCanvas({
       if (!el.clientWidth || !el.clientHeight) return;
       renderer.setSize(el.clientWidth, el.clientHeight);
       camera.aspect = el.clientWidth / el.clientHeight;
+      compose();
       camera.updateProjectionMatrix();
       invalidate();
     });
@@ -362,24 +471,48 @@ export default function FlagshipCanvas({
     let previousSelection = "";
     let benchmarkStart = 0,
       benchmarkLast = 0;
+    let sampleStart = 0;
+    let sampleDurationMs = 0;
     let frameTimes: number[] = [];
     const benchmarkOrigin = new THREE.Vector3();
     const tick = () => {
       if (disposed) return;
       frame = requestAnimationFrame(tick);
       const now = performance.now();
+      const nextPose = pose.current.view + pose.current.reset;
+      if (nextPose !== appliedPose) {
+        compose();
+        initialCamera.copy(camera.position);
+        initialTarget.copy(controls.target);
+        poseStart = now;
+        appliedPose = nextPose;
+      }
+      if (poseStart >= 0) {
+        const fraction = matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 1
+          : Math.min(1, (now - poseStart) / 420);
+        const t = 1 - (1 - fraction) ** 3;
+        camera.position.lerpVectors(initialCamera, cameraGoal, t);
+        controls.target.lerpVectors(initialTarget, targetGoal, t);
+        controls.update();
+        dirty = true;
+        if (fraction === 1) poseStart = -1;
+      }
       if (benchmarkRequest.current && el.dataset.loaded === "true") {
         benchmarkRequest.current = false;
         benchmarkStart = now;
         benchmarkLast = 0;
+        sampleStart = 0;
+        sampleDurationMs = benchmarkDuration.current * 1000;
         frameTimes = [];
         benchmarkOrigin.copy(camera.position).sub(controls.target);
         controls.enabled = false;
-        setBenchmarkResult("Đang đo: 1 giây làm nóng + 5 giây xoay…");
+        setBenchmarkResult(`Đang đo ${benchmarkDuration.current} giây xoay…`);
       }
       if (benchmarkStart) {
         const elapsed = now - benchmarkStart;
         if (elapsed >= 1000) {
+          if (!sampleStart) sampleStart = now;
           if (benchmarkLast) frameTimes.push(now - benchmarkLast);
           benchmarkLast = now;
         }
@@ -389,15 +522,30 @@ export default function FlagshipCanvas({
           .add(controls.target);
         camera.lookAt(controls.target);
         dirty = true;
-        if (elapsed >= 6000 && frameTimes.length) {
+        if (
+          sampleStart &&
+          now - sampleStart >= sampleDurationMs &&
+          frameTimes.length
+        ) {
           const sorted = [...frameTimes].sort((a, b) => a - b);
           const duration = frameTimes.reduce((a, b) => a + b, 0);
           const gl = renderer.getContext(),
             debug = gl.getExtension("WEBGL_debug_renderer_info");
           const measurement = {
+            framebufferProfile: JSON.parse(el.dataset.frameProfile || "null"),
+            drawingBuffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
             durationMs: duration,
             frames: frameTimes.length,
             fps: (frameTimes.length / duration) * 1000,
+            p50FrameMs: sorted[Math.floor(sorted.length * 0.5)],
+            p99FrameMs:
+              sorted[
+                Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))
+              ],
+            gpuTextures: renderer.info.memory.textures,
+            gpuGeometries: renderer.info.memory.geometries,
+            modelBytes: Number(el.dataset.assetBytes),
+            decodeMs: Number(el.dataset.decodeMs),
             p95FrameMs:
               sorted[
                 Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))
@@ -440,9 +588,22 @@ export default function FlagshipCanvas({
       }
       if (!dirty || document.hidden) return;
       dirty = false;
-      renderer.render(scene, camera);
+      if (
+        el.dataset.loaded === "true" &&
+        !el.dataset.frameProfile &&
+        el.dataset.firstFrameMs
+      ) {
+        const sample = profileFrame(
+          renderer.getContext() as WebGL2RenderingContext,
+          () => renderer.render(scene, camera),
+        );
+        el.dataset.frameProfile = JSON.stringify(sample);
+      } else {
+        renderer.render(scene, camera);
+      }
       if (el.dataset.loaded === "true" && !el.dataset.firstFrameMs)
         el.dataset.firstFrameMs = String(Math.round(performance.now() - start));
+      el.dataset.selection = previousSelection;
       el.dataset.drawCalls = String(renderer.info.render.calls);
       el.dataset.triangles = String(renderer.info.render.triangles);
       el.dataset.frames = String(Number(el.dataset.frames || 0) + 1);
@@ -457,6 +618,7 @@ export default function FlagshipCanvas({
     tick();
     return () => {
       disposed = true;
+      abort.abort();
       cancelAnimationFrame(frame);
       resize.disconnect();
       releaseResolution();
@@ -466,14 +628,23 @@ export default function FlagshipCanvas({
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
-      textures.forEach((t) => t.dispose());
+      textures.forEach((texture) => {
+        texture.dispose();
+        if (
+          typeof ImageBitmap !== "undefined" &&
+          texture.image instanceof ImageBitmap
+        )
+          texture.image.close();
+      });
+      contactTarget?.dispose();
       env?.dispose();
       pmrem.dispose();
       sun.shadow.map?.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [sceneName, reset, view, attempt, quality, onFallback]);
+  }, [sceneName, attempt, quality, onFallback]);
   return (
     <div className="flagship-model-shell">
       <div ref={host} className="flagship-model" data-testid="flagship-model" />
@@ -498,6 +669,14 @@ export default function FlagshipCanvas({
       </p>
       {!status && (
         <div className="flagship-benchmark">
+          <select
+            aria-label="Thời lượng đo"
+            value={measurementSeconds}
+            onChange={(e) => setMeasurementSeconds(Number(e.target.value))}
+          >
+            <option value={5}>5 giây</option>
+            <option value={30}>30 giây</option>
+          </select>
           <button
             onClick={() => {
               benchmarkRequest.current = true;

@@ -1,0 +1,21 @@
+.residence-plan { background: #f4eddd; }
+.residence-plan .plan-tools { flex-wrap:wrap; }
+.residence-plan .plan-tools span { color:#374c41; font-weight:650; }
+.residence-plan .plan-cut path { fill:none; stroke:#3d5144; }
+.residence-plan .plan-cut .plan-external-wall { stroke-width:.17; stroke-linecap:square; stroke-linejoin:miter; }
+.residence-plan .plan-cut .plan-internal-wall { stroke-width:.095; stroke-linecap:butt; }
+.residence-plan .plan-cut .plan-glass path, .residence-plan .plan-cut path.plan-glass { fill:#f2eddb; stroke:#657970; stroke-width:.036; }
+.residence-plan .plan-cut .plan-window-jamb { stroke-width:.063; }
+.residence-plan .plan-cut .door-leaf { stroke-width:.055; }
+.residence-plan .plan-cut .door-swing { stroke:#788773; stroke-width:.023; }
+.residence-plan .plan-cut .plan-rail { stroke-width:.028; }
+.residence-plan .room-footprint { stroke:none; fill:#f7efdf; }
+.residence-plan g.selected .room-footprint { fill:#d9e2cb; stroke:none; }
+.residence-plan g[role=button]:focus-visible .room-footprint { stroke:#245a41; stroke-width:.09; }
+.residence-plan .plan-furniture { fill:#e6e1cd; stroke:#677969; stroke-width:.035; }
+.residence-plan .plan-furniture path { fill:none; }
+.residence-plan .plan-room-label { font-size:.245px; font-weight:600; paint-order:stroke; stroke:#f3efdf; stroke-width:.071; }
+.residence-plan .plan-axis { stroke:#9d9f88; stroke-width:.019; stroke-dasharray:.11 .11; }
+.residence-plan .plan-register { font-size:.24px; letter-spacing:.035px; fill:#53624f; }
+.residence-plan .plan-scale { stroke:#3d5144; stroke-width:.035; fill:none; }
+.residence-plan .sheet-caption { font-size:.76rem; margin:.6rem 0 .2rem; color:#455e50; }

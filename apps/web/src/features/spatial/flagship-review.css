@@ -427,3 +427,124 @@
   bottom: 16px;
   right: auto;
 }
+
+/* The showroom surrounds the table and inventory rail with one gallery wall. */
+.flagship-workspace[data-mode="model"] {
+  background: linear-gradient(118deg, #1b2421, #2e3028 73%, #43372c);
+  border: 1px solid #534e40;
+  border-radius: 22px;
+  padding: clamp(12px, 1.6vw, 27px);
+  gap: clamp(14px, 1.7vw, 30px);
+  color: #f3efdf;
+}
+.flagship-workspace[data-mode="model"] .flagship-stage {
+  border: 1px solid #777367;
+  border-radius: 15px;
+  background: #252825;
+}
+.flagship-workspace[data-mode="model"] .flagship-toolbar {
+  background: #222722;
+  border-bottom: 1px solid #5c5b50;
+}
+.flagship-workspace[data-mode="model"] .flagship-view-controls {
+  background: #252923;
+}
+.flagship-workspace[data-mode="model"]
+  :is(.flagship-view-controls, .flagship-toolbar)
+  button {
+  color: #f6f2e8;
+  border-color: #76756a;
+}
+.flagship-workspace[data-mode="model"]
+  :is(.flagship-view-controls, .flagship-toolbar)
+  button[aria-pressed="true"] {
+  background: #dfd4ba;
+  color: #24342b;
+  border-color: #dfd4ba;
+}
+.flagship-workspace[data-mode="model"] .flagship-view-controls select {
+  background: #e7e4d7;
+  color: #18342a;
+  border-radius: 5px;
+  padding: 5px;
+}
+.flagship-workspace[data-mode="model"] .flagship-view-controls span {
+  color: #d1ccbc;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail {
+  align-self: start;
+  padding: clamp(16px, 1.5vw, 25px);
+  background: linear-gradient(142deg, #f9f5df13, #c7a5820c);
+  border: 1px solid #666052;
+  border-radius: 14px;
+}
+.flagship-workspace[data-mode="model"]
+  .flagship-detail
+  :is(h2, .eyebrow, a, label) {
+  color: #f8f1df;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail > p:not(.eyebrow),
+.flagship-workspace[data-mode="model"] .flagship-unit-list small {
+  color: #dbd7c8;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail select {
+  color: #fcf4df;
+  border-color: #807c6a;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail option {
+  color: #17382e;
+  background: #f7f3e5;
+}
+.flagship-workspace[data-mode="model"]
+  :is(.flagship-unit-list, .flagship-room-list)
+  button {
+  color: #f8f4e4;
+  border-color: #777363;
+}
+.flagship-workspace[data-mode="model"]
+  :is(.flagship-unit-list, .flagship-room-list)
+  button[aria-pressed="true"] {
+  background: #eee3c7;
+  color: #23382e;
+}
+.flagship-workspace[data-mode="model"]
+  .flagship-unit-list
+  button[aria-pressed="true"]
+  small {
+  color: #334a3e;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail .flagship-cta {
+  background: #dfceb0;
+  color: #223a2c;
+}
+.flagship-model-caption {
+  background: #1a211ee8;
+  color: #e3ddcc;
+}
+.flagship-benchmark {
+  right: auto;
+  left: 10px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.flagship-benchmark select {
+  pointer-events: auto;
+  font: inherit;
+  border-radius: 20px;
+  padding: 6px;
+  border: 1px solid #a9ab9d;
+  color: #294333;
+  background: #efeee4;
+}
+.flagship-benchmark output:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  .flagship-workspace[data-mode="model"] .flagship-detail {
+    width: 100%;
+  }
+  .flagship-workspace[data-mode="model"] {
+    padding: 8px;
+    gap: 10px;
+  }
+}

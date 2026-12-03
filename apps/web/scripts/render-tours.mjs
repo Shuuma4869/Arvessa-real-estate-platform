@@ -59,33 +59,41 @@ await page.route("http://arvessa-render.local/**", async (route) => {
   return route.fulfill({ status: 404, body: "Not found" });
 });
 const renderSource = `import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {Sky} from 'three/addons/objects/Sky.js';import{createInterior}from'/interior-model.js';import{residenceLayout}from'/residence-layout.js';
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(512,256);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;document.body.append(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(512,256);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.87;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;document.body.append(renderer.domElement);
 const pmrem=new THREE.PMREMGenerator(renderer),envRoom=new RoomEnvironment(),env=pmrem.fromScene(envRoom,.04);envRoom.dispose();pmrem.dispose();
-window.renderRoom=async(beds,id)=>{const layout=residenceLayout(beds,100),model=createInterior(layout,true),scene=new THREE.Scene();await model.ready;scene.background=new THREE.Color(0xc0d6d2);const sky=new Sky();sky.scale.setScalar(100);sky.material.uniforms.turbidity.value=4;sky.material.uniforms.rayleigh.value=1.2;sky.material.uniforms.sunPosition.value.set(-.4,.35,.8);scene.add(sky);scene.environment=env.texture;scene.environmentIntensity=.5;scene.add(model.root);scene.add(new THREE.HemisphereLight(0xffefcf,0x66705a,1.3));const sun=new THREE.DirectionalLight(0xffdeb1,1.8);sun.position.set(-8,16,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:60});sun.shadow.normalBias=.06;scene.add(sun);
+window.renderRoom=async(beds,id,family)=>{const layout=residenceLayout(beds,100,family),model=createInterior(layout,true),scene=new THREE.Scene();await model.ready;scene.background=new THREE.Color(0xc0d6d2);const sky=new Sky();sky.scale.setScalar(100);sky.material.uniforms.turbidity.value=4;sky.material.uniforms.rayleigh.value=1.2;sky.material.uniforms.sunPosition.value.set(-.4,.35,.8);scene.add(sky);scene.environment=env.texture;scene.environmentIntensity=.5;scene.add(model.root);scene.add(new THREE.HemisphereLight(0xffefcf,0x66705a,0.75));const sun=new THREE.DirectionalLight(0xffdeb1,1.65);sun.position.set(-8,16,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:60});sun.shadow.normalBias=.06;scene.add(sun);
 // Warm fill sources are physical lights, shared geometry remains unchanged.
-for(const r of layout.rooms.filter(r=>r.kind!=='balcony')){const l=new THREE.PointLight(0xffe8c3,4,12,2);l.position.set(r.x+r.w/2-layout.width/2,2.45,r.z+r.d/2-layout.depth/2);scene.add(l)}
+for(const r of layout.rooms.filter(r=>r.kind!=='balcony')){const l=new THREE.PointLight(0xffe8c3,1.85,10,2);l.position.set(r.x+r.w/2-layout.width/2,2.45,r.z+r.d/2-layout.depth/2);scene.add(l)}
 const room=layout.rooms.find(r=>r.id===id);const cube=new THREE.WebGLCubeRenderTarget(2048,{type:THREE.HalfFloatType});const camera=new THREE.CubeCamera(.05,150,cube);camera.position.set(room.x+room.w/2-layout.width/2,1.55,room.z+room.d/2-layout.depth/2);scene.add(camera);camera.update(renderer,scene);
 const target=new THREE.WebGLRenderTarget(4096,2048,{type:THREE.UnsignedByteType});target.texture.colorSpace=THREE.SRGBColorSpace;
 const shader=new THREE.ShaderMaterial({uniforms:{cube:{value:cube.texture}},vertexShader:'varying vec2 uvOut;void main(){uvOut=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform samplerCube cube;varying vec2 uvOut;void main(){float theta=(uvOut.x-.5)*6.28318530718;float phi=(1.-uvOut.y)*3.14159265359;vec3 d=vec3(sin(theta)*sin(phi),cos(phi),-cos(theta)*sin(phi));gl_FragColor=textureCube(cube,d);\\n#include <tonemapping_fragment>\\n#include <colorspace_fragment>\\n}'});
 const output=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),shader);output.add(quad);renderer.setRenderTarget(target);renderer.render(output,new THREE.Camera());const pixels=new Uint8Array(4096*2048*4);renderer.readRenderTargetPixels(target,0,0,4096,2048,pixels);renderer.setRenderTarget(null);let binary='';for(let i=0;i<pixels.length;i+=8192)binary+=String.fromCharCode(...pixels.subarray(i,i+8192));const data=btoa(binary);target.dispose();cube.dispose();quad.geometry.dispose();shader.dispose();model.dispose();sky.geometry.dispose();sky.material.dispose();sun.shadow.map?.dispose();return{data,camera:camera.position.toArray()}};window.ready=true;`;
 await page.goto("http://arvessa-render.local/");
 await page.waitForFunction(() => window.ready);
+const requestedFamily = process.argv.find(arg => arg.startsWith("--family="))?.slice(9);
+const requestedRoom = process.argv.find(arg => arg.startsWith("--room="))?.slice(7);
+const studies = [{ beds: 1, family: "open" }, { beds: 2, family: "open" }, { beds: 3, family: "open" }, { beds: 2, family: "gallery" }, { beds: 3, family: "terrace" }];
+const catalogFile = path.join(originals, "catalog.json");
+const previous = requestedFamily || requestedRoom ? JSON.parse(await readFile(catalogFile, "utf8")) : [];
 const catalog = [];
-for (const beds of [1, 2, 3])
+for (const { beds, family } of studies.filter(study => !requestedFamily || requestedFamily === study.family))
   for (const room of ["living", "kitchen", "bedroom-1", "balcony"]) {
+    if (requestedRoom && room !== requestedRoom) continue;
     const result = await page.evaluate(
-      ([beds, room]) => window.renderRoom(beds, room),
-      [beds, room],
+      ([beds, room, family]) => window.renderRoom(beds, room, family),
+      [beds, room, family],
     );
     const raw = Buffer.from(result.data, "base64");
     const source = sharp(raw, {
       raw: { width: 4096, height: 2048, channels: 4 },
     }).flip();
-    const name = `${beds}br-${room}`;
+    const name = `${beds}br${family === "open" ? "" : "-" + family}-${room}`;
+    const pngDir = family === "open" ? originals : path.resolve(app,"../../.agent-work/quality-spatial/panorama");
+    await mkdir(pngDir, { recursive: true });
     await source
       .clone()
       .png()
-      .toFile(path.join(originals, `${name}.png`));
+      .toFile(path.join(pngDir, `${name}.png`));
     const webp = await source.webp({ quality: 88 }).toBuffer();
     await writeFile(path.join(output, `${name}.webp`), webp);
     catalog.push({
@@ -105,7 +113,7 @@ for (const beds of [1, 2, 3])
 await browser.close();
 await writeFile(
   path.join(originals, "catalog.json"),
-  JSON.stringify(catalog, null, 2) + "\n",
+  JSON.stringify([...previous.filter(entry => !catalog.some(next => next.name === entry.name)), ...catalog], null, 2) + "\n",
 );
 if (errors.length) throw Error(errors.join("\n"));
-console.log("12 original 2:1 panoramas rendered.");
+console.log(catalog.length, "room panoramas rendered.");

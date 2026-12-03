@@ -498,10 +498,11 @@
   left: 50%;
   border: 1px solid #fff8;
   border-radius: 27px;
-  background: linear-gradient(135deg, #efebdcdd, #f5f2ebd9);
+  background: linear-gradient(135deg, #efebdc, #f5f2eb);
   box-shadow:
     0 28px 65px #10251c50,
     inset 0 1px #fff;
+  backface-visibility: hidden;
   will-change: transform;
   transform: translateX(calc(-50% + var(--offset) * 265px))
     translateZ(calc(var(--distance) * -185px))

@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { Property } from "@/domain/types";
 import { useDemo } from "@/services/store";
-import { residenceLayout } from "./residence-layout";
+import { residenceCoverage } from "./residence-layout";
 import "./flagship-review.css";
 import { ResidencePlan } from "./residence-plan";
 const ApartmentModel = dynamic(() => import("./flagship-canvas"), {
@@ -36,11 +36,8 @@ const apartmentWalk = [
   "balcony",
 ];
 export function ResidenceExperience({ property: p }: { property: Property }) {
-  const layout = useMemo(
-    () => residenceLayout(p.beds, p.area),
-    [p.beds, p.area],
-  );
-  const apartmentTour = p.id === "A0302";
+  const coverage = useMemo(() => residenceCoverage(p), [p]);
+  const { layout, registered: apartmentTour } = coverage;
   const tourIds = apartmentTour ? apartmentWalk : archetypeRooms;
   const walkPosition = useRef(0);
   const [mode, setMode] = useState("plan"),
@@ -68,6 +65,9 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
   return (
     <section
       className="residence-experience"
+      data-plan-family={layout.family}
+      data-tour-asset={coverage.tourAsset || ""}
+      data-source={apartmentTour ? "registered" : "concept"}
       ref={shell}
       aria-label={`Khám phá không gian căn ${p.id}`}
     >
@@ -88,6 +88,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
           ].map(([id, name]) => (
             <button
               key={id}
+              disabled={id === "tour" && !coverage.tourAsset}
               aria-pressed={mode === id}
               onClick={() => {
                 if (id === "tour" && !tourIds.includes(room)) {
@@ -159,6 +160,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
               layout={layout}
               room={room}
               apartmentTour={apartmentTour}
+              tourAsset={coverage.tourAsset || undefined}
               onRoom={choose}
               onFallback={fallback}
               reset={reset}
@@ -173,7 +175,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
                 onClick={() => {
                   if (document.fullscreenElement)
                     void document.exitFullscreen();
-                  else void shell.current?.requestFullscreen().catch(() => {});
+                  else void shell.current?.requestFullscreen?.().catch(() => {});
                 }}
               >
                 Toàn màn hình
@@ -211,7 +213,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
       <p className="fine-print">
         {apartmentTour && mode === "tour"
           ? "Tour được render từ cảnh Blender của căn A0302."
-          : `Nghiên cứu nội thất theo loại căn ${layout.beds} phòng ngủ.`}{" "}
+          : `${coverage.description}. ${apartmentTour ? "Mô hình riêng của căn." : "Mô hình concept dùng chung cho căn có bố trí tương thích."}`}{" "}
         Đây là nghiên cứu bố trí, không phải bản vẽ thi công hay cam kết bàn
         giao.{" "}
         {mode === "tour"

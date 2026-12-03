@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDemo } from "@/services/store";
 import { compactMoney } from "@/domain/format";
 import { residenceLayout } from "./residence-layout";
@@ -48,7 +48,9 @@ export default function FlagshipReview() {
     [room, setRoom] = useState("living");
   const [tower, setTower] = useState("A"),
     [floor, setFloor] = useState(3);
-  const [view, setView] = useState<"perspective" | "aerial">("perspective");
+  const [view, setView] = useState<"perspective" | "aerial" | "plate">(
+    "perspective",
+  );
   const [quality, setQuality] = useState<
     "auto" | "light" | "balanced" | "high"
   >("auto");
@@ -62,7 +64,12 @@ export default function FlagshipReview() {
     setError("Không mở được WebGL. Các ảnh render vẫn có thể xem bên dưới.");
     setMode("photo");
   }, []);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("view") === "model")
+      setMode("model");
+  }, []);
   const changeScene = (next: "Stillwater" | "A0302") => {
+    setView("perspective");
     setScene(next);
     setMode("photo");
     setPhoto(0);
@@ -102,7 +109,7 @@ export default function FlagshipReview() {
           <small>02 / INTERIOR</small>Residence A0302
         </button>
       </nav>
-      <div className="flagship-workspace">
+      <div className="flagship-workspace" data-mode={mode}>
         <div className="flagship-stage" ref={panel}>
           <div
             className="flagship-toolbar"
@@ -136,7 +143,7 @@ export default function FlagshipReview() {
                 if (document.fullscreenElement) void document.exitFullscreen();
                 else
                   void panel.current
-                    ?.requestFullscreen()
+                    ?.requestFullscreen?.()
                     .catch(() =>
                       setError(
                         "Trình duyệt không hỗ trợ toàn màn hình tại đây.",
@@ -163,7 +170,7 @@ export default function FlagshipReview() {
           )}
           {mode === "model" && (
             <Model
-              key={`${scene}-${quality}-${view}-${reset}`}
+              key={`${scene}-${quality}`}
               sceneName={scene}
               selected={scene === "Stillwater" ? unit : room}
               onSelect={scene === "Stillwater" ? chooseUnit : setRoom}
@@ -230,6 +237,16 @@ export default function FlagshipReview() {
                 <button onClick={() => setReset((n) => n + 1)}>
                   Đặt lại góc nhìn
                 </button>
+                {mode === "model" && (
+                  <button
+                    aria-pressed={view === "plate"}
+                    onClick={() =>
+                      setView(view === "plate" ? "perspective" : "plate")
+                    }
+                  >
+                    Góc máy Cycles
+                  </button>
+                )}
                 {mode === "model" && scene === "Stillwater" && (
                   <button
                     aria-pressed={view === "aerial"}
@@ -256,9 +273,7 @@ export default function FlagshipReview() {
               : "THE STILLWATER / TOWER A"}
           </p>
           <h2>
-            {scene === "Stillwater"
-              ? "Một khoảng lặng bên dòng chảy."
-              : "Không gian để thuộc về."}
+            {scene === "Stillwater" ? "The Stillwater" : "Residence A0302"}
           </h2>
           <p>
             {scene === "Stillwater"
@@ -382,10 +397,7 @@ export default function FlagshipReview() {
         </aside>
       </div>
       <footer className="flagship-provenance">
-        <p>
-          Hai cảnh đang được duyệt riêng. Chưa mở rộng sang các dự án hoặc căn
-          hộ khác.
-        </p>
+        <p>The Stillwater và căn A0302 có hồ sơ mô hình và ảnh render riêng.</p>
         <p>
           Models, textures & HDRI:{" "}
           <a href="https://polyhaven.com/license">Poly Haven · CC0</a>. Đá mặt

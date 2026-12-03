@@ -20,11 +20,13 @@ export function createArchitecturalModel(
     materials.add(m);
     return m;
   };
-  const stone = material(0xe7e0cb, 0.78),
+  const courtyard = project.id === "cedar";
+  const coast = project.id === "horizon";
+  const stone = material(courtyard ? 0xc3a482 : coast ? 0xdeddd5 : 0xe7e0cb, 0.78),
     edge = material(0xf6efdc, 0.62),
     plaster = material(0xcfc6b0, 0.92),
     bronze = material(0x665540, 0.3, 0.6),
-    oak = material(0x867052, 0.78),
+    oak = material(courtyard ? 0x8d563a : 0x867052, 0.78),
     earth = material(0x566047, 0.95),
     fabric = material(0xf1e8d4, 0.95);
   const glass = new THREE.MeshPhysicalMaterial({
@@ -159,20 +161,68 @@ export function createArchitecturalModel(
     const street = material(night ? 0x353e3e : 0x858b85);
     const walk = material(0xd8d4c5);
     const block = material(night ? 0x727c79 : 0xd9dbd2);
-    const rail = material(0x9b9d93);
     box(190, 0.12, 7, street, 0, -1.3, -28);
     box(5, 0.12, 110, street, siteWidth / 2 + 7, -1.3, 0);
     box(190, 0.18, 1.8, walk, 0, -1.21, -23.5);
     box(180, 0.12, 53, water, 0, -1.32, 54);
     box(170, 0.2, 4, walk, 0, -1.17, 24.5);
     for (let x = -76; x < 78; x += 7) box(3, 0.03, 0.13, edge, x, -1.21, -28);
-    for (let i = 0; i < 9; i++) {
-      const x = -68 + i * 16;
-      const height = 4 + (i % 3) * 2.4;
-      box(11, height, 10, block, x, -1.3 + height / 2, -40);
-      box(11.5, 0.25, 10.5, rail, x, -1.2 + height, -40);
-      tree(x, -33, 0.8, i);
+    const slates = material(0x92908b);
+    const recessed = material(night ? 0x514c43 : 0xaaa99d);
+    const hedge = material(0x687652);
+    const asphalt = -1.3;
+    // Broken rows of perimeter blocks keep a continuous street front at ground level.
+    // Background study geometry has no property IDs and never enters the pick list.
+    for (let row = 0; row < 2; row++) {
+      const z = -40 - 21 * row;
+      box(185, 0.12, 4.8, street, 0, asphalt, z - 9);
+      for (let i = 0; i < 8; i++) {
+        const x = -66 + 18.4 * i + row * 3.2;
+        const width = 10.5 + ((i + row) % 3) * 1.6;
+        const height = (courtyard ? 3.3 : 4.3) + ((i * 7 + row * 5) % 4) * 1.2;
+        const datum = asphalt + 0.24;
+        box(width+3, 0.28, 13.3, walk, x, asphalt+0.1, z);
+        box(width, height, 9.2, block, x, datum+height/2, z);
+        box(width*0.58, height*0.43, 3.15, recessed, x+width*0.15, datum+height*0.215, z+5.5);
+        box(width+0.18, 0.23, 9.35, slates, x, datum+height, z);
+        box(width*0.42, 0.62, 3.4, plaster, x-width*0.13, datum+height+0.32, z-0.8);
+        if (!options.compact || row === 0) {
+          for (let f = 2.25; f < height - 0.5; f += 2.25) {
+            box(width-1.4, 0.57, 0.08, recessed, x, datum+f, z+4.62);
+            for (let j = -1; j <= 1; j++)
+              box(0.22, 0.58, 0.13, block, x+j*width*0.22, datum+f, z+4.64);
+          }
+        }
+        tree(x+width*0.54, z+6.3, 0.8 + (i%3)*0.13, i+row);
+      }
     }
+    for (const side of [-1,1]) {
+      const laneX = side*(siteWidth/2+7);
+      box(6, 0.15, 75, street, laneX, asphalt, -13);
+      box(1.55, 0.2, 47, walk, laneX+side*3.7, asphalt+0.04, 0);
+      for (let cross = 0; cross < 7; cross++)
+        box(0.48,0.025,2.8,edge,laneX-2.55+cross*0.85,asphalt+0.09,-22.2);
+      for (let i = 0; i < 5; i++) {
+        const z = -18+i*8.7;
+        const x = side*(siteWidth/2+16.5);
+        round(9.4,0.19,7.4,earth,x,asphalt+0.07,z,0.35);
+        box(5.25,0.43,1.1,hedge,x,asphalt+0.34,z+2.55);
+        tree(x+(i%2?2.2:-1.7),z,1.05+i%3*0.17,i+3);
+      }
+    }
+    if (courtyard) {
+      box(145,0.22,32,earth,0,asphalt+0.03,49);
+      box(135,0.14,2.5,walk,0,asphalt+0.22,45);
+      for(let i=0;i<15;i++) tree(-56+i*8,49+Math.sin(i*1.6)*3,1.24+(i%3)*0.18,i);
+    } else {
+      // A rail, lower boardwalk and a small landing describe the water level.
+      box(78,0.18,2.1,oak,0,-1.03,27.4);
+      for(let i=0;i<15;i++) cylinder(0.09,0.09,0.91,bronze,-37+i*5.2,-0.48,28.35);
+      box(74,0.08,0.08,bronze,0,-0.04,28.35);
+      box(3.2,0.2,7.7,oak,-siteWidth*0.24,-1.01,31.1);
+      for(let i=0;i<5;i++) box(2.8,0.1,0.45,edge,-siteWidth*0.24,-0.93+i*0.08,27.8+i*0.45);
+    }
+
   }
   const ripple = material(0x82b5aa, 0.3, 0.3);
   // Paving joints and a continuous waterfront promenade establish scale.
@@ -184,6 +234,22 @@ export function createArchitecturalModel(
   round(siteWidth - 7, 0.15, 6.8, water, 0, 0.045, 15, 0.12);
   for (let i = 0; i < 8; i++)
     box(siteWidth - 8, 0.015, 0.035, ripple, 0, 0.13, 12.1 + i * 0.85);
+  if (courtyard) {
+    // A planted court between two shaded timber galleries.
+    round(siteWidth-10,0.18,6.1,earth,0,0.21,15,0.55);
+    box(siteWidth-13,0.16,1.05,stone,0,0.33,15);
+    for(const sign of [-1,1]) {
+      const x=sign*(siteWidth/2-5.9);
+      box(2.85,0.24,12.8,oak,x,2.75,12);
+      for(let j=0;j<5;j++) box(0.18,2.78,0.18,oak,x-sign*1.12,1.36,6.1+j*2.95);
+      tree(sign*7.8,13.7,1.02,sign+2);
+    }
+  } else if (coast) {
+    // A terraced stone deck follows the coastal promenade.
+    for(let step=0;step<3;step++) {
+      box(siteWidth-14-step*2.7,0.15,1.35,stone,0,0.03+step*0.13,19.5-step*0.85);
+    }
+  }
   // Boardwalk and pergola, deliberately not additional inventory towers.
   for (let i = 0; i < 28; i++)
     box(0.28, 0.12, 4.3, oak, -4.9 + i * 0.36, 0.03, -16.8);
@@ -332,6 +398,20 @@ export function createArchitecturalModel(
         );
         box(2.5, 0.028, 0.075, glow, ux, y + 2.74, uz - side * 0.3);
       }
+      if (courtyard) {
+        for(const side of [-1,1]) {
+          // Timber privacy screens flank the bedrooms; leave center glazing open for picking.
+          for(let slat=0;slat<7;slat++)
+            box(0.11,2.55,0.28,oak,x+side*(6.15+slat*0.31),y+1.55,z+7.25,side*0.26);
+          box(3.15,0.21,2.75,oak,x+side*6.65,y+2.87,z+7.42);
+        }
+      } else if(coast) {
+        for(const side of [-1,1]) {
+          // Horizontal sun blades return around the outer corners.
+          round(9.1,0.19,2.35,edge,x+side*5.35,y+0.14,z+7.45,0.18);
+          box(0.14,2.55,0.95,plaster,x+side*8.64,y+1.53,z+6.83,-side*0.24);
+        }
+      }
       if (f % 2 === 0) {
         for (const side of [-1, 1]) {
           box(3, 0.5, 0.65, plaster, x - 5, y + 0.48, z + side * 7);
@@ -346,6 +426,18 @@ export function createArchitecturalModel(
     for (const side of [-1, 1]) {
       box(18.3, 0.45, 0.16, stone, x, roof + 0.5, z + side * 7.7);
       box(0.16, 0.45, 15.5, stone, x + side * 9.1, roof + 0.5, z);
+    }
+    if (courtyard) {
+      for(const side of [-1,1]) {
+        box(5.8,0.21,7.8,oak,x+side*5.45,roof+1.72,z);
+        for(let j=0;j<4;j++) box(0.16,1.6,0.16,oak,x+side*7.98,roof+0.95,z-3.3+j*2.2);
+      }
+    } else if(coast) {
+      for(let j=0;j<13;j++) {
+        const dz=Math.sin(j/12*Math.PI)*1.25;
+        round(0.53,0.22,4+dz,edge,x-6.3+j*1.05,roof+1.74+dz*0.32,z-3.8,0.08);
+      }
+      for(const side of [-1,1]) cylinder(0.13,0.15,1.85,bronze,x+side*6,roof+0.97,z-3.7);
     }
     // Roof garden and set-back penthouse pavilion silhouette.
     box(5, 1.5, 3.5, plaster, x, roof + 1.05, z - 2.5);

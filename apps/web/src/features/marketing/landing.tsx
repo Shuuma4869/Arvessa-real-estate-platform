@@ -52,7 +52,7 @@ const scenes = [
     image: "/spatial-flagships/Stillwater-golden.webp",
     title: "Bóng hiên trên mặt đứng.",
     copy: "Góc nắng thấp làm rõ chiều sâu ban công và các lớp vật liệu của mô hình The Stillwater.",
-    href: "/spatial-review",
+    href: "/spatial-review?view=model",
     point: "Mở phòng trưng bày",
     x: 57,
     y: 48,
@@ -99,7 +99,7 @@ export default function Landing() {
           </div>
           <Link href="/properties/A0302" className="hero-residence-study">
             <ArtImage
-              src="/images/library/stillwater-two-bedroom-1600.webp"
+              src="/spatial-flagships/tour/A0302-living.webp"
               alt=""
               width={180}
               height={108}

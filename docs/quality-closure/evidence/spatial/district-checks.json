@@ -1,0 +1,108 @@
+{
+  "browser": "159.0.8154.6",
+  "sites": [
+    {
+      "project": "cedar",
+      "total": 16,
+      "unit": "C0302",
+      "studyURLs": [
+        "/images/district-studies/cedar-aerial.webp",
+        "/images/district-studies/cedar-facade.webp"
+      ],
+      "triangles": 115180,
+      "calls": 55,
+      "captures": [
+        {
+          "name": "cedar-masterplan-1440.jpg",
+          "section": {
+            "width": 1320,
+            "height": 702.234375
+          },
+          "canvas": {
+            "width": 936,
+            "height": 700
+          }
+        },
+        {
+          "name": "cedar-masterplan-390.jpg",
+          "section": {
+            "width": 350,
+            "height": 947.890625
+          },
+          "canvas": {
+            "width": 348,
+            "height": 335
+          }
+        }
+      ]
+    },
+    {
+      "project": "horizon",
+      "total": 20,
+      "unit": "D0302",
+      "studyURLs": [
+        "/images/district-studies/horizon-aerial.webp",
+        "/images/district-studies/horizon-facade.webp"
+      ],
+      "triangles": 106864,
+      "calls": 63,
+      "captures": [
+        {
+          "name": "horizon-masterplan-1440.jpg",
+          "section": {
+            "width": 1320,
+            "height": 702.234375
+          },
+          "canvas": {
+            "width": 936,
+            "height": 700
+          }
+        },
+        {
+          "name": "horizon-masterplan-390.jpg",
+          "section": {
+            "width": 350,
+            "height": 947.890625
+          },
+          "canvas": {
+            "width": 348,
+            "height": 335
+          }
+        }
+      ]
+    },
+    {
+      "project": "stillwater",
+      "total": 48,
+      "unit": "B0302",
+      "studyURLs": [],
+      "triangles": 139764,
+      "calls": 119,
+      "captures": [
+        {
+          "name": "stillwater-masterplan-1440.jpg",
+          "section": {
+            "width": 1320,
+            "height": 702.234375
+          },
+          "canvas": {
+            "width": 936,
+            "height": 700
+          }
+        },
+        {
+          "name": "stillwater-masterplan-390.jpg",
+          "section": {
+            "width": 350,
+            "height": 947.890625
+          },
+          "canvas": {
+            "width": 348,
+            "height": 335
+          }
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
