@@ -72,5 +72,12 @@
   "nextAction": "Mở review.html và đối chiếu các cảnh với ảnh chủ dự án; đo lại trên thiết bị vật lý",
   "backendAuthorization": false,
   "mergeAuthorization": false,
-  "ownerAcceptance": "pending"
+  "ownerAcceptance": "pending",
+  "premiumUpgrade": {
+    "directive": "docs/premium-upgrade/directive.md",
+    "baselineCommit": "93329f9c029a191c3293bf6da7712243b2f5c702",
+    "status": "in_progress",
+    "tracker": "docs/premium-upgrade/tracker.md",
+    "verifiedBackup": "docs/premium-upgrade/baseline.json"
+  }
 }
