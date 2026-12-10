@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import stationData from "./a0302-tour.json";
-import type { ResidenceLayout } from "./residence-layout";
+import { conceptStation, type ResidenceLayout } from "./residence-layout";
 export const tourRooms = ["living", "kitchen", "bedroom-1", "balcony"] as const;
 type Station = {
   blender: number[];
@@ -10,6 +10,14 @@ type Station = {
   yaw: number;
 };
 const stations: Record<string, Station> = stationData;
+let hires: Promise<string[]> | undefined;
+function exactHires() {
+  return (hires ??= fetch("/spatial-flagships/tour/hires/rooms.json")
+    .then((response) =>
+      response.ok ? (response.json() as Promise<string[]>) : [],
+    )
+    .catch(() => []));
+}
 export default function PanoramaCanvas({
   layout,
   room,
@@ -18,6 +26,9 @@ export default function PanoramaCanvas({
   reset,
   apartmentTour = false,
   tourAsset,
+  onHeading,
+  zoomSignal = 0,
+  reducedMotion = false,
 }: {
   layout: ResidenceLayout;
   room: string;
@@ -26,9 +37,19 @@ export default function PanoramaCanvas({
   reset: number;
   apartmentTour?: boolean;
   tourAsset?: string;
+  onHeading?: (degrees: number) => void;
+  zoomSignal?: number;
+  reducedMotion?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null),
     select = useRef(onRoom);
+  const zoomAction = useRef<((step: number) => void) | null>(null);
+  const lastZoom = useRef(zoomSignal);
+  const motion = useRef(reducedMotion);
+  motion.current = reducedMotion;
+  const heading = useRef(onHeading);
+  heading.current = onHeading;
+  const navigate = useRef<((id: string) => void) | null>(null);
   select.current = onRoom;
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -43,7 +64,16 @@ export default function PanoramaCanvas({
     }
     let disposed = false,
       frame = 0,
-      texture: THREE.Texture | undefined;
+      texture: THREE.Texture | undefined,
+      outgoing: THREE.Texture | undefined,
+      started = 0,
+      generation = 0;
+    const loader = new THREE.TextureLoader();
+    let yaw = 0,
+      pitch = 0,
+      previousYaw = 0;
+    let upgrade: (() => void) | undefined;
+    const dots: { button: HTMLButtonElement; direction: THREE.Vector3 }[] = [];
     const invalidate = () => {
       if (!disposed && !frame) frame = requestAnimationFrame(animate);
     };
@@ -60,68 +90,169 @@ export default function PanoramaCanvas({
     const geo = new THREE.SphereGeometry(30, 48, 32);
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
-      uniforms: { panorama: { value: null } },
+      uniforms: {
+        panorama: { value: null },
+        previous: { value: null },
+        blend: { value: 1 },
+        offset: { value: 0 },
+      },
       vertexShader:
         "varying vec3 direction; void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
       fragmentShader:
-        "uniform sampler2D panorama; varying vec3 direction; void main(){vec3 d=normalize(direction);vec2 uv=vec2(atan(d.x,-d.z)/6.28318530718+0.5,1.0-acos(clamp(d.y,-1.0,1.0))/3.14159265359);gl_FragColor=texture2D(panorama,uv); #include <colorspace_fragment> }"
+        "uniform sampler2D panorama, previous; uniform float blend, offset; varying vec3 direction; void main(){vec3 d=normalize(direction);vec2 uv=vec2(atan(d.x,-d.z)/6.28318530718+0.5,1.0-acos(clamp(d.y,-1.0,1.0))/3.14159265359);gl_FragColor=mix(texture2D(previous,vec2(fract(uv.x+offset),uv.y)),texture2D(panorama,uv),blend); #include <colorspace_fragment> }"
           .replace(" #include", "\n#include")
           .replace("> }", ">\n}"),
     });
     scene.add(new THREE.Mesh(geo, mat));
-    new THREE.TextureLoader().load(
-      apartmentTour
+    let detailTimer = 0;
+    const openRoom = (room: string) => {
+      clearTimeout(detailTimer);
+      const stamp = ++generation;
+      const current = layout.rooms.find((r) => r.id === room);
+      if (!current) return;
+      const station = apartmentTour ? stations[room] : undefined;
+      const originStation = conceptStation(current);
+      const origin = new THREE.Vector3(originStation.x, 1.55, originStation.z);
+      const name = tourAsset || `${layout.beds}br`;
+      const full = apartmentTour
         ? `/spatial-flagships/tour/A0302-${room}-360.webp`
-        : `/images/tours/${tourAsset || `${layout.beds}br`}-${room}.webp`,
-      (t) => {
-        if (disposed) {
-          t.dispose();
+        : `/images/tours/${name}-${room}.webp`;
+      const preview = apartmentTour
+        ? full
+        : `/images/tours/preview/${name}-${room}.webp`;
+      const nextYaw = station?.yaw ?? originStation.yaw;
+      let detailed = false,
+        ready = false;
+      const display = (incoming: THREE.Texture, initial: boolean) => {
+        if (disposed || generation !== stamp) {
+          incoming.dispose();
           return;
         }
-        texture = t;
-        t.colorSpace = THREE.SRGBColorSpace;
-        mat.uniforms.panorama.value = t;
+        incoming.colorSpace = THREE.SRGBColorSpace;
+        incoming.wrapS = THREE.RepeatWrapping;
+        outgoing?.dispose();
+        outgoing = texture;
+        texture = incoming;
+        previousYaw = yaw;
+        if (initial) {
+          yaw = nextYaw;
+          pitch = 0;
+          camera.fov = 72;
+          camera.updateProjectionMatrix();
+        }
+        started = performance.now();
+        mat.uniforms.previous.value = outgoing || incoming;
+        mat.uniforms.panorama.value = incoming;
+        mat.uniforms.offset.value = (previousYaw - yaw) / (Math.PI * 2);
+        mat.uniforms.blend.value =
+          outgoing &&
+          !motion.current &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? 0
+            : 1;
         renderer.domElement.dataset.room = room;
+        renderer.domElement.dataset.panoramaWidth = String(
+          (incoming.image as HTMLImageElement).naturalWidth,
+        );
         setLoading(false);
+        ready = true;
         invalidate();
-      },
-      undefined,
-      () => {
-        if (!disposed) onFallback();
-      },
-    );
-    const current = layout.rooms.find((r) => r.id === room)!;
-    const origin = new THREE.Vector3(
-      current.x + current.w / 2,
-      1.55,
-      current.z + current.d / 2,
-    );
-    const station = apartmentTour ? stations[room] : undefined;
-    const destinations = station ? Object.keys(station.portals) : tourRooms;
-    const dots = destinations
-      .filter((id) => id !== room)
-      .map((id) => {
-        const r = layout.rooms.find((r) => r.id === id)!;
-        const direction = station
-          ? new THREE.Vector3(
-              station.portals[id][0] - station.blender[0],
-              -0.28,
-              station.blender[1] - station.portals[id][1],
-            )
-          : new THREE.Vector3(r.x + r.w / 2, 1.1, r.z + r.d / 2).sub(origin);
-        direction.normalize().multiplyScalar(10);
-        const button = document.createElement("button");
-        button.className = "tour-hotspot";
-        button.textContent = `↗ ${r.name}`;
-        button.setAttribute("aria-label", `Đi tới ${r.name}`);
-        button.onclick = () => select.current(id);
-        el.append(button);
-        return { button, direction };
-      });
-    let yaw =
-        station?.yaw ?? (room === "living" || room === "kitchen" ? Math.PI : 0),
-      pitch = 0,
-      down: { x: number; y: number; pointer: number } | null = null;
+        if (
+          initial &&
+          el.clientWidth >= 760 &&
+          !(navigator as Navigator & { connection?: { saveData?: boolean } })
+            .connection?.saveData
+        )
+          detailTimer = window.setTimeout(() => upgrade?.(), 550);
+        if (
+          initial &&
+          (el.clientWidth > 1024 ||
+            document.fullscreenElement ||
+            camera.fov < 60)
+        )
+          upgrade?.();
+      };
+      upgrade = () => {
+        if (!ready || detailed || renderer.capabilities.maxTextureSize < 4096)
+          return;
+        detailed = true;
+        if (!apartmentTour) {
+          loader.load(
+            full,
+            (t) => display(t, false),
+            undefined,
+            () => {
+              detailed = false;
+            },
+          );
+          return;
+        }
+        void exactHires().then((rooms) => {
+          if (!disposed && stamp === generation && rooms.includes(room))
+            loader.load(
+              `/spatial-flagships/tour/hires/A0302-${room}-360.webp`,
+              (t) => display(t, false),
+              undefined,
+              () => {
+                detailed = false;
+              },
+            );
+        });
+      };
+      const failed = () => {
+        if (!disposed && generation === stamp) onFallback();
+      };
+      loader.load(
+        preview,
+        (t) => display(t, true),
+        undefined,
+        () => {
+          if (disposed || generation !== stamp) return;
+          if (preview === full) failed();
+          else
+            loader.load(
+              full,
+              (t) => {
+                detailed = true;
+                display(t, true);
+              },
+              undefined,
+              failed,
+            );
+        },
+      );
+      for (const dot of dots) dot.button.remove();
+      dots.length = 0;
+      const destinations = station ? Object.keys(station.portals) : tourRooms;
+      dots.push(
+        ...destinations
+          .filter((id) => id !== room)
+          .map((id) => {
+            const r = layout.rooms.find((r) => r.id === id)!;
+            const direction = station
+              ? new THREE.Vector3(
+                  station.portals[id][0] - station.blender[0],
+                  -0.28,
+                  station.blender[1] - station.portals[id][1],
+                )
+              : new THREE.Vector3(
+                  conceptStation(r).x,
+                  1.1,
+                  conceptStation(r).z,
+                ).sub(origin);
+            direction.normalize().multiplyScalar(10);
+            const button = document.createElement("button");
+            button.className = "tour-hotspot";
+            button.textContent = `↗ ${r.name}`;
+            button.setAttribute("aria-label", `Đi tới ${r.name}`);
+            button.onclick = () => select.current(id);
+            el.append(button);
+            return { button, direction };
+          }),
+      );
+    };
+    navigate.current = openRoom;
+    let down: { x: number; y: number; pointer: number } | null = null;
     const pointers = new Map<number, { x: number; y: number }>();
     let pinch = 0;
     const press = (e: PointerEvent) => {
@@ -166,6 +297,11 @@ export default function PanoramaCanvas({
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * 0.04, 35, 95);
+      camera.updateProjectionMatrix();
+      invalidate();
+    };
+    zoomAction.current = (step) => {
+      camera.fov = THREE.MathUtils.clamp(camera.fov - step * 12, 35, 95);
       camera.updateProjectionMatrix();
       invalidate();
     };
@@ -221,6 +357,27 @@ export default function PanoramaCanvas({
         -Math.cos(yaw) * Math.cos(pitch),
       );
       camera.updateMatrixWorld();
+      if (!texture) return;
+      if (mat.uniforms.blend.value < 1) {
+        mat.uniforms.blend.value = Math.min(
+          1,
+          (performance.now() - started) / 320,
+        );
+        invalidate();
+      }
+      if (mat.uniforms.blend.value === 1 && outgoing) {
+        outgoing.dispose();
+        outgoing = undefined;
+        mat.uniforms.previous.value = texture;
+      }
+      if (
+        camera.fov < 60 ||
+        document.fullscreenElement ||
+        el.clientWidth > 1024
+      )
+        upgrade?.();
+      canvas.dataset.fov = String(camera.fov);
+      heading.current?.((yaw * 180) / Math.PI);
       renderer.render(scene, camera);
       canvas.dataset.renderCount = String(++renderCount);
       const forward = new THREE.Vector3();
@@ -240,14 +397,26 @@ export default function PanoramaCanvas({
       disposed = true;
       cancelAnimationFrame(frame);
       resize.disconnect();
+      outgoing?.dispose();
       texture?.dispose();
+      clearTimeout(detailTimer);
+      zoomAction.current = null;
+      navigate.current = null;
       geo.dispose();
       mat.dispose();
       renderer.dispose();
       canvas.remove();
       dots.forEach((d) => d.button.remove());
     };
-  }, [layout, room, onFallback, reset, apartmentTour, tourAsset]);
+  }, [layout, onFallback, apartmentTour, tourAsset]);
+  useEffect(() => {
+    navigate.current?.(room);
+  }, [room, reset, layout, onFallback, apartmentTour, tourAsset]);
+  useEffect(() => {
+    const step = zoomSignal - lastZoom.current;
+    lastZoom.current = zoomSignal;
+    if (step) zoomAction.current?.(step);
+  }, [zoomSignal]);
   return (
     <div className="panorama-canvas" ref={host}>
       {loading && (

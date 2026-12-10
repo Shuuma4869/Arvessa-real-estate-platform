@@ -1,15 +1,25 @@
 "use client";
 import { useId, useRef, useState } from "react";
-import type { ResidenceLayout, ResidenceRoom } from "./residence-layout";
+import stationData from "./a0302-tour.json";
+import { conceptStation, type ResidenceLayout, type ResidenceRoom } from "./residence-layout";
 import { PlanLinework } from "./plan-linework";
 import "./plan-sheet.css";
-function Furniture({ r }: { r: ResidenceRoom }) {
+function Furniture({ r, walnut }: { r: ResidenceRoom; walnut: boolean }) {
   const cx = r.x + r.w / 2;
   if (r.kind === "bedroom")
     return (
       <g>
         <rect x={cx - 0.95} y={0.6} width={1.9} height={2.2} rx={0.1} />
-        <path d={`M${cx - 0.95} 1.2h1.9 M${cx - 0.95} 2.1h1.9`} />
+        {walnut ? (
+          <g fill="none" strokeWidth=".055">
+            <rect x={cx-.98} y={.49} width={1.96} height={2.38} rx={.035}/>
+            {[-.98,.98].flatMap(x=>[.49,2.87].map(y=><circle key={x+"-"+y} cx={cx+x} cy={y} r={.055}/>))}
+          </g>
+        ) : (
+          <g>{Array.from({length:9},(_,i)=><rect key={i} x={cx-.99+i*.22} y={.48} width={.216} height={.19} rx={.048}/>)}</g>
+        )}
+        <path d={`M${cx-.88} 1.48q.45-.14.86-.01t.90-.04 M${cx-.90} 2.03q.48-.09.89.02t.90-.03 M${cx-.9} 2.63q.49.11.91.02t.89.02`}/>
+        <path strokeWidth=".02" d={`M${cx-.7} 2.1l.27.41 M${cx-.23} 2.1l.27.44 M${cx+.26} 2.12l.25.39`}/>
         <rect x={cx - 0.8} y={0.7} width={0.65} height={0.4} rx={0.06} />
         <rect x={cx + 0.15} y={0.7} width={0.65} height={0.4} rx={0.06} />
         <rect x={r.x + 0.2} y={2} width={0.55} height={1.6} />
@@ -76,16 +86,24 @@ export function ResidencePlan({
   selected,
   onSelect,
   mini = false,
+  showStation = false,
+  registered = false,
 }: {
   layout: ResidenceLayout;
   selected: string;
   onSelect: (id: string) => void;
   mini?: boolean;
+  showStation?: boolean;
+  registered?: boolean;
 }) {
   const patternId = useId().replace(/:/g, "");
   const [furnished, setFurnished] = useState(true);
   const [dimensions, setDimensions] = useState(false);
   const scale = Math.sqrt(layout.area / (layout.width * layout.depth));
+  const selectedRoom = layout.rooms.find(room=>room.id===selected);
+  const surveyed = registered ? stationData[selected as keyof typeof stationData] : undefined;
+  const station = surveyed ? {x:surveyed.blender[0]/scale, z:-surveyed.blender[1]/scale}
+    : selectedRoom ? conceptStation(selectedRoom) : undefined;
   const metric = (length: number) =>
     (length * scale).toLocaleString("vi", { maximumFractionDigits: 2 }) + " m";
   const [zoom, setZoom] = useState(1),
@@ -93,6 +111,7 @@ export function ResidencePlan({
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(
     null,
   );
+  const moved = useRef(false);
   return (
     <div className={`residence-plan ${mini ? "mini" : ""}`}>
       {!mini && (
@@ -136,17 +155,21 @@ export function ResidencePlan({
         viewBox={`-1.3 -1.3 ${layout.width + 2.6} ${layout.depth + 2.95}`}
         aria-label={`Mặt bằng ${layout.beds} phòng ngủ, ${layout.area} mét vuông`}
         onPointerDown={(e) => {
-          if ((e.target as Element).closest('[role="button"]')) return;
+          moved.current = false;
+          if (mini || (zoom === 1 && (e.target as Element).closest('[role="button"]'))) return;
           drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
-          e.currentTarget.setPointerCapture(e.pointerId);
+
         }}
         onPointerMove={(e) => {
           const ctm = e.currentTarget.getScreenCTM();
-          if (drag.current && ctm)
+          if (drag.current && ctm && Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)>4) {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            moved.current=true;
             setPan({
               x: drag.current.px + (e.clientX - drag.current.x) / ctm.a,
               y: drag.current.py + (e.clientY - drag.current.y) / ctm.d,
             });
+          }
         }}
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
@@ -169,7 +192,7 @@ export function ResidencePlan({
               tabIndex={0}
               aria-label={`${r.name} · ${r.area} m²`}
               aria-pressed={selected === r.id}
-              onClick={() => onSelect(r.id)}
+              onClick={() => {if (!moved.current) onSelect(r.id);}}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -188,7 +211,7 @@ export function ResidencePlan({
               {!mini && <rect x={r.x} y={r.z} width={r.w} height={r.d} fill={`url(#${patternId}${r.kind==="bath" || r.kind==="kitchen" ? "tile":"wood"})`} pointerEvents="none"/>}
               {furnished && (
                 <g className="plan-furniture">
-                  <Furniture r={r} />
+                  <Furniture r={r} walnut={(layout.family !== "open") === (Number(r.id.split("-")[1]) % 2 === 1)} />
                 </g>
               )}
               {!mini && (
@@ -199,8 +222,16 @@ export function ResidencePlan({
             </g>
           ))}
           <PlanLinework layout={layout} scale={scale}/>
+          {mini && showStation && station && (
+            <g transform={`translate(${station.x} ${station.z})`} pointerEvents="none" aria-hidden="true">
+              <path className="map-bearing" d="M0 0L-.66-1.32Q0-1.73.66-1.32Z"/>
+              <circle r=".29" fill="#184c3c" stroke="#fffaf0" strokeWidth=".12"/>
+            </g>
+          )}
           {!mini && <g aria-hidden="true" pointerEvents="none">
             <path className="plan-axis" d={`M0 -.18V-.85 M${layout.width} -.18V-.85 M-.15 0h-.7 M-.15 ${layout.depth}h-.7`}/>
+            <path className="plan-section-mark" d={`M-.6 4.6h.48l-.20-.14z M${layout.width+.6} 4.6h-.48l.20-.14z`}/>
+            {dimensions && <text className="plan-register" x={layout.width*.15} y={4.78}>Lối đi · {metric(1.2)}</text>}
             <text className="plan-register" x={0} y={layout.depth+1.02}>0</text>
             <path className="plan-scale" d={`M0 ${layout.depth+.64}h${2/scale} M0 ${layout.depth+.53}v.2 M${1/scale} ${layout.depth+.58}v.15 M${2/scale} ${layout.depth+.53}v.2`}/>
             <text className="plan-register" x={2/scale} y={layout.depth+1.02} textAnchor="middle">2 m</text>

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = new URL("../../../", import.meta.url);
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers",root));
 const { chromium } = await import("@playwright/test");
-const evidence = new URL("docs/quality-closure/evidence/spatial/",root);
+const evidence = new URL(process.env.ARVESSA_RESIDENCE_EVIDENCE || "docs/quality-closure/evidence/spatial/",root);
 await mkdir(evidence,{recursive:true});
 const base = "http://127.0.0.1:"+(process.env.ARVESSA_TEST_PORT || "3042");
 const browser = await chromium.launch({headless:true,args:process.platform==="win32"?["--use-angle=d3d11"]:[]});
@@ -52,7 +52,7 @@ try {
       await modelCanvas.waitFor();
       assert.equal(Number(await modelCanvas.getAttribute("data-rooms")),cells.length);
       if(source==="registered") await experience.locator('[data-loaded="true"][data-first-frame-ms]').waitFor();
-      else await page.waitForFunction(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/spatial-flagships/library/") && e.name.endsWith(".glb")).length>=4);
+      else await experience.locator('canvas[data-furniture-ready="true"]').waitFor();
       const glbs = await page.evaluate(()=>performance.getEntriesByType("resource").map(e=>e.name).filter(n=>new URL(n).pathname.endsWith(".glb")));
       const modelURLs = [...new Set(glbs.filter(n=>!before.has(n)).map(n=>new URL(n).pathname))].sort();
       assert(modelURLs.length>0, topology+" has no loaded model assets");
@@ -64,7 +64,7 @@ try {
           const name = family==="terrace" && room==="balcony" ? "Hiên ngoài trời" : label;
           await experience.locator(".room-navigation").getByRole("button",{name}).click();
           await experience.locator('canvas[data-room="'+room+'"]').waitFor();
-          const path = source==="registered" ? "/spatial-flagships/tour/A0302-"+room+"-360.webp" : "/images/tours/"+tour+"-"+room+".webp";
+          const path = source==="registered" ? "/spatial-flagships/tour/A0302-"+room+"-360.webp" : "/images/tours/preview/"+tour+"-"+room+".webp";
           assert(await page.evaluate(path=>performance.getEntriesByType("resource").some(e=>new URL(e.name).pathname===path),path),path+" did not load");
           panoramaURLs.push(path);
         }

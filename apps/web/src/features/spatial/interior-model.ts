@@ -62,7 +62,7 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       surface.needsUpdate = true;
     });
   });
-  type Placement = { x: number; z: number; height: number; angle?: number };
+  type Placement = { x: number; z: number; height: number; angle?: number; elevation?: number };
   function furnish(file: string, placements: Placement[]) {
     requests.push(new GLTFLoader().loadAsync(library + file).then(({scene}) => {
       scene.traverse(node => {
@@ -81,13 +81,13 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       if (disposed) return;
       const bounds = new THREE.Box3().setFromObject(scene);
       const center = bounds.getCenter(new THREE.Vector3());
-      for (const {x,z,height,angle=0} of placements) {
+      for (const {x,z,height,angle=0,elevation=0.067} of placements) {
         const model = scene.clone(true);
         const pivot = new THREE.Group();
         model.position.sub(new THREE.Vector3(center.x,bounds.min.y,center.z));
         pivot.scale.setScalar(height / (bounds.max.y - bounds.min.y));
         pivot.rotation.y = angle;
-        pivot.position.set(x,0.067,z);
+        pivot.position.set(x,elevation,z);
         pivot.add(model); root.add(pivot);
       }
     }));
@@ -104,6 +104,22 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
   furnish("potted_plant_02.glb", [
     {x:living.w-0.48,z:5.88,height:1.32}, {x:0.6,z:8.94,height:0.9,angle:0.9},
     {x:layout.width-0.52,z:8.94,height:0.78}, {x:layout.width-1.2,z:layout.depth-0.52,height:1.41,angle:1.4},
+  ]);
+  // The two beds come from ARVESSA's fitted A0302 scene. Use family-specific
+  // joinery in the primary bedroom and alternate it in secondary bedrooms.
+  const bedrooms = layout.rooms.filter(room => room.kind === "bedroom");
+  const primaryWalnut = layout.family === "gallery" || layout.family === "terrace";
+  for (const walnut of [false, true]) {
+    const placements = bedrooms.flatMap((bedroom, index) => {
+      if ((index % 2 === 0 ? primaryWalnut : !primaryWalnut) !== walnut) return [];
+      return [{x: bedroom.x + bedroom.w/2, z: 1.77, height: walnut ? 1.65 : 1.42}];
+    });
+    if (placements.length) furnish(walnut ? "walnut-bed.glb" : "fern-bed.glb", placements);
+  }
+  furnish("modern_coffee_table_01.glb", [{x:2.3, z:7.78, height:.42}]);
+  furnish("antique_ceramic_vase_01.glb", [
+    {x:2.3, z:7.78, height:.22, elevation:.487},
+    {x:tableX, z:8.05, height:.24, elevation:.866, angle:.7},
   ]);
   const ready = Promise.all(requests);
   const glass = new THREE.MeshPhysicalMaterial({
@@ -287,12 +303,7 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       if (r.x > 0) box(0.14, 2.8, 4, wall, r.x, 1.4, 2);
       doorWall(r.x, 4, r.w);
       round(2.4, 0.03, 2.9, rug, cx, 0.04, 2.4, 0.05);
-      round(1.85, 0.35, 2.18, wood, cx, 0.22, 1.7);
-      round(1.8, 0.26, 2.1, white, cx, 0.51, 1.7);
-      round(2, 0.95, 0.16, terracotta, cx, 0.8, 0.55, 0.08);
-      round(1.8, 0.08, 1.35, cream, cx, 0.68, 2, 0.05);
       for (const side of [-1, 1]) {
-        round(0.65, 0.16, 0.42, white, cx + side * 0.43, 0.72, 0.95);
         cyl(0.27, 0.45, wood, cx + side * 1.3, 0.27, 0.85);
         cyl(0.045, 0.3, bronze, cx + side * 1.3, 0.65, 0.85);
         ball(cx + side * 1.3, 0.85, 0.85, emissive, 0.16);
@@ -326,12 +337,6 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
     }
     if (r.kind === "living") {
       round(r.w - 1, 0.03, 3.25, rug, cx, 0.05, 7.35, 0.14);
-      cyl(0.82, 0.12, stone, 2.3, 0.48, 7.8);
-      cyl(0.45, 0.42, wood, 2.3, 0.23, 7.8);
-      cyl(0.18, 0.04, bronze, 2.4, 0.57, 7.8);
-      box(0.45, 0.04, 0.32, ink, 2.05, 0.58, 7.7, 0.2);
-      ball(2.5, 0.72, 7.7, terracotta, 0.12, 0.18, 0.12);
-
       box(0.45, 0.45, 2.1, wood, 0.38, 0.35, 8.1);
       box(0.09, 0.9, 1.6, black, 0.19, 1.3, 8.1);
 
@@ -370,7 +375,7 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
         cyl(0.035, 1.1, bronze, cx + side * 0.55, 2.3, 8.05);
         ball(cx + side * 0.55, 1.7, 8.05, emissive, 0.2, 0.15, 0.2);
       }
-      cyl(0.18, 0.22, stone, cx, 0.97, 8.05);
+
 
     }
   }

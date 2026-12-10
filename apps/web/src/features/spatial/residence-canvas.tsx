@@ -44,7 +44,7 @@ export default function ResidenceCanvas({
     );
     renderer.setSize(el.clientWidth, el.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
@@ -75,12 +75,12 @@ export default function ResidenceCanvas({
       envRoom = new RoomEnvironment(),
       env = pmrem.fromScene(envRoom, 0.04);
     scene.environment = env.texture;
-    scene.environmentIntensity = 0.45;
+    scene.environmentIntensity = 0.56;
     envRoom.dispose();
     pmrem.dispose();
-    scene.add(new THREE.HemisphereLight(0xf5f0dc, 0x5a6350, 2));
-    const sun = new THREE.DirectionalLight(0xffe3b3, 3.5);
-    sun.position.set(-8, 16, 9);
+    scene.add(new THREE.HemisphereLight(0xf5f0dc, 0x5a6350, 1.25));
+    const sun = new THREE.DirectionalLight(0xffe7c2, 2.9);
+    sun.position.set(-6, 9, 11);
     sun.castShadow = true;
     const shadowSize = el.clientWidth < 600 ? 1024 : 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
@@ -164,7 +164,8 @@ export default function ResidenceCanvas({
             0.3,
             r.z + r.d / 2 - layout.depth / 2,
           );
-          destination.copy(target).add(new THREE.Vector3(8, 12, 13));
+          const distance = THREE.MathUtils.clamp(Math.max(r.w,r.d)*1.65,5.5,11);
+          destination.copy(target).add(new THREE.Vector3(distance*.64,distance*.88,distance));
           transition = true;
         }
       }
@@ -195,6 +196,7 @@ export default function ResidenceCanvas({
         renderer.info.render.calls,
       );
       renderer.domElement.dataset.rooms = String(model.pickers.length);
+      renderer.domElement.dataset.furnitureReady = String(libraryReady);
     };
     animate();
     return () => {

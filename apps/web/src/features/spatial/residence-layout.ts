@@ -93,3 +93,11 @@ export function residenceLayout(beds: number, area: number, family: PlanFamily =
   return { beds: count, width, depth, area, rooms, family };
 }
 export type ResidenceLayout = ReturnType<typeof residenceLayout>;
+
+/** Standing eye positions in the plan's local coordinates, shared by rendering and hotspot projection. */
+export function conceptStation(room: ResidenceRoom) {
+  if (room.kind === "bedroom") return {x:room.x+room.w*.76,z:room.z+room.d-.57,yaw:-.57};
+  if (room.kind === "living") return {x:room.x+room.w*.72,z:8.86,yaw:-.68};
+  if (room.kind === "kitchen") return {x:room.x+room.w*.43,z:7.02,yaw:.14};
+  return {x:room.x+room.w*.54,z:room.z+room.d*.56,yaw:0};
+}

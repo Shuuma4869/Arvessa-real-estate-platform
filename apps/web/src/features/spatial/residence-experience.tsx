@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Property } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { residenceCoverage } from "./residence-layout";
@@ -45,6 +45,40 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
     [reset, setReset] = useState(0),
     [error, setError] = useState(false);
   const shell = useRef<HTMLElement>(null);
+  const map = useRef<HTMLDivElement>(null);
+  const [zoomSignal, zoomBy] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const [mapVisible, setMapVisible] = useState(true);
+  const updateHeading = useCallback((degrees: number) => {
+    map.current?.style.setProperty("--look-angle", degrees + "deg");
+  }, []);
+  useEffect(() => {
+    const synchronize = () =>
+      setExpanded(document.fullscreenElement === shell.current);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    document.addEventListener("fullscreenchange", synchronize);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("fullscreenchange", synchronize);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+  const toggleFullscreen = async () => {
+    if (expanded) {
+      if (document.fullscreenElement === shell.current)
+        await document.exitFullscreen();
+      setExpanded(false);
+    } else {
+      try {
+        await shell.current?.requestFullscreen?.();
+      } catch {
+        /* use viewport mode on browsers without element fullscreen */
+      }
+      setExpanded(true);
+    }
+  };
   const reduced = useDemo((s) => s.data.preferences.reducedMotion);
   const fallback = useCallback(() => {
     setError(true);
@@ -65,6 +99,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
   return (
     <section
       className="residence-experience"
+      data-expanded={expanded}
       data-plan-family={layout.family}
       data-tour-asset={coverage.tourAsset || ""}
       data-source={apartmentTour ? "registered" : "concept"}
@@ -156,7 +191,9 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
             />
           ) : (
             <Panorama
-              key={`${layout.beds}-${room}-${reset}`}
+              zoomSignal={zoomSignal}
+              onHeading={updateHeading}
+              reducedMotion={reduced}
               layout={layout}
               room={room}
               apartmentTour={apartmentTour}
@@ -171,17 +208,29 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
               <button onClick={() => setReset((n) => n + 1)}>
                 Đặt lại góc nhìn
               </button>
+              <button onClick={toggleFullscreen} aria-pressed={expanded}>
+                {expanded ? "Thu màn hình" : "Toàn màn hình"}
+              </button>
               <button
-                onClick={() => {
-                  if (document.fullscreenElement)
-                    void document.exitFullscreen();
-                  else void shell.current?.requestFullscreen?.().catch(() => {});
-                }}
+                onClick={() => setMapVisible((v) => !v)}
+                aria-pressed={mapVisible}
               >
-                Toàn màn hình
+                Sơ đồ
               </button>
               {mode === "tour" && (
                 <>
+                  <button
+                    aria-label="Phóng to góc nhìn"
+                    onClick={() => zoomBy((n) => n + 1)}
+                  >
+                    ＋
+                  </button>
+                  <button
+                    aria-label="Thu nhỏ góc nhìn"
+                    onClick={() => zoomBy((n) => n - 1)}
+                  >
+                    −
+                  </button>
                   <button aria-label="Phòng trước" onClick={() => step(-1)}>
                     ←
                   </button>
@@ -192,13 +241,15 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
               )}
             </div>
           )}
-          {mode !== "plan" && (
-            <div className="residence-minimap">
+          {mode !== "plan" && mapVisible && (
+            <div className="residence-minimap" ref={map}>
               <ResidencePlan
                 layout={layout}
                 selected={room}
                 onSelect={choose}
                 mini
+                showStation={mode === "tour"}
+                registered={apartmentTour}
               />
             </div>
           )}
