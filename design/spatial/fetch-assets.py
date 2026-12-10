@@ -1,9 +1,12 @@
 """Download the pinned, licensed source assets; never replace an existing mismatch."""
+import argparse
 import hashlib, json, pathlib, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEST = ROOT / '.agent-work/photoreal'
-LOCK = json.loads(pathlib.Path(__file__).with_name('assets.lock.json').read_text(encoding='utf-8'))
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--lock', type=pathlib.Path, default=pathlib.Path(__file__).with_name('assets.lock.json'))
+LOCK = json.loads(parser.parse_args().lock.read_text(encoding='utf-8-sig'))
 for asset in LOCK['assets']:
     archive = None
     items = ([asset['archive']] if 'archive' in asset else []) + asset['files']

@@ -1503,9 +1503,9 @@
   },
   {
     "name": "A0302",
-    "bytes": 18082932,
-    "sceneTriangles": 663948,
-    "drawPrimitives": 52,
+    "bytes": 23248336,
+    "sceneTriangles": 724006,
+    "drawPrimitives": 60,
     "textures": [
       {
         "name": "nor_gl",
@@ -1616,6 +1616,60 @@
         "format": "image/webp"
       },
       {
+        "name": "mid_century_lounge_chair_nor_gl_2k",
+        "bytes": 205664,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "mid_century_lounge_chair_diff_2k",
+        "bytes": 221594,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "mid_century_lounge_chair_arm_2k",
+        "bytes": 200736,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_nor_gl_2k",
+        "bytes": 236950,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_diff_2k",
+        "bytes": 265206,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_arm_2k",
+        "bytes": 250388,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "nor_gl",
         "bytes": 73068,
         "dimensions": [
@@ -1688,6 +1742,33 @@
         "format": "image/webp"
       },
       {
+        "name": "nor_gl",
+        "bytes": 279240,
+        "dimensions": [
+          1011,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "sisal-jacquard",
+        "bytes": 249138,
+        "dimensions": [
+          1011,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 484502,
+        "dimensions": [
+          1011,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "Image_1",
         "bytes": 638948,
         "dimensions": [
@@ -1701,6 +1782,87 @@
         "bytes": 95316,
         "dimensions": [
           1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_nor_gl",
+        "bytes": 137580,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_diff_2k",
+        "bytes": 130180,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_rough",
+        "bytes": 194418,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_nor_gl.png",
+        "bytes": 172756,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_diff_2k",
+        "bytes": 101722,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
+        "bytes": 202472,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 389886,
+        "dimensions": [
+          1022,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "unbleached-flax",
+        "bytes": 438014,
+        "dimensions": [
+          1022,
+          1024
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 645810,
+        "dimensions": [
+          1022,
           1024
         ],
         "format": "image/webp"
@@ -1760,55 +1922,19 @@
         "format": "image/webp"
       },
       {
-        "name": "modern_coffee_table_01_nor_gl",
-        "bytes": 137580,
+        "name": "sage-flax",
+        "bytes": 359144,
         "dimensions": [
-          1024,
+          1022,
           1024
         ],
         "format": "image/webp"
       },
       {
-        "name": "modern_coffee_table_01_diff_2k",
-        "bytes": 130180,
+        "name": "tobacco-jacquard",
+        "bytes": 228726,
         "dimensions": [
-          1024,
-          1024
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "modern_coffee_table_01_rough",
-        "bytes": 194418,
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_nor_gl.png",
-        "bytes": 172756,
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_diff_2k",
-        "bytes": 101722,
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
-        "bytes": 202472,
-        "dimensions": [
-          1024,
+          1011,
           1024
         ],
         "format": "image/webp"
@@ -1871,7 +1997,7 @@
     "compressedValidation": {
       "numErrors": 0,
       "numWarnings": 0,
-      "numInfos": 1,
+      "numInfos": 9,
       "numHints": 0,
       "messages": [
         {
@@ -1879,6 +2005,54 @@
           "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
           "severity": 2,
           "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1011x1024.",
+          "severity": 2,
+          "pointer": "/images/26"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1011x1024.",
+          "severity": 2,
+          "pointer": "/images/27"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1011x1024.",
+          "severity": 2,
+          "pointer": "/images/28"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1022x1024.",
+          "severity": 2,
+          "pointer": "/images/37"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1022x1024.",
+          "severity": 2,
+          "pointer": "/images/38"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1022x1024.",
+          "severity": 2,
+          "pointer": "/images/39"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1022x1024.",
+          "severity": 2,
+          "pointer": "/images/46"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1011x1024.",
+          "severity": 2,
+          "pointer": "/images/47"
         }
       ],
       "truncated": false
@@ -1886,9 +2060,58 @@
     "decodedValidation": {
       "numErrors": 0,
       "numWarnings": 0,
-      "numInfos": 0,
+      "numInfos": 8,
       "numHints": 0,
-      "messages": [],
+      "messages": [
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1011x1024.",
+          "severity": 2,
+          "pointer": "/images/26"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1011x1024.",
+          "severity": 2,
+          "pointer": "/images/27"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1011x1024.",
+          "severity": 2,
+          "pointer": "/images/28"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1022x1024.",
+          "severity": 2,
+          "pointer": "/images/37"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1022x1024.",
+          "severity": 2,
+          "pointer": "/images/38"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1022x1024.",
+          "severity": 2,
+          "pointer": "/images/39"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1022x1024.",
+          "severity": 2,
+          "pointer": "/images/46"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 1011x1024.",
+          "severity": 2,
+          "pointer": "/images/47"
+        }
+      ],
       "truncated": false
     }
   },
@@ -3396,9 +3619,9 @@
   },
   {
     "name": "A0302-balanced",
-    "bytes": 9952784,
-    "sceneTriangles": 663948,
-    "drawPrimitives": 52,
+    "bytes": 11037108,
+    "sceneTriangles": 724006,
+    "drawPrimitives": 60,
     "textures": [
       {
         "name": "nor_gl",
@@ -3509,6 +3732,60 @@
         "format": "image/webp"
       },
       {
+        "name": "mid_century_lounge_chair_nor_gl_2k",
+        "bytes": 25304,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "mid_century_lounge_chair_diff_2k",
+        "bytes": 23920,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "mid_century_lounge_chair_arm_2k",
+        "bytes": 22530,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_nor_gl_2k",
+        "bytes": 32596,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_diff_2k",
+        "bytes": 39092,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_arm_2k",
+        "bytes": 37382,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "nor_gl",
         "bytes": 1358,
         "dimensions": [
@@ -3581,6 +3858,33 @@
         "format": "image/webp"
       },
       {
+        "name": "nor_gl",
+        "bytes": 20726,
+        "dimensions": [
+          506,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "sisal-jacquard",
+        "bytes": 5332,
+        "dimensions": [
+          506,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 38714,
+        "dimensions": [
+          506,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "Image_1",
         "bytes": 60836,
         "dimensions": [
@@ -3594,6 +3898,87 @@
         "bytes": 11636,
         "dimensions": [
           512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_nor_gl",
+        "bytes": 3086,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_diff_2k",
+        "bytes": 9614,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_rough",
+        "bytes": 13946,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_nor_gl.png",
+        "bytes": 18034,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_diff_2k",
+        "bytes": 10642,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
+        "bytes": 16750,
+        "dimensions": [
+          512,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 17072,
+        "dimensions": [
+          511,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "unbleached-flax",
+        "bytes": 32926,
+        "dimensions": [
+          511,
+          512
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 52394,
+        "dimensions": [
+          511,
           512
         ],
         "format": "image/webp"
@@ -3653,55 +4038,19 @@
         "format": "image/webp"
       },
       {
-        "name": "modern_coffee_table_01_nor_gl",
-        "bytes": 3086,
+        "name": "sage-flax",
+        "bytes": 21610,
         "dimensions": [
-          512,
+          511,
           512
         ],
         "format": "image/webp"
       },
       {
-        "name": "modern_coffee_table_01_diff_2k",
-        "bytes": 9614,
+        "name": "tobacco-jacquard",
+        "bytes": 4352,
         "dimensions": [
-          512,
-          512
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "modern_coffee_table_01_rough",
-        "bytes": 13946,
-        "dimensions": [
-          512,
-          512
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_nor_gl.png",
-        "bytes": 18034,
-        "dimensions": [
-          512,
-          512
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_diff_2k",
-        "bytes": 10642,
-        "dimensions": [
-          512,
-          512
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
-        "bytes": 16750,
-        "dimensions": [
-          512,
+          506,
           512
         ],
         "format": "image/webp"
@@ -3764,7 +4113,7 @@
     "compressedValidation": {
       "numErrors": 0,
       "numWarnings": 0,
-      "numInfos": 1,
+      "numInfos": 9,
       "numHints": 0,
       "messages": [
         {
@@ -3772,6 +4121,54 @@
           "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
           "severity": 2,
           "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 506x512.",
+          "severity": 2,
+          "pointer": "/images/26"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 506x512.",
+          "severity": 2,
+          "pointer": "/images/27"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 506x512.",
+          "severity": 2,
+          "pointer": "/images/28"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 511x512.",
+          "severity": 2,
+          "pointer": "/images/37"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 511x512.",
+          "severity": 2,
+          "pointer": "/images/38"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 511x512.",
+          "severity": 2,
+          "pointer": "/images/39"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 511x512.",
+          "severity": 2,
+          "pointer": "/images/46"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 506x512.",
+          "severity": 2,
+          "pointer": "/images/47"
         }
       ],
       "truncated": false
@@ -3779,17 +4176,66 @@
     "decodedValidation": {
       "numErrors": 0,
       "numWarnings": 0,
-      "numInfos": 0,
+      "numInfos": 8,
       "numHints": 0,
-      "messages": [],
+      "messages": [
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 506x512.",
+          "severity": 2,
+          "pointer": "/images/26"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 506x512.",
+          "severity": 2,
+          "pointer": "/images/27"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 506x512.",
+          "severity": 2,
+          "pointer": "/images/28"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 511x512.",
+          "severity": 2,
+          "pointer": "/images/37"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 511x512.",
+          "severity": 2,
+          "pointer": "/images/38"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 511x512.",
+          "severity": 2,
+          "pointer": "/images/39"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 511x512.",
+          "severity": 2,
+          "pointer": "/images/46"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 506x512.",
+          "severity": 2,
+          "pointer": "/images/47"
+        }
+      ],
       "truncated": false
     }
   },
   {
     "name": "A0302-light",
-    "bytes": 6320652,
-    "sceneTriangles": 311319,
-    "drawPrimitives": 52,
+    "bytes": 6856504,
+    "sceneTriangles": 334877,
+    "drawPrimitives": 60,
     "textures": [
       {
         "name": "nor_gl",
@@ -3900,6 +4346,60 @@
         "format": "image/webp"
       },
       {
+        "name": "mid_century_lounge_chair_nor_gl_2k",
+        "bytes": 8994,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "mid_century_lounge_chair_diff_2k",
+        "bytes": 7788,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "mid_century_lounge_chair_arm_2k",
+        "bytes": 8346,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_nor_gl_2k",
+        "bytes": 9832,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_diff_2k",
+        "bytes": 12246,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "desk_lamp_arm_01_arm_2k",
+        "bytes": 13804,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "nor_gl",
         "bytes": 276,
         "dimensions": [
@@ -3972,6 +4472,33 @@
         "format": "image/webp"
       },
       {
+        "name": "nor_gl",
+        "bytes": 4012,
+        "dimensions": [
+          253,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "sisal-jacquard",
+        "bytes": 378,
+        "dimensions": [
+          253,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 13172,
+        "dimensions": [
+          253,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "Image_1",
         "bytes": 11370,
         "dimensions": [
@@ -3983,6 +4510,87 @@
       {
         "name": "Image_0",
         "bytes": 5416,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_nor_gl",
+        "bytes": 774,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_diff_2k",
+        "bytes": 2902,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "modern_coffee_table_01_rough",
+        "bytes": 4592,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_nor_gl.png",
+        "bytes": 5782,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_diff_2k",
+        "bytes": 3758,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
+        "bytes": 6368,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "nor_gl",
+        "bytes": 730,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "unbleached-flax",
+        "bytes": 1774,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "Rough",
+        "bytes": 2574,
         "dimensions": [
           256,
           256
@@ -4044,8 +4652,8 @@
         "format": "image/webp"
       },
       {
-        "name": "modern_coffee_table_01_nor_gl",
-        "bytes": 774,
+        "name": "sage-flax",
+        "bytes": 656,
         "dimensions": [
           256,
           256
@@ -4053,46 +4661,10 @@
         "format": "image/webp"
       },
       {
-        "name": "modern_coffee_table_01_diff_2k",
-        "bytes": 2902,
+        "name": "tobacco-jacquard",
+        "bytes": 266,
         "dimensions": [
-          256,
-          256
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "modern_coffee_table_01_rough",
-        "bytes": 4592,
-        "dimensions": [
-          256,
-          256
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_nor_gl.png",
-        "bytes": 5782,
-        "dimensions": [
-          256,
-          256
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_diff_2k",
-        "bytes": 3758,
-        "dimensions": [
-          256,
-          256
-        ],
-        "format": "image/webp"
-      },
-      {
-        "name": "dining_chair_02_metal-dining_chair_02_rough.png",
-        "bytes": 6368,
-        "dimensions": [
-          256,
+          253,
           256
         ],
         "format": "image/webp"
@@ -4155,7 +4727,7 @@
     "compressedValidation": {
       "numErrors": 0,
       "numWarnings": 0,
-      "numInfos": 1,
+      "numInfos": 5,
       "numHints": 0,
       "messages": [
         {
@@ -4163,6 +4735,30 @@
           "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
           "severity": 2,
           "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 253x256.",
+          "severity": 2,
+          "pointer": "/images/26"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 253x256.",
+          "severity": 2,
+          "pointer": "/images/27"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 253x256.",
+          "severity": 2,
+          "pointer": "/images/28"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 253x256.",
+          "severity": 2,
+          "pointer": "/images/47"
         }
       ],
       "truncated": false
@@ -4170,9 +4766,34 @@
     "decodedValidation": {
       "numErrors": 0,
       "numWarnings": 0,
-      "numInfos": 0,
+      "numInfos": 4,
       "numHints": 0,
-      "messages": [],
+      "messages": [
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 253x256.",
+          "severity": 2,
+          "pointer": "/images/26"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 253x256.",
+          "severity": 2,
+          "pointer": "/images/27"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 253x256.",
+          "severity": 2,
+          "pointer": "/images/28"
+        },
+        {
+          "code": "IMAGE_NPOT_DIMENSIONS",
+          "message": "Image has non-power-of-two dimensions: 253x256.",
+          "severity": 2,
+          "pointer": "/images/47"
+        }
+      ],
       "truncated": false
     }
   },

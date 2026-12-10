@@ -1,0 +1,49 @@
+# A0302 · nguồn nội thất và bản dựng tương tác
+
+Căn A0302 tại The Stillwater có hai phòng ngủ, hai phòng tắm và diện tích theo dữ liệu demo là 107 m². Vị trí tám điểm đứng lấy từ `apps/web/src/features/spatial/a0302-tour.json`. Phòng ăn dùng chung điểm đứng với bếp. Cảnh được dựng theo mét trong Blender 4.5.9 LTS.
+
+## Nguồn và quyền sử dụng
+
+| Hạng mục | Quyết định sản xuất và giới hạn |
+| --- | --- |
+| Ghế đọc sách | Ghế gỗ uốn bọc da của Kuutti Siitonen. Mô hình có UV, albedo, normal và ORM. Bản đặt trong căn rộng 0,76 m, sâu 0,897 m, cao 0,881 m, gồm 6.148 tam giác. [Mid Century Lounge Chair](https://polyhaven.com/a/mid_century_lounge_chair) |
+| Đèn phòng ngủ phụ | Đèn tay đòn của Kuutti Siitonen và Yann Kervran. Bản đặt cạnh giường cao 0,686 m, gồm 24.102 tam giác. Web xuất tư thế cố định. [Desk Lamp Arm 01](https://polyhaven.com/a/desk_lamp_arm_01) |
+| Bọc gối, rèm, chăn và thảm | Hai bộ vải do colormass chụp và Rico Cilliers xử lý. Tạo màu flax, sage, tobacco và sisal từ độ sáng của từng texel trong ảnh gốc. Giữ bản đồ độ nhám và normal của mẫu dệt. Bản ngoại tuyến dùng ảnh 2K. [Rough Linen](https://polyhaven.com/a/rough_linen) · [Quatrefoil Jacquard Fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) |
+| Giường, đệm, chăn, gối | Giữ khung giường và đệm của hai phòng. Hai tấm chăn được mô phỏng bằng trọng lực trên kích thước thực của đệm, mỗi tấm có 1.914 điểm mô phỏng qua 40 khung. Bốn gối đầu tái dùng hình học gối có nếp nhăn của Poly Haven với kích thước và bề mặt vải mới. Lưng giường bọc múi ở phòng chính, giường khung gỗ ở phòng phụ. [Throw Pillows](https://polyhaven.com/a/throw_pillows_01) |
+| Sofa và ghế ăn | Giữ sofa GlamVelvet của Wayfair theo CC BY 4.0 và ghế ăn Poly Haven theo CC0. Có tên tác giả và phạm vi chỉnh sửa trong credits đi kèm bản web. |
+| Tủ áo, tủ bếp, thiết bị bếp | Kế thừa cửa tủ có khung, mặt cánh, khe tay nắm, lò, bếp từ và đèn rọi. Chậu inox mới dùng lỗ cắt xuyên mặt đá và thân tủ, lòng chậu sâu, rọ thoát và vòi cổ cong. Lò và bếp từ vẫn là hình học kiến trúc minh họa. |
+| Phòng tắm, vòi, sen và gương | Giữ gương tròn và gạch xanh của phòng tắm thứ nhất, gương oval và bát gốm của phòng thứ hai. Bổ sung đầu lọc vòi, cần gạt, van điều nhiệt và mặt sen với đường kính thực 26,4 cm. Đây là hình học do ARVESSA xây dựng. |
+| Cửa, loggia, hành lang | Bổ sung nẹp đồng chuyển sàn, ray cửa và đầu giá đỡ rèm. Giữ lối lưu thông, cây chậu, đồ gốm và các mặt đứng hiện hữu. |
+
+Bốn nguồn tải mới sử dụng CC0 và được phép phân phối lại cùng mô hình web. Từng tệp có URL, kích thước, MD5 và SHA-256 để kiểm tra tải lại. Tài sản cũ có manifest riêng. [Giấy phép Poly Haven](https://polyhaven.com/license) · [Manifest bổ sung](../../design/spatial/premium-interior-assets.lock.json) · [Manifest gốc](../../design/spatial/assets.lock.json) · [Credits bản web](../../apps/web/public/spatial-flagships/CREDITS.md)
+
+## Dung lượng và cấu trúc GLB
+
+| Tầng | Byte tải | Tam giác trong scene | Primitive | Byte ảnh nhúng |
+| --- | ---: | ---: | ---: | ---: |
+| Chi tiết | 23.248.336 | 724.006 | 60 | 13.452.568 |
+| Cân bằng | 11.037.108 | 724.006 | 60 | 1.241.564 |
+| Nhẹ | 6.856.504 | 334.877 | 60 | 319.286 |
+
+Cả ba tầng chứa 54 texture. Khronos glTF Validator ghi nhận 0 lỗi và 0 cảnh báo sau giải nén. Mức nhẹ tăng 535.852 byte so với GLB ở commit 93329f9. Tầng cân bằng giảm ảnh nhúng, giữ nguyên hình học. Các số liệu phản ánh nội dung tệp. Đánh giá tốc độ xoay cần kết quả đo trên từng thiết bị. [Dấu vân tay và kích thước](evidence/a0302-models.json) · [Số liệu validator](../../apps/web/public/spatial-flagships/verification.json)
+
+## Khôi phục và dựng lại
+
+Nguồn tác nghiệp nằm tại `.agent-work/premium-93329f9/interior/A0302.blend`. Bản đóng gói tại `.agent-work/premium-93329f9/sources/A0302-db06c2edb5da.blend` có 330.614.508 byte, 1.137 đối tượng và 71 ảnh nhúng. Đã mở lại bản này bằng Blender trong quy trình kiểm tra. Hai tệp Blender nằm trên máy sản xuất, ngoài Git. [Biên bản khôi phục](evidence/restore-A0302.json)
+
+Từ thư mục gốc, tải theo manifest rồi tạo các bản nhuộm. Script Blender kiểm tra dấu vân tay của nguồn v3 trước khi ráp căn hộ.
+
+```powershell
+python design/spatial/fetch-assets.py --lock design/spatial/premium-interior-assets.lock.json
+python design/spatial/prepare-interior-weaves.py
+$b = '.agent-work/photoreal/tools/blender-4.5.9-windows-x64/blender.exe'
+$scene = '.agent-work/premium-93329f9/interior/A0302.blend'
+& $b -b --python-exit-code 1 -P design/spatial/premium-apartment.py
+& $b -b --python-exit-code 1 -P design/spatial/render-apartment-plates.py -- --source $scene --premium-cameras
+& $b -b --python-exit-code 1 -P design/spatial/render-saved-view.py -- $scene
+& $b -b --python-exit-code 1 -P design/spatial/render-room-tour.py -- --source $scene --width 2048 --samples 64
+& $b -b --python-exit-code 1 -P design/spatial/render-room-tour.py -- --source $scene --output .agent-work/premium-93329f9/interior/tour-4k --width 4096 --samples 64 living
+```
+
+Ảnh phối cảnh và panorama lấy từ cùng một cảnh Cycles với AgX. 
+

@@ -10,13 +10,18 @@ import bpy
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 edition = root / '.agent-work/quality-closure/interior-v3'
-source = edition / 'A0302.blend'
-target = edition / 'plates'
-target.mkdir(parents=True, exist_ok=True)
 parser = argparse.ArgumentParser()
+parser.add_argument('--source', type=Path, default=edition / 'A0302.blend')
+parser.add_argument('--output', type=Path)
+parser.add_argument('--width', type=int, default=1280)
+parser.add_argument('--samples', type=int, default=64)
+parser.add_argument('--premium-cameras', action='store_true')
 parser.add_argument('--cpu', action='store_true')
 parser.add_argument('views', nargs='*')
 args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+source = args.source.resolve()
+target = (args.output or source.parent / 'plates').resolve()
+target.mkdir(parents=True, exist_ok=True)
 positions = {
     'living': ((5.68,-8.39,1.49), (2.28,-5.70,1.10), 25),
     'kitchen': ((5.87,-8.33,1.58), (8.47,-5.15,1.27), 26),
@@ -25,6 +30,9 @@ positions = {
     'bath-1': ((9.16,-1.40,1.44), (8.53,-.23,1.29), 20),
     'bath-2': ((9.42,-3.47,1.46), (8.59,-2.12,1.26), 22),
 }
+if args.premium_cameras:
+    positions['living'] = ((5.90,-8.72,1.65),(2.74,-6.45,.85),19)
+    positions['reading-chair'] = ((2.57,-6.21,1.12),(4.51,-7.34,.53),37)
 with source.open('rb') as stream:
     digest = hashlib.file_digest(stream,'sha256').hexdigest()
 bpy.ops.wm.open_mainfile(filepath=str(source))
@@ -50,7 +58,7 @@ scene.cycles.device = 'GPU' if devices else 'CPU'
 for name in args.views or positions:
     eye, focus, lens = positions[name]
     camera = production.camera('Editorial '+name,eye,focus,lens)
-    production.render('A0302-'+name,1280,880,64)
+    production.render('A0302-'+name,args.width,round(args.width*880/1280),args.samples)
     metadata = target / ('A0302-'+name+'.render.json')
     record = json.loads(metadata.read_text())
     record.update(sourceSha256=digest, compute_device=[d.name for d in devices] or ['CPU'])

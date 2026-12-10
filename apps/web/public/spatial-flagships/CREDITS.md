@@ -26,3 +26,13 @@ Powered by Poly Haven. Models, textures and HDRI: CC0. No website preview images
 - **antique_ceramic_vase_01** — James Ray Cock. [Source](https://polyhaven.com/a/antique_ceramic_vase_01), [CC0-1.0](https://polyhaven.com/license).
 
 GlamVelvetSofa © 2021 Wayfair, LLC; Eric Chadwick. Changes: placement, scaling and web export optimization; original blue velvet material retained. No endorsement implied. Architecture and custom fixtures assembled for ARVESSA. See design/spatial/assets.lock.json for pinned sources and checksums.
+
+## A0302 premium atelier
+
+Captured furniture and textile sources from Poly Haven under CC0.
+- Mid Century Lounge Chair — Kuutti Siitonen. [Source](https://polyhaven.com/a/mid_century_lounge_chair) · [CC0](https://polyhaven.com/license).
+- Desk Lamp Arm 01 — Yann Kervran, Kuutti Siitonen. [Source](https://polyhaven.com/a/desk_lamp_arm_01) · [CC0](https://polyhaven.com/license).
+- Rough Linen — colormass, Rico Cilliers. [Source](https://polyhaven.com/a/rough_linen) · [CC0](https://polyhaven.com/license).
+- Quatrefoil Jacquard Fabric — colormass, Rico Cilliers. [Source](https://polyhaven.com/a/quatrefoil_jacquard_fabric) · [CC0](https://polyhaven.com/license).
+
+Linen and jacquard reflectance maps were locally dyed. UVs and captured normal and roughness maps are retained. Placement, fixture assemblies, cloth simulation and lighting by ARVESSA.
