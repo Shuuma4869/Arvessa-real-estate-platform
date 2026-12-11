@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { readEstuaryDetails } from "./estuary-model";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -8,6 +9,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { profileFrame } from "./profile-frame";
 import { interactionResolution } from "./interaction-resolution";
 import {
+  galleryRoom,
   modelStudio,
   contactFootprint,
   studioReflections,
@@ -22,6 +24,7 @@ type Props = {
   reset: number;
   view: "perspective" | "aerial" | "plate";
   quality?: ModelQuality;
+  diagnostics?: boolean;
   onFallback?: () => void;
 };
 type UnitPosition = { id: string; blender: number[]; size: number[] };
@@ -34,6 +37,7 @@ export default function FlagshipCanvas({
   reset,
   view,
   quality,
+  diagnostics = false,
   onFallback,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -153,7 +157,7 @@ export default function FlagshipCanvas({
         cameraGoal.set(62, 53, 98);
         targetGoal.set(0, 6, 0);
       } else {
-        cameraGoal.set(52, 32, 85);
+        cameraGoal.set(56, 34, 93);
       }
       // Blender uses horizontal sensor fit at the aspect ratio of the offline plate.
       const aspect = Math.max(
@@ -232,7 +236,7 @@ export default function FlagshipCanvas({
         }
       });
     new HDRLoader().load(
-      "/spatial-flagships/daylight.hdr",
+      "/spatial-flagships/atelier.hdr",
       (texture) => {
         if (disposed) {
           texture.dispose();
@@ -241,7 +245,10 @@ export default function FlagshipCanvas({
         env = studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
         scene.environment = env.texture;
         scene.environmentIntensity = interior ? 0.86 : 0.62;
-        texture.dispose();
+        const room = galleryRoom(texture, interior);
+        scene.environmentRotation.y = room.rotation.y;
+        scene.add(room);
+        disposeTree(room);
         invalidate();
       },
       undefined,
@@ -329,6 +336,18 @@ export default function FlagshipCanvas({
         const decodeStart = performance.now();
         const gltf = await loader.parseAsync(bytes, "/spatial-flagships/");
 
+        let enhancementBytes = 0;
+        if (!interior && !disposed) {
+          // A failed enhancement preserves the inventory and the base model.
+          try {
+            const details = await readEstuaryDetails(tier === "light", abort.signal);
+            gltf.scene.add(details.scene);
+            enhancementBytes = details.bytes;
+          } catch {
+            el.dataset.detailLayer = "unavailable";
+          }
+        }
+        if (enhancementBytes) el.dataset.detailLayer = "estuary-court";
         disposeTree(gltf.scene);
         if (disposed) {
           geometries.forEach((g) => g.dispose());
@@ -339,7 +358,8 @@ export default function FlagshipCanvas({
         el.dataset.decodeMs = String(
           Math.round(performance.now() - decodeStart),
         );
-        el.dataset.assetBytes = String(bytes.byteLength);
+        el.dataset.baseAssetBytes = String(bytes.byteLength);
+        el.dataset.assetBytes = String(bytes.byteLength + enhancementBytes);
         gltf.scene.traverse((o) => {
           if (o instanceof THREE.Mesh) {
             o.castShadow = true;
@@ -606,6 +626,7 @@ export default function FlagshipCanvas({
       dirty = false;
       if (
         el.dataset.loaded === "true" &&
+        diagnostics &&
         !el.dataset.frameProfile &&
         el.dataset.firstFrameMs
       ) {
@@ -627,7 +648,7 @@ export default function FlagshipCanvas({
         .toArray()
         .map((v) => v.toFixed(2))
         .join(",");
-      setMetrics(
+      if (diagnostics) setMetrics(
         `${renderer.info.render.triangles.toLocaleString("vi-VN")} tam giác/khung (các lượt render) · ${renderer.info.render.calls} draw calls`,
       );
     };
@@ -660,7 +681,7 @@ export default function FlagshipCanvas({
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [sceneName, attempt, quality, onFallback]);
+  }, [sceneName, attempt, quality, diagnostics, onFallback]);
   return (
     <div className="flagship-model-shell">
       <div ref={host} className="flagship-model" data-testid="flagship-model" />
@@ -681,9 +702,9 @@ export default function FlagshipCanvas({
         </div>
       )}
       <p className="flagship-model-caption">
-        GLB tương tác · Kéo để xoay · Cuộn để zoom <span>{metrics}</span>
+        Kéo để xoay · Chụm hai ngón hoặc cuộn để thu phóng {diagnostics && <span>{metrics}</span>}
       </p>
-      {!status && (
+      {diagnostics && !status && (
         <div className="flagship-benchmark">
           <select
             aria-label="Thời lượng đo"

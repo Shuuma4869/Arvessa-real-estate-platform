@@ -22,6 +22,7 @@ test("flagship exterior loads a real GLB, rotates, and keeps inventory links", a
   await expect
     .poll(async () => Number(await model.getAttribute("data-triangles")))
     .toBeGreaterThan(10000);
+  await expect(page.getByRole("button", { name: "Đo hiệu năng xoay" })).toHaveCount(0);
   const before = await model.getAttribute("data-camera");
   const box = await model.boundingBox();
   if (!box) throw Error("Missing GLB viewport");
@@ -107,7 +108,7 @@ test("flagship panorama changes with keyboard and review remains usable on mobil
     .poll(async () => Buffer.compare(before, await canvas.screenshot()))
     .not.toBe(0);
   await expect(page.locator(".flagship-tour .tour-hotspot")).toHaveCount(3);
-  await page.getByRole("button", { name: "Ảnh Cycles", exact: true }).click();
+  await page.getByRole("button", { name: "Phối cảnh", exact: true }).click();
   for (const width of [360, 390, 768]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -116,4 +117,17 @@ test("flagship panorama changes with keyboard and review remains usable on mobil
       ),
     ).toBe(true);
   }
+});
+
+test("customer enters A0302 from the selected unit; measurements require review mode", async ({ page }) => {
+  await page.goto("/spatial-review?view=model");
+  await expect(page.getByTestId("flagship-model")).toHaveAttribute("data-loaded", "true");
+  await expect(page.getByRole("button", { name: "Đo hiệu năng xoay" })).toHaveCount(0);
+  await page.getByRole("button", { name: /Bước vào căn A0302/ }).click();
+  await expect(page.getByTestId("flagship-model")).toHaveAttribute("data-loaded", "true");
+  await page.getByRole("button", { name: "Phòng ngủ 2", exact: true }).click();
+  await expect(page.getByTestId("flagship-selection")).toContainText("Phòng ngủ 2");
+  await page.goto("/spatial-review?view=model&review=1");
+  await expect(page.getByTestId("flagship-model")).toHaveAttribute("data-loaded", "true");
+  await expect(page.getByRole("button", { name: "Đo hiệu năng xoay" })).toBeVisible();
 });

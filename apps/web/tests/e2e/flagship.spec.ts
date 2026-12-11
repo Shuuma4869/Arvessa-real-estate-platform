@@ -116,7 +116,7 @@ test("coverflow drag releases CTA and hero changes actual image", async ({
   await page.getByRole("button", { name: "Không gian", exact: true }).click();
   await expect(page.locator(".hero-scene-image img")).toHaveAttribute(
     "src",
-    /stillwater-two-bedroom/,
+    "/spatial-flagships/tour/A0302-living.webp",
   );
   const stage = page.locator(".coverflow-stage");
   await stage.scrollIntoViewIfNeeded();

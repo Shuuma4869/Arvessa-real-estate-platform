@@ -12,7 +12,7 @@ const assets = resolve(root, "apps/web/public/spatial-flagships");
 const out = resolve(
   root,
   process.env.ARVESSA_SHOWROOM_EVIDENCE ||
-    "docs/quality-closure/evidence/realtime",
+    "docs/premium-upgrade/evidence/realtime",
 );
 const base = "http://127.0.0.1:" + (process.env.ARVESSA_TEST_PORT || "3000");
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root, ".agent-work/browsers");
@@ -202,8 +202,8 @@ async function equivalentCamera(page, scene, model) {
 async function compareShowroomWithBaseline(scene, latest) {
   const previous = resolve(
     root,
-    "docs/frontend-definitive/evidence/realtime",
-    scene.name + "-glb-1440.png",
+    "docs/quality-closure/evidence/realtime",
+    scene.name + "-desktop.jpg",
   );
   const width = 740,
     height = 610;
@@ -226,7 +226,7 @@ async function compareShowroomWithBaseline(scene, latest) {
     .toFile(resolve(out, combined));
   data.captures.push({
     scene: scene.name,
-    baseline: "eebc5b8",
+    baseline: "93329f9",
     baselineFile: basename(previous),
     current: latest,
     comparison: combined,
@@ -294,6 +294,7 @@ async function selectByRay(page, model, touch) {
   throw Error("No unit/room ray hit changed selection: " + before);
 }
 async function measureOrbit(page, model) {
+  await model.evaluate(el => { delete el.dataset.benchmark; });
   await page.getByLabel("Thời lượng đo").selectOption("30");
   await button(page, "Đo hiệu năng xoay").click();
   await page.waitForFunction(
@@ -333,7 +334,7 @@ async function runViewport(layout) {
       const record = requests.get(e.requestId);
       if (record) record.encodedNetworkBytes = e.encodedDataLength;
     });
-    await page.goto(base + "/spatial-review", { waitUntil: "networkidle" });
+    await page.goto(base + "/spatial-review?review=1", { waitUntil: "networkidle" });
     for (const scene of scenes) {
       await page.getByRole("button", { name: scene.tab }).click();
       const filename = scene.name + "-" + tier + ".glb";
@@ -379,7 +380,9 @@ async function runViewport(layout) {
       }
       await page.waitForTimeout(500);
       run.picking = await selectByRay(page, model, options.hasTouch);
-      run.orbit = await measureOrbit(page, model);
+      run.orbits = [];
+      for (let trial = 0; trial < 3; trial++) run.orbits.push(await measureOrbit(page, model));
+      run.orbit = run.orbits[0];
       await page.waitForTimeout(500);
       const frames = Number(await model.getAttribute("data-frames"));
       await page.waitForTimeout(600);
@@ -425,8 +428,10 @@ async function runViewport(layout) {
           sha256: createHash("sha256")
             .update(await readFile(resolve(assets, highFilename)))
             .digest("hex"),
-          orbit: await measureOrbit(page, model),
+          orbits: [],
         };
+        for (let trial = 0; trial < 3; trial++) run.highDetail.orbits.push(await measureOrbit(page, model));
+        run.highDetail.orbit = run.highDetail.orbits[0];
         await selector.selectOption("auto");
         await waitReady(page, tier);
       }
@@ -476,7 +481,7 @@ async function recordInteraction() {
   });
   const page = await context.newPage();
   try {
-    await page.goto(base + "/spatial-review?view=model");
+    await page.goto(base + "/spatial-review?view=model&review=1");
     await waitReady(page, "balanced");
     const canvas = page.getByTestId("flagship-model").locator("canvas");
     await canvas.scrollIntoViewIfNeeded();
@@ -523,7 +528,7 @@ async function checkFallbackAndMotion() {
         return kind === "webgl2" ? null : original.call(this, kind, ...options);
       };
     });
-    await fallback.goto(base + "/spatial-review");
+    await fallback.goto(base + "/spatial-review?review=1");
     const open = button(fallback, "Mô hình 3D");
     await open.focus();
     await fallback.keyboard.press("Enter");
@@ -548,7 +553,7 @@ async function checkFallbackAndMotion() {
     viewport: layouts[0].viewport,
   });
   try {
-    await reduced.goto(base + "/spatial-review?view=model");
+    await reduced.goto(base + "/spatial-review?view=model&review=1");
     await waitReady(reduced, "balanced");
     const cycle = button(reduced, "Góc máy Cycles");
     await cycle.focus();

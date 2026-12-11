@@ -1,6 +1,7 @@
 import * as THREE from "three";
+import { GroundedSkybox } from "three/addons/objects/GroundedSkybox.js";
 
-/** Architectural display table, curtain and bronze rail in model coordinates. */
+/** Architectural display table and bronze rail in model coordinates. */
 export function modelStudio(interior: boolean) {
   const group = new THREE.Group();
   const factor = interior ? 0.22 : 1;
@@ -44,52 +45,30 @@ export function modelStudio(interior: boolean) {
   slab(width, 0.75, depth, -0.39, limestone);
   slab(width - 0.8, 0.13, depth - 0.8, -0.82, bronze);
   slab(width - 1.2, 2.4, depth - 1.2, -2.08, slate);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(245, 96), slate);
+  // The recessed pedestal sits below the two visible stone and bronze reveals.
+  slab(width * 0.76, 26, depth * 0.7, -16.29, slate);
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(440, 440),
+    new THREE.ShadowMaterial({ opacity: 0.24, depthWrite: false }),
+  );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -3.29;
+  floor.position.y = -29.28;
   floor.receiveShadow = true;
   group.add(floor);
-
-  // A continuous pleated wall avoids an exposed back face at any orbit angle.
-  const vertices: number[] = [],
-    indices: number[] = [],
-    colors: number[] = [];
-  const base = new THREE.Color(0x242827),
-    amber = new THREE.Color(0x806249);
-  const steps = 1680;
-  for (let i = 0; i <= steps; i++) {
-    const theta = (2 * Math.PI * i) / steps;
-    const radius = 191 + 1.9 * Math.cos(theta * 140);
-    const glow = Math.pow(Math.max(0, Math.cos(3 * theta + 1)), 14);
-    for (const y of [-3.3, 38, 138]) {
-      vertices.push(radius * Math.cos(theta), y, radius * Math.sin(theta));
-      const color = base.clone().lerp(amber, glow * (y === 38 ? 0.85 : 0.25));
-      colors.push(color.r, color.g, color.b);
-    }
-    if (i < steps)
-      for (let row = 0; row < 2; row++) {
-        const k = 3 * i + row;
-        indices.push(k, k + 3, k + 1, k + 3, k + 4, k + 1);
-      }
-  }
-  const textile = new THREE.BufferGeometry();
-  textile.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(vertices, 3),
-  );
-  textile.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  textile.setIndex(indices);
-  textile.computeVertexNormals();
-  const curtain = new THREE.Mesh(
-    textile,
-    new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.96,
-      side: THREE.DoubleSide,
-    }),
-  );
-  group.add(curtain);
   return group;
+}
+
+/** Project a photographed room onto the floor around the scale model. */
+export function galleryRoom(environment: THREE.DataTexture, interior: boolean) {
+  const scale = interior ? 0.22 : 1;
+  const height = 67 * scale;
+  const room = new GroundedSkybox(environment, height, 300 * scale, 40);
+  room.position.set(interior ? 5.1 : 0, height - 29.4 * scale + (interior ? -0.31 : -1.05), interior ? 5.2 : 0);
+  room.rotation.y = -1.06;
+  room.material.color.setScalar(0.45);
+  room.material.fog = false;
+  room.renderOrder = -1;
+  return room;
 }
 
 /** Bake the displayed assembly's overhead silhouette once. The padded receiver

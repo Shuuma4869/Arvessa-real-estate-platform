@@ -54,6 +54,7 @@ export default function FlagshipReview() {
   const [quality, setQuality] = useState<
     "auto" | "light" | "balanced" | "high"
   >("auto");
+  const [review, setReview] = useState(false);
   const [error, setError] = useState("");
   const panel = useRef<HTMLDivElement>(null);
   const data = useDemo((s) => s.data);
@@ -65,7 +66,9 @@ export default function FlagshipReview() {
     setMode("photo");
   }, []);
   useEffect(() => {
-    if (new URLSearchParams(location.search).get("view") === "model")
+    const query = new URLSearchParams(location.search);
+    setReview(query.get("review") === "1");
+    if (query.get("view") === "model")
       setMode("model");
   }, []);
   const changeScene = (next: "Stillwater" | "A0302") => {
@@ -91,9 +94,9 @@ export default function FlagshipReview() {
           <h1>Kiến trúc, gần hơn.</h1>
           <p>Architecture · Vision · Experience</p>
         </div>
-        <p className="flagship-review-status">
+        {review && <p className="flagship-review-status">
           Bản thử nghiệm mỹ thuật <span>Chờ nghiệm thu hai cảnh flagship</span>
-        </p>
+        </p>}
       </header>
       <nav className="flagship-scene-tabs" aria-label="Chọn cảnh flagship">
         <button
@@ -109,7 +112,7 @@ export default function FlagshipReview() {
           <small>02 / INTERIOR</small>Residence A0302
         </button>
       </nav>
-      <div className="flagship-workspace" data-mode={mode}>
+      <div className="flagship-workspace" data-mode={mode} data-review={review}>
         <div className="flagship-stage" ref={panel}>
           <div
             className="flagship-toolbar"
@@ -117,7 +120,7 @@ export default function FlagshipReview() {
             aria-label="Chế độ duyệt flagship"
           >
             {[
-              ["photo", "Ảnh Cycles"],
+              ["photo", review ? "Ảnh Cycles" : "Phối cảnh"],
               ["model", "Mô hình 3D"],
               ...(scene === "A0302"
                 ? [
@@ -165,12 +168,13 @@ export default function FlagshipReview() {
                 priority={photo === 0}
                 unoptimized
               />
-              <span>OFFLINE / CYCLES · {shots[photo][1]}</span>
+              <span>{shots[photo][1]}</span>
             </div>
           )}
           {mode === "model" && (
             <Model
               key={`${scene}-${quality}`}
+              diagnostics={review}
               sceneName={scene}
               selected={scene === "Stillwater" ? unit : room}
               onSelect={scene === "Stillwater" ? chooseUnit : setRoom}
@@ -192,7 +196,6 @@ export default function FlagshipReview() {
             <div className="flagship-tour">
               <Panorama
                 layout={layout}
-                key={room}
                 room={room}
                 onRoom={setRoom}
                 onFallback={fallback}
@@ -215,9 +218,9 @@ export default function FlagshipReview() {
                   }
                 >
                   <option value="auto">Tự động theo thiết bị</option>
-                  <option value="light">Nhẹ · 256 px</option>
-                  <option value="balanced">Cân bằng · 512 px</option>
-                  <option value="high">Chi tiết · 1024 px</option>
+                  <option value="light">Tiết kiệm</option>
+                  <option value="balanced">Cân bằng</option>
+                  <option value="high">Chi tiết cao</option>
                 </select>
               </label>
             )}
@@ -244,7 +247,7 @@ export default function FlagshipReview() {
                       setView(view === "plate" ? "perspective" : "plate")
                     }
                   >
-                    Góc máy Cycles
+                    {review ? "Góc máy Cycles" : "Góc phối cảnh"}
                   </button>
                 )}
                 {mode === "model" && scene === "Stillwater" && (
@@ -254,7 +257,7 @@ export default function FlagshipReview() {
                       setView(view === "aerial" ? "perspective" : "aerial")
                     }
                   >
-                    Góc nhìn aerial
+                    Nhìn từ trên cao
                   </button>
                 )}
                 <span>
@@ -353,6 +356,10 @@ export default function FlagshipReview() {
               <p className="flagship-selected" data-testid="flagship-selection">
                 {property.id} <span>{compactMoney(property.price)}</span>
               </p>
+              {unit === "A0302" && <button className="flagship-enter" onClick={() => {
+                changeScene("A0302");
+                setMode("model");
+              }}>Bước vào căn A0302 <span aria-hidden="true">↗</span></button>}
               <Link className="flagship-cta" href={`/properties/${unit}`}>
                 Khám phá căn {unit} ↗
               </Link>
@@ -387,13 +394,13 @@ export default function FlagshipReview() {
               <Link href="/reserve/A0302">Đi tới quy trình giữ căn →</Link>
             </>
           )}
-          <p className="flagship-note">
+          {review ? <p className="flagship-note">
             Ảnh Cycles và mô hình web dùng cùng nguồn cảnh. Bản GLB được giảm
             chi tiết để tương tác; ánh sáng thời gian thực khác ảnh offline. Mặt
             bằng và diện tích là dữ liệu demo.
             {scene === "Stillwater" &&
               " Đường và công trình ngoài ranh dự án là bối cảnh giả định."}
-          </p>
+          </p> : <p className="flagship-note">Mặt bằng, giá và cảnh quan dùng cho bản trình diễn.</p>}
         </aside>
       </div>
       <footer className="flagship-provenance">

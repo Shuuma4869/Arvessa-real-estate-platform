@@ -1,0 +1,23 @@
+{
+  "asset": "Lebombo",
+  "author": "Greg Zaal",
+  "source": "https://polyhaven.com/a/lebombo",
+  "license": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/license",
+  "original": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/lebombo_1k.hdr",
+    "bytes": 1476953,
+    "sha256": "a02c9615adeba91a753c3e4737c3ce7a719273df822eeaa85d24982bd43c9ecb"
+  },
+  "application": "Ánh sáng, phản xạ và phông không gian phòng trưng bày.",
+  "web": {
+    "file": "apps/web/public/spatial-flagships/atelier.hdr",
+    "dimensions": [
+      512,
+      256
+    ],
+    "resample": "ffmpeg -vf scale=512:256:flags=area -frames:v 1",
+    "bytes": 349849,
+    "sha256": "7fbffe58e59e884b1510dd4a34a2d6f332c077abdff31b3c7ff25cc98ce6bff4"
+  }
+}

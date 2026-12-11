@@ -26,7 +26,7 @@ for (const width of [1440, 390]) {
     await page.getByRole("button", { name: "Không gian", exact: true }).click();
     await expect(page.locator(".hero-scene-image img")).toHaveAttribute(
       "src",
-      /two-bedroom/,
+      "/spatial-flagships/tour/A0302-living.webp",
     );
     const collection = page.getByRole("region", { name: "Bộ sưu tập dự án" });
     await collection.scrollIntoViewIfNeeded();
