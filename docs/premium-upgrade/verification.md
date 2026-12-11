@@ -21,6 +21,14 @@ Trong phép đo riêng cho năm lần chọn thẻ ở mỗi phiên, năm phiên
 
 Phép đo toàn trang trong bộ hồi quy dùng hai lượt chọn thẻ sau lần tải lạnh, trên ba phiên desktop và ba phiên mobile có giới hạn mạng/CPU. Các chỉ số của hai phương pháp cần được đọc riêng.
 
+
+| Profil | p75 sự kiện 93329f9 → mới | LCP lớn nhất trong ba lượt mới | CLS lớn nhất |
+| --- | ---: | ---: | ---: |
+| Desktop | 296 → 120 ms | 244 ms | 0.0538 |
+| Mobile mô phỏng, CPU 4×, RTT 100 ms | 72 → 48 ms | 1480 ms | 0.0000 |
+
+Mỗi profil có 18 sự kiện được ghi. Dữ liệu phòng máy dùng trình duyệt mới cho từng lượt. [Số liệu toàn trang](evidence/page-performance.json)
+
 ## Nguồn, chi phí và giới hạn
 
 Bản High A0302 tại 93329f9 có 9,00 MB ảnh nhúng và 9,09 MB phần còn lại. Trước đó tại eebc5b8, hai phần tương ứng là 6,35 và 6,48 MB. Với Stillwater, ảnh nhúng tăng từ 6,58 lên 9,93 MB, phần còn lại tăng từ 20,09 lên 21,82 MB. A0302 High hiện có thêm ghế, đèn, vải và thiết bị vệ sinh. Stillwater dùng lớp chi tiết riêng bên trên GLB nền. [Kích thước theo cấu trúc GLB](evidence/glb-baselines.json) · [Kiểm định A0302](a0302-production.md)
