@@ -23,9 +23,9 @@ Bốn nguồn tải mới sử dụng CC0 và được phép phân phối lại 
 | --- | ---: | ---: | ---: | ---: |
 | Chi tiết | 23.248.336 | 724.006 | 60 | 13.452.568 |
 | Cân bằng | 11.037.108 | 724.006 | 60 | 1.241.564 |
-| Nhẹ | 6.856.504 | 334.877 | 60 | 319.286 |
+| Nhẹ | 4.523.748 | 334.877 | 60 | 319.286 |
 
-Cả ba tầng chứa 54 texture. Khronos glTF Validator ghi nhận 0 lỗi và 0 cảnh báo sau giải nén. Mức nhẹ tăng 535.852 byte so với GLB ở commit 93329f9. Tầng cân bằng giảm ảnh nhúng, giữ nguyên hình học. Các số liệu phản ánh nội dung tệp. Đánh giá tốc độ xoay cần kết quả đo trên từng thiết bị. [Dấu vân tay và kích thước](evidence/a0302-models.json) · [Số liệu validator](../../apps/web/public/spatial-flagships/verification.json)
+Cả ba tầng chứa 54 texture. Khronos glTF Validator ghi nhận 0 lỗi và 0 cảnh báo sau giải nén. Mức nhẹ giảm 1.796.904 byte so với GLB ở commit 93329f9. Khi so sánh hai mức nén trên cùng cảnh mới, meshopt high giảm 2.332.756 byte. Phép chụp cùng góc máy Chromium 330 × 331 pixel cho sai khác trung bình 0,017 mức màu trên thang 255. [Ảnh đối chiếu](evidence/a0302-light-comparison.webp) · [Số liệu](evidence/a0302-light-comparison.json). Tầng cân bằng giảm ảnh nhúng, giữ nguyên hình học. Các số liệu phản ánh nội dung tệp. Đánh giá tốc độ xoay cần kết quả đo trên từng thiết bị. [Dấu vân tay và kích thước](evidence/a0302-models.json) · [Số liệu validator](../../apps/web/public/spatial-flagships/verification.json)
 
 ## Khôi phục và dựng lại
 

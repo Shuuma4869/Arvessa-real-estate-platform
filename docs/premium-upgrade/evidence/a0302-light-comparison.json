@@ -1,0 +1,17 @@
+{
+  "method": "Two production /spatial-review?review=1 loads in Chromium, SwiftShader, 390×844 CSS pixels, DPR 1, reduced motion, A0302 Light GLB response overridden with each measured file. Selected Cycles camera, captured 330×331 viewer image. RGB channels compared before composing this proof.",
+  "baseline": {
+    "bytes": 6856504,
+    "sha256": "5b1730206b31e8b06a681f6d9d0f9bfd67531c1b2673d1c25edd80a1f0a14f79"
+  },
+  "candidate": {
+    "bytes": 4523748,
+    "sha256": "fe23f469de40fbc19179123ccfccfce3ae60ceb48c55e48bbee1962363c1052b"
+  },
+  "drawPrimitives": 60,
+  "triangles": 334877,
+  "bytesSaved": 2332756,
+  "meanAbsoluteChannelError0To255": 0.016927583143115044,
+  "maximumChannelError": 3,
+  "differentPixelsOver3": 0
+}

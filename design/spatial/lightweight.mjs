@@ -16,7 +16,7 @@ let input = resolve(raw, name + "-tangent-repaired.glb");
 for (const [step, args] of [
   ["simplify", ["--ratio", "0.28", "--error", "0.002"]],
   ["resize", ["--width", "256", "--height", "256"]],
-  ["meshopt", ["--level", "medium"]],
+  ["meshopt", ["--level", name === "A0302" ? "high" : "medium"]],
 ]) {
   const output = step === "meshopt" ? target : resolve(raw, name + "-light-" + step + ".glb");
   execFileSync(process.execPath, [cli, step, input, output, ...args], { stdio: "inherit" });
