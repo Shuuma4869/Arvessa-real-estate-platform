@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { createScannedCanopies, type CanopySite } from "./scanned-canopies";
 import type { Project, Property } from "@/domain/types";
 
 /** Original architectural study. Inventory IDs belong to glazing, never decorative buildings. */
@@ -8,11 +9,13 @@ export function createArchitecturalModel(
   project: Project,
   properties: Property[],
   night: boolean,
-  options: { compact?: boolean; district?: boolean } = {},
+  options: { compact?: boolean; district?: boolean; invalidate?: () => void } = {},
 ) {
   const root = new THREE.Group();
   root.name = `ARVESSA / ${project.name}`;
-  const buckets = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  const site = new THREE.Group();
+  root.add(site);
+  let buckets = new Map<THREE.Material, THREE.BufferGeometry[]>();
   const resources = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
   const material = (color: number, roughness = 0.7, metalness = 0) => {
@@ -120,23 +123,11 @@ export function createArchitecturalModel(
       y,
       z,
     );
+  const contextTrees: CanopySite[] = [];
+  const siteTrees: CanopySite[] = [];
+  let treeSites = siteTrees;
   const tree = (x: number, z: number, scale = 1, seed = 0) => {
-    cylinder(0.09 * scale, 0.18 * scale, 3.3 * scale, oak, x, 1.5 * scale, z);
-    for (let i = 0; i < (options.compact ? 7 : 13); i++) {
-      const angle = i * 2.399 + seed;
-      const radius = (0.4 + (i % 4) * 0.22) * scale;
-      add(
-        new THREE.IcosahedronGeometry(1, options.compact ? 0 : 1),
-        leaf[(i + seed) % 4],
-        x + Math.cos(angle) * radius,
-        (3.1 + (i % 3) * 0.45) * scale,
-        z + Math.sin(angle) * radius,
-        angle,
-        0.75 * scale,
-        (0.75 + (i % 2) * 0.25) * scale,
-        0.8 * scale,
-      );
-    }
+    treeSites.push({ x, z, scale, seed });
   };
   const shrub = (x: number, y: number, z: number, scale = 0.55) => {
     for (let i = 0; i < 4; i++)
@@ -153,9 +144,8 @@ export function createArchitecturalModel(
       );
   };
   const siteWidth = Math.max(42, project.towers.length * 24 + 8);
-  round(siteWidth, 1, 44, stone, 0, -0.65, 0, 0.35);
-  round(siteWidth + 0.4, 0.2, 44.4, bronze, 0, -1.22, 0, 0.08);
   box(240, 0.15, 240, material(night ? 0x1b302d : 0xcfd4c6, 0.95), 0, -1.45, 0);
+  treeSites = contextTrees;
   if (options.district) {
     // The surrounding massing is illustrative. Only inventory glazing is selectable.
     const street = material(night ? 0x353e3e : 0x858b85);
@@ -224,6 +214,11 @@ export function createArchitecturalModel(
     }
 
   }
+  const contextBuckets = buckets;
+  buckets = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  treeSites = siteTrees;
+  round(siteWidth, 1, 44, stone, 0, -0.65, 0, 0.35);
+  round(siteWidth + 0.4, 0.2, 44.4, bronze, 0, -1.22, 0, 0.08);
   const ripple = material(0x82b5aa, 0.3, 0.3);
   // Paving joints and a continuous waterfront promenade establish scale.
   for (let x = -siteWidth / 2 + 2; x < siteWidth / 2 - 1; x += 2)
@@ -474,7 +469,8 @@ export function createArchitecturalModel(
     cylinder(0.35, 0.35, 0.45, stone, x + 1.15, 0.2, 20);
   }
   // Merge static geometry by material to keep draw calls stable as detail increases.
-  for (const [m, list] of buckets) {
+  for (const [parent, collection] of [[root, contextBuckets], [site, buckets]] as const) {
+  for (const [m, list] of collection) {
     const merged = mergeGeometries(list, false);
     for (const g of list) g.dispose();
     if (!merged) continue;
@@ -482,13 +478,23 @@ export function createArchitecturalModel(
     const mesh = new THREE.Mesh(merged, m);
     mesh.castShadow = m !== glass && m !== water;
     mesh.receiveShadow = true;
-    root.add(mesh);
+    parent.add(mesh);
   }
+  }
+  const gardenGroups = [[root, contextTrees], [site, siteTrees]] as const;
+  const gardens = gardenGroups.flatMap(([group, sites]) => {
+    if (!sites.length) return [];
+    const trees = createScannedCanopies(sites, options.invalidate ?? (() => {}));
+    group.add(trees.mesh);
+    return [trees];
+  });
   return {
     root,
+    site,
     units,
     towerPositions,
     dispose() {
+      gardens.forEach((g) => g.dispose());
       for (const g of resources) g.dispose();
       for (const m of materials) m.dispose();
     },

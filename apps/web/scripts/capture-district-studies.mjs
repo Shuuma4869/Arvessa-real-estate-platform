@@ -7,7 +7,8 @@ const root = new URL("../../../",import.meta.url);
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers",root));
 const { chromium } = await import("@playwright/test");
 const base = "http://127.0.0.1:"+(process.env.ARVESSA_TEST_PORT || "3045");
-const evidence = new URL("docs/quality-closure/evidence/spatial/",root);
+const premium = process.argv.includes("--premium");
+const evidence = new URL(premium ? "docs/premium-upgrade/evidence/district/" : "docs/quality-closure/evidence/spatial/",root);
 const plates = new URL("apps/web/public/images/district-studies/",root);
 const publish = process.argv.includes("--plates");
 await mkdir(evidence,{recursive:true}); if(publish) await mkdir(plates,{recursive:true});
@@ -31,6 +32,10 @@ try {
     await site.getByRole("button",{name:"Khám phá tổng thể 3D"}).click();
     await canvas.scrollIntoViewIfNeeded();
     await page.waitForFunction(count=>document.querySelector("#masterplan canvas")?.dataset.inventory===String(count), total);
+    if (premium) {
+      if (id==="stillwater") await page.waitForFunction(()=>document.querySelector("#masterplan canvas")?.dataset.architecture==="estuary-court",null,{timeout:120000});
+      await page.waitForFunction(()=>performance.getEntriesByType("resource").some(r=>r.name.includes("canopy-atlas.webp") && r.responseEnd>0));
+    }
     await page.evaluate(()=>document.fonts.ready);
     if(publish){
       await capturePlate(id,"aerial");
@@ -57,7 +62,7 @@ try {
         assert(meta.width >= 600 && meta.height>=450);
       }
     }
-    const info={project:id,total,unit,studyURLs,triangles:Number(await canvas.getAttribute("data-triangles")),calls:Number(await canvas.getAttribute("data-draw-calls")),captures:[]};
+    const info={project:id,total,unit,studyURLs,architecture:await canvas.getAttribute("data-architecture"),modelBytes:Number(await canvas.getAttribute("data-model-bytes")),triangles:Number(await canvas.getAttribute("data-triangles")),calls:Number(await canvas.getAttribute("data-draw-calls")),captures:[]};
     for(const width of [1440,390]){
       await page.setViewportSize({width,height:width===390?844:960}); await assembly.scrollIntoViewIfNeeded();
       const name=id+"-masterplan-"+width+".jpg";

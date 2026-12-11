@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { interactionResolution } from "./interaction-resolution";
+import { readEstuaryDistrict, disposeEstuary } from "./estuary-model";
 import { createArchitecturalModel } from "./architectural-model";
 import {
   CSS2DRenderer,
@@ -139,8 +140,11 @@ export default function BuildingCanvas({
     });
     sun.shadow.normalBias = 0.08;
     scene.add(sun);
+    let resolutionDirty = false;
+    const invalidate = () => { resolutionDirty = true; renderer.shadowMap.needsUpdate = true; };
     const model = createArchitecturalModel(project, properties, night, {
       compact: lowDetail,
+      invalidate,
       district,
     });
     renderer.domElement.dataset.geometryTier = lowDetail
@@ -156,6 +160,7 @@ export default function BuildingCanvas({
       pointerEvents: "none",
     });
     container.appendChild(labels.domElement);
+    const towerLabels = new Map<string, THREE.Object3D>();
     for (const [tower, position] of model.towerPositions) {
       const button = document.createElement("button");
       button.className = "tower-scene-label";
@@ -168,6 +173,7 @@ export default function BuildingCanvas({
         button.style.pointerEvents = "none";
       }
       const label = new CSS2DObject(button);
+      towerLabels.set(tower, label);
       label.position.copy(position);
       scene.add(label);
     }
@@ -182,6 +188,37 @@ export default function BuildingCanvas({
       down = { x: 0, y: 0 },
       frame = 0,
       disposed = false;
+    const abort = new AbortController();
+    let scannedSite: THREE.Object3D | undefined;
+    if (district && project.id === "stillwater") {
+      void readEstuaryDistrict(abort.signal).then(({ root, anchors, bytes }) => {
+        if (disposed) { disposeEstuary(root); return; }
+        const scale = 0.73;
+        root.scale.setScalar(scale);
+        scene.add(root);
+        scannedSite = root;
+        model.site.visible = false;
+        const byId = new Map(anchors.map(a => [a.id, a]));
+        for (const m of unitMeshes) {
+          const a = byId.get(m.userData.propertyId);
+          if (!a) continue;
+          const [x, y, z] = a.blender, side = a.id.endsWith("01") || a.id.endsWith("02") ? 1 : -1;
+          m.position.set(x*scale, z*scale, -y*scale + side*.035);
+          m.rotation.y = side < 0 ? Math.PI : 0;
+          m.scale.set(a.size[0]*scale/7.55, a.size[2]*scale/2.42, 1);
+        }
+        for (const [name, label] of towerLabels) {
+          const pts=anchors.filter(a => a.tower === name);
+          if (pts.length) label.position.set(
+            pts.reduce((sum,a)=>sum+a.blender[0],0)/pts.length*scale,
+            Math.max(...pts.map(a => a.blender[2]))*scale+3,
+            -pts.reduce((sum,a)=>sum+a.blender[1],0)/pts.length*scale);
+        }
+        renderer.domElement.dataset.architecture = "estuary-court";
+        renderer.domElement.dataset.modelBytes = String(bytes);
+        invalidate();
+      }).catch(() => { if (!disposed) renderer.domElement.dataset.architecture = "district-study"; });
+    }
     const hit = (e: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.set(
@@ -204,12 +241,19 @@ export default function BuildingCanvas({
           THREE.Material
         >;
         return (
-          !mesh.userData.propertyId &&
+          !mesh.userData.propertyId && !mesh.userData.canopy &&
+          !(scannedSite && mesh.parent === model.site) &&
           mesh.material &&
           !mesh.material.transparent
         );
       });
       if (opaque && opaque.distance < unitHit.distance - 0.03) return undefined;
+      // For the surveyed buildings both fronts are occupied. The closest facade
+      // blocks selection through the tower even when a floor/status filter is active.
+      if (scannedSite) {
+        const nearest = raycaster.intersectObjects(unitMeshes)[0];
+        if (nearest && nearest.distance < unitHit.distance - .04) return undefined;
+      }
       return unitHit.object.userData.propertyId as string;
     };
     const move = (e: PointerEvent) => {
@@ -263,7 +307,6 @@ export default function BuildingCanvas({
       transitioning = false;
     };
     controls.addEventListener("start", cancelTransition);
-    let resolutionDirty = false;
     const releaseResolution = interactionResolution(renderer, controls, () => {
       resolutionDirty = true;
     });
@@ -328,7 +371,7 @@ export default function BuildingCanvas({
               : colors[m.userData.availability] || 0x5c8171,
         );
         m.material.transparent = true;
-        m.material.opacity = dim ? 0.13 : selected || highlight ? 0.92 : 0.65;
+        m.material.opacity = selected || highlight ? 0.86 : scannedSite ? (dim ? 0.015 : 0.10) : dim ? 0.13 : 0.65;
         m.material.emissive.setHex(
           selected ? 0x59401b : night ? 0x122b35 : 0x000000,
         );
@@ -372,6 +415,8 @@ export default function BuildingCanvas({
     onProgress(100);
     return () => {
       disposed = true;
+      abort.abort();
+      if (scannedSite) disposeEstuary(scannedSite);
       cancelAnimationFrame(frame);
       resize.disconnect();
       releaseResolution();
