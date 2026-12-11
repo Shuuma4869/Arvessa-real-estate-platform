@@ -47,3 +47,11 @@ $scene = '.agent-work/premium-93329f9/interior/A0302.blend'
 
 Ảnh phối cảnh và panorama lấy từ cùng một cảnh Cycles với AgX. 
 
+
+## Ảnh và tour đã xuất
+
+Bảy góc phối cảnh gồm phòng khách, ghế đọc sách, bếp, hai phòng ngủ và hai phòng tắm. Blender Cycles xuất ảnh 1.280 × 880 ở 64 mẫu mỗi pixel. Dollhouse 1.600 × 1.200 dùng 128 mẫu và mất 77,86 giây trên AMD Radeon Graphics qua HIP. Bản so sánh đặt ảnh tại commit 93329f9 cạnh ảnh cùng phòng của cảnh mới. Góc phòng khách được điều chỉnh để nhìn đủ chân ghế. [Ảnh trước và sau](evidence/a0302-premium-comparison.webp) · [Góc ghế đọc sách](evidence/a0302-lounge-chair.webp)
+
+Tám panorama 2.048 × 1.024 chiếm tổng cộng 1.072.826 byte. Ở cùng vị trí phòng khách và 64 mẫu, panorama tiêu chuẩn nặng 130.038 byte và mất 138,62 giây để render. Bản 4.096 × 2.048 nặng 449.456 byte và mất 486,16 giây. Bản 4K được cung cấp khi mở chế độ chi tiết phòng khách. Bảy phòng còn lại dùng 2K. Kiểm tra tọa độ đặt camera bên trong từng phòng, bảy kết nối hai chiều, mã băm panorama, ảnh phối cảnh, ba mô hình và bản lưu Blender đều đạt. [Dữ liệu tour](evidence/room-tour.json) · [So sánh cùng vùng ảnh](evidence/a0302-panorama-detail.webp) · [Biên bản kiểm tra](evidence/a0302-delivery.json)
+
+So với REF-05, các cánh tủ bếp và bề mặt của đệm vẫn khá đều, ánh sáng trong một số góc thiếu độ chuyển của cảnh nội thất chụp thực. Vòi và ghế có đường nét rõ khi nhìn gần, còn đầu phun sen hầu như chỉ đọc được trong ảnh nội thất. Đánh giá mỹ thuật cuối cùng thuộc chủ dự án.

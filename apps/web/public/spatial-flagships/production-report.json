@@ -1534,36 +1534,36 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 67.10662439999999,
+      "seconds": 110.4159603,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
       "max_bounces": 10,
       "camera": {
         "position": [
-          5.679999828338623,
-          -8.390000343322754,
-          1.4900000095367432
+          5.900000095367432,
+          -8.720000267028809,
+          1.649999976158142
         ],
         "rotation": [
-          1.4810818433761597,
-          -2.270273213866858e-08,
-          0.9014587998390198
+          1.3680105209350586,
+          -4.474935622056364e-08,
+          0.9478578567504883
         ],
-        "lens": 25.0,
+        "lens": 19.0,
         "type": "PERSP",
         "target": [
-          2.28,
-          -5.7,
-          1.1
+          2.74,
+          -6.45,
+          0.85
         ],
         "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
       "webFile": "tour/A0302-living.webp",
-      "webBytes": 73088,
-      "sha256": "6ac334f17beeaf8370a187485e2817dfed654fc7b04897c14aa4e30fb6336d23"
+      "webBytes": 84184,
+      "sha256": "9bef128329f13b37739793bb56ffc46480666aba07f0fc0a470e07dcf67ce223"
     },
     {
       "file": "A0302-kitchen.png",
@@ -1576,7 +1576,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 60.76158170000008,
+      "seconds": 89.83799229999994,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1602,10 +1602,10 @@
         "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
       "webFile": "tour/A0302-kitchen.webp",
-      "webBytes": 107294,
-      "sha256": "a11e6e71b57d3e344c1b9e9cb777e15f96db46b8235e833f1535074af31a96a4"
+      "webBytes": 107108,
+      "sha256": "704545934ad3241d730997a1cb1e93b11e2816fbc2401edbe21dccc836b22aa8"
     },
     {
       "file": "A0302-dollhouse.png",
@@ -1616,7 +1616,7 @@
       "samples": 128,
       "width": 1600,
       "height": 1200,
-      "seconds": 62.289581999999996,
+      "seconds": 77.8550841,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1642,15 +1642,15 @@
         "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
       "webFile": "A0302-dollhouse.webp",
-      "webBytes": 157694,
-      "sha256": "8f233ae9944c097035611bb4faf09a91ac2fac657ecb71a311c1b2126a12060d"
+      "webBytes": 158706,
+      "sha256": "caace6ad817ede03ed2778fbeb1d8ac81ff4dcf01d28b5def7ffa0ec83d03362"
     },
     {
       "room": "living",
       "source": "A0302.blend",
-      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
       "camera": [
         3.799999952316284,
         -6.800000190734863,
@@ -1664,7 +1664,7 @@
       "width": 2048,
       "height": 1024,
       "samples": 64,
-      "seconds": 169.62,
+      "seconds": 138.62,
       "engine": "CYCLES",
       "blender": "4.5.9 LTS",
       "device": [
@@ -1672,11 +1672,11 @@
       ],
       "transform": "AgX",
       "panorama": "A0302-living-360.webp",
-      "bytes": 127282,
-      "sha256": "4daf079ffe71e675e82629c0fda5ba6879d271ead3c4aed7881a648587858d12",
+      "bytes": 130038,
+      "sha256": "1aa9df774d6462b73c5463fa8fd51d232c9be97b3ece52fcefd1f8285eb27c9b",
       "file": "A0302-living-360.png",
       "webFile": "tour/A0302-living-360.webp",
-      "webBytes": 127282
+      "webBytes": 130038
     },
     {
       "file": "A0302-bedroom-1.png",
@@ -1689,7 +1689,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 59.29330049999999,
+      "seconds": 88.91430180000009,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1715,23 +1715,23 @@
         "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
       "webFile": "tour/A0302-bedroom-1.webp",
-      "webBytes": 60596,
-      "sha256": "95694b4362ec13cd0eb810d1c04e9b289cca8f1735401bb449e3420c8ffb32b2"
+      "webBytes": 57656,
+      "sha256": "1b0941d30ef32e95f9f045a6d93b6d2855ed138c820b2dc1c3da0c67dd2fb925"
     },
     {
       "file": "A0302-bedroom-2.png",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
-      "backend": "CPU",
+      "backend": "GPU",
       "compute_device": [
-        "CPU"
+        "AMD Radeon(TM) Graphics"
       ],
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 402.7312509999974,
+      "seconds": 85.98861049999994,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1757,23 +1757,23 @@
         "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
       "webFile": "tour/A0302-bedroom-2.webp",
-      "webBytes": 75504,
-      "sha256": "5fcd2ba9d3570d599214343b1c9f02cf16d371fa4d405d7bfa40609b6a88db6a"
+      "webBytes": 86644,
+      "sha256": "3fdafcf0d33508b92fb62230505993419fe1cc6e88232e71daea768f43716903"
     },
     {
       "file": "A0302-bath-1.png",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
-      "backend": "CPU",
+      "backend": "GPU",
       "compute_device": [
-        "CPU"
+        "AMD Radeon(TM) Graphics"
       ],
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 367.9118574000022,
+      "seconds": 79.66816610000001,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1799,10 +1799,10 @@
         "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
       "webFile": "tour/A0302-bath-1.webp",
-      "webBytes": 73744,
-      "sha256": "1b6c48aafb59067b3df84cdc6f019ba273f7fef77548cc2c75b15067f35aa93f"
+      "webBytes": 76876,
+      "sha256": "b24abc0eefdd928e42e67aa4f4f9751706587986ff0ed57be4abfe2c74c95f38"
     },
     {
       "file": "A0302-bath-2.png",
@@ -1815,7 +1815,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 68.34435940000003,
+      "seconds": 84.11235829999998,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1841,10 +1841,10 @@
         "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
       "webFile": "tour/A0302-bath-2.webp",
-      "webBytes": 42066,
-      "sha256": "eaef83ca857e2fe051b8abaf98b9f109a4f8ea9b130abd0eb6b2655b5d3ca20b"
+      "webBytes": 42516,
+      "sha256": "66ed6bfdf72892c651eda1320cbdf2e13abde9e0bf21bf1f7ee928a6e91912d4"
     }
   ],
   "environment": {

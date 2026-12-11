@@ -1,0 +1,25 @@
+[
+  {
+    "room": "living",
+    "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+    "samples": 64,
+    "standard": {
+      "pixels": [
+        2048,
+        1024
+      ],
+      "bytes": 130038,
+      "seconds": 138.62,
+      "sha256": "1aa9df774d6462b73c5463fa8fd51d232c9be97b3ece52fcefd1f8285eb27c9b"
+    },
+    "detail": {
+      "pixels": [
+        4096,
+        2048
+      ],
+      "bytes": 449456,
+      "seconds": 486.16,
+      "sha256": "65b9459aed855525c4e7b340d839d4b61d0b54cfb874cce04c39d572a8c02e0a"
+    }
+  }
+]
