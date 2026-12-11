@@ -19,7 +19,7 @@ import "./public-spatial.css";
 const scenes = [
   {
     label: "Kiến trúc",
-    image: "/images/library/stillwater-blue-hour-1600.webp",
+    image: "/spatial-flagships/Stillwater-landscape.webp",
     title: "Những lớp hiên đón ánh sáng.",
     copy: "Hai tháp thấp tầng và nhịp ban công mở ra mặt nước.",
     href: "/projects/stillwater",
@@ -29,7 +29,7 @@ const scenes = [
   },
   {
     label: "Không gian",
-    image: "/images/library/stillwater-two-bedroom-1600.webp",
+    image: "/spatial-flagships/tour/A0302-living.webp",
     title: "Một khoảng sống dành riêng.",
     copy: "Vật liệu tự nhiên, ánh sáng dịu và không gian kết nối.",
     href: "/properties/A0302",
@@ -39,9 +39,9 @@ const scenes = [
   },
   {
     label: "Tiện ích",
-    image: "/images/library/stillwater-pool-1600.webp",
-    title: "Chạm vào nhịp sống chậm.",
-    copy: "Mặt nước và sân vườn nối dài hành trình trở về.",
+    image: "/spatial-flagships/Stillwater-entrance.webp",
+    title: "Dưới mái sảnh đón.",
+    copy: "Hàng cột đá và mái hiên sâu dẫn từ sân vườn vào tháp A.",
     href: "/projects/stillwater#masterplan",
     point: "Xem tổng mặt bằng",
     x: 62,
@@ -123,7 +123,7 @@ export default function Landing() {
               {scene === 0 && (
                 <source
                   media="(max-width:700px)"
-                  srcSet="/images/library/stillwater-blue-hour-mobile.webp"
+                  srcSet="/spatial-flagships/Stillwater-landscape-mobile.webp"
                 />
               )}
               <ArtImage

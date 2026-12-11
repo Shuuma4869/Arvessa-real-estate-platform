@@ -6,7 +6,7 @@ import sharp from "sharp";
 const root = new URL("../../../",import.meta.url);
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers",root));
 const { chromium } = await import("@playwright/test");
-const evidence = new URL("docs/quality-closure/evidence/spatial/",root);
+const evidence = new URL(process.env.ARVESSA_PUBLIC_EVIDENCE || "docs/quality-closure/evidence/spatial/",root);
 const base = "http://127.0.0.1:"+(process.env.ARVESSA_TEST_PORT || "3053");
 await mkdir(evidence,{recursive:true});
 const browser = await chromium.launch();
@@ -25,6 +25,8 @@ try {
     await page.waitForFunction(()=>localStorage.getItem("arvessa.demo.v1"));
     await page.evaluate(()=>document.fonts.ready);
     const hero=page.locator(".atelier-hero");
+    await hero.locator(".hero-scene-image img").evaluate(im => im.decode());
+    await shot(hero,"landing-default-"+width);
     await hero.getByRole("button",{name:"Mô hình",exact:true}).click();
     await page.waitForFunction(()=>document.querySelector(".hero-scene-tabs [aria-pressed=true]")?.textContent==="Mô hình");
     await hero.locator(".scene-hotspot").click();

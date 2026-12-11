@@ -1,6 +1,6 @@
 "use client";
 import { ArtImage } from "@/components/art-image";
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -28,7 +28,9 @@ export function ImmersivePropertyCarousel() {
       unit: false,
       name: p.name,
       kicker: p.location,
-      image: resolveVisual(p.image, p.id),
+      image: p.id === "stillwater" && p.image === "/images/residence-exterior.svg"
+        ? "/spatial-flagships/Stillwater-golden.webp"
+        : resolveVisual(p.image, p.id),
       href: `/projects/${p.id}`,
       label: `Dự án ${i + 1}: ${p.name}`,
       spec: `${p.towers.length} tháp · ${p.floors} tầng · Bộ sưu tập dự án`,
@@ -46,7 +48,9 @@ export function ImmersivePropertyCarousel() {
         unit: true,
         name: p.beds === 1 ? "The Garden Suite" : "The Lake Residence",
         kicker: `THE STILLWATER / ${p.id}`,
-        image: propertyVisual(p),
+        image: p.id === "A0302" && p.image.startsWith("/images/residence-")
+          ? "/spatial-flagships/tour/A0302-living.webp"
+          : propertyVisual(p),
         href: `/properties/${p.id}`,
         label: `Căn ${p.id}`,
         spec: `${p.beds} phòng ngủ · ${p.area} m² · Tầng ${p.floor}`,
@@ -55,15 +59,34 @@ export function ImmersivePropertyCarousel() {
       })),
   ];
   const [index, setIndex] = useState(0),
-    [drag, setDrag] = useState(0),
     [dragging, setDragging] = useState(false);
   const pointer = useRef<{
+    id: number;
     x: number;
     lastX: number;
     lastTime: number;
     velocity: number;
   } | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const animation = useRef(0);
   const moved = useRef(false);
+  useEffect(() => () => cancelAnimationFrame(animation.current), []);
+
+  function paintDrag() {
+    animation.current = 0;
+    const p = pointer.current;
+    if (!stage.current || !p) return;
+    const displacement = Math.max(-600, Math.min(600, p.lastX - p.x)) / 330;
+    stage.current.style.setProperty("--drag", String(displacement));
+  }
+
+  function endDrag() {
+    pointer.current = null;
+    cancelAnimationFrame(animation.current);
+    animation.current = 0;
+    stage.current?.style.removeProperty("--drag");
+    setDragging(false);
+  }
   const current = index % Math.max(cards.length, 1);
   const move = (step: number) => {
     setIndex((i) => (i + step + cards.length * 2) % cards.length);
@@ -93,6 +116,7 @@ export function ImmersivePropertyCarousel() {
         data-project={cards[current].id}
       />
       <div
+        ref={stage}
         className="coverflow-stage"
         onClickCapture={(e) => {
           if (moved.current) {
@@ -102,9 +126,11 @@ export function ImmersivePropertyCarousel() {
           }
         }}
         onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0 || pointer.current) return;
           moved.current = false;
           if ((e.target as HTMLElement).closest("a,button")) return;
           pointer.current = {
+            id: e.pointerId,
             x: e.clientX,
             lastX: e.clientX,
             lastTime: performance.now(),
@@ -116,18 +142,18 @@ export function ImmersivePropertyCarousel() {
         }}
         onPointerMove={(e) => {
           const p = pointer.current;
-          if (!p) return;
+          if (!p || p.id !== e.pointerId) return;
           const now = performance.now();
           p.velocity = (e.clientX - p.lastX) / Math.max(1, now - p.lastTime);
           p.lastX = e.clientX;
           p.lastTime = now;
           const dx = e.clientX - p.x;
           if (Math.abs(dx) > 8) moved.current = true;
-          setDrag(Math.max(-600, Math.min(600, dx)));
+          if (!animation.current) animation.current = requestAnimationFrame(paintDrag);
         }}
         onPointerUp={(e) => {
           const p = pointer.current;
-          if (!p) return;
+          if (!p || p.id !== e.pointerId) return;
           const dx = e.clientX - p.x;
           const velocity =
             performance.now() - p.lastTime > 100 ? 0 : p.velocity;
@@ -137,20 +163,18 @@ export function ImmersivePropertyCarousel() {
               -Math.sign(projected) *
                 Math.min(2, Math.max(1, Math.round(Math.abs(projected) / 280))),
             );
-          pointer.current = null;
-          setDragging(false);
-          setDrag(0);
+          endDrag();
         }}
-        onPointerCancel={() => {
-          pointer.current = null;
-          setDragging(false);
-          setDrag(0);
+        onLostPointerCapture={(e) => {
+          if (pointer.current?.id === e.pointerId) endDrag();
+        }}
+        onPointerCancel={(e) => {
+          if (pointer.current?.id === e.pointerId) endDrag();
         }}
       >
         {cards.map((card, i) => {
           let offset = (i - current + cards.length) % cards.length;
           if (offset > cards.length / 2) offset -= cards.length;
-          const pos = offset + drag / 330;
           return (
             <article
               key={card.id}
@@ -158,9 +182,7 @@ export function ImmersivePropertyCarousel() {
               aria-hidden={offset !== 0}
               style={
                 {
-                  "--offset": pos,
-                  "--distance": Math.abs(pos),
-                  zIndex: 20 - Math.round(Math.abs(pos) * 4),
+                  "--card-index": offset,
                 } as CSSProperties
               }
             >
