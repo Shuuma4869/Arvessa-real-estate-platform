@@ -36,3 +36,7 @@ Các kết quả sau mốc eebc5b8 được theo dõi tại [bảng F0–F8](../
 | 16 · Verification | Bộ test frontend, kiểm 84 hồ sơ, trình duyệt đa engine, ảnh, video, CI và checklist. [Bàn giao](final-review.md) |
 
 [Những điểm còn cần đánh giá](blockers.md) · [Lộ trình nghiệm thu](next-actions.md)
+
+## Nâng cấp sau mốc 93329f9
+
+[Tiến độ A0–A7](../premium-upgrade/tracker.md) · [Phòng duyệt trước/sau](../premium-upgrade/review.html)

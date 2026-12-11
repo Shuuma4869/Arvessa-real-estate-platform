@@ -1,14 +1,14 @@
 # Tiến độ nâng cấp ARVESSA
 
-| Giai đoạn | Bằng chứng hiện có | Phần đang mở |
+| Giai đoạn | Kết quả | Bằng chứng |
 | --- | --- | --- |
-| A0 · Khôi phục | Git bundle chứa toàn bộ lịch sử đến 93329f9. Đã so SHA-256 hai bản sao Blender với tệp nguồn và hồ sơ khôi phục. [Manifest](baseline.json). | Bản lưu nằm trên cùng ổ D. |
-| A1 · Thư viện | Đã tải tài sản Poly Haven cho ghế, đèn, vải và cảnh quan. Hai manifest trong design/spatial ghi nguồn và dấu vân tay. | Đối chiếu asset thực dùng trong bản xuất cuối. |
-| A2 · A0302 | Nguồn Blender mới và bốn bản render thử đã có trong thư mục interior của bản làm việc. | Chọn góc chụp, kết xuất, kiểm tra GLB, panorama và ánh sáng. |
-| A3 · The Stillwater | Cảnh Blender mới có chi tiết mặt đứng và cảnh quan. | Liên kết với masterplan, kiểm tra 48 căn, chi phí tải và render. |
-| A4 · Trải nghiệm | Đã tách chẩn đoán khỏi showroom, thêm đường vào A0302, giảm việc vẽ lại khi kéo coverflow. | Kiểm tra trên trình duyệt và so ảnh với bản gốc. |
-| A5 · Bộ sưu tập | Đã xuất lại panorama theo các mẫu căn và bổ sung thư viện mô hình. | Kiểm tra độ phủ, hồ sơ Cedar, Horizon và giới hạn từng căn. |
-| A6 · Thiết bị | Đã chạy 25 lần chọn coverflow trên baseline. Có script production cho mạng riêng và [hướng dẫn điện thoại](device-lan.md). | Đo lặp trên asset cuối. Thiết bị Android và iPhone thật đang chờ. |
-| A7 · Hồi quy | Phần showroom đầu tiên đã qua production build và lint. | Build bản tích hợp, chạy toàn bộ test, cập nhật bằng chứng và CI đúng commit. |
+| A0 | Khôi phục lịch sử Git tại 93329f9. So khớp SHA-256 của hai nguồn Blender gốc sau khi sao chép. | [Manifest sao lưu](baseline.json) |
+| A1 | Tài sản scan và vật liệu dùng trong căn hộ, phòng trưng bày và cảnh quan có nguồn, tác giả và giấy phép. | [Bảng tài sản](asset-matrix.html) |
+| A2 | A0302 có cảnh Blender riêng, ba GLB, gallery, dollhouse và tám trạm 360°. Phòng khách có thêm bản 4K. | [Hồ sơ sản xuất](a0302-production.md) |
+| A3 | Hai tháp The Stillwater, 48 căn, tám góc Cycles và bộ tán cây scan đã thử trong masterplan. | [Hồ sơ ngoại thất](exterior.md) |
+| A4 | Khách có thể chuyển từ sa bàn vào A0302. Trình đo tách sang chế độ review. Đã cập nhật mặt bằng, coverflow, ảnh trang chủ và tour toàn màn hình. | [Phòng duyệt trước/sau](review.html) |
+| A5 | 84 trang căn hộ đã mở bằng trình duyệt. A0302 có nguồn riêng, 83 căn sử dụng bốn mẫu. Cedar và Horizon có ảnh góc rộng và mặt đứng từ mô hình ý tưởng. | [Độ phủ căn hộ](residences.md) |
+| A6 | Đã đo 18 lượt xoay, kiểm tra cache, raycast và khôi phục context. Có hướng dẫn kiểm thử điện thoại qua mạng riêng. | [Số đo và giới hạn](verification.md) |
+| A7 | Kết quả kiểm thử và tình trạng CI được ghi trong hồ sơ xác minh. Chủ dự án quyết định nghiệm thu mỹ thuật sau khi xem ảnh, mô hình và kiểm tra thiết bị thật. | [Hồ sơ xác minh](verification.md) · [Checks của PR #1](https://github.com/Shuuma4869/Arvessa-real-estate-platform/pull/1/checks) |
 
-Nguồn làm việc chi tiết nằm tại `.agent-work/premium-93329f9/`. Hai tệp gốc sao lưu nằm trong `sources/`. Xem [chỉ đạo](directive.md) để đối chiếu tiêu chí nghiệm thu.
+Các nguồn Blender đóng gói nằm trong `.agent-work/premium-93329f9/sources/` trên ổ D. [Chỉ đạo và tiêu chí](directive.md).

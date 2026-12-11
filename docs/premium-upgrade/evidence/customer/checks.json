@@ -1,0 +1,49 @@
+{
+  "browser": "159.0.8154.6",
+  "runs": [
+    {
+      "scene": "Stillwater",
+      "viewportWidth": 1440,
+      "simulatedTouch": false,
+      "quality": "balanced",
+      "bytes": 23854828,
+      "camera": "56.00,34.00,93.00",
+      "loaded": "true",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "scene": "A0302",
+      "viewportWidth": 1440,
+      "simulatedTouch": false,
+      "quality": "balanced",
+      "bytes": 11037108,
+      "camera": "16.00,17.00,19.00",
+      "loaded": "true",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "scene": "Stillwater",
+      "viewportWidth": 390,
+      "simulatedTouch": true,
+      "quality": "light",
+      "bytes": 6203816,
+      "camera": "56.00,34.00,93.00",
+      "loaded": "true",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "scene": "A0302",
+      "viewportWidth": 390,
+      "simulatedTouch": true,
+      "quality": "light",
+      "bytes": 4523748,
+      "camera": "16.00,17.00,19.00",
+      "loaded": "true",
+      "width": 390,
+      "overflow": false
+    }
+  ]
+}
