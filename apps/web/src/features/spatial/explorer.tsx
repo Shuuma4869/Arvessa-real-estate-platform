@@ -308,6 +308,11 @@ export default function Explorer() {
               <LinkButton href={`/properties/${p.id}`}>
                 Khám phá căn {p.id}
               </LinkButton>
+              {project.id === "stillwater" && (
+                <LinkButton href={`/showroom?unit=${p.id}`} secondary>
+                  Xem căn trên sa bàn
+                </LinkButton>
+              )}
               <div className="explorer-unit-actions">
                 <button
                   aria-pressed={data.favorites.includes(p.id)}

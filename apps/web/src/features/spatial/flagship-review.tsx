@@ -2,7 +2,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { useDemo } from "@/services/store";
 import { compactMoney } from "@/domain/format";
 import { residenceLayout } from "./residence-layout";
@@ -39,53 +40,59 @@ const photographs = {
     ["tour/A0302-joinery", "Chi tiết vật liệu"],
   ],
 };
-export default function FlagshipReview() {
-  const [scene, setScene] = useState<"Stillwater" | "A0302">("Stillwater");
-  const [mode, setMode] = useState("photo"),
-    [photo, setPhoto] = useState(0),
-    [reset, setReset] = useState(0);
-  const [unit, setUnit] = useState("A0302"),
-    [room, setRoom] = useState("living");
-  const [tower, setTower] = useState("A"),
-    [floor, setFloor] = useState(3);
+function updateShowroom(values: Record<string, string>, push = false) {
+  const url = new URL(window.location.href);
+  for (const [key, value] of Object.entries(values)) url.searchParams.set(key, value);
+  if (url.href === window.location.href) return;
+  if (push) window.history.pushState(null, "", url);
+  else window.history.replaceState(null, "", url);
+}
+
+export default function FlagshipReview({ customer = false }: { customer?: boolean }) {
+  return <Suspense fallback={<p role="status">Đang mở phòng trưng bày…</p>}>
+    <Showroom customer={customer} />
+  </Suspense>;
+}
+
+function Showroom({ customer }: { customer: boolean }) {
+  const params = useSearchParams();
+  const scene = params.get("scene") === "A0302" ? "A0302" : "Stillwater";
+  const requestedMode = params.get("view");
+  const mode = requestedMode && (["photo", "model"].includes(requestedMode)
+    || (scene === "A0302" && ["plan", "tour"].includes(requestedMode)))
+    ? requestedMode : customer ? "model" : "photo";
+  const [reset, setReset] = useState(0);
   const [view, setView] = useState<"perspective" | "aerial" | "plate">(
     "perspective",
   );
   const [quality, setQuality] = useState<
     "auto" | "light" | "balanced" | "high"
   >("auto");
-  const [review, setReview] = useState(false);
+  const review = !customer && params.get("review") === "1";
   const [error, setError] = useState("");
   const panel = useRef<HTMLDivElement>(null);
   const data = useDemo((s) => s.data);
-  const property = data.properties.find((p) => p.id === unit)!;
+  const property = data.properties.find((p) => p.projectId === "stillwater" && p.id === params.get("unit"))
+    ?? data.properties.find((p) => p.id === "A0302")!;
+  const { id: unit, tower, floor } = property;
   const layout = useMemo(() => residenceLayout(2, 107), []);
-  const selectedRoom = layout.rooms.find((r) => r.id === room)!;
+  const selectedRoom = layout.rooms.find((r) => r.id === params.get("room"))
+    ?? layout.rooms.find((r) => r.id === "living")!;
+  const room = selectedRoom.id;
+  const setRoom = useCallback((room: string) => updateShowroom({ room }), []);
+  const chooseUnit = useCallback((unit: string) => updateShowroom({ unit }), []);
   const fallback = useCallback(() => {
-    setError("Không mở được WebGL. Các ảnh render vẫn có thể xem bên dưới.");
-    setMode("photo");
+    setError("Không mở được WebGL. Bạn vẫn có thể xem phối cảnh từng phòng.");
+    updateShowroom({ view: "photo" });
   }, []);
-  useEffect(() => {
-    const query = new URLSearchParams(location.search);
-    setReview(query.get("review") === "1");
-    if (query.get("view") === "model")
-      setMode("model");
-  }, []);
-  const changeScene = (next: "Stillwater" | "A0302") => {
+  const changeScene = (next: "Stillwater" | "A0302", nextMode = "photo") => {
     setView("perspective");
-    setScene(next);
-    setMode("photo");
-    setPhoto(0);
+    updateShowroom({ scene: next, view: nextMode, photo: "0" }, true);
     setError("");
   };
-  const chooseUnit = (id: string) => {
-    const p = data.properties.find((p) => p.id === id);
-    if (!p) return;
-    setUnit(id);
-    setTower(p.tower);
-    setFloor(p.floor);
-  };
   const shots = photographs[scene];
+  const requestedPhoto = Number(params.get("photo"));
+  const photo = Number.isInteger(requestedPhoto) && requestedPhoto >= 0 && requestedPhoto < shots.length ? requestedPhoto : 0;
   return (
     <main id="main" className="flagship-review">
       <header className="flagship-intro">
@@ -133,7 +140,7 @@ export default function FlagshipReview() {
                 key={id}
                 aria-pressed={mode === id}
                 onClick={() => {
-                  setMode(id);
+                  updateShowroom({ view: id });
                   setError("");
                 }}
               >
@@ -230,7 +237,7 @@ export default function FlagshipReview() {
                   key={id}
                   aria-label={`Xem ảnh ${title}`}
                   aria-pressed={photo === index}
-                  onClick={() => setPhoto(index)}
+                  onClick={() => updateShowroom({ photo: String(index) })}
                 >
                   {title}
                 </button>
@@ -292,14 +299,13 @@ export default function FlagshipReview() {
                     aria-label="Tháp"
                     value={tower}
                     onChange={(e) => {
-                      setTower(e.target.value);
                       const p = data.properties.find(
                         (p) =>
                           p.projectId === "stillwater" &&
                           p.tower === e.target.value &&
                           p.floor === floor,
                       );
-                      if (p) setUnit(p.id);
+                      if (p) chooseUnit(p.id);
                     }}
                   >
                     <option>A</option>
@@ -313,14 +319,13 @@ export default function FlagshipReview() {
                     value={floor}
                     onChange={(e) => {
                       const f = Number(e.target.value);
-                      setFloor(f);
                       const p = data.properties.find(
                         (p) =>
                           p.projectId === "stillwater" &&
                           p.tower === tower &&
                           p.floor === f,
                       );
-                      if (p) setUnit(p.id);
+                      if (p) chooseUnit(p.id);
                     }}
                   >
                     {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -357,8 +362,7 @@ export default function FlagshipReview() {
                 {property.id} <span>{compactMoney(property.price)}</span>
               </p>
               {unit === "A0302" && <button className="flagship-enter" onClick={() => {
-                changeScene("A0302");
-                setMode("model");
+                changeScene("A0302", "model");
               }}>Bước vào căn A0302 <span aria-hidden="true">↗</span></button>}
               <Link className="flagship-cta" href={`/properties/${unit}`}>
                 Khám phá căn {unit} ↗
@@ -368,6 +372,7 @@ export default function FlagshipReview() {
               >
                 Mở inventory đầy đủ →
               </Link>
+              <Link href={`/projects/stillwater?tower=${tower}&floor=${floor}&unit=${unit}#masterplan`}>Vị trí trên tổng mặt bằng →</Link>
             </>
           ) : (
             <>

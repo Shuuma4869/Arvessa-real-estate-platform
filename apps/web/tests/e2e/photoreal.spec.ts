@@ -131,3 +131,22 @@ test("customer enters A0302 from the selected unit; measurements require review 
   await expect(page.getByTestId("flagship-model")).toHaveAttribute("data-loaded", "true");
   await expect(page.getByRole("button", { name: "Đo hiệu năng xoay" })).toBeVisible();
 });
+
+test("showroom preserves the picked unit after reload and the room after going back", async ({ page }) => {
+  await page.goto("/explorer?project=stillwater&unit=B0402&mode=2d");
+  await page.getByRole("link", { name: "Xem căn trên sa bàn" }).click();
+  await expect(page.getByTestId("flagship-selection")).toContainText("B0402");
+  await expect(page.getByLabel("Tháp", { exact: true })).toHaveValue("B");
+  await page.getByRole("button", { name: /B0403/ }).click();
+  await page.reload();
+  await expect(page.getByTestId("flagship-selection")).toContainText("B0403");
+  await page.getByRole("button", { name: /Residence A0302/ }).click();
+  await page.getByRole("button", { name: "Mặt bằng", exact: true }).click();
+  await page.getByRole("button", { name: "Phòng ngủ 2", exact: true }).last().click();
+  await page.reload();
+  await expect(page.getByTestId("flagship-selection")).toContainText("Phòng ngủ 2");
+  await expect(page.getByRole("button", { name: "Mặt bằng", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.goBack();
+  await expect(page.getByTestId("flagship-selection")).toContainText("B0403");
+  await expect(page.getByRole("button", { name: "Đo hiệu năng xoay" })).toHaveCount(0);
+});

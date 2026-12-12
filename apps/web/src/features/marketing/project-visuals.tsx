@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useDemo } from "@/services/store";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Project } from "@/domain/types";
 import { ArtImage } from "@/components/art-image";
 import { Modal, SectionTitle } from "@/components/ui";
@@ -19,14 +20,26 @@ export function ProjectVisuals({ project }: { project: Project }) {
     () => data.properties.filter((p) => p.projectId === project.id),
     [data.properties, project.id],
   );
-  const [started, setStarted] = useState(false),
-    [selected, setSelected] = useState("");
+  const [started, setStarted] = useState(false);
+  const params = useSearchParams();
+  const selected = params.get("unit") || "";
+  const selectedProperty = properties.find((p) => p.id === selected);
+  const spot = params.get("tower") || selectedProperty?.tower || project.towers[0];
+  const requestedFloor = Number(params.get("floor"));
+  const floor = Number.isInteger(requestedFloor) && requestedFloor >= 1 && requestedFloor <= project.floors ? requestedFloor : 0;
+  const available = params.get("available") === "1";
+  const updateSelection = useCallback((values: Record<string, string>) => {
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    window.history.replaceState(null, "", url);
+  }, []);
+  const setSelected = useCallback((unit: string) => updateSelection({ unit }), [updateSelection]);
   const fall = useCallback(() => setStarted(false), []);
   const progress = useCallback(() => {}, []);
-  const [spot, setSpot] = useState(project.towers[0]);
   const [photo, setPhoto] = useState<number | null>(null);
-  const [floor, setFloor] = useState(0);
-  const [available, setAvailable] = useState(false);
   const [camera, setCamera] = useState("aerial");
   const [labels, setLabels] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -54,8 +67,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
   );
   const picked = candidates.find((unit) => unit.id === selected);
   const chooseSpot = (spot: string) => {
-    setSpot(spot);
-    setSelected("");
+    updateSelection({ tower: spot, unit: "" });
   };
   const handleFallback = useCallback(() => {
     fall();
@@ -166,8 +178,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
               <select
                 value={floor}
                 onChange={(e) => {
-                  setFloor(Number(e.target.value));
-                  setSelected("");
+                  updateSelection({ floor: Number(e.target.value) ? e.target.value : "", unit: "" });
                 }}
               >
                 <option value={0}>Mọi tầng</option>
@@ -183,8 +194,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 type="checkbox"
                 checked={available}
                 onChange={(e) => {
-                  setAvailable(e.target.checked);
-                  setSelected("");
+                  updateSelection({ available: e.target.checked ? "1" : "", unit: "" });
                 }}
               />{" "}
               Chỉ căn còn trống
@@ -214,6 +224,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
               <Link href={`/properties/${picked.id}`}>
                 Xem căn {picked.id} ↗
               </Link>
+              {project.id === "stillwater" && <Link href={`/showroom?unit=${picked.id}`}>Xem căn trên sa bàn ↗</Link>}
             </div>
           )}
           {failed && (
