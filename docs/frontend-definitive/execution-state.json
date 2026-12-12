@@ -1,8 +1,8 @@
 {
-  "programStatus": "release_candidate_with_outstanding_owner_and_device_gates",
-  "currentPhase": 8,
+  "programStatus": "architectural_excellence_in_progress",
+  "currentPhase": "E1",
   "currentWorkstream": 16,
-  "currentTask": "Bàn giao bản review và đối chiếu CI của PR #1",
+  "currentTask": "Nghiên cứu phòng ngủ, phòng tắm, mặt đứng và chuyển vật liệu sang WebGL",
   "completedTasks": [
     "Đối chiếu 6 ảnh gốc và giao diện trước/sau",
     "Khôi phục hai nguồn Blender v2",
@@ -32,7 +32,7 @@
     "Thiết bị thật",
     "Quyết định nghiệm thu của chủ dự án"
   ],
-  "latestCommitSHA": "40ec22c6f10766fad0bddc007a266f7c7e5e410b",
+  "latestCommitSHA": "c1822174f0063d81f68b0e57b104d66a33d06570",
   "commitScope": "Commit triển khai gần nhất. Commit tài liệu đóng gói và trạng thái CI theo headRefOid của PR #1.",
   "latestTestResults": {
     "typecheck": "passed",
@@ -69,7 +69,7 @@
     "Ánh sáng WebGL và ảnh marketing khác với render Cycles",
     "Chi tiết bản vẽ ở mức demo"
   ],
-  "nextAction": "Mở review.html và đối chiếu các cảnh với ảnh chủ dự án; đo lại trên thiết bị vật lý",
+  "nextAction": "Đối chiếu ảnh trước/sau của nghiên cứu A–D và kiểm thử các thay đổi trên giao diện khách.",
   "backendAuthorization": false,
   "mergeAuthorization": false,
   "ownerAcceptance": "pending",
@@ -81,5 +81,23 @@
     "verifiedBackup": "docs/premium-upgrade/baseline.json",
     "review": "docs/premium-upgrade/review.html",
     "verification": "docs/premium-upgrade/verification.md"
+  },
+  "architecturalExcellence": {
+    "baseline": "c1822174f0063d81f68b0e57b104d66a33d06570",
+    "baselineBundle": ".agent-work/excellence-c182217/baseline.bundle",
+    "baselinePublic": ".agent-work/excellence-c182217/public/",
+    "directive": "docs/architectural-excellence/directive.md",
+    "phases": {
+      "E0": "Đã kiểm tra Git, CI, phần cứng, sao lưu, ảnh và 78 kiểm thử. Đã đo coverflow 25 thao tác.",
+      "E1": "Đang thực hiện các nghiên cứu so sánh",
+      "E2": "Đang kiểm tra nguồn và thư viện",
+      "E3": "Chờ kết quả nghiên cứu",
+      "E4": "Đang kiểm tra đường dẫn và mặt bằng",
+      "E5": "Đang kiểm tra các mẫu",
+      "E6": "Đang sửa bộ lọc CRM và lịch sử xem của Buyer",
+      "E7": "Đã kiểm tra thiết bị kết nối. Chưa thấy điện thoại Android/iPhone.",
+      "E8": "Chưa kiểm tra bản cuối",
+      "E9": "Chưa bàn giao"
+    }
   }
 }
