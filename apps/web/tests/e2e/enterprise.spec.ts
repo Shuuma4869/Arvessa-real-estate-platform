@@ -222,3 +222,40 @@ test("yêu cầu hỗ trợ đi từ khách sang chăm sóc rồi mở lại cù
   await page.reload();
   await expect(row).toContainText("Mở lại");
 });
+
+test("bộ lọc lead mở lại đúng trạng thái sau tải lại và quay lại", async ({ page }) => {
+  await signIn(page, "sales");
+  await page.goto("/crm/leads");
+  const status = page.getByLabel("Lọc trạng thái lead");
+  await status.selectOption("Đã liên hệ");
+  await page.getByRole("button", { name: "Lưu bộ lọc" }).click();
+  const saved = page.getByRole("navigation", { name: "Bộ lọc lead đã lưu" });
+  const filter = saved.getByRole("link", { name: "Đã liên hệ" });
+  await expect(filter).toBeVisible();
+  await status.selectOption("");
+  await filter.click();
+  await expect(status).toHaveValue("Đã liên hệ");
+  await page.reload();
+  await expect(status).toHaveValue("Đã liên hệ");
+  await expect(filter).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: "Lưu bộ lọc" })).toBeDisabled();
+  await page.goBack();
+  await expect(status).toHaveValue("");
+});
+
+test("buyer nhìn thấy căn vừa xem ở đầu lịch sử", async ({ page }) => {
+  await signIn(page, "buyer");
+  await page.goto("/buyer/profile");
+  await page.getByRole("button", { name: "Bật lịch sử" }).click();
+  await expect(page.getByRole("button", { name: "Tắt lịch sử" })).toBeVisible();
+  for (const unit of ["A0302", "A0301", "A0302"]) {
+    await page.goto(`/properties/${unit}`);
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem("arvessa.demo.v1") ?? "{}").recentlyViewed?.[0]
+    )).toBe(unit);
+  }
+  await page.goto("/buyer/properties");
+  await page.getByRole("button", { name: "Đã xem gần đây" }).click();
+  await expect(page.locator(".property-card .property-meta").first()).toContainText("A0302");
+  await expect(page.locator(".property-card .property-meta").nth(1)).toContainText("A0301");
+});

@@ -266,8 +266,8 @@ export function Inventory() {
           }}
           columns={[
             { key: "id", label: "Căn", render: (p) => p.id },
-            { key: "area", label: "Diện tích", render: (p) => `${p.area} m²` },
-            { key: "price", label: "Giá", render: (p) => money(p.price) },
+            { key: "area", label: "Diện tích", numberValue: (p) => p.area, render: (p) => `${p.area} m²` },
+            { key: "price", label: "Giá", numberValue: (p) => p.price, render: (p) => money(p.price) },
             {
               key: "status",
               label: "Tình trạng",

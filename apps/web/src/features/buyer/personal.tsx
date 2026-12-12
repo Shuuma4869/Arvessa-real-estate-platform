@@ -18,6 +18,8 @@ export function MyProperties() {
       : tab === "recent"
         ? data.recentlyViewed
         : data.comparisons;
+  const byId = new Map(data.properties.map((property) => [property.id, property]));
+  const properties = ids.flatMap((id) => byId.get(id) ?? []);
   return (
     <>
       <div className="tabs">
@@ -29,6 +31,7 @@ export function MyProperties() {
         ].map(([id, label]) => (
           <button
             key={id}
+            aria-pressed={tab === id}
             className={tab === id ? "active" : ""}
             onClick={() => setTab(id)}
           >
@@ -67,13 +70,11 @@ export function MyProperties() {
             </Link>
           )}
           <div className="property-grid">
-            {data.properties
-              .filter((p) => ids.includes(p.id))
-              .map((p) => (
+            {properties.map((p) => (
                 <PropertyCard key={p.id} property={p} />
               ))}
           </div>
-          {!ids.length && (
+          {!properties.length && (
             <Empty title="Chưa có căn trong danh sách này">
               <Link className="underlined-link" href="/discover">
                 Khám phá bộ sưu tập
