@@ -9,7 +9,7 @@ test("active masterplan tower remains readable and links to matching inventory",
     "data-inventory",
     "48",
   );
-  const tower = page.getByRole("button", { name: "Chọn tháp B", exact: true });
+  const tower = page.getByRole("button", { name: "Chọn tháp B · 6 tầng", exact: true });
   await tower.click();
   await expect(tower).toHaveAttribute("aria-pressed", "true");
   await expect(

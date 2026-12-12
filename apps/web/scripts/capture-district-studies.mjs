@@ -44,7 +44,7 @@ try {
       await capturePlate(id,"facade");
       continue;
     }
-    await site.getByRole("button",{name:"Khám phá tháp "+tower,exact:true}).click();
+    await site.getByRole("button",{name: new RegExp("^Khám phá tháp "+tower+" · [0-9]+ tầng$")}).click();
     await site.getByRole("combobox",{name:"Tầng",exact:true}).selectOption("3");
     const unit=tower+"0302";
     await site.getByRole("combobox",{name:/căn phù hợp/}).selectOption(unit);

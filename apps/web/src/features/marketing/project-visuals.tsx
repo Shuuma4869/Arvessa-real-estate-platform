@@ -132,8 +132,8 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 aria-pressed={active === tower}
                 aria-label={`${started ? "Chọn" : "Khám phá"} tháp ${tower} · ${project.floors} tầng`}
               >
-                <span>{tower}</span>
-                <small>{project.floors} tầng</small>
+                <span>Tháp {tower}</span>{" "}
+                <small>· {project.floors} tầng</small>
               </button>
             ))}
           </div>
