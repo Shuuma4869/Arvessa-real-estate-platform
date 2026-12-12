@@ -304,23 +304,23 @@
   border-radius: 5px;
   object-fit: cover;
 }
-.hero-residence-study small,
-.hero-residence-study strong,
-.hero-residence-study span span {
+.hero-study-pair small,
+.hero-study-pair strong,
+.hero-study-pair span span {
   display: block;
 }
-.hero-residence-study small {
+.hero-study-pair small {
   font-size: 0.59rem;
   letter-spacing: 0.12em;
 }
-.hero-residence-study strong {
+.hero-study-pair strong {
   font:
     500 1.25rem/1.2 "Cormorant Garamond Variable",
     Georgia,
     serif;
   margin: 0.15rem 0;
 }
-.hero-residence-study span span {
+.hero-study-pair span span {
   font-size: 0.73rem;
 }
 @media (max-width: 700px) {
@@ -330,4 +330,70 @@
   .atelier-hero-visual .hero-scene-tabs {
     justify-content: center;
   }
+}
+
+
+.hero-study-pair {
+  width: min(100%, 35rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.hero-study-pair > a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-top: 1.4rem;
+  color: #213c34;
+  gap: .6rem;
+  padding: 0 0 .8rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid #c7c6b9;
+}
+.hero-study-pair img {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: clamp(60px, 6vw, 98px);
+  border-radius: 4px;
+}
+.hero-study-pair a > svg { align-self: center; }
+.atelier-hero-visual .scene-hotspot {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  width: auto;
+  padding: 0 .8rem;
+  border-radius: 2rem;
+  font-size: .73rem;
+  white-space: nowrap;
+}
+.scene-hotspot[aria-expanded="false"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: 1.6rem;
+  border-left: 1px solid white;
+  pointer-events: none;
+}
+.site-view-picker {
+  display: flex;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 2rem;
+  background: #faf8f1ef;
+}
+.site-view-picker button { background: transparent; border: 0; border-radius: 2rem; padding: .65rem 1rem; color: #203b34; }
+.site-view-picker button[aria-pressed="true"] { color: white; background: #203b34; }
+.amenity-note .underlined-link { margin-top: .8rem; }
+@media (max-width: 700px) {
+  .hero-study-pair { display: none; }
+  .site-view-picker { inset: .7rem auto auto .7rem; }
+  .site-view-picker button { padding: .65rem .8rem; }
 }

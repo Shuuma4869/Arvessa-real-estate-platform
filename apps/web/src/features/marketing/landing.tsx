@@ -24,6 +24,7 @@ const scenes = [
     copy: "Hai tháp thấp tầng và nhịp ban công mở ra mặt nước.",
     href: "/projects/stillwater",
     point: "Khám phá The Stillwater",
+    detail: "Hiên bên hồ",
     x: 60,
     y: 44,
   },
@@ -34,6 +35,7 @@ const scenes = [
     copy: "Vật liệu tự nhiên, ánh sáng dịu và không gian kết nối.",
     href: "/properties/A0302",
     point: "Bước vào căn A0302",
+    detail: "Phòng khách A0302",
     x: 47,
     y: 61,
   },
@@ -44,6 +46,7 @@ const scenes = [
     copy: "Hàng cột đá và mái hiên sâu dẫn từ sân vườn vào tháp A.",
     href: "/projects/stillwater#masterplan",
     point: "Xem tổng mặt bằng",
+    detail: "Sảnh tháp A",
     x: 62,
     y: 68,
   },
@@ -54,10 +57,17 @@ const scenes = [
     copy: "Góc nắng thấp làm rõ chiều sâu ban công và các lớp vật liệu của mô hình The Stillwater.",
     href: "/spatial-review?view=model",
     point: "Mở phòng trưng bày",
+    detail: "Mặt đứng phía hồ",
     x: 57,
     y: 48,
   },
 ];
+const siteViews = [
+  { label: "Hồ nước", shot: "landscape", title: "Dọc theo mặt hồ.", copy: "Từ sàn hiên, nhìn qua mặt nước đến hàng cây cuối lối dạo." },
+  { label: "Sảnh tháp A", shot: "entrance", title: "Qua ngưỡng sảnh.", copy: "Hàng cột lùi vào dưới những lớp ban công. Mái đón nối sân ngoài với sảnh tầng trệt." },
+  { label: "Tổng thể", shot: "aerial", title: "Giữa hai tháp.", copy: "Từ trên cao có thể đọc được vị trí hai tháp, lối vào và trục hồ chạy dọc khu đất." },
+];
+
 export default function Landing() {
   const data = useDemo((s) => s.data);
   const [scene, setScene] = useState(0),
@@ -97,6 +107,7 @@ export default function Landing() {
             <img src="/brand/arvessa-mark.svg" alt="" width={36} height={36} />
             <span>{brand.line}</span>
           </div>
+          <div className="hero-study-pair">
           <Link href="/properties/A0302" className="hero-residence-study">
             <ArtImage
               src="/spatial-flagships/tour/A0302-living.webp"
@@ -113,6 +124,12 @@ export default function Landing() {
             </span>
             <ArrowUpRight size={17} />
           </Link>
+          <Link href="/showroom" className="hero-model-study">
+            <ArtImage src="/spatial-flagships/Stillwater-facade.webp" alt="" width={180} height={108} loading="lazy" />
+            <span><small>SA BÀN 3D</small><strong>The Stillwater</strong><span>Chọn tháp, tầng và căn</span></span>
+            <ArrowUpRight size={17} />
+          </Link>
+          </div>
           <a className="atelier-scroll" href="#collection">
             Xem bộ sưu tập <ArrowDown size={16} />
           </a>
@@ -158,7 +175,8 @@ export default function Landing() {
             aria-expanded={spot}
             onClick={() => setSpot(!spot)}
           >
-            <Plus size={20} />
+            <Plus size={17} />
+            <span>{active.detail}</span>
           </button>
           {spot && (
             <div
@@ -175,7 +193,7 @@ export default function Landing() {
             <div>
               <small>
                 THE STILLWATER /{" "}
-                {scene === 3 ? "RENDER TỪ MÔ HÌNH" : "CONCEPT STUDY"}
+                {scene === 1 ? "RESIDENCE A0302" : "NGHIÊN CỨU KIẾN TRÚC"}
               </small>
               <h2>{active.title}</h2>
             </div>
@@ -285,11 +303,11 @@ export default function Landing() {
             Xoay toàn khu, khám phá tầng và chọn căn trong một mô hình kiến trúc
             tương tác. Cùng một dữ liệu xuyên suốt hành trình của bạn.
           </p>
-          <LinkButton href="/explorer?project=stillwater">
+          <LinkButton href="/showroom">
             Bước vào showroom 3D <ArrowUpRight size={17} />
           </LinkButton>
-          <Link className="source-study-link" href="/spatial-review">
-            Xem mô hình và bản dựng The Stillwater <ArrowUpRight size={15} />
+          <Link className="source-study-link" href="/projects/stillwater#masterplan">
+            Xem tổng mặt bằng The Stillwater <ArrowUpRight size={15} />
           </Link>
           <div className="spatial-facts">
             <span>
@@ -308,10 +326,10 @@ export default function Landing() {
       <section className="atelier-living">
         <div className="atelier-living-image">
           <ArtImage
-            src="/images/library/stillwater-penthouse-1600.webp"
-            alt="Concept nội thất penthouse Stillwater"
-            width={1024}
-            height={1536}
+            src="/spatial-flagships/tour/A0302-bedroom-1.webp"
+            alt="Phòng ngủ chính của căn A0302, nhìn từ cuối giường"
+            width={1600}
+            height={1067}
             loading="lazy"
             sizes="(max-width:700px) 100vw, 50vw"
           />
@@ -354,49 +372,24 @@ export default function Landing() {
         </div>
         <div className="amenity-scene">
           <ArtImage
-            src="/images/library/stillwater-pool-1600.webp"
-            alt="Hồ bơi và pergola trong concept The Stillwater"
+            src={`/spatial-flagships/Stillwater-${siteViews[amenity].shot}.webp`}
+            alt={`The Stillwater · ${siteViews[amenity].label}`}
             width={1600}
-            height={900}
+            height={1068}
             loading="lazy"
             sizes="90vw"
           />
-          {[
-            [28, 63],
-            [65, 37],
-            [82, 70],
-          ].map(([x, y], i) => (
-            <button
-              key={i}
-              className={`amenity-point ${amenity === i ? "active" : ""}`}
-              style={{ left: `${x}%`, top: `${y}%` }}
-              aria-label={["Hồ nước", "Pergola", "Sân vườn"][i]}
-              aria-pressed={amenity === i}
-              onClick={() => setAmenity(i)}
-            >
-              <Plus size={18} />
-            </button>
-          ))}
+          <div className="site-view-picker" role="group" aria-label="Góc nhìn cảnh quan">
+            {siteViews.map((view, index) => (
+              <button key={view.shot} aria-pressed={amenity === index} onClick={() => setAmenity(index)}>
+                {view.label}
+              </button>
+            ))}
+          </div>
           <div className="amenity-note" aria-live="polite">
-            <small>0{amenity + 1} / THE EVERYDAY COLLECTION</small>
-            <h3>
-              {
-                [
-                  "Một khoảng nước tĩnh.",
-                  "Những lớp nắng dịu.",
-                  "Thiên nhiên trong nhịp sống.",
-                ][amenity]
-              }
-            </h3>
-            <p>
-              {
-                [
-                  "Mặt nước mở rộng tầm nhìn và tạo khoảng nghỉ giữa hành trình trở về.",
-                  "Kết cấu gỗ tạo bóng râm và nhịp ánh sáng thay đổi theo thời gian.",
-                  "Cảnh quan kết nối các lối đi, không gian chung và nơi ở.",
-                ][amenity]
-              }
-            </p>
+            <h3>{siteViews[amenity].title}</h3>
+            <p>{siteViews[amenity].copy}</p>
+            <Link className="underlined-link" href="/projects/stillwater#masterplan">Xem trên tổng mặt bằng ↗</Link>
           </div>
         </div>
       </section>
