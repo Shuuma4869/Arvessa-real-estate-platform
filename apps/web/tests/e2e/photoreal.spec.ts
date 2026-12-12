@@ -150,3 +150,13 @@ test("showroom preserves the picked unit after reload and the room after going b
   await expect(page.getByTestId("flagship-selection")).toContainText("B0403");
   await expect(page.getByRole("button", { name: "Đo hiệu năng xoay" })).toHaveCount(0);
 });
+
+test("room deep link opens the matching residence drawing and survives refresh", async ({ page }) => {
+  await page.goto("/showroom?scene=A0302&view=plan&room=bedroom-2");
+  await page.getByRole("link", { name: /Xem hồ sơ căn A0302/ }).click();
+  const experience = page.getByRole("region", { name: "Khám phá không gian căn A0302" });
+  await expect(experience.getByRole("heading", { name: "Phòng ngủ 2" })).toBeVisible();
+  await experience.locator(".room-navigation").getByRole("button", { name: /Phòng ngủ 1/ }).click();
+  await page.reload();
+  await expect(experience.getByRole("heading", { name: "Phòng ngủ 1" })).toBeVisible();
+});

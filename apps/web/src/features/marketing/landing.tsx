@@ -171,7 +171,7 @@ export default function Landing() {
           <button
             className="scene-hotspot"
             style={{ left: `${active.x}%`, top: `${active.y}%` }}
-            aria-label={`Tìm hiểu: ${active.title}`}
+            aria-label={active.detail}
             aria-expanded={spot}
             onClick={() => setSpot(!spot)}
           >

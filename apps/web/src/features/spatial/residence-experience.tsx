@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Property } from "@/domain/types";
 import { useDemo } from "@/services/store";
@@ -39,10 +40,20 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
   const coverage = useMemo(() => residenceCoverage(p), [p]);
   const { layout, registered: apartmentTour } = coverage;
   const tourIds = apartmentTour ? apartmentWalk : archetypeRooms;
-  const walkPosition = useRef(0);
-  const [mode, setMode] = useState("plan"),
-    [room, setRoom] = useState("living"),
-    [reset, setReset] = useState(0),
+  const params = useSearchParams();
+  const requestedMode = params.get("view");
+  const mode = requestedMode === "dollhouse" || (requestedMode === "tour" && coverage.tourAsset) ? requestedMode : "plan";
+  const requestedRoom = params.get("room");
+  const room = layout.rooms.some((r) => r.id === requestedRoom) && (mode !== "tour" || tourIds.includes(requestedRoom!))
+    ? requestedRoom! : "living";
+  const walkPosition = useRef(Math.max(0, tourIds.indexOf(room)));
+  const changeView = useCallback((view: string, nextRoom: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", view);
+    url.searchParams.set("room", nextRoom);
+    window.history.replaceState(null, "", url);
+  }, []);
+  const [reset, setReset] = useState(0),
     [error, setError] = useState(false);
   const shell = useRef<HTMLElement>(null);
   const map = useRef<HTMLDivElement>(null);
@@ -82,22 +93,22 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
   const reduced = useDemo((s) => s.data.preferences.reducedMotion);
   const fallback = useCallback(() => {
     setError(true);
-    setMode("plan");
-  }, []);
+    changeView("plan", new URLSearchParams(window.location.search).get("room") || "living");
+  }, [changeView]);
   const selected = layout.rooms.find((r) => r.id === room) || layout.rooms[0];
   const choose = (id: string) => {
     if (tourIds[walkPosition.current] !== id)
       walkPosition.current = Math.max(0, tourIds.indexOf(id));
-    setRoom(id);
-    if (mode === "tour" && !tourIds.includes(id)) setMode("dollhouse");
+    changeView(mode === "tour" && !tourIds.includes(id) ? "dollhouse" : mode, id);
   };
   const step = (offset: number) => {
+    if (tourIds[walkPosition.current] !== room) walkPosition.current = Math.max(0, tourIds.indexOf(room));
     walkPosition.current =
       (walkPosition.current + offset + tourIds.length) % tourIds.length;
     choose(tourIds[walkPosition.current]);
   };
   return (
-    <section
+    <section id="residence"
       className="residence-experience"
       data-expanded={expanded}
       data-plan-family={layout.family}
@@ -108,8 +119,8 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
     >
       <div className="residence-heading">
         <div>
-          <p className="eyebrow">THE ART OF LIVING / {p.id}</p>
-          <h2>Không gian để thuộc về.</h2>
+          <p className="eyebrow">{p.name} · {p.id}</p>
+          <h2>Khám phá căn hộ</h2>
         </div>
         <div
           className="residence-tabs"
@@ -127,10 +138,9 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
               aria-pressed={mode === id}
               onClick={() => {
                 if (id === "tour" && !tourIds.includes(room)) {
-                  setRoom("living");
                   walkPosition.current = 0;
                 }
-                setMode(id);
+                changeView(id, id === "tour" && !tourIds.includes(room) ? "living" : room);
                 setError(false);
               }}
             >
@@ -170,7 +180,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
         </aside>
         <div className="residence-view">
           {mode === "plan" ? (
-            <ResidencePlan layout={layout} selected={room} onSelect={choose} />
+            <ResidencePlan layout={layout} selected={room} onSelect={choose} registered={apartmentTour} />
           ) : mode === "dollhouse" && apartmentTour ? (
             <ApartmentModel
               sceneName="A0302"

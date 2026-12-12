@@ -393,7 +393,7 @@ function Showroom({ customer }: { customer: boolean }) {
                 {selectedRoom.name}
                 <span>{selectedRoom.area} m²</span>
               </p>
-              <Link className="flagship-cta" href="/properties/A0302">
+              <Link className="flagship-cta" href={`/properties/A0302?view=${mode === "tour" ? "tour" : mode === "model" ? "dollhouse" : "plan"}&room=${room}#residence`}>
                 Xem hồ sơ căn A0302 ↗
               </Link>
               <Link href="/reserve/A0302">Đi tới quy trình giữ căn →</Link>

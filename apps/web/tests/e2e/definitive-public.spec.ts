@@ -85,7 +85,7 @@ test("masterplan selects the same unit across geometry tiers", async ({
   await page.goto("/projects/stillwater#masterplan");
   const site = page.locator("#masterplan");
   await site
-    .getByRole("button", { name: "Khám phá tháp B", exact: true })
+    .getByRole("button", { name: "Khám phá tháp B · 6 tầng", exact: true })
     .click();
   await site.getByRole("combobox", { name: "Tầng", exact: true }).selectOption("4");
   await site.getByRole("combobox", { name: /căn phù hợp/ }).selectOption("B0402");
@@ -96,7 +96,7 @@ test("masterplan selects the same unit across geometry tiers", async ({
   await site.getByLabel("Góc nhìn khu đất").selectOption("waterfront");
   await site.getByRole("button", { name: "Nhãn tháp" }).click();
   await expect(
-    site.getByRole("button", { name: "Khám phá tháp B", exact: true }),
+    site.getByRole("button", { name: "Khám phá tháp B · 6 tầng", exact: true }),
   ).toHaveCount(0);
   await capture(page, "masterplan-1440");
   await site.getByRole("link", { name: "Mở mô hình tương tác" }).click();

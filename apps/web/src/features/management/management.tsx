@@ -243,7 +243,7 @@ export function Security() {
             <option value="management">Quản lý</option>
           </select>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll" role="region" aria-label="Ma trận phân quyền" tabIndex={0}>
           <table className="permission-table">
             <thead>
               <tr>

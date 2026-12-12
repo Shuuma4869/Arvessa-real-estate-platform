@@ -31,9 +31,13 @@ export default function PropertyDetail({ id }: { id: string }) {
       </main>
     );
   const project = data.projects.find((x) => x.id === p.projectId)!;
-  const images = [
-    ...new Set([propertyVisual(p), ...projectGallery(project.id, p.image)]),
-  ];
+  const authored = p.id === "A0302" && p.projectId === "stillwater";
+  const images = [...new Set([
+    propertyVisual(p),
+    ...(authored
+      ? ["living", "dining", "kitchen", "bedroom-1", "bedroom-2", "bath-1", "bath-2", "balcony"].map((room) => `/spatial-flagships/tour/A0302-${room}.webp`)
+      : projectGallery(project.id, project.image)),
+  ])];
   return (
     <main id="main" className="public-page container">
       <div className="page-heading">
@@ -93,8 +97,9 @@ export default function PropertyDetail({ id }: { id: string }) {
             <h2>Không gian, trong từng chi tiết.</h2>
             <p>{project.story}</p>
             <p>
-              Hình ảnh là nghiên cứu không gian của cùng concept dự án; không mô
-              tả hoàn thiện bàn giao của căn cụ thể.
+              {authored
+                ? "Các góc phòng được dựng từ cùng mô hình với mặt bằng và tour A0302."
+                : "Hình minh họa thể hiện ý tưởng không gian của dự án."}
             </p>
             <LinkButton href={`/explorer?project=${project.id}&unit=${p.id}`}>
               Xem vị trí căn trong 3D

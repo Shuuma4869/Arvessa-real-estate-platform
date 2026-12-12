@@ -319,7 +319,7 @@ export function WorkspaceShell({
             >
               <PanelLeftClose size={18} />
             </button>
-            <button className="search-trigger" onClick={() => setSearch(true)}>
+            <button className="search-trigger" aria-label="Tìm trong không gian… ⌘ K" onClick={() => setSearch(true)}>
               <Search size={17} />
               <span>Tìm trong không gian…</span>
               <kbd>⌘ K</kbd>

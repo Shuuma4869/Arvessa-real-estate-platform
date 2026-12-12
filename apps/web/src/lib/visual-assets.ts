@@ -37,6 +37,7 @@ export function propertyVisual(property: Property) {
     !property.image.startsWith("/images/residence-")
   )
     return resolveVisual(property.image, property.projectId);
+  if (property.id === "A0302") return "/spatial-flagships/tour/A0302-living.webp";
   return property.beds === 1
     ? `${library}stillwater-one-bedroom-1600.webp`
     : property.beds === 2

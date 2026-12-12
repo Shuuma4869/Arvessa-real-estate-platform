@@ -48,8 +48,12 @@ export function ProjectVisuals({ project }: { project: Project }) {
       ? spot
       : project.towers[0];
   const districtStudy = project.id === "cedar" || project.id === "horizon";
-  const figures = projectGallery(project.id, project.image).map((src,i) => ({
-    src, label: ["Kiến trúc","Nội thất","Tiện ích"][i] || "Phối cảnh", medium:"Phối cảnh ý tưởng bằng AI"
+  const figures = project.id === "stillwater" ? [
+    { src: "/spatial-flagships/Stillwater-facade.webp", label: "Chi tiết mặt đứng", medium: "Mặt đứng The Stillwater · ảnh từ cảnh Blender" },
+    { src: "/spatial-flagships/tour/A0302-living.webp", label: "Phòng khách A0302", medium: "Căn A0302 · ảnh từ cảnh Blender" },
+    { src: "/spatial-flagships/Stillwater-landscape.webp", label: "Vườn nước", medium: "Lối dạo The Stillwater · ảnh từ cảnh Blender" },
+  ] : projectGallery(project.id, project.image).map((src) => ({
+    src, label: "Kiến trúc", medium: "Phối cảnh ý tưởng của dự án",
   }));
   if (districtStudy) {
     for (const [view, label] of [["aerial","Toàn khu"],["facade","Chi tiết mặt đứng"]]) {
@@ -126,7 +130,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 className={`masterplan-tower ${active === tower ? "selected" : ""}`}
                 onClick={() => chooseSpot(tower)}
                 aria-pressed={active === tower}
-                aria-label={`${started ? "Chọn" : "Khám phá"} tháp ${tower}`}
+                aria-label={`${started ? "Chọn" : "Khám phá"} tháp ${tower} · ${project.floors} tầng`}
               >
                 <span>{tower}</span>
                 <small>{project.floors} tầng</small>
@@ -250,7 +254,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
           <button
             key={src}
             onClick={() => setPhoto(i)}
-            aria-label={`Mở phối cảnh ${i + 1} của ${project.name}`}
+            aria-label={`Mở phối cảnh ${i + 1} của ${project.name} · ${label}`}
           >
             <ArtImage
               src={src}
@@ -260,13 +264,13 @@ export function ProjectVisuals({ project }: { project: Project }) {
               loading="lazy"
             />
             <span>
-              {label}               ↗
+              {label} <span aria-hidden="true">↗</span>
             </span>
           </button>
         ))}
       </div>
       <p className="fine-print">
-        {districtStudy ? "Ảnh sa bàn và mặt đứng trích từ mô hình ARVESSA. Ảnh kiến trúc thể hiện ý tưởng bằng AI." : "Phối cảnh AI phục vụ nghiên cứu kiến trúc."} Mặt bằng khu đất minh họa cho dự án demo.
+        {districtStudy ? "Ảnh sa bàn và mặt đứng trích từ mô hình ARVESSA. Ảnh kiến trúc thể hiện ý tưởng bằng AI." : "Mặt đứng, phòng khách A0302 và vườn nước được dựng từ mô hình của The Stillwater."} Mặt bằng khu đất minh họa cho dự án demo.
       </p>
       {photo !== null && (
         <Modal
