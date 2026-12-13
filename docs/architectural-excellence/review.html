@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARVESSA · Phòng duyệt kiến trúc</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#243930;font:16px/1.55 system-ui,sans-serif}main,header{max-width:1500px;margin:auto;padding:clamp(18px,4vw,70px)}header{border-bottom:1px solid #b3b5a6}h1,h2{font:normal clamp(32px,4vw,62px)/1.04 Georgia,serif;margin:16px 0}h2{font-size:clamp(25px,3vw,42px)}p{max-width:72ch}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:16px;flex-wrap:wrap}section{margin-bottom:44px}figure{margin:0;min-width:0}img{display:block;max-width:100%;height:auto}figure img{width:100%;max-height:72vh;object-fit:contain;background:#deded1}figcaption{font-size:.86rem;padding:9px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}button,select{font:inherit;padding:8px;color:#20392d;background:#fffdf6;border:1px solid #8e978a;border-radius:5px}label{display:inline-block;margin:8px 18px 8px 0}footer{border-top:1px solid #bbb;padding-top:20px}@media(max-width:700px){.pair{grid-template-columns:1fr}}
+</style>
+<header><small>ARVESSA · Architecture · Vision · Experience</small><h1>Phòng duyệt kiến trúc</h1>
+<p>Đối chiếu ảnh từ bản chạy tại máy với mốc c182217. Mỗi ảnh mở được ở kích thước gốc.</p>
+<nav><a href="http://127.0.0.1:3079/">Trang chủ demo</a><a href="http://127.0.0.1:3079/showroom">Sa bàn</a><a href="http://127.0.0.1:3079/properties/A0302?view=tour&room=living#residence">Tour A0302</a><a href="../premium-upgrade/review.html">Sáu ảnh tham chiếu và các mốc trước</a></nav></header>
+<main><section><h2>Nghiên cứu vật liệu và hình khối</h2>
+<p>Hai cột dùng cùng góc máy. Hàng đầu cho thấy độ rủ và mép gấp của chăn, hàng giữa cho thấy phản xạ men gạch, hàng cuối cho thấy vòm loggia. Đây là ảnh của vòng thử đầu tiên.</p>
+<a href="evidence/studies-review.webp"><img src="evidence/studies-review.webp" alt="So sánh trước và sau cho phòng ngủ, phòng tắm A0302 và mặt đứng Stillwater"></a></section>
+<section><h2>Giao diện dành cho khách</h2>
+<label>Không gian <select id="surface"><option value="landing-default">Trang chủ</option><option value="coverflow">Bộ sưu tập</option><option value="floorplan">Mặt bằng A0302</option></select></label>
+<label>Khung nhìn <select id="width"><option>1440</option><option>390</option></select> px</label>
+<div class="pair" id="compare"></div></section>
+<section><h2>Đường đi của khách và nhân viên</h2><p>Ảnh chụp từ Chromium ở viewport đã chọn. Các hồ sơ và giao dịch sử dụng dữ liệu mô phỏng.</p><div class="pair" id="routes"></div></section>
+<footer><nav><a href="evidence/customer/measurements.json">Kích thước và kiểm tra tiếp cận</a><a href="evidence/module-permissions.json">270 lượt kiểm tra quyền theo route</a><a href="../premium-upgrade/device-lan.md">Kiểm thử điện thoại thật</a></nav></footer></main>
+<script>
+const width=document.getElementById('width'),surface=document.getElementById('surface');
+function figure(file,title){const f=document.createElement('figure'),a=document.createElement('a'),im=new Image(),cap=document.createElement('figcaption');a.href=file;im.src=file;im.alt=title;im.loading='lazy';cap.textContent=title;a.append(im);f.append(a,cap);return f}
+function show(){const shot=surface.value+'-'+width.value+'.jpg';document.getElementById('compare').replaceChildren(figure('../premium-upgrade/evidence/public/'+shot,'Mốc c182217'),figure('evidence/public/'+shot,'Đợt nâng cấp kiến trúc'));
+const labels={showroom:'Sa bàn The Stillwater',masterplan:'Tổng mặt bằng',discovery:'Khám phá',floorplan:'Hồ sơ A0302',buyer:'Buyer Portal',crm:'Khách hàng tiềm năng',management:'Ma trận phân quyền'};
+document.getElementById('routes').replaceChildren(...Object.entries(labels).map(([file,label])=>figure('evidence/customer/'+file+'-'+width.value+'.webp',label)))}
+width.onchange=surface.onchange=show;show();
+</script></html>

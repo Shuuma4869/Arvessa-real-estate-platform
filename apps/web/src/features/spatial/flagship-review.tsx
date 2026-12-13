@@ -94,12 +94,12 @@ function Showroom({ customer }: { customer: boolean }) {
   const requestedPhoto = Number(params.get("photo"));
   const photo = Number.isInteger(requestedPhoto) && requestedPhoto >= 0 && requestedPhoto < shots.length ? requestedPhoto : 0;
   return (
-    <main id="main" className="flagship-review">
+    <main id="main" className={customer ? "flagship-review customer-showroom" : "flagship-review"}>
       <header className="flagship-intro">
         <div>
           <p className="eyebrow">ARVESSA / SPATIAL ATELIER</p>
-          <h1>Kiến trúc, gần hơn.</h1>
-          <p>Architecture · Vision · Experience</p>
+          <h1>{customer ? "Phòng trưng bày" : "Kiến trúc, gần hơn."}</h1>
+          {!customer && <p>Architecture · Vision · Experience</p>}
         </div>
         {review && <p className="flagship-review-status">
           Bản thử nghiệm mỹ thuật <span>Chờ nghiệm thu hai cảnh flagship</span>

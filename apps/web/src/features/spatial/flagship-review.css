@@ -607,3 +607,25 @@
     border-top: 1px solid #696759;
   }
 }
+
+.customer-showroom {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: end;
+  gap: 1.25rem 2rem;
+  padding-top: clamp(1.25rem, 2.8vw, 3rem);
+}
+.customer-showroom .flagship-intro,
+.customer-showroom .flagship-scene-tabs { margin-bottom: 0; }
+.customer-showroom .flagship-intro h1 { margin: .4rem 0 0; font-size: clamp(2.1rem, 4.2vw, 4.25rem); }
+.customer-showroom .flagship-scene-tabs { gap: 1.5rem; border: 0; }
+.customer-showroom .flagship-scene-tabs button { padding-bottom: .5rem; }
+.customer-showroom .flagship-workspace,
+.customer-showroom .flagship-provenance { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .customer-showroom { grid-template-columns: minmax(0,1fr); gap: .85rem; }
+  .customer-showroom .flagship-scene-tabs { justify-content: start; gap: 1.8rem; }
+  .customer-showroom .flagship-scene-tabs button { font-size: 1rem; }
+  .customer-showroom .flagship-workspace[data-mode=model] { padding: 0; gap: 0; }
+  .customer-showroom .flagship-workspace[data-mode=model] .flagship-stage { border: 0; }
+}

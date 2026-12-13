@@ -1,8 +1,8 @@
 {
   "programStatus": "architectural_excellence_in_progress",
-  "currentPhase": "E1",
+  "currentPhase": "E3",
   "currentWorkstream": 16,
-  "currentTask": "Nghiên cứu phòng ngủ, phòng tắm, mặt đứng và chuyển vật liệu sang WebGL",
+  "currentTask": "Đưa hai cảnh đã nghiên cứu vào ứng dụng và xác minh mô hình, ảnh, panorama, chi phí tải.",
   "completedTasks": [
     "Đối chiếu 6 ảnh gốc và giao diện trước/sau",
     "Khôi phục hai nguồn Blender v2",
@@ -32,7 +32,7 @@
     "Thiết bị thật",
     "Quyết định nghiệm thu của chủ dự án"
   ],
-  "latestCommitSHA": "c1822174f0063d81f68b0e57b104d66a33d06570",
+  "latestCommitSHA": "623bdab",
   "commitScope": "Commit triển khai gần nhất. Commit tài liệu đóng gói và trạng thái CI theo headRefOid của PR #1.",
   "latestTestResults": {
     "typecheck": "passed",
@@ -69,7 +69,7 @@
     "Ánh sáng WebGL và ảnh marketing khác với render Cycles",
     "Chi tiết bản vẽ ở mức demo"
   ],
-  "nextAction": "Đối chiếu ảnh trước/sau của nghiên cứu A–D và kiểm thử các thay đổi trên giao diện khách.",
+  "nextAction": "Kiểm tra models.progress và queue.err của A0302; tiếp tục xuất ảnh độc lập với ngân sách GLB. So sánh cảnh cuối trong trình duyệt rồi chạy lại hồi quy.",
   "backendAuthorization": false,
   "mergeAuthorization": false,
   "ownerAcceptance": "pending",
@@ -89,15 +89,21 @@
     "directive": "docs/architectural-excellence/directive.md",
     "phases": {
       "E0": "Đã kiểm tra Git, CI, phần cứng, sao lưu, ảnh và 78 kiểm thử. Đã đo coverflow 25 thao tác.",
-      "E1": "Đang thực hiện các nghiên cứu so sánh",
-      "E2": "Đang kiểm tra nguồn và thư viện",
-      "E3": "Chờ kết quả nghiên cứu",
-      "E4": "Đang kiểm tra đường dẫn và mặt bằng",
-      "E5": "Đang kiểm tra các mẫu",
-      "E6": "Đang sửa bộ lọc CRM và lịch sử xem của Buyer",
-      "E7": "Đã kiểm tra thiết bị kết nối. Chưa thấy điện thoại Android/iPhone.",
-      "E8": "Chưa kiểm tra bản cuối",
-      "E9": "Chưa bàn giao"
+      "E1": "Đã so sánh phòng ngủ, hai phòng tắm và mặt đứng. Cần đối chiếu WebGL sau xuất.",
+      "E2": "Có bộ vật liệu, đồ gỗ, thiết bị vệ sinh và đèn. Đang kiểm tra gói runtime.",
+      "E3": "Đã render 8 góc Stillwater. Nguồn A0302 đã mở lại. Đang tối ưu gói Light và xuất các góc nội thất.",
+      "E4": "Sa bàn đã có route /showroom. Đã kiểm tra lưu căn, phòng, chế độ xem qua tải lại và điều hướng.",
+      "E5": "Đã tạo các panorama minh họa. Đang thử bốn mẫu nội thất và hai cảnh Cedar/Horizon trên trình duyệt.",
+      "E6": "Đã sửa bộ lọc CRM, sắp xếp ngân sách/giá/diện tích và thứ tự căn đã xem. 270 lượt kiểm tra quyền theo route đạt.",
+      "E7": "Đã đo 56 tổ hợp trang/viewport. Cần kiểm lại nhãn phòng tắm; chưa có điện thoại vật lý.",
+      "E8": "CI tại 623bdab thành công. Chưa có CI cho toàn bộ các asset đang dựng.",
+      "E9": "Phòng duyệt đã có ảnh và liên kết chạy tại máy. Bàn giao cuối còn mở."
+    },
+    "review": "docs/architectural-excellence/review.html",
+    "lastVerifiedCI": {
+      "sha": "623bdab",
+      "url": "https://github.com/Shuuma4869/Arvessa-real-estate-platform/actions/runs/49001293755",
+      "conclusion": "success"
     }
   }
 }

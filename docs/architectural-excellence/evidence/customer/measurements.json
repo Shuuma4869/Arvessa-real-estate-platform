@@ -1,0 +1,518 @@
+{
+  "browser": "159.0.8154.6",
+  "measurements": [
+    {
+      "width": 360,
+      "height": 844,
+      "name": "landing",
+      "path": "/",
+      "pageWidth": 360
+    },
+    {
+      "width": 360,
+      "height": 844,
+      "name": "discovery",
+      "path": "/discover",
+      "pageWidth": 360
+    },
+    {
+      "width": 360,
+      "height": 844,
+      "name": "masterplan",
+      "path": "/projects/stillwater?tower=B&floor=4&unit=B0402#masterplan",
+      "pageWidth": 360
+    },
+    {
+      "width": 360,
+      "height": 844,
+      "name": "showroom",
+      "path": "/showroom?unit=B0402",
+      "pageWidth": 360
+    },
+    {
+      "width": 360,
+      "height": 844,
+      "name": "floorplan",
+      "path": "/properties/A0302",
+      "pageWidth": 360
+    },
+    {
+      "width": 360,
+      "height": 844,
+      "name": "buyer",
+      "path": "/buyer/properties",
+      "pageWidth": 360
+    },
+    {
+      "width": 360,
+      "height": 844,
+      "name": "crm",
+      "path": "/crm/leads",
+      "pageWidth": 360
+    },
+    {
+      "width": 360,
+      "height": 844,
+      "name": "management",
+      "path": "/management/security",
+      "pageWidth": 360
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "landing",
+      "path": "/",
+      "pageWidth": 390
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "discovery",
+      "path": "/discover",
+      "pageWidth": 390
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "masterplan",
+      "path": "/projects/stillwater?tower=B&floor=4&unit=B0402#masterplan",
+      "pageWidth": 390
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "showroom",
+      "path": "/showroom?unit=B0402",
+      "pageWidth": 390
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "floorplan",
+      "path": "/properties/A0302",
+      "pageWidth": 390
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "buyer",
+      "path": "/buyer/properties",
+      "pageWidth": 390
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "crm",
+      "path": "/crm/leads",
+      "pageWidth": 390
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "management",
+      "path": "/management/security",
+      "pageWidth": 390
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "name": "landing",
+      "path": "/",
+      "pageWidth": 430
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "name": "discovery",
+      "path": "/discover",
+      "pageWidth": 430
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "name": "masterplan",
+      "path": "/projects/stillwater?tower=B&floor=4&unit=B0402#masterplan",
+      "pageWidth": 430
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "name": "showroom",
+      "path": "/showroom?unit=B0402",
+      "pageWidth": 430
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "name": "floorplan",
+      "path": "/properties/A0302",
+      "pageWidth": 430
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "name": "buyer",
+      "path": "/buyer/properties",
+      "pageWidth": 430
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "name": "crm",
+      "path": "/crm/leads",
+      "pageWidth": 430
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "name": "management",
+      "path": "/management/security",
+      "pageWidth": 430
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "name": "landing",
+      "path": "/",
+      "pageWidth": 768
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "name": "discovery",
+      "path": "/discover",
+      "pageWidth": 768
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "name": "masterplan",
+      "path": "/projects/stillwater?tower=B&floor=4&unit=B0402#masterplan",
+      "pageWidth": 768
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "name": "showroom",
+      "path": "/showroom?unit=B0402",
+      "pageWidth": 768
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "name": "floorplan",
+      "path": "/properties/A0302",
+      "pageWidth": 768
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "name": "buyer",
+      "path": "/buyer/properties",
+      "pageWidth": 768
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "name": "crm",
+      "path": "/crm/leads",
+      "pageWidth": 768
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "name": "management",
+      "path": "/management/security",
+      "pageWidth": 768
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "name": "landing",
+      "path": "/",
+      "pageWidth": 1024
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "name": "discovery",
+      "path": "/discover",
+      "pageWidth": 1024
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "name": "masterplan",
+      "path": "/projects/stillwater?tower=B&floor=4&unit=B0402#masterplan",
+      "pageWidth": 1024
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "name": "showroom",
+      "path": "/showroom?unit=B0402",
+      "pageWidth": 1024
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "name": "floorplan",
+      "path": "/properties/A0302",
+      "pageWidth": 1024
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "name": "buyer",
+      "path": "/buyer/properties",
+      "pageWidth": 1024
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "name": "crm",
+      "path": "/crm/leads",
+      "pageWidth": 1024
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "name": "management",
+      "path": "/management/security",
+      "pageWidth": 1024
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "name": "landing",
+      "path": "/",
+      "pageWidth": 1440
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "name": "discovery",
+      "path": "/discover",
+      "pageWidth": 1440
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "name": "masterplan",
+      "path": "/projects/stillwater?tower=B&floor=4&unit=B0402#masterplan",
+      "pageWidth": 1440
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "name": "showroom",
+      "path": "/showroom?unit=B0402",
+      "pageWidth": 1440
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "name": "floorplan",
+      "path": "/properties/A0302",
+      "pageWidth": 1440
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "name": "buyer",
+      "path": "/buyer/properties",
+      "pageWidth": 1440
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "name": "crm",
+      "path": "/crm/leads",
+      "pageWidth": 1440
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "name": "management",
+      "path": "/management/security",
+      "pageWidth": 1440
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "name": "landing",
+      "path": "/",
+      "pageWidth": 1920
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "name": "discovery",
+      "path": "/discover",
+      "pageWidth": 1920
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "name": "masterplan",
+      "path": "/projects/stillwater?tower=B&floor=4&unit=B0402#masterplan",
+      "pageWidth": 1920
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "name": "showroom",
+      "path": "/showroom?unit=B0402",
+      "pageWidth": 1920
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "name": "floorplan",
+      "path": "/properties/A0302",
+      "pageWidth": 1920
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "name": "buyer",
+      "path": "/buyer/properties",
+      "pageWidth": 1920
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "name": "crm",
+      "path": "/crm/leads",
+      "pageWidth": 1920
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "name": "management",
+      "path": "/management/security",
+      "pageWidth": 1920
+    }
+  ],
+  "accessibility": [
+    {
+      "width": 390,
+      "name": "landing",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "discovery",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "masterplan",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "showroom",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "floorplan",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": [
+            {
+              "target": [
+                "g[aria-label=\"Phòng tắm 1 · 4 m²\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "g[aria-label=\"Phòng tắm 2 · 4 m²\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "name": "buyer",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "crm",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "management",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "landing",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "discovery",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "masterplan",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "showroom",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "floorplan",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": [
+            {
+              "target": [
+                "g[aria-label=\"Phòng tắm 1 · 4 m²\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "g[aria-label=\"Phòng tắm 2 · 4 m²\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "buyer",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "crm",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "management",
+      "violations": []
+    }
+  ],
+  "errors": []
+}
