@@ -4,12 +4,12 @@
   "models": [
     {
       "name": "A0302",
-      "rawBytes": 89728140,
-      "webBytes": 23248336,
+      "rawBytes": 94341156,
+      "webBytes": 24995152,
       "validation": {
         "numErrors": 0,
-        "numWarnings": 26,
-        "numInfos": 74,
+        "numWarnings": 32,
+        "numInfos": 68,
         "numHints": 0,
         "messages": [
           {
@@ -205,10 +205,10 @@
             "pointer": "/meshes/0/primitives/15/attributes/TEXCOORD_1"
           },
           {
-            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
-            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
-            "severity": 1,
-            "pointer": "/meshes/0/primitives/16/material"
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/16/attributes/TEXCOORD_0"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -217,10 +217,10 @@
             "pointer": "/meshes/0/primitives/16/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/17/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/17/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -241,12 +241,6 @@
             "pointer": "/meshes/0/primitives/18/attributes/TEXCOORD_1"
           },
           {
-            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
-            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
-            "severity": 1,
-            "pointer": "/meshes/0/primitives/19/material"
-          },
-          {
             "code": "UNUSED_OBJECT",
             "message": "This object may be unused.",
             "severity": 2,
@@ -259,16 +253,22 @@
             "pointer": "/meshes/0/primitives/20/attributes/TEXCOORD_1"
           },
           {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/21/material"
+          },
+          {
             "code": "UNUSED_OBJECT",
             "message": "This object may be unused.",
             "severity": 2,
             "pointer": "/meshes/0/primitives/21/attributes/TEXCOORD_1"
           },
           {
-            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
-            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
-            "severity": 1,
-            "pointer": "/meshes/0/primitives/22/material"
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/22/attributes/TEXCOORD_0"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -313,10 +313,10 @@
             "pointer": "/meshes/0/primitives/25/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/26/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/26/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -361,10 +361,10 @@
             "pointer": "/meshes/0/primitives/29/attributes/TEXCOORD_1"
           },
           {
-            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
-            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
-            "severity": 1,
-            "pointer": "/meshes/0/primitives/30/material"
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/30/attributes/TEXCOORD_0"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -373,10 +373,10 @@
             "pointer": "/meshes/0/primitives/30/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/31/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/31/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -445,10 +445,10 @@
             "pointer": "/meshes/0/primitives/36/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/37/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/37/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -457,10 +457,10 @@
             "pointer": "/meshes/0/primitives/37/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/38/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/38/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -469,10 +469,10 @@
             "pointer": "/meshes/0/primitives/38/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/39/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/39/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -481,10 +481,10 @@
             "pointer": "/meshes/0/primitives/39/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/40/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/40/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -493,10 +493,10 @@
             "pointer": "/meshes/0/primitives/40/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/41/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/41/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -505,10 +505,10 @@
             "pointer": "/meshes/0/primitives/41/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/42/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/42/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -565,10 +565,10 @@
             "pointer": "/meshes/0/primitives/46/attributes/TEXCOORD_1"
           },
           {
-            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
-            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
-            "severity": 1,
-            "pointer": "/meshes/0/primitives/47/material"
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/47/attributes/TEXCOORD_0"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -577,10 +577,10 @@
             "pointer": "/meshes/0/primitives/47/attributes/TEXCOORD_1"
           },
           {
-            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
-            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
-            "severity": 1,
-            "pointer": "/meshes/0/primitives/48/material"
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/48/attributes/TEXCOORD_0"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -589,10 +589,10 @@
             "pointer": "/meshes/0/primitives/48/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/49/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/49/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -601,10 +601,10 @@
             "pointer": "/meshes/0/primitives/49/attributes/TEXCOORD_1"
           },
           {
-            "code": "UNUSED_OBJECT",
-            "message": "This object may be unused.",
-            "severity": 2,
-            "pointer": "/meshes/0/primitives/50/attributes/TEXCOORD_0"
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/50/material"
           },
           {
             "code": "UNUSED_OBJECT",
@@ -616,9 +616,9 @@
         "truncated": true
       },
       "file": "A0302.glb",
-      "bytes": 89728140,
-      "scene_triangles": 724006,
-      "export_seconds": 20.7396574,
+      "bytes": 94341156,
+      "scene_triangles": 848394,
+      "export_seconds": 37.993393499999,
       "texture_max_dimension": 1024,
       "mobile": false,
       "source_scene": "A0302.blend",
@@ -626,8 +626,8 @@
       "tree_decimation_ratio": 0.018,
       "plant_soil_decimation_ratio": 0.12,
       "exterior_pot_and_trunk_ratio": null,
-      "balancedBytes": 11037108,
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791"
+      "balancedBytes": 12779140,
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439"
     },
     {
       "name": "Stillwater",

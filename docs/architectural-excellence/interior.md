@@ -32,3 +32,13 @@ python design/spatial/bake-kiln-glaze.py $work
 ```
 
 `models` xuất ba GLB sang thư mục staging, kiểm tra Khronos và giới hạn 5 MB cho Light trước khi đưa vào web. `photos` dùng camera đăng ký theo mặt bằng và bổ sung các camera cận cảnh. Khi gọi lại, script kiểm SHA nguồn trong biên bản để bỏ qua ảnh đã hoàn thành.
+
+## Bàn giao cho web
+
+Ba GLB có 60 primitive mỗi bản. Light nặng 4.988.792 byte với 349.662 tam giác, Balanced 12.779.140 byte, High 24.995.152 byte. Cả ba qua kiểm tra Khronos sau giải nén, ghi nhận 0 lỗi và 0 cảnh báo. Bản thử Light ban đầu nặng 5.132.236 byte. Giữ sai số đơn giản hóa 0,002 và giảm tỷ lệ mục tiêu từ 0,28 xuống 0,24 tiết kiệm 143.444 byte. Giảm riêng số bit tọa độ xuống 13 chỉ đưa mô hình về 5.097.448 byte. [Checksum của ba bản](evidence/interior/a0302-models.json) · [Kiểm tra mô hình](../../apps/web/public/spatial-flagships/verification.json)
+
+Chromium 159 chạy trên Radeon qua D3D11. Ba lượt mở mô hình dùng cùng tọa độ camera và đều xoay được bằng chuột. Ảnh chụp của hai bản Light mới khác nhau trung bình 0,27 mức màu trên thang 255, tính cả chênh lệch của dòng thống kê dưới khung. Ở khung toàn căn, WebGL cho nền sàn ấm và bóng nắng cứng hơn Cycles. Các đường viền chăn rõ hơn trong ảnh cận. Kết quả thời gian giải mã trong biên bản là từng lượt chạy tại máy, chưa đại diện cho tốc độ trên điện thoại. [Bốn ảnh cùng góc](evidence/interior/cycles-webgl-comparison.webp) · [Nhật ký trình duyệt](evidence/interior/cycles-webgl.json)
+
+Tám panorama 2.048 × 1.024 dùng chung một nguồn Blender và bảy kết nối hai chiều theo mặt bằng. Tổng dung lượng là 1.077.888 byte. Phòng khách và phòng ngủ chính có thêm ảnh 4.096 × 2.048. Bản phòng ngủ chính tải 86.510 byte ở mức 2K và 296.976 byte ở mức 4K. Chromium với khung 390 × 844 giữ ảnh 2K lúc mở phòng, sau hai lần phóng to tải đúng một ảnh 4K. Mã kiểm tra đối chiếu cả vùng đứng, camera, kích thước và SHA của ảnh xuất. [Đối chiếu nguồn và liên kết](evidence/interior/a0302-delivery.json) · [Biên bản render 2K/4K](evidence/interior/a0302-progressive.json)
+
+Phòng khách, phòng ăn, bếp, hành lang và loggia dùng hình học của phiên bản trước. Toàn bộ ảnh của những không gian này đã được render lại từ cùng cảnh với hai phòng ngủ và hai phòng tắm. Ánh sáng buổi tối trong ảnh phòng ngủ đến từ đèn cạnh giường và môi trường được hạ sáng. [Phòng ngủ, phòng tắm và chi tiết vật liệu](evidence/interior/a0302-materials.webp) · [Phòng khách, bếp và các khoảng lưu thông](evidence/interior/a0302-tour-rooms.webp)

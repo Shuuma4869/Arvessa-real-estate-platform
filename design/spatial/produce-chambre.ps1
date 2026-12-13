@@ -45,7 +45,7 @@ try {
         if (!(Test-Path "$work/web-raw/A0302.stats.json") -or (Get-Item "$work/web-raw/A0302.stats.json").LastWriteTime -lt (Get-Item $source).LastWriteTime){RunJob 'export' $b ($blenderArgs+@('design/spatial/export-web.py','--','A0302',$source))}
         Copy-Item 'apps/web/public/spatial-flagships/production-report.json' "$output/production-report.json"
         RunJob 'optimize' 'node' @('design/spatial/optimize-web.mjs','--scene=A0302','--models-only',"--source-dir=$work","--output-dir=$output")
-        RunJob 'light' 'node' @('design/spatial/lightweight.mjs','A0302',$work,$output)
+        RunJob 'light' 'node' @('design/spatial/lightweight.mjs','A0302',$work,$output,'0.24')
         foreach ($name in 'A0302','A0302-balanced','A0302-light') {RunJob "$name-check" 'node' @('design/spatial/verify-web.mjs',"$output/$name.glb")}
         if ((Get-Item "$output/A0302-light.glb").Length -gt 5000000){throw 'Measured Light variant exceeds 5 MB; review optimization before publishing'}
         RunJob 'publish-models' 'python' @('design/spatial/publish-premium-apartment.py','models','--source-dir',$work,'--evidence-dir',$evidence)

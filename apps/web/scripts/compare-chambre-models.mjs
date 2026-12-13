@@ -13,7 +13,8 @@ const evidence = path.join(repo, "docs/architectural-excellence/evidence/interio
 const origin = "http://127.0.0.1:" + (process.env.ARVESSA_TEST_PORT || "3079");
 const variants = {
   baseline: path.join(work, "baseline/A0302-light.glb"),
-  result: path.join(repo, "apps/web/public/spatial-flagships/A0302-light.glb"),
+  initial: path.join(work, "A0302-light-original.glb"),
+  result: process.argv[2] ? path.resolve(process.argv[2]) : path.join(repo, "apps/web/public/spatial-flagships/A0302-light.glb"),
 };
 await mkdir(evidence, { recursive: true });
 const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"] });
@@ -33,7 +34,12 @@ try {
       const host=page.getByTestId("flagship-model");
       await page.getByRole("button",{name:"Góc máy Cycles",exact:true}).click();
       await page.waitForFunction(() => document.querySelector('[data-testid="flagship-model"]').dataset.camera==="14.25,22.00,16.44");
+      const shell=page.locator(".flagship-model-shell");
+      await shell.evaluate(el=>Object.assign(el.style,{width:"800px",height:"600px",minHeight:"0",maxHeight:"none",aspectRatio:"auto"}));
       const canvas = host.locator("canvas");
+      await canvas.scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>document.querySelector('[data-testid="flagship-model"] canvas').clientWidth===800);
+      await page.waitForTimeout(350);
       await canvas.screenshot({path:path.join(evidence,"webgl-"+name+".jpg"),type:"jpeg",quality:93});
       const data=await host.evaluate(el => ({...el.dataset, rooms:el.querySelector("canvas").dataset.rooms,renderer:el.querySelector("canvas").dataset.renderer}));
       assert.equal(Number(data.rooms),8);
@@ -46,6 +52,6 @@ try {
         decodeMs:Number(data.decodeMs),firstFrameMs:Number(data.firstFrameMs),renderer:data.renderer,orbitChangesCamera:true});
     } finally { await page.close(); }
   }
-  assert.notEqual(records[0].sha256,records[1].sha256);
+  assert.equal(new Set(records.map(r=>r.sha256)).size,3);
   await writeFile(path.join(evidence,"cycles-webgl.json"),JSON.stringify({browser:browser.version(),viewport:[1280,960],method:"Same production application, fixed Cycles camera and Light tier. Baseline GLB served by intercept from versioned archive. Measures one cold Chromium context per version.",records},null,2)+"\n");
 } finally { await browser.close(); }

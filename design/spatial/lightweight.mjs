@@ -5,16 +5,17 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
-const [name, sourceDir, outputDir = "apps/web/public/spatial-flagships"] = process.argv.slice(2);
+const [name, sourceDir, outputDir = "apps/web/public/spatial-flagships", ratio = "0.28"] = process.argv.slice(2);
 if (!["Stillwater", "A0302"].includes(name) || !sourceDir) {
   throw new Error("Expected A0302 or Stillwater and the Blender export directory");
 }
+if (!(Number(ratio) > 0 && Number(ratio) <= 1)) throw Error("Invalid simplification ratio");
 const raw = resolve(root, sourceDir, "web-raw");
 const target = resolve(root, outputDir, name + "-light.glb");
 const cli = resolve(here, "node_modules/@gltf-transform/cli/bin/cli.js");
 let input = resolve(raw, name + "-tangent-repaired.glb");
 for (const [step, args] of [
-  ["simplify", ["--ratio", "0.28", "--error", "0.002"]],
+  ["simplify", ["--ratio", ratio, "--error", "0.002"]],
   ["resize", ["--width", "256", "--height", "256"]],
   ["meshopt", ["--level", name === "A0302" ? "high" : "medium"]],
 ]) {

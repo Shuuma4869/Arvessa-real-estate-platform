@@ -1503,8 +1503,8 @@
   },
   {
     "name": "A0302",
-    "bytes": 23248336,
-    "sceneTriangles": 724006,
+    "bytes": 24995152,
+    "sceneTriangles": 848394,
     "drawPrimitives": 60,
     "textures": [
       {
@@ -1922,6 +1922,24 @@
         "format": "image/webp"
       },
       {
+        "name": "glaze-normal",
+        "bytes": 3766,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "glaze-roughness",
+        "bytes": 3158,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "sage-flax",
         "bytes": 359144,
         "dimensions": [
@@ -2046,13 +2064,13 @@
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 1022x1024.",
           "severity": 2,
-          "pointer": "/images/46"
+          "pointer": "/images/48"
         },
         {
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 1011x1024.",
           "severity": 2,
-          "pointer": "/images/47"
+          "pointer": "/images/49"
         }
       ],
       "truncated": false
@@ -2103,13 +2121,13 @@
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 1022x1024.",
           "severity": 2,
-          "pointer": "/images/46"
+          "pointer": "/images/48"
         },
         {
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 1011x1024.",
           "severity": 2,
-          "pointer": "/images/47"
+          "pointer": "/images/49"
         }
       ],
       "truncated": false
@@ -3619,8 +3637,8 @@
   },
   {
     "name": "A0302-balanced",
-    "bytes": 11037108,
-    "sceneTriangles": 724006,
+    "bytes": 12779140,
+    "sceneTriangles": 848394,
     "drawPrimitives": 60,
     "textures": [
       {
@@ -4038,6 +4056,24 @@
         "format": "image/webp"
       },
       {
+        "name": "glaze-normal",
+        "bytes": 1026,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "glaze-roughness",
+        "bytes": 1072,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "sage-flax",
         "bytes": 21610,
         "dimensions": [
@@ -4162,13 +4198,13 @@
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 511x512.",
           "severity": 2,
-          "pointer": "/images/46"
+          "pointer": "/images/48"
         },
         {
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 506x512.",
           "severity": 2,
-          "pointer": "/images/47"
+          "pointer": "/images/49"
         }
       ],
       "truncated": false
@@ -4219,13 +4255,13 @@
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 511x512.",
           "severity": 2,
-          "pointer": "/images/46"
+          "pointer": "/images/48"
         },
         {
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 506x512.",
           "severity": 2,
-          "pointer": "/images/47"
+          "pointer": "/images/49"
         }
       ],
       "truncated": false
@@ -4233,8 +4269,8 @@
   },
   {
     "name": "A0302-light",
-    "bytes": 4523748,
-    "sceneTriangles": 334877,
+    "bytes": 4988792,
+    "sceneTriangles": 349662,
     "drawPrimitives": 60,
     "textures": [
       {
@@ -4652,6 +4688,24 @@
         "format": "image/webp"
       },
       {
+        "name": "glaze-normal",
+        "bytes": 1026,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
+        "name": "glaze-roughness",
+        "bytes": 1072,
+        "dimensions": [
+          256,
+          256
+        ],
+        "format": "image/webp"
+      },
+      {
         "name": "sage-flax",
         "bytes": 656,
         "dimensions": [
@@ -4758,7 +4812,7 @@
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 253x256.",
           "severity": 2,
-          "pointer": "/images/47"
+          "pointer": "/images/49"
         }
       ],
       "truncated": false
@@ -4791,7 +4845,7 @@
           "code": "IMAGE_NPOT_DIMENSIONS",
           "message": "Image has non-power-of-two dimensions: 253x256.",
           "severity": 2,
-          "pointer": "/images/47"
+          "pointer": "/images/49"
         }
       ],
       "truncated": false

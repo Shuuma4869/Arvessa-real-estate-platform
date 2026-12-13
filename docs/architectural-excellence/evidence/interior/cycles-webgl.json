@@ -1,0 +1,52 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": [
+    1280,
+    960
+  ],
+  "method": "Same production application, fixed Cycles camera and Light tier. Baseline GLB served by intercept from versioned archive. Measures one cold Chromium context per version.",
+  "records": [
+    {
+      "name": "baseline",
+      "sha256": "fe23f469de40fbc19179123ccfccfce3ae60ceb48c55e48bbee1962363c1052b",
+      "bytes": 4523748,
+      "camera": "14.25,22.00,16.44",
+      "quality": "light",
+      "rooms": 8,
+      "triangles": 341169,
+      "drawCalls": 68,
+      "decodeMs": 189,
+      "firstFrameMs": 3364,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "orbitChangesCamera": true
+    },
+    {
+      "name": "initial",
+      "sha256": "94ed49429befb103f3b13d8cd38cb0d05e43ac5cd7f2bd98f2b433e86a04ead0",
+      "bytes": 5132236,
+      "camera": "14.25,22.00,16.44",
+      "quality": "light",
+      "rooms": 8,
+      "triangles": 375366,
+      "drawCalls": 68,
+      "decodeMs": 148,
+      "firstFrameMs": 1030,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "orbitChangesCamera": true
+    },
+    {
+      "name": "result",
+      "sha256": "6fe09140e408a9c4b650d188a29993a2b2a43d6b36bd5926e4b24054f4b76e24",
+      "bytes": 4988792,
+      "camera": "14.25,22.00,16.44",
+      "quality": "light",
+      "rooms": 8,
+      "triangles": 355954,
+      "drawCalls": 68,
+      "decodeMs": 124,
+      "firstFrameMs": 822,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "orbitChangesCamera": true
+    }
+  ]
+}

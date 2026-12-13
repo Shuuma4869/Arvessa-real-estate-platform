@@ -1,0 +1,424 @@
+[
+  {
+    "room": "living",
+    "source": "A0302.blend",
+    "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+    "camera": [
+      3.799999952316284,
+      -6.800000190734863,
+      1.5499999523162842
+    ],
+    "rotation": [
+      1.5707964897155762,
+      -0.0,
+      0.0
+    ],
+    "width": 2048,
+    "height": 1024,
+    "samples": 64,
+    "seconds": 150.15,
+    "engine": "CYCLES",
+    "blender": "4.5.9 LTS",
+    "device": [
+      "AMD Radeon(TM) Graphics"
+    ],
+    "transform": "AgX",
+    "panorama": "A0302-living-360.webp",
+    "bytes": 129998,
+    "sha256": "cce66473ecd9865f8367a23d30dbbe0ca05108e063ea4de40cb65f778f4b30d6",
+    "views": [
+      {
+        "file": "A0302-living.webp",
+        "camera": {
+          "position": [
+            5.900000095367432,
+            -8.720000267028809,
+            1.649999976158142
+          ],
+          "rotation": [
+            1.3680105209350586,
+            -4.474935622056364e-08,
+            0.9478578567504883
+          ],
+          "lens": 19.0,
+          "type": "PERSP",
+          "target": [
+            2.74,
+            -6.45,
+            0.85
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "projection": "perspective",
+        "sha256": "00ebd44ceec9cd72571730a16f85889fddf7b15591e503521ce825fe0455710c"
+      }
+    ]
+  },
+  {
+    "room": "kitchen",
+    "source": "A0302.blend",
+    "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+    "camera": [
+      7.119999885559082,
+      -6.239999771118164,
+      1.5499999523162842
+    ],
+    "rotation": [
+      1.5707964897155762,
+      -0.0,
+      0.0
+    ],
+    "width": 2048,
+    "height": 1024,
+    "samples": 64,
+    "seconds": 133.62,
+    "engine": "CYCLES",
+    "blender": "4.5.9 LTS",
+    "device": [
+      "AMD Radeon(TM) Graphics"
+    ],
+    "transform": "AgX",
+    "panorama": "A0302-kitchen-360.webp",
+    "bytes": 174862,
+    "sha256": "aad632c2646f199d8347659867c4cb60fd0d103b2fdbeb70889c969afaf56a03",
+    "views": [
+      {
+        "file": "A0302-kitchen.webp",
+        "camera": {
+          "position": [
+            5.869999885559082,
+            -8.329999923706055,
+            1.5800000429153442
+          ],
+          "rotation": [
+            1.495469331741333,
+            -4.974769396426382e-08,
+            -0.685387134552002
+          ],
+          "lens": 26.0,
+          "type": "PERSP",
+          "target": [
+            8.47,
+            -5.15,
+            1.27
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "projection": "perspective",
+        "sha256": "9e7661e8848ec88ee4a3a90b0bb6ffaf06d7ef4cf2df35cf7523ddb16a9bdec4"
+      },
+      {
+        "file": "A0302-dining.webp",
+        "yaw": 2.49,
+        "pitch": -0.23,
+        "horizontalFov": 100,
+        "projection": "from equirectangular",
+        "sha256": "aea41353da4b5122f4c57fc52da9c98659675f4c61dadbccd67685bbff286614"
+      },
+      {
+        "file": "A0302-joinery.webp",
+        "yaw": 0.73,
+        "pitch": -0.33,
+        "horizontalFov": 51,
+        "projection": "from equirectangular",
+        "sha256": "2bce4a7acbc8a15c01aef387e610cf3302d64e22de4b7457994f8e4f0c6d9a65"
+      }
+    ]
+  },
+  {
+    "room": "hall",
+    "source": "A0302.blend",
+    "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+    "camera": [
+      4.800000190734863,
+      -4.190000057220459,
+      1.5499999523162842
+    ],
+    "rotation": [
+      1.5707964897155762,
+      -0.0,
+      0.0
+    ],
+    "width": 2048,
+    "height": 1024,
+    "samples": 64,
+    "seconds": 141.49,
+    "engine": "CYCLES",
+    "blender": "4.5.9 LTS",
+    "device": [
+      "AMD Radeon(TM) Graphics"
+    ],
+    "transform": "AgX",
+    "panorama": "A0302-hall-360.webp",
+    "bytes": 162160,
+    "sha256": "bb6ee02de34422e275b0ad103c56b1ba0bb12e2a564d60bfafcb0bacfc8fd6ab",
+    "views": [
+      {
+        "file": "A0302-hall.webp",
+        "yaw": -1.51,
+        "pitch": -0.04,
+        "horizontalFov": 86,
+        "projection": "from equirectangular",
+        "sha256": "6fe6c65063a0a4a07f53e18a235a43ee39984419cbb641a3b1e88f96dab535de"
+      }
+    ]
+  },
+  {
+    "room": "bedroom-1",
+    "source": "A0302.blend",
+    "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+    "camera": [
+      3.369999885559082,
+      -3.049999952316284,
+      1.5499999523162842
+    ],
+    "rotation": [
+      1.5707964897155762,
+      -0.0,
+      0.0
+    ],
+    "width": 2048,
+    "height": 1024,
+    "samples": 64,
+    "seconds": 140.48,
+    "engine": "CYCLES",
+    "blender": "4.5.9 LTS",
+    "device": [
+      "AMD Radeon(TM) Graphics"
+    ],
+    "transform": "AgX",
+    "panorama": "A0302-bedroom-1-360.webp",
+    "bytes": 86510,
+    "sha256": "7f55b2bccd58cffbcb7fc4563befbedb8953ceb791a2c482c0d984a0b8e0e9d7",
+    "views": [
+      {
+        "file": "A0302-bedroom-1.webp",
+        "camera": {
+          "position": [
+            2.9600000381469727,
+            -3.4700000286102295,
+            1.4199999570846558
+          ],
+          "rotation": [
+            1.4416236877441406,
+            1.3424934053318793e-08,
+            0.44780397415161133
+          ],
+          "lens": 23.0,
+          "type": "PERSP",
+          "target": [
+            1.86,
+            -1.18,
+            1.09
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "projection": "perspective",
+        "sha256": "278606ae92bbe311691ea5ba6718f7049471b6c3a9589c8f24717bd4d4d05fb2"
+      }
+    ]
+  },
+  {
+    "room": "bedroom-2",
+    "source": "A0302.blend",
+    "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+    "camera": [
+      7.449999809265137,
+      -3.059999942779541,
+      1.5499999523162842
+    ],
+    "rotation": [
+      1.5707964897155762,
+      -0.0,
+      0.0
+    ],
+    "width": 2048,
+    "height": 1024,
+    "samples": 64,
+    "seconds": 154.37,
+    "engine": "CYCLES",
+    "blender": "4.5.9 LTS",
+    "device": [
+      "AMD Radeon(TM) Graphics"
+    ],
+    "transform": "AgX",
+    "panorama": "A0302-bedroom-2-360.webp",
+    "bytes": 102184,
+    "sha256": "ead5775df2b830d186acd9c1d2a4affba0b9fa47ae536618cdc9f03e52bf6de6",
+    "views": [
+      {
+        "file": "A0302-bedroom-2.webp",
+        "camera": {
+          "position": [
+            6.800000190734863,
+            -3.4600000381469727,
+            1.4500000476837158
+          ],
+          "rotation": [
+            1.4458656311035156,
+            -1.9594779132603435e-09,
+            0.35485121607780457
+          ],
+          "lens": 22.0,
+          "type": "PERSP",
+          "target": [
+            5.97,
+            -1.22,
+            1.15
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "projection": "perspective",
+        "sha256": "6d12c07a63b104cfd60af1bd75a67e7a2b706622026160949ffdab3a98982c59"
+      }
+    ]
+  },
+  {
+    "room": "bath-1",
+    "source": "A0302.blend",
+    "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+    "camera": [
+      9.170000076293945,
+      -1.2000000476837158,
+      1.4800000190734863
+    ],
+    "rotation": [
+      1.5707964897155762,
+      -0.0,
+      0.0
+    ],
+    "width": 2048,
+    "height": 1024,
+    "samples": 64,
+    "seconds": 164.31,
+    "engine": "CYCLES",
+    "blender": "4.5.9 LTS",
+    "device": [
+      "AMD Radeon(TM) Graphics"
+    ],
+    "transform": "AgX",
+    "panorama": "A0302-bath-1-360.webp",
+    "bytes": 95798,
+    "sha256": "1f7621ce8665385e333dbe691f04a01044fb4d0af09b99790a2b7186f0e8eb49",
+    "views": [
+      {
+        "file": "A0302-bath-1.webp",
+        "camera": {
+          "position": [
+            9.15999984741211,
+            -1.399999976158142,
+            1.440000057220459
+          ],
+          "rotation": [
+            1.4583910703659058,
+            -4.2244760578569185e-08,
+            0.49394145607948303
+          ],
+          "lens": 20.0,
+          "type": "PERSP",
+          "target": [
+            8.53,
+            -0.23,
+            1.29
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "projection": "perspective",
+        "sha256": "d2bb9f0a9d2d48d5c4221b291cf3bf891a0e43299706892a34f2e5de1f8f1f0d"
+      }
+    ]
+  },
+  {
+    "room": "bath-2",
+    "source": "A0302.blend",
+    "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+    "camera": [
+      9.180000305175781,
+      -3.1600000858306885,
+      1.4800000190734863
+    ],
+    "rotation": [
+      1.5707964897155762,
+      -0.0,
+      0.0
+    ],
+    "width": 2048,
+    "height": 1024,
+    "samples": 64,
+    "seconds": 152.25,
+    "engine": "CYCLES",
+    "blender": "4.5.9 LTS",
+    "device": [
+      "AMD Radeon(TM) Graphics"
+    ],
+    "transform": "AgX",
+    "panorama": "A0302-bath-2-360.webp",
+    "bytes": 103456,
+    "sha256": "090b4b9b950fc8dd34decba25d0d29f373d47550dd50d6ea1435441b96c8391d",
+    "views": [
+      {
+        "file": "A0302-bath-2.webp",
+        "camera": {
+          "position": [
+            9.420000076293945,
+            -3.4700000286102295,
+            1.4600000381469727
+          ],
+          "rotation": [
+            1.4452564716339111,
+            -5.598690577812704e-08,
+            0.5512415766716003
+          ],
+          "lens": 22.0,
+          "type": "PERSP",
+          "target": [
+            8.59,
+            -2.12,
+            1.26
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "projection": "perspective",
+        "sha256": "e161d4ff75bd0d8950c0563ea66b77e7e44abebb793ca06aa4d0fa041f79cb3a"
+      }
+    ]
+  },
+  {
+    "room": "balcony",
+    "source": "A0302.blend",
+    "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+    "camera": [
+      5.300000190734863,
+      -9.510000228881836,
+      1.5499999523162842
+    ],
+    "rotation": [
+      1.5707964897155762,
+      -0.0,
+      0.0
+    ],
+    "width": 2048,
+    "height": 1024,
+    "samples": 64,
+    "seconds": 96.24,
+    "engine": "CYCLES",
+    "blender": "4.5.9 LTS",
+    "device": [
+      "AMD Radeon(TM) Graphics"
+    ],
+    "transform": "AgX",
+    "panorama": "A0302-balcony-360.webp",
+    "bytes": 222920,
+    "sha256": "1203a75de8400f410ab2b6c9a54451e9996039cd875e765794b44fd1f7209df4",
+    "views": [
+      {
+        "file": "A0302-balcony.webp",
+        "yaw": -1.83,
+        "pitch": -0.12,
+        "horizontalFov": 83,
+        "projection": "from equirectangular",
+        "sha256": "b3ea516bd3f34e6769ba48f6b88e6b60c3c14acb80b1cf3976e5d1d1fcc15623"
+      }
+    ]
+  }
+]

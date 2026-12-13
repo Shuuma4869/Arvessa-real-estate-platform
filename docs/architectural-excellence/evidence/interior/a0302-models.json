@@ -1,0 +1,39 @@
+{
+  "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+  "tiers": [
+    {
+      "file": "A0302.glb",
+      "bytes": 24995152,
+      "sha256": "8571d94cca26c2c9434ed8929433e34cc393220ca98ce9430e9b65529962ade3"
+    },
+    {
+      "file": "A0302-balanced.glb",
+      "bytes": 12779140,
+      "sha256": "84736dde3e1ad7edd5caff5bf9f9c6046224073d69d654c55e0eeaa3ccc76c71"
+    },
+    {
+      "file": "A0302-light.glb",
+      "bytes": 4988792,
+      "sha256": "6fe09140e408a9c4b650d188a29993a2b2a43d6b36bd5926e4b24054f4b76e24"
+    }
+  ],
+  "changes": {
+    "parentArchiveSha256": "b3d05e5a2b9bd4d194f0c16c45eb82476614a671aade85fa7ba8788ac50d83ea",
+    "author": "ARVESSA",
+    "externalAssetsAdded": [],
+    "sourceGeometry": [
+      "Oxford sleeping pillows",
+      "box-stitched quilts",
+      "linen coverlets",
+      "Roman shades",
+      "rolled bath linen",
+      "hand towel on rail",
+      "pump dispensers",
+      "honed stone night tables"
+    ],
+    "originalMaps": [
+      "glaze-normal.png",
+      "glaze-roughness.png"
+    ]
+  }
+}
