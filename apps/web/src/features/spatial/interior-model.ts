@@ -1,11 +1,17 @@
 import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { ResidenceLayout } from "./residence-layout";
 
+const lightFurniture = new Set([
+  "potted_plant_02.glb", "dining_chair_02.glb", "modern_arm_chair_01.glb",
+  "kitchen-joinery.glb", "clay-vanity.glb", "walnut-bed.glb", "fern-bed.glb",
+]);
+
 /** Original furnished geometry. The same scene supplies dollhouse and room panoramas. */
-export function createInterior(layout: ResidenceLayout, enclosed = false) {
+export function createInterior(layout: ResidenceLayout, enclosed = false, light = false) {
   const root = new THREE.Group();
   root.position.set(-layout.width / 2, 0, -layout.depth / 2);
   const buckets = new Map<THREE.Material, THREE.BufferGeometry[]>(),
@@ -22,8 +28,6 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
     wood = mat(0x513e2e),
     bronze = mat(0x736348, 0.32, 0.65),
     stone = mat(0xc6b9a2),
-    ink = mat(0x243e35),
-    white = mat(0xfaf5e9),
     terracotta = mat(0xa76a4f),
     leaf = mat(0x53734a),
     black = mat(0x242724, 0.3, 0.3),
@@ -62,9 +66,11 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       surface.needsUpdate = true;
     });
   });
-  type Placement = { x: number; z: number; height: number; angle?: number; elevation?: number };
+  type Placement = { x: number; z: number; height: number; width?: number; angle?: number; elevation?: number };
+  const furnitureLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   function furnish(file: string, placements: Placement[]) {
-    requests.push(new GLTFLoader().loadAsync(library + file).then(({scene}) => {
+    const folder = light && lightFurniture.has(file) ? "light/" : "";
+    requests.push(furnitureLoader.loadAsync(library + folder + file).then(({scene}) => {
       scene.traverse(node => {
         if (!(node instanceof THREE.Mesh)) return;
         node.castShadow = node.receiveShadow = true;
@@ -81,11 +87,12 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
       if (disposed) return;
       const bounds = new THREE.Box3().setFromObject(scene);
       const center = bounds.getCenter(new THREE.Vector3());
-      for (const {x,z,height,angle=0,elevation=0.067} of placements) {
+      for (const {x,z,height,width,angle=0,elevation=0.067} of placements) {
         const model = scene.clone(true);
         const pivot = new THREE.Group();
         model.position.sub(new THREE.Vector3(center.x,bounds.min.y,center.z));
         pivot.scale.setScalar(height / (bounds.max.y - bounds.min.y));
+        if (width) pivot.scale.x = width / (bounds.max.x - bounds.min.x);
         pivot.rotation.y = angle;
         pivot.position.set(x,elevation,z);
         pivot.add(model); root.add(pivot);
@@ -121,7 +128,25 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
     {x:2.3, z:7.78, height:.22, elevation:.487},
     {x:tableX, z:8.05, height:.24, elevation:.866, angle:.7},
   ]);
-  const ready = Promise.all(requests);
+  const bathrooms = layout.rooms.filter(room => room.kind === "bath");
+  furnish("clay-vanity.glb", bathrooms.map(room => ({
+    x: room.x + .74, z: room.z + .33, height: 1.53, elevation: .47,
+  })));
+  furnish("ceramic-wc.glb", bathrooms.map(room => ({
+    x: room.x + .55, z: room.z + room.d - .53, height: .32, elevation: .13,
+  })));
+  furnish("kitchen-joinery.glb", [{
+    x: tableX, z: 5.54, width: kitchen.w - .16, height: 2.77, elevation: .06,
+  }]);
+  furnish("appliance-column.glb", [{x: layout.width - .47, z: 6.43, height: 2.37}]);
+  furnish("flax-curtain.glb", [
+    {x: .55, z: 9.42, height: 2.68},
+    {x: layout.width - .55, z: 9.42, height: 2.68, angle: Math.PI},
+  ]);
+  furnish("library-shelves.glb", [{x:.21, z:6.6, height:1.64, elevation:.5}]);
+  furnish("reading-lamp.glb", bedrooms.flatMap(room => [-1,1].map(side => ({
+    x: room.x + room.w / 2 + side * 1.3, z:.85, height:.48, elevation:.50,
+  }))));
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0xb8d7d3,
     roughness: 0.08,
@@ -263,20 +288,13 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
     -0.15,
     layout.depth / 2,
   );
-  // Thin staggered timber planks: geometry rather than a reused stock texture.
-  for (let row = 0; row < 38; row++) {
-    const z = 0.15 + row * 0.25;
-    for (let col = 0; col < Math.ceil(layout.width / 1.4); col++) {
-      const x = col * 1.4 + 0.7;
-      box(
-        Math.min(1.38, layout.width - col * 1.4),
-        0.025,
-        0.242,
-        oak,
-        Math.min(x, layout.width - 0.1),
-        0.01,
-        z,
-      );
+  // Crop each board at the perimeter and stagger adjacent rows, including the end grain.
+  const board = 1.48;
+  for (let row = 0; row < 40; row++) {
+    for (let start = -(row % 3) * board / 3; start < layout.width; start += board) {
+      const left = Math.max(0, start);
+      const right = Math.min(layout.width, start + board);
+      if (right-left > .01) box(right-left-.006, .025, .236, oak, (left+right)/2, .015, (row+.5)*.24);
     }
   }
   const terraceDepth = layout.depth - 9.6;
@@ -284,8 +302,13 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
   box(layout.width, 0.07, terraceDepth, oak, layout.width / 2, 0.02, deckCentre);
   for (let i = 0; i < Math.floor(layout.width / 0.15); i++)
     box(0.012, 0.01, terraceDepth, wood, i * 0.15, 0.06, deckCentre);
-  box(layout.width, 2.8, 0.18, wall, layout.width / 2, 1.4, 0);
-  box(0.18, 2.8, enclosed ? 9.6 : 4, wall, 0, 1.4, enclosed ? 4.8 : 2);
+  box(2.4, 2.8, .18, wall, layout.width - 1.2, 1.4, 0);
+  box(.18, 2.8, 4, wall, 0, 1.4, 2);
+  if (enclosed) {
+    box(.18, 2.8, 4.4, wall, 0, 1.4, 7.4);
+    box(.18, .57, 1.2, wall, 0, 2.515, 4.6);
+  }
+  for (const z of [4.03, 5.17]) box(.22, 2.23, .055, oak, 0, 1.115, z);
   box(
     0.18,
     2.8,
@@ -300,19 +323,31 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
     const cx = r.x + r.w / 2,
       cz = r.z + r.d / 2;
     if (r.kind === "bedroom") {
+      // A high ribbon window above the fitted headboard shares the opening on the plan.
+      const opening = r.w - .96;
+      box(r.w, 1.83, .18, wall, cx, .915, 0);
+      box(r.w, .22, .18, wall, cx, 2.69, 0);
+      for (const side of [-1,1]) {
+        box(.48, .75, .18, wall, cx + side*(r.w-.48)/2, 2.205, 0);
+        box(.043, .75, .08, bronze, cx + side*opening/2, 2.205, 0);
+      }
+      box(opening, .73, .022, glass, cx, 2.205, -.024);
+      box(.035, .75, .075, bronze, cx, 2.205, 0);
+      for (const y of [1.85,2.56]) box(opening, .035, .075, bronze, cx, y, 0);
+      box(opening+.09, .045, .27, stone, cx, 1.83, .045);
+      box(r.w-.28, 1.42, .048, oak, cx, .73, .11);
+      for (let edge = r.x+.28; edge < r.x+r.w-.25; edge += .31)
+        box(.008, 1.40, .012, wood, edge, .73, .139);
       if (r.x > 0) box(0.14, 2.8, 4, wall, r.x, 1.4, 2);
       doorWall(r.x, 4, r.w);
       round(2.4, 0.03, 2.9, rug, cx, 0.04, 2.4, 0.05);
       for (const side of [-1, 1]) {
         cyl(0.27, 0.45, wood, cx + side * 1.3, 0.27, 0.85);
-        cyl(0.045, 0.3, bronze, cx + side * 1.3, 0.65, 0.85);
-        ball(cx + side * 1.3, 0.85, 0.85, emissive, 0.16);
+
       }
       box(0.6, 2.2, 1.5, oak, r.x + 0.38, 1.1, 2.7);
       box(0.035, 1.2, 0.035, bronze, r.x + 0.7, 1.2, 2.7);
-      box(1.3, 0.9, 0.06, bronze, cx, 1.8, 0.14);
-      box(1.2, 0.8, 0.07, ink, cx, 1.8, 0.18);
-      ball(cx + 0.15, 1.82, 0.23, terracotta, 0.3, 0.26, 0.02);
+
     }
     if (r.kind === "bath") {
       const front = r.z + r.d;
@@ -326,11 +361,10 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
         box(0.14, 2.8, r.d, wall, r.x, 1.4, cz);
         doorWall(r.x, front, r.w);
       }
-      round(0.85, 0.58, 0.42, wood, r.x + 0.55, 0.65, r.z + 0.35);
-      round(0.6, 0.12, 0.35, white, r.x + 0.55, 0.99, r.z + 0.35);
-      cyl(0.025, 0.23, bronze, r.x + 0.55, 1.1, r.z + 0.2);
-      box(0.9, 0.8, 0.03, glass, r.x + 0.55, 1.6, r.z + 0.12);
-      round(0.5, 0.42, 0.65, white, r.x + 0.5, 0.25, front - 0.6);
+      // Split large stone tiles with real recessed joints and a continuous shower channel.
+      for (let z=r.z+.6; z<front; z+=.6) box(r.w-.02,.004,.008,wood,cx,.063,z);
+      for (let x=r.x+.6; x<r.x+r.w; x+=.6) box(.008,.004,r.d-.02,wood,x,.063,cz);
+      box(.65, .008, .04, bronze, r.x+1.83, .068, r.z+.21);
       box(0.035, 2.1, r.d - 0.2, glass, r.x + 1.35, 1.05, cz);
       cyl(0.025, 1.8, bronze, r.x + 2, 1.2, r.z + 0.2);
       ball(r.x + 2, 2.2, r.z + 0.4, bronze, 0.16, 0.025, 0.16);
@@ -353,19 +387,6 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
           box(0.045, 0.58, 0.075, bronze, r.x, 2.48, 6.4 + rail * 0.24);
         box(0.15, 0.08, 1.45, bronze, r.x, 2.2, 6.98);
       }
-      for (let i = 0; i < Math.floor(r.w / 0.65); i++) {
-        box(0.63, 0.85, 0.65, oak, r.x + 0.35 + i * 0.65, 0.45, 5.6);
-        box(0.32, 0.035, 0.045, bronze, r.x + 0.35 + i * 0.65, 0.78, 5.96);
-      }
-      box(r.w - 0.1, 0.1, 0.75, stone, cx, 0.94, 5.6);
-      box(r.w - 0.2, 0.75, 0.32, cream, cx, 1.95, 5.35);
-      box(0.65, 0.02, 0.5, black, r.x + 1, 0.999, 5.6);
-      for (const i of [-1, 1])
-        cyl(0.12, 0.025, bronze, r.x + 1 + i * 0.18, 1.02, 5.6);
-      round(0.65, 0.04, 0.4, white, r.x + r.w - 1, 1.01, 5.65);
-      cyl(0.025, 0.28, bronze, r.x + r.w - 1, 1.15, 5.4);
-      box(0.75, 2.25, 0.7, black, r.x + r.w - 0.45, 1.125, 6.5);
-      box(0.04, 0.65, 0.04, bronze, r.x + r.w - 0.65, 1.35, 6.88);
       round(2.4, 0.12, 1.1, wood, cx, 0.8, 8.05, 0.2);
       for (const side of [-1, 1]) {
         box(0.12, 0.74, 0.7, wood, cx + side * 0.85, 0.38, 8.05);
@@ -384,11 +405,14 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
     const x = Math.min(layout.width - 0.02, i * 1.4);
     box(0.045, 2.75, 0.07, bronze, x, 1.38, 9.6);
   }
-  box(layout.width, 2.65, 0.025, glass, layout.width / 2, 1.4, 9.6);
+  // One operable panel stacks to leave a real passage onto the loggia.
+  const openingStart = 2.8, openingEnd = 4.2;
+  box(openingStart, 2.65, .025, glass, openingStart/2, 1.4, 9.6);
+  box(layout.width-openingEnd, 2.65, .025, glass, (layout.width+openingEnd)/2, 1.4, 9.6);
+  box(1.4, 2.65, .025, glass, openingEnd+.7, 1.4, 9.54);
+  box(.036, 2.65, .07, bronze, openingEnd+.025, 1.4, 9.54);
+  box(layout.width, .028, .12, bronze, layout.width/2, .07, 9.6);
   box(layout.width, 0.06, 0.1, bronze, layout.width / 2, 2.76, 9.6);
-  for (const x of [0.35, layout.width - 0.35])
-    for (let i = 0; i < 5; i++)
-      cyl(0.045, 2.65, cream, x + i * 0.07, 1.4, 9.45);
   box(layout.width, 0.05, 0.08, bronze, layout.width / 2, 1.05, layout.depth - 0.05);
   box(layout.width, 0.9, 0.025, glass, layout.width / 2, 0.55, layout.depth - 0.05);
   for (let i = 0; i < Math.ceil(layout.width); i++)
@@ -413,24 +437,28 @@ export function createInterior(layout: ResidenceLayout, enclosed = false) {
     blue.envMapIntensity = 0.08;
     box(180, 0.1, 180, blue, layout.width / 2, -2, 60);
     box(160, 0.5, 8, stone, layout.width / 2, -1.6, 28);
-    for (let i = 0; i < 38; i++) {
-      const x = -65 + i * 4,
-        z = 28 + (i % 3) * 1.2;
-      cyl(0.13, 3, wood, x, -0.1, z);
-      for (let j = 0; j < 9; j++) {
-        const a = j * 2.399;
-        ball(
-          x + Math.cos(a) * 0.8,
-          1.8 + (j % 3) * 0.4,
-          z + Math.sin(a) * 0.8,
-          leaf,
-          1.1,
-          0.95,
-          1.15,
-        );
+    const foliage = new THREE.MeshLambertMaterial({side:THREE.DoubleSide, alphaTest:.41});
+    materials.add(foliage);
+    requests.push(loader.loadAsync("/spatial-flagships/canopy-atlas.webp").then(texture => {
+      if (disposed) { texture.dispose(); return; }
+      texture.colorSpace = THREE.SRGBColorSpace;
+      foliage.map = texture;
+      textures.add(texture);
+      foliage.needsUpdate = true;
+    }));
+    // Three crossed crowns from the same CC0 tree scan. Keep their roots below eye level.
+    for (const bank of [-1,1]) for (let i=0; i<27; i++) {
+      const seed = 2.39996*i+bank, size = 3.7 + (1+Math.sin(seed))*1.3;
+      const x = (i-13)*3.81, z = bank<0 ? -14-3*Math.cos(seed) : 24+3*Math.sin(seed);
+      for (let view=0; view<2; view++) {
+        const card = new THREE.PlaneGeometry(size, size);
+        const uv = card.getAttribute("uv");
+        for (let j=0;j<uv.count;j++) uv.setXY(j,(view+uv.getX(j))/3,((i%2)+uv.getY(j))/2);
+        add(card,foliage,x,size/2-1.85,z,seed+view*Math.PI/2);
       }
     }
   }
+  const ready = Promise.all(requests);
   const pickers: THREE.Mesh[] = [];
   for (const r of layout.rooms) {
     const g = new THREE.PlaneGeometry(r.w - 0.1, r.d - 0.1);

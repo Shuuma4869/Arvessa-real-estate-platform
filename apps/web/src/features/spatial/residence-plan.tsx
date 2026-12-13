@@ -191,6 +191,7 @@ export function ResidencePlan({
               role="button"
               tabIndex={0}
               aria-label={`${r.name} · ${r.area} m²`}
+              aria-labelledby={mini ? undefined : patternId + "-label-" + r.id}
               aria-pressed={selected === r.id}
               onClick={() => {if (!moved.current) onSelect(r.id);}}
               onKeyDown={(e) => {
@@ -215,13 +216,13 @@ export function ResidencePlan({
                 </g>
               )}
               {!mini && (
-                <text className="plan-room-label" x={r.x + r.w / 2} y={r.z + r.d - 0.3} textAnchor="middle">
-                  {r.name} · {r.area} m²
+                <text id={patternId + "-label-" + r.id} className="plan-room-label" x={r.x + r.w / 2} y={r.z + r.d - (r.kind==="bath" ? .44 : .3)} textAnchor="middle">
+                  {r.kind==="bath" ? <><tspan>{r.name}</tspan><tspan x={r.x+r.w/2} dy=".26">{" · "}{r.area} m²</tspan></> : `${r.name} · ${r.area} m²`}
                 </text>
               )}
             </g>
           ))}
-          <PlanLinework layout={layout} scale={scale}/>
+          <PlanLinework layout={layout} scale={scale} registered={registered}/>
           {mini && showStation && station && (
             <g transform={`translate(${station.x} ${station.z})`} pointerEvents="none" aria-hidden="true">
               <path className="map-bearing" d="M0 0L-.66-1.32Q0-1.73.66-1.32Z"/>
@@ -231,7 +232,10 @@ export function ResidencePlan({
           {!mini && <g aria-hidden="true" pointerEvents="none">
             <path className="plan-axis" d={`M0 -.18V-.85 M${layout.width} -.18V-.85 M-.15 0h-.7 M-.15 ${layout.depth}h-.7`}/>
             <path className="plan-section-mark" d={`M-.6 4.6h.48l-.20-.14z M${layout.width+.6} 4.6h-.48l.20-.14z`}/>
-            {dimensions && <text className="plan-register" x={layout.width*.15} y={4.78}>Lối đi · {metric(1.2)}</text>}
+            {dimensions && <g>
+              <path className="plan-axis" d={`M${layout.width+.22} 4h.48 M${layout.width+.22} 5.2h.48 M${layout.width+.55} 4v1.2`}/>
+              <text className="plan-register" transform={`translate(${layout.width+.85} 4.6) rotate(-90)`} textAnchor="middle">{metric(1.2)}</text>
+            </g>}
             <text className="plan-register" x={0} y={layout.depth+1.02}>0</text>
             <path className="plan-scale" d={`M0 ${layout.depth+.64}h${2/scale} M0 ${layout.depth+.53}v.2 M${1/scale} ${layout.depth+.58}v.15 M${2/scale} ${layout.depth+.53}v.2`}/>
             <text className="plan-register" x={2/scale} y={layout.depth+1.02} textAnchor="middle">2 m</text>
@@ -260,6 +264,13 @@ export function ResidencePlan({
 
         </g>
       </svg>
+      {!mini && (
+        <div className="plan-key" aria-label="Chú giải mặt bằng">
+          <span><i className="cut" />Tường cắt</span>
+          <span><i className="pane" />Vách kính</span>
+          <span><i className="swing" />Cánh cửa</span>
+        </div>
+      )}
       {!mini && (
         <p className="fine-print">
           Chọn phòng để khám phá · Kéo khoảng trống để dịch chuyển · Diện tích

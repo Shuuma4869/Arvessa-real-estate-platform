@@ -1,6 +1,6 @@
 # ARVESSA — không gian sống 360°
 
-12 panorama equirectangular 4096 × 2048, bốn điểm nhìn (khách, bếp, phòng ngủ chính, loggia) cho mỗi loại căn 1/2/3 phòng ngủ. Không dùng ảnh tham khảo hoặc panorama bên thứ ba. Các PNG là bản render gốc; WebP dùng trong ứng dụng ở `apps/web/public/images/tours`.
+Dollhouse và tour dùng bốn bố trí minh họa cho 83 căn. Mỗi bố trí có bốn trạm. Bốn ảnh của tuyến ba phòng ngủ mở vẫn phục vụ đường dẫn cũ. Hai mươi panorama hiện hành dùng WebP 4.096 × 2.048 và lớp xem trước 1.536 × 768. Các PNG tại đây lưu lần sản xuất trước ở c182217. PNG trung gian mới được xuất vào `.agent-work/arch-experience/panorama/`.
 
 Nguồn hình học: `residence-layout.ts` và `interior-model.ts`. Cùng dữ liệu phòng dùng cho SVG 2D, dollhouse và vị trí camera tour. Mặt bằng phân bổ diện tích minh họa theo diện tích căn; không phải hồ sơ bàn giao. AI concept trong gallery có vai trò moodboard, không được dùng thay panorama.
 

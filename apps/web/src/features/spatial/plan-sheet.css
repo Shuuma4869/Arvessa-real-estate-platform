@@ -52,3 +52,12 @@
   .residence-experience[data-expanded=true] .residence-controls button { padding: 7px 8px; }
   .residence-plan .plan-room-label { font-size: .265px; }
 }
+
+.residence-stage.mode-dollhouse .residence-view {
+  background: radial-gradient(ellipse at 46% 30%, #b8b4a9, #928d80 70%, #807c70);
+}
+.plan-key { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; font-size:.72rem; color:#344a3d; }
+.plan-key span { display:inline-flex; align-items:center; gap:7px; }
+.plan-key i { display:inline-block; width:19px; border-top:3px solid #3d5144; }
+.plan-key .pane { height:5px; border:1px solid #657970; }
+.plan-key .swing { height:11px; width:11px; border:solid #657970; border-width:1px 1px 0; border-radius:0 100% 0 0; }

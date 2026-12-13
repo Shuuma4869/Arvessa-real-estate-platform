@@ -92,6 +92,7 @@ try {
   await page.goto(base+"/properties/A0302");
   const experience = page.getByRole("region",{name:"Khám phá không gian căn A0302"});
   await experience.getByRole("button",{name:"Tour 360°",exact:true}).click();
+  await experience.locator('canvas[data-room="living"]').waitFor();
   const stations = JSON.parse(await readFile(new URL("apps/web/src/features/spatial/a0302-tour.json",root),"utf8"));
   for(const [id,station] of Object.entries(stations)) {
     await experience.locator(".room-navigation").getByRole("button",{name:roomLabels[id]}).click();
@@ -118,6 +119,14 @@ try {
   }
   assert.deepEqual(report.errors,[]);
   await writeFile(new URL("residence-coverage.json",evidence),JSON.stringify(report,null,2)+"\n");
+} catch (error) {
+  console.error("Residence check", {
+    url: page.url(), verifiedRoutes:report.properties.length, verifiedPortals:report.rooms.length,
+    mode: await page.locator(".residence-tabs [aria-pressed=true]").allTextContents(),
+    message:await page.locator(".residence-experience [role=status]").allTextContents(),
+    errors:report.errors,
+  });
+  throw error;
 } finally {
   await browser.close();
 }

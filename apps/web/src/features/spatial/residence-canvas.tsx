@@ -57,7 +57,9 @@ export default function ResidenceCanvas({
         0.1,
         120,
       ),
-      model = createInterior(layout);
+      light = el.clientWidth < 600,
+      model = createInterior(layout, false, light);
+    renderer.domElement.dataset.quality = light ? "light" : "detail";
     let active = true,
       libraryReady = false;
     void model.ready
@@ -71,6 +73,13 @@ export default function ResidenceCanvas({
         if (active) onFallback();
       });
     scene.add(model.root);
+    const floorGeometry = new THREE.PlaneGeometry(120, 120);
+    const floorMaterial = new THREE.ShadowMaterial({opacity:.30});
+    const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -.29;
+    floor.receiveShadow = true;
+    scene.add(floor);
     const pmrem = new THREE.PMREMGenerator(renderer),
       envRoom = new RoomEnvironment(),
       env = pmrem.fromScene(envRoom, 0.04);
@@ -78,9 +87,9 @@ export default function ResidenceCanvas({
     scene.environmentIntensity = 0.56;
     envRoom.dispose();
     pmrem.dispose();
-    scene.add(new THREE.HemisphereLight(0xf5f0dc, 0x5a6350, 1.25));
-    const sun = new THREE.DirectionalLight(0xffe7c2, 2.9);
-    sun.position.set(-6, 9, 11);
+    scene.add(new THREE.HemisphereLight(0xf4ecda, 0x776957, .9));
+    const sun = new THREE.DirectionalLight(0xffe6c0, 2.35);
+    sun.position.set(-8, 11, 5);
     sun.castShadow = true;
     const shadowSize = el.clientWidth < 600 ? 1024 : 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
@@ -92,13 +101,13 @@ export default function ResidenceCanvas({
       near: 1,
       far: 50,
     });
-    sun.shadow.normalBias = 0.025;
+    sun.shadow.normalBias = 0.015;
     scene.add(sun);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.minDistance = 7;
     controls.maxDistance = 34;
     controls.maxPolarAngle = Math.PI * 0.46;
-    const home = new THREE.Vector3(layout.width * 1.03, 15, 17);
+    const home = new THREE.Vector3(layout.width * .85, 18.2, 13.4);
     camera.position.copy(home);
     controls.target.set(0, 0, 0);
     controls.update();
@@ -205,6 +214,8 @@ export default function ResidenceCanvas({
       observer.disconnect();
       controls.dispose();
       model.dispose();
+      floorGeometry.dispose();
+      floorMaterial.dispose();
       env.dispose();
       sun.shadow.map?.dispose();
       renderer.domElement.removeEventListener("pointerdown", press);

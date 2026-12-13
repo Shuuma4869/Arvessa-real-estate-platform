@@ -12,8 +12,8 @@
       3.1599999999999993
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "d7a2623cf72678944d225492ab9d53b587e68360a6bfb2fc6e869c8186dfee87",
-    "bytes": 694192
+    "sha256": "dab553486c3cd1d4b07ab211fd6fcf59da3b7954ef56d00a50c4fd600162e2fd",
+    "bytes": 677272
   },
   {
     "name": "1br-kitchen",
@@ -28,8 +28,8 @@
       1.3199999999999994
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "45bba5e3e1c27d7ead317ce2a6d03971ce4d8253395a79f11e92d1d9130923e9",
-    "bytes": 383652
+    "sha256": "b35ab67ae8f8803a3b384fc632e9fc72e971ddad77fab845ee02157ddf28e854",
+    "bytes": 454488
   },
   {
     "name": "1br-bedroom-1",
@@ -44,8 +44,8 @@
       -2.27
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "c65373b0fd095366837c2bfcab02d16b24d5806d3479dbd983013ed1ddfdd492",
-    "bytes": 329064
+    "sha256": "7e0afac64a30d78bfb8da001eff5f041723d68697d04e68c6662d0a2522e3cc8",
+    "bytes": 329760
   },
   {
     "name": "1br-balcony",
@@ -60,8 +60,8 @@
       4.908
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "da054b7d1805793c88895c0db42110f029ff8baee67f25a8ccae65d53add9147",
-    "bytes": 474422
+    "sha256": "9d37ac839d235fb7fcb9d1c83247cc1a448eedfce3eb7abae122b1c4b122244b",
+    "bytes": 518092
   },
   {
     "name": "2br-living",
@@ -76,8 +76,8 @@
       3.1599999999999993
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "ff1e8b4274d8a424e9b30c9a9329a16b43dd6320b04b5a88c2d25c73c6f5b4c3",
-    "bytes": 768956
+    "sha256": "32efaf04453d295022eada7c3749d4b450ffcc42178a68fcf909fcf74d937b9c",
+    "bytes": 707988
   },
   {
     "name": "2br-kitchen",
@@ -92,8 +92,8 @@
       1.3199999999999994
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "35d0b2b2b2d898aa3b6c89f342b9931c0a5dc52d3b846749ee92f328158be9c1",
-    "bytes": 402044
+    "sha256": "0774060e634f361cd31d53d61f579d623127a67bcf4b9ebf83f6c2299ac9c9a8",
+    "bytes": 461146
   },
   {
     "name": "2br-bedroom-1",
@@ -108,8 +108,8 @@
       -2.27
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "e6d83182308a7f1c6fd5cdc32d1ac3a6991cbfc91c8c67bb3aff084ce49c6fda",
-    "bytes": 377250
+    "sha256": "3add0b1dd04f6a098a2ab4b1007341feecdfb4ee97f84ff882cb471bfd1e949d",
+    "bytes": 371718
   },
   {
     "name": "2br-balcony",
@@ -124,8 +124,8 @@
       4.908
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "3cb1ef12667a280ae211ad6505521e9fc11f8477056ff38f1732360448be666c",
-    "bytes": 487868
+    "sha256": "6fc494e3f742a3dd05635219a10407e9fa2ff4c187c4aaf185df42be5889cfe6",
+    "bytes": 519822
   },
   {
     "name": "3br-living",
@@ -140,8 +140,8 @@
       3.1599999999999993
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "807f3000206f9d0d84f6eda32850ab1bcee53ad0f466d4f6894b96447b57a190",
-    "bytes": 804722
+    "sha256": "415eccb9d3fb675c8a1a46a55ba3ea181e00cadbd263fc8d678e349855557ede",
+    "bytes": 742372
   },
   {
     "name": "3br-kitchen",
@@ -156,8 +156,8 @@
       1.3199999999999994
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "4cd7ff197d1b22b68c40c69bc9c91938088e132f0fce0ca16ef78225f9e0fd97",
-    "bytes": 418168
+    "sha256": "a05272cb87205f27f50e3af858263f79ab9ef909cbab58f3921dba101048f886",
+    "bytes": 466122
   },
   {
     "name": "3br-bedroom-1",
@@ -172,8 +172,8 @@
       -2.27
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "a9e1c75ac6e3794433483ba7ce8c8c394abc35ad978a2272f2491a1acbdec6d1",
-    "bytes": 393542
+    "sha256": "c91ca18446012027c0c0592ef14236121fdb95c6c1e41d0c0e4f8438a9aed48a",
+    "bytes": 387672
   },
   {
     "name": "3br-balcony",
@@ -188,8 +188,8 @@
       4.908
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "609b84820d2813c2ed101449418fb8a807ca6fd1c3a05d6523e865c79ed2079f",
-    "bytes": 502010
+    "sha256": "eb7bd40379da58d9fbf9adee63da40af265a9f2656769269f1c8d0f46495c53f",
+    "bytes": 527050
   },
   {
     "name": "2br-gallery-living",
@@ -204,8 +204,8 @@
       3.1599999999999993
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "678513065b2a219ef3e75c585a86ca7abe590edb6e8cd42627a356ef5299e154",
-    "bytes": 738706
+    "sha256": "187b74ca9000fbcc9493dbd575437267e9165cc7779f185bb1a94b4551dff5c0",
+    "bytes": 681922
   },
   {
     "name": "2br-gallery-kitchen",
@@ -220,8 +220,8 @@
       1.3199999999999994
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "fbe67baf3e638f2b7acf4b197ac32c3edcfab611bd4200da6188bfb1bc876180",
-    "bytes": 369030
+    "sha256": "99d2609c531ff7f52aeef538307395e990bdc45ec0a6cbea92ef4dc9faf690b8",
+    "bytes": 427198
   },
   {
     "name": "2br-gallery-bedroom-1",
@@ -236,8 +236,8 @@
       -2.27
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "9d8685bf0fd8524b7a47f6053bed6ba4ce9c68a093ec5410f9106a1173ff2084",
-    "bytes": 369152
+    "sha256": "a52e6599289728c6cefc880d02501a03553068bfefdb6892519baca35fea3c8c",
+    "bytes": 365872
   },
   {
     "name": "2br-gallery-balcony",
@@ -252,8 +252,8 @@
       4.908
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "c7611258eda826aafecc605f1cb54b113c24066413fee65446a31dc8d82a691f",
-    "bytes": 493172
+    "sha256": "417067c388511fb7b03135391b0027ea3c31fff5a365d3f00aba89ef3c03afed",
+    "bytes": 518324
   },
   {
     "name": "3br-terrace-living",
@@ -268,8 +268,8 @@
       2.4849999999999994
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "e3f8952c1bdfba23017575e6bfb9ed9bf275f08b4581a0b42635eabff1116836",
-    "bytes": 827836
+    "sha256": "2cc9dc4952d5fe48414434eb77ba2bc29d59800a64bd2df019422f1ae0c8cbd2",
+    "bytes": 753678
   },
   {
     "name": "3br-terrace-kitchen",
@@ -284,8 +284,8 @@
       0.6449999999999996
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "3585d0e13e39445e0f9ae121391bc4fda49d7913c5ebf7027175538bb411d17e",
-    "bytes": 429692
+    "sha256": "8f4c0712c85450b71bc7dc711a6c1c74aa85bfff9d049e316f102c80a70e67e2",
+    "bytes": 469288
   },
   {
     "name": "3br-terrace-bedroom-1",
@@ -300,8 +300,8 @@
       -2.945
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "a381b690df6ede29d5119b9821447e7dfc03096f1e7f90ed457c9134209d1b3e",
-    "bytes": 405220
+    "sha256": "923882ddce2ad103475fc4b26dad54ad058902ff59dddb9e321c89e9f5ca16b7",
+    "bytes": 401932
   },
   {
     "name": "3br-terrace-balcony",
@@ -316,7 +316,7 @@
       4.988999999999999
     ],
     "source": "Original ARVESSA shared interior-model.ts + residence-layout.ts",
-    "sha256": "853c07889b36baa84bd2f4b7f86793683b311247673447e550b6930dea4cb5a0",
-    "bytes": 519296
+    "sha256": "5b17fe443adf62fa0dfc242b4d799f4fab76f3607cef80793f30e44b96811119",
+    "bytes": 542070
   }
 ]

@@ -99,7 +99,10 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
   const choose = (id: string) => {
     if (tourIds[walkPosition.current] !== id)
       walkPosition.current = Math.max(0, tourIds.indexOf(id));
-    changeView(mode === "tour" && !tourIds.includes(id) ? "dollhouse" : mode, id);
+    // A second tap can arrive before useSearchParams re-renders the newly chosen tab.
+    const view = new URL(window.location.href).searchParams.get("view");
+    const nextMode = view === "dollhouse" || (view === "tour" && coverage.tourAsset) ? view : "plan";
+    changeView(nextMode === "tour" && !tourIds.includes(id) ? "dollhouse" : nextMode, id);
   };
   const step = (offset: number) => {
     if (tourIds[walkPosition.current] !== room) walkPosition.current = Math.max(0, tourIds.indexOf(room));
