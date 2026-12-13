@@ -1,0 +1,52 @@
+[
+  {
+    "id": "oak_veneer_01",
+    "source": "https://polyhaven.com/a/oak_veneer_01",
+    "license": "CC0-1.0",
+    "files": [
+      {
+        "file": "oak_veneer_01-color.webp",
+        "sourceSHA256": "0718c2e1a209afe6138ccb41d70e1a18cd825d1e73db33ad7cf80806fa9ce5a4",
+        "sha256": "6bd6a6b03e2184ec62c18a95d860c766403f69c649fc0d9ddceea4f3d15c9b3d",
+        "bytes": 59202
+      },
+      {
+        "file": "oak_veneer_01-normal.webp",
+        "sourceSHA256": "e74a9d3ddcd86473a21815a28464f4dac4ceb8f86e7f170226dede8ed70d8eb9",
+        "sha256": "48098caa8b821f7ee3eebb376d6008538749fe0cd1622cb435a68f2fc306ed7f",
+        "bytes": 2594
+      },
+      {
+        "file": "oak_veneer_01-roughness.webp",
+        "sourceSHA256": "5c81718ee172299c44e0754fadbe652758b6feed05a8fd88be6efff5aa70ca1e",
+        "sha256": "1195395726b77e52dadd58551659d4097d540be60eb77ae8700121949ff83ac8",
+        "bytes": 35728
+      }
+    ]
+  },
+  {
+    "id": "marble_01",
+    "source": "https://polyhaven.com/a/marble_01",
+    "license": "CC0-1.0",
+    "files": [
+      {
+        "file": "marble_01-color.webp",
+        "sourceSHA256": "d403786171716f86718bdd67eba923d4fb6125c0636bacef0e6a21dd5d623a48",
+        "sha256": "e14c559cd4016091ca2e75a3a1867f2d477db2ee5f8672bd52a018f00136e2d9",
+        "bytes": 39724
+      },
+      {
+        "file": "marble_01-normal.webp",
+        "sourceSHA256": "d5e17ccb2913adbf28fcb781fddf0aa711259ddea6c1c918442f9a3589aa4660",
+        "sha256": "c9093a978c623576244dabee9dd7936d08b43d511d5250baecee0b31567856d7",
+        "bytes": 1842
+      },
+      {
+        "file": "marble_01-roughness.webp",
+        "sourceSHA256": "1b970e033856c93ee7390d947da5340e101b489fc8c1463354ea9e6655ce039a",
+        "sha256": "d088c649475240dcbc977ef9bc39a7d76e39799dd3da4b495966502f039871e0",
+        "bytes": 5000
+      }
+    ]
+  }
+]

@@ -7,8 +7,9 @@ const root = new URL("../../../",import.meta.url);
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers",root));
 const { chromium } = await import("@playwright/test");
 const base = "http://127.0.0.1:"+(process.env.ARVESSA_TEST_PORT || "3045");
-const premium = process.argv.includes("--premium");
-const evidence = new URL(premium ? "docs/premium-upgrade/evidence/district/" : "docs/quality-closure/evidence/spatial/",root);
+const current = process.argv.includes("--arcade");
+const premium = current || process.argv.includes("--premium");
+const evidence = new URL(current ? "docs/architectural-excellence/evidence/district/" : premium ? "docs/premium-upgrade/evidence/district/" : "docs/quality-closure/evidence/spatial/",root);
 const plates = new URL("apps/web/public/images/district-studies/",root);
 const publish = process.argv.includes("--plates");
 await mkdir(evidence,{recursive:true}); if(publish) await mkdir(plates,{recursive:true});
@@ -36,6 +37,15 @@ try {
       if (id==="stillwater") await page.waitForFunction(()=>document.querySelector("#masterplan canvas")?.dataset.architecture==="estuary-court",null,{timeout:120000});
       await page.waitForFunction(()=>performance.getEntriesByType("resource").some(r=>r.name.includes("canopy-atlas.webp") && r.responseEnd>0));
     }
+    if (current) {
+      await page.waitForFunction(id=>{
+        const fetched=performance.getEntriesByType("resource").filter(r=>r.responseEnd>0);
+        const daylight=fetched.some(r=>r.name.endsWith("/daylight.hdr"));
+        const scans=new Set(fetched.filter(r=>r.name.includes("/district-studies/materials/")).map(r=>r.name));
+        return daylight && (id==="stillwater" || scans.size===6);
+      },id);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    }
     await page.evaluate(()=>document.fonts.ready);
     if(publish){
       await capturePlate(id,"aerial");
@@ -44,7 +54,7 @@ try {
       await capturePlate(id,"facade");
       continue;
     }
-    await site.getByRole("button",{name: new RegExp("^Khám phá tháp "+tower+" · [0-9]+ tầng$")}).click();
+    await site.getByRole("button",{name:"Khám phá tháp "+tower,exact:true}).click();
     await site.getByRole("combobox",{name:"Tầng",exact:true}).selectOption("3");
     const unit=tower+"0302";
     await site.getByRole("combobox",{name:/căn phù hợp/}).selectOption(unit);

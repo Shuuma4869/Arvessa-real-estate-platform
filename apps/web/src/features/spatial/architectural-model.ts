@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { createDistrictCraft, metricDistrictUV } from "./district-craft";
 import { createScannedCanopies, type CanopySite } from "./scanned-canopies";
 import type { Project, Property } from "@/domain/types";
 
@@ -32,6 +33,24 @@ export function createArchitecturalModel(
     oak = material(courtyard ? 0x8d563a : 0x867052, 0.78),
     earth = material(0x566047, 0.95),
     fabric = material(0xf1e8d4, 0.95);
+  const surfaceMaps: THREE.Texture[] = [];
+  let disposed = false;
+  if (courtyard || coast) {
+    const loader = new THREE.TextureLoader();
+    for (const [surface, asset] of [[stone,"marble_01"],[oak,"oak_veneer_01"]] as const) {
+      for (const [channel, slot] of [["color","map"],["normal","normalMap"],["roughness","roughnessMap"]] as const) {
+        const texture=loader.load(`/images/district-studies/materials/${asset}-${channel}.webp`, () => {
+          if (!disposed) options.invalidate?.();
+        });
+        texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+        if(channel==="color") texture.colorSpace=THREE.SRGBColorSpace;
+        surface[slot]=texture;
+        surfaceMaps.push(texture);
+      }
+      surface.normalScale.setScalar(surface===stone ? .33 : .62);
+      surface.color.setHex(surface===stone ? (coast ? 0xf0ede5 : 0xe4d8c4) : 0xb79875);
+    }
+  }
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0x9db8ad,
     roughness: 0.17,
@@ -76,10 +95,12 @@ export function createArchitecturalModel(
       transform.matrix,
     );
     g.dispose();
+    if ((courtyard || coast) && (m===stone || m===oak)) metricDistrictUV(geo);
     const list = buckets.get(m) || [];
     list.push(geo);
     buckets.set(m, list);
   };
+  const craft = (courtyard || coast) ? createDistrictCraft(project.id, {oak,stone,bronze,edge},add) : undefined;
   const box = (
     w: number,
     h: number,
@@ -233,6 +254,16 @@ export function createArchitecturalModel(
     // A planted court between two shaded timber galleries.
     round(siteWidth-10,0.18,6.1,earth,0,0.21,15,0.55);
     box(siteWidth-13,0.16,1.05,stone,0,0.33,15);
+    // Timber sitting ledges and shaded islands frame the actual through-walk.
+    for (const side of [-1,1]) {
+      for (let island=0;island<3;island++) {
+        const cx=(island-1)*8.1+side*.9, cz=15+side*1.93;
+        round(6.2,.36,1.8,stone,cx,.37,cz,.35);
+        round(5.89,.12,1.48,earth,cx,.57,cz,.28);
+        for (let j=0;j<4;j++) shrub(cx-2+j*1.24,.73,cz,.48+(j%2)*.1);
+        box(4.25,.12,.36,oak,cx,.65,cz-side*.89);
+      }
+    }
     for(const sign of [-1,1]) {
       const x=sign*(siteWidth/2-5.9);
       box(2.85,0.24,12.8,oak,x,2.75,12);
@@ -240,6 +271,16 @@ export function createArchitecturalModel(
       tree(sign*7.8,13.7,1.02,sign+2);
     }
   } else if (coast) {
+    // Dune edges and sheltered timber seats face the crescent balconies.
+    for (const side of [-1,1]) {
+      for (let bed=0;bed<3;bed++) {
+        const cx=side*(7.8+3.05*bed);
+        round(3.3,.42,1.75,stone,cx,.1,10.2,.32);
+        round(3.0,.10,1.42,earth,cx,.36,10.2,.28);
+        for (let j=0;j<4;j++) shrub(cx-1+j*.6,.48,10.1+Math.sin(j)*.2,.35);
+      }
+      box(5.2,.12,.66,oak,side*11,.51,9.05);
+    }
     // A terraced stone deck follows the coastal promenade.
     for(let step=0;step<3;step++) {
       box(siteWidth-14-step*2.7,0.15,1.35,stone,0,0.03+step*0.13,19.5-step*0.85);
@@ -407,6 +448,7 @@ export function createArchitecturalModel(
           box(0.14,2.55,0.95,plaster,x+side*8.64,y+1.53,z+6.83,-side*0.24);
         }
       }
+      craft?.balcony(x,y,z,f);
       if (f % 2 === 0) {
         for (const side of [-1, 1]) {
           box(3, 0.5, 0.65, plaster, x - 5, y + 0.48, z + side * 7);
@@ -422,26 +464,15 @@ export function createArchitecturalModel(
       box(18.3, 0.45, 0.16, stone, x, roof + 0.5, z + side * 7.7);
       box(0.16, 0.45, 15.5, stone, x + side * 9.1, roof + 0.5, z);
     }
-    if (courtyard) {
-      for(const side of [-1,1]) {
-        box(5.8,0.21,7.8,oak,x+side*5.45,roof+1.72,z);
-        for(let j=0;j<4;j++) box(0.16,1.6,0.16,oak,x+side*7.98,roof+0.95,z-3.3+j*2.2);
-      }
-    } else if(coast) {
-      for(let j=0;j<13;j++) {
-        const dz=Math.sin(j/12*Math.PI)*1.25;
-        round(0.53,0.22,4+dz,edge,x-6.3+j*1.05,roof+1.74+dz*0.32,z-3.8,0.08);
-      }
-      for(const side of [-1,1]) cylinder(0.13,0.15,1.85,bronze,x+side*6,roof+0.97,z-3.7);
-    }
+    craft?.roof(x,roof,z);
     // Roof garden and set-back penthouse pavilion silhouette.
     box(5, 1.5, 3.5, plaster, x, roof + 1.05, z - 2.5);
     round(5.5, 0.16, 4, edge, x, roof + 1.85, z - 2.5, 0.08);
     for (let i = 0; i < 10; i++)
       shrub(x - 7 + (i % 5) * 3.3, roof + 0.65, z + (i < 5 ? -5.8 : 5.8), 0.5);
-    for (let i = 0; i < 5; i++)
+    if (!craft) for (let i = 0; i < 5; i++)
       box(0.13, 1.8, 0.15, bronze, x - 3 + i * 1.5, roof + 1.1, z + 3.5);
-    for (let i = 0; i < 11; i++)
+    if (!craft) for (let i = 0; i < 11; i++)
       box(0.12, 0.14, 3, oak, x - 3.3 + i * 0.66, roof + 2, z + 3.2);
   }
   // Planted courtyards, benches, lights and waterfront seating.
@@ -494,6 +525,8 @@ export function createArchitecturalModel(
     units,
     towerPositions,
     dispose() {
+      disposed=true;
+      surfaceMaps.forEach(texture=>texture.dispose());
       gardens.forEach((g) => g.dispose());
       for (const g of resources) g.dispose();
       for (const m of materials) m.dispose();

@@ -1,0 +1,33 @@
+{
+  "tiers": [
+    {
+      "tier": "light",
+      "file": "estuary-details-light.glb",
+      "previousBytes": 204524,
+      "bytes": 760988,
+      "combinedBytes": 6760280,
+      "sha256": "9d83af316dbdde51e9581aff9e5ec05a1d2da87e85b70ce67255bd62ef583390",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "validation": {
+        "numErrors": 0,
+        "numWarnings": 5,
+        "numInfos": 2
+      }
+    },
+    {
+      "tier": "high",
+      "file": "estuary-details.glb",
+      "previousBytes": 843576,
+      "bytes": 3051956,
+      "combinedBytes": 34798260,
+      "sha256": "caa49ca9ac6d4fa310a322a0188c1d229453ad79c4e2bd1f034fade703fd5523",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "validation": {
+        "numErrors": 0,
+        "numWarnings": 5,
+        "numInfos": 2
+      }
+    }
+  ],
+  "balancedBytes": 26063208
+}

@@ -9,6 +9,7 @@ import {
   CSS2DRenderer,
   CSS2DObject,
 } from "three/addons/renderers/CSS2DRenderer.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Property, Project } from "@/domain/types";
 export default function BuildingCanvas({
@@ -189,6 +190,22 @@ export default function BuildingCanvas({
       frame = 0,
       disposed = false;
     const abort = new AbortController();
+    let outdoorLight: THREE.Texture | undefined;
+    if (district && !night) {
+      new HDRLoader().load("/spatial-flagships/daylight.hdr", (texture) => {
+        if (disposed) { texture.dispose(); return; }
+        texture.mapping=THREE.EquirectangularReflectionMapping;
+        outdoorLight=texture;
+        scene.environment=texture;
+        scene.environmentIntensity=.57;
+        scene.environmentRotation.y=.85;
+        scene.background=texture;
+        scene.backgroundRotation.y=.85;
+        scene.backgroundBlurriness=.17;
+        scene.backgroundIntensity=.82;
+        invalidate();
+      }, undefined, () => { /* The studio reflection and sun remain available. */ });
+    }
     let scannedSite: THREE.Object3D | undefined;
     if (district && project.id === "stillwater") {
       void readEstuaryDistrict(abort.signal).then(({ root, anchors, bytes }) => {
@@ -422,6 +439,7 @@ export default function BuildingCanvas({
       releaseResolution();
       controls.dispose();
       controls.removeEventListener("start", cancelTransition);
+      outdoorLight?.dispose();
       environment.dispose();
       sun.shadow.map?.dispose();
       renderer.domElement.removeEventListener("pointermove", move);
