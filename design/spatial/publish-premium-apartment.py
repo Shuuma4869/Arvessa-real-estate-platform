@@ -11,10 +11,17 @@ root = Path(__file__).resolve().parents[2]
 work = root / '.agent-work/premium-93329f9/interior'
 evidence = root / 'docs/premium-upgrade/evidence'
 public = root / 'apps/web/public/spatial-flagships'
-source = work / 'A0302.blend'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('stage',choices=('models','panoramas'))
+parser.add_argument('--source-dir',type=Path,default=work)
+parser.add_argument('--evidence-dir',type=Path,default=evidence)
+parser.add_argument('--previous-plates',type=Path,default=root/'.agent-work/quality-closure/interior-v3')
+parser.add_argument('--previous-label',default='93329f9  /  previous')
+parser.add_argument('--current-label',default='A0302  /  premium atelier')
 args = parser.parse_args()
+work = args.source_dir.resolve()
+evidence = args.evidence_dir.resolve()
+source = work / 'A0302.blend'
 
 def read(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
@@ -79,7 +86,7 @@ else:
     write(hires/'rooms.json',[c['room'] for c in comparisons])
     write(evidence/'a0302-progressive.json',comparisons)
 
-    before=root/'.agent-work/quality-closure/interior-v3'
+    before=args.previous_plates.resolve()
     views=['living','bedroom-1','bedroom-2','kitchen','bath-1','bath-2','dollhouse']
     font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',17)
     # Show the same 39-degree window in each panorama at its final display size.
@@ -95,8 +102,8 @@ else:
     detail_sheet.save(evidence/'a0302-panorama-detail.webp',quality=94,method=6)
     canvas=Image.new('RGB',(960,40+len(views)*322),(235,231,220))
     draw=ImageDraw.Draw(canvas)
-    draw.text((12,10),'93329f9  /  previous',font=font,fill='#202921')
-    draw.text((492,10),'A0302  /  premium atelier',font=font,fill='#202921')
+    draw.text((12,10),args.previous_label,font=font,fill='#202921')
+    draw.text((492,10),args.current_label,font=font,fill='#202921')
     for i,name in enumerate(views):
         for j,edition in enumerate((before,work)):
             path=(edition if name=='dollhouse' else edition/'plates')/('A0302-'+name+'.png')

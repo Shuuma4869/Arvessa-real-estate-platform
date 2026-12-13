@@ -20,6 +20,7 @@ parser.add_argument('--samples', type=int, default=64)
 parser.add_argument('--source', type=pathlib.Path, default=root / '.agent-work/definitive/interior-v2/A0302.blend')
 parser.add_argument('--output', type=pathlib.Path)
 parser.add_argument('--cpu', action='store_true')
+parser.add_argument('--reuse-scene', action='store_true', help='Retain Cycles scene data between registered views.')
 parser.add_argument('rooms', nargs='*')
 options = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 if options.width % 2 or options.width < 2 or options.samples < 1:
@@ -33,6 +34,7 @@ sys.path.insert(0, str(directory))
 from production import camera
 
 scene = bpy.context.scene
+scene.render.use_persistent_data = options.reuse_scene
 scene.render.engine = 'CYCLES'
 prefs = bpy.context.preferences.addons['cycles'].preferences
 for backend in (() if options.cpu else ('OPTIX', 'HIP', 'METAL', 'ONEAPI', 'CUDA')):

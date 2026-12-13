@@ -1,0 +1,12 @@
+{
+  "scene": "A0302",
+  "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
+  "archiveSha256": "006ba7a060f74b8315d5ea9a6002c654988449e7f3f64ca4ac9d783a7a0ae4d2",
+  "archive": ".agent-work/archviz-c182217/interior/sources/A0302-af57d780825e.blend",
+  "bytes": 331349066,
+  "blender": "4.5.9 LTS",
+  "reopened": true,
+  "embeddedImages": 73,
+  "externalLibraries": 0,
+  "objects": 1215
+}

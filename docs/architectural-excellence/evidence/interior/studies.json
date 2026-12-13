@@ -1,0 +1,395 @@
+[
+  {
+    "room": "bedroom-1",
+    "frames": [
+      {
+        "stage": "study-before",
+        "image": "bedroom-1-baseline.webp",
+        "webpSha256": "4c84714baa092d6567e724bbd5bb070cdc61e4271a36115fa68a4ffb93bcc9ec",
+        "file": "A0302-bedroom-1.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 35.72333310000249,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            2.9600000381469727,
+            -3.4700000286102295,
+            1.4199999570846558
+          ],
+          "rotation": [
+            1.4416236877441406,
+            1.3424934053318793e-08,
+            0.44780397415161133
+          ],
+          "lens": 23.0,
+          "type": "PERSP",
+          "target": [
+            1.86,
+            -1.18,
+            1.09
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "b3d05e5a2b9bd4d194f0c16c45eb82476614a671aade85fa7ba8788ac50d83ea"
+      },
+      {
+        "stage": "study-after",
+        "image": "bedroom-1-draft.webp",
+        "webpSha256": "67ab090ca0f9c7067bcc153654af6d4a346dfb19133c9a6f25fa88f8d430390f",
+        "file": "A0302-bedroom-1.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 36.96798220000005,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            2.9600000381469727,
+            -3.4700000286102295,
+            1.4199999570846558
+          ],
+          "rotation": [
+            1.4416236877441406,
+            1.3424934053318793e-08,
+            0.44780397415161133
+          ],
+          "lens": 23.0,
+          "type": "PERSP",
+          "target": [
+            1.86,
+            -1.18,
+            1.09
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "23b5973bb306a825b46f5c8524025437dd661fda3c99a57f16ad14c233af43d1"
+      },
+      {
+        "stage": "study-production",
+        "image": "bedroom-1-result.webp",
+        "webpSha256": "17cc5726de7b42764270ace49713f5b6cb0ceb42de0dcc732be2954b63cac494",
+        "file": "A0302-bedroom-1.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 31.020954799998435,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            2.9600000381469727,
+            -3.4700000286102295,
+            1.4199999570846558
+          ],
+          "rotation": [
+            1.4416236877441406,
+            1.3424934053318793e-08,
+            0.44780397415161133
+          ],
+          "lens": 23.0,
+          "type": "PERSP",
+          "target": [
+            1.86,
+            -1.18,
+            1.09
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439"
+      }
+    ]
+  },
+  {
+    "room": "bath-1",
+    "frames": [
+      {
+        "stage": "study-before",
+        "image": "bath-1-baseline.webp",
+        "webpSha256": "db541c9346ed93d9df7322cbab8aaea4145628a64c78b2e0a0b25a88ae3533bd",
+        "file": "A0302-bath-1.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 31.599281700000574,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            9.15999984741211,
+            -1.399999976158142,
+            1.440000057220459
+          ],
+          "rotation": [
+            1.4583910703659058,
+            -4.2244760578569185e-08,
+            0.49394145607948303
+          ],
+          "lens": 20.0,
+          "type": "PERSP",
+          "target": [
+            8.53,
+            -0.23,
+            1.29
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "b3d05e5a2b9bd4d194f0c16c45eb82476614a671aade85fa7ba8788ac50d83ea"
+      },
+      {
+        "stage": "study-after",
+        "image": "bath-1-draft.webp",
+        "webpSha256": "f5533c613730f1cfb45492dc53edfc88315845ec132fdff52861892ef9ce6728",
+        "file": "A0302-bath-1.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 66.70266919999995,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            9.15999984741211,
+            -1.399999976158142,
+            1.440000057220459
+          ],
+          "rotation": [
+            1.4583910703659058,
+            -4.2244760578569185e-08,
+            0.49394145607948303
+          ],
+          "lens": 20.0,
+          "type": "PERSP",
+          "target": [
+            8.53,
+            -0.23,
+            1.29
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "23b5973bb306a825b46f5c8524025437dd661fda3c99a57f16ad14c233af43d1"
+      },
+      {
+        "stage": "study-production",
+        "image": "bath-1-result.webp",
+        "webpSha256": "17aaf3382461091d5bcee28790212f8fdef0927107d078d999722ce170f65196",
+        "file": "A0302-bath-1.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 28.090298700000858,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            9.15999984741211,
+            -1.399999976158142,
+            1.440000057220459
+          ],
+          "rotation": [
+            1.4583910703659058,
+            -4.2244760578569185e-08,
+            0.49394145607948303
+          ],
+          "lens": 20.0,
+          "type": "PERSP",
+          "target": [
+            8.53,
+            -0.23,
+            1.29
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439"
+      }
+    ]
+  },
+  {
+    "room": "bath-2",
+    "frames": [
+      {
+        "stage": "study-before",
+        "image": "bath-2-baseline.webp",
+        "webpSha256": "194faf46e3b0f7fda9b9b44ea98d12eb02326d52ee8f89136c8d00954966fde6",
+        "file": "A0302-bath-2.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 32.66459120000218,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            9.420000076293945,
+            -3.4700000286102295,
+            1.4600000381469727
+          ],
+          "rotation": [
+            1.4452564716339111,
+            -5.598690577812704e-08,
+            0.5512415766716003
+          ],
+          "lens": 22.0,
+          "type": "PERSP",
+          "target": [
+            8.59,
+            -2.12,
+            1.26
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "b3d05e5a2b9bd4d194f0c16c45eb82476614a671aade85fa7ba8788ac50d83ea"
+      },
+      {
+        "stage": "study-after",
+        "image": "bath-2-draft.webp",
+        "webpSha256": "eed409db284bfb194e935c500a7d7c9ca8105f8092e8ea0bf7f6ebe5678685e7",
+        "file": "A0302-bath-2.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 36.277752599999985,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            9.420000076293945,
+            -3.4700000286102295,
+            1.4600000381469727
+          ],
+          "rotation": [
+            1.4452564716339111,
+            -5.598690577812704e-08,
+            0.5512415766716003
+          ],
+          "lens": 22.0,
+          "type": "PERSP",
+          "target": [
+            8.59,
+            -2.12,
+            1.26
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "23b5973bb306a825b46f5c8524025437dd661fda3c99a57f16ad14c233af43d1"
+      },
+      {
+        "stage": "study-production",
+        "image": "bath-2-result.webp",
+        "webpSha256": "0b8275864be519ab63f5599009e725b10b7da04e4243c055b8ebf67cdbda6a84",
+        "file": "A0302-bath-2.png",
+        "renderer": "Cycles",
+        "blender": "4.5.9 LTS",
+        "backend": "GPU",
+        "compute_device": [
+          "AMD Radeon(TM) Graphics"
+        ],
+        "samples": 24,
+        "width": 800,
+        "height": 550,
+        "seconds": 42.02204580000034,
+        "denoise": true,
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "max_bounces": 10,
+        "camera": {
+          "position": [
+            9.420000076293945,
+            -3.4700000286102295,
+            1.4600000381469727
+          ],
+          "rotation": [
+            1.4452564716339111,
+            -5.598690577812704e-08,
+            0.5512415766716003
+          ],
+          "lens": 22.0,
+          "type": "PERSP",
+          "target": [
+            8.59,
+            -2.12,
+            1.26
+          ],
+          "sensorWidthMM": 36.0
+        },
+        "visual_approval": "PENDING",
+        "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439"
+      }
+    ]
+  }
+]

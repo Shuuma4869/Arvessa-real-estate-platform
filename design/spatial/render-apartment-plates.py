@@ -16,7 +16,9 @@ parser.add_argument('--output', type=Path)
 parser.add_argument('--width', type=int, default=1280)
 parser.add_argument('--samples', type=int, default=64)
 parser.add_argument('--premium-cameras', action='store_true')
+parser.add_argument('--chambre-cameras', action='store_true')
 parser.add_argument('--cpu', action='store_true')
+parser.add_argument('--reuse-scene', action='store_true', help='Retain Cycles scene data between registered views.')
 parser.add_argument('views', nargs='*')
 args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 source = args.source.resolve()
@@ -33,6 +35,10 @@ positions = {
 if args.premium_cameras:
     positions['living'] = ((5.90,-8.72,1.65),(2.74,-6.45,.85),19)
     positions['reading-chair'] = ((2.57,-6.21,1.12),(4.51,-7.34,.53),37)
+if args.chambre_cameras:
+    positions['bath-material'] = ((9.03,-1.18,1.12),(8.49,-.30,1.03),39)
+    positions['linen-detail'] = ((3.23,-2.52,1.22),(2.13,-1.64,.84),42)
+    positions['evening-bedroom'] = positions['bedroom-1']
 with source.open('rb') as stream:
     digest = hashlib.file_digest(stream,'sha256').hexdigest()
 bpy.ops.wm.open_mainfile(filepath=str(source))
@@ -40,6 +46,7 @@ sys.path.insert(0,str(here))
 import production
 production.OUTPUT = target
 scene = bpy.context.scene
+scene.render.use_persistent_data = args.reuse_scene
 prefs = bpy.context.preferences.addons['cycles'].preferences
 devices = []
 if not args.cpu:
@@ -55,8 +62,15 @@ if not args.cpu:
                 device.use = device.type == backend
             break
 scene.cycles.device = 'GPU' if devices else 'CPU'
+world_strength=scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value
+light_settings=[(lamp,lamp.data.energy) for lamp in scene.objects if lamp.type=='LIGHT']
 for name in args.views or positions:
     eye, focus, lens = positions[name]
+    # A real evening lighting variant uses the physical luminaires in the
+    # saved source. Other captures in the same invocation remain daylight.
+    scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = world_strength * (.14 if name=='evening-bedroom' else 1)
+    for lamp,energy in light_settings:
+        lamp.data.energy = energy * (.10 if name=='evening-bedroom' and 'daylight' in lamp.name.lower() else 1)
     camera = production.camera('Editorial '+name,eye,focus,lens)
     production.render('A0302-'+name,args.width,round(args.width*880/1280),args.samples)
     metadata = target / ('A0302-'+name+'.render.json')
