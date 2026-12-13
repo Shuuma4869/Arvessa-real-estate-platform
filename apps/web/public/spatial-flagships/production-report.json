@@ -1229,7 +1229,7 @@
   "photographs": [
     {
       "file": "Stillwater-day.png",
-      "sourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
       "source": "Stillwater.blend",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
@@ -1258,15 +1258,15 @@
         ],
         "lens": 46
       },
-      "seconds": 214.07,
+      "seconds": 157.32,
       "visualApproval": "PENDING",
       "webFile": "Stillwater-day.webp",
-      "webBytes": 288620,
-      "sha256": "ad6e62cc6cec06d295c190d24b77bd00e2ba5433c346a162e7034c6669086a3a"
+      "webBytes": 303924,
+      "sha256": "44254d49aafa458c6ca45078315b0e46ec6720e7634b97ddf363e41c4cb78a05"
     },
     {
       "file": "Stillwater-golden.png",
-      "sourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
       "source": "Stillwater.blend",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
@@ -1295,15 +1295,15 @@
         ],
         "lens": 41
       },
-      "seconds": 238.64,
+      "seconds": 220.49,
       "visualApproval": "PENDING",
       "webFile": "Stillwater-golden.webp",
-      "webBytes": 283650,
-      "sha256": "645ae0c801fbaf4d74ad73865225617dc9732596c5c9e6ca6f75c14dff1a472e"
+      "webBytes": 297590,
+      "sha256": "22003bd88f8b6df3efd31e18f1094402ff57433adeb938dfbc8498340f80a8cb"
     },
     {
       "file": "Stillwater-night.png",
-      "sourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
       "source": "Stillwater.blend",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
@@ -1332,15 +1332,15 @@
         ],
         "lens": 34
       },
-      "seconds": 155.63,
+      "seconds": 190.62,
       "visualApproval": "PENDING",
       "webFile": "Stillwater-night.webp",
-      "webBytes": 158766,
-      "sha256": "47ff4960c21b3edf4730349997ca41703a7dc34b9174a184839376677d2dc20b"
+      "webBytes": 162746,
+      "sha256": "12507fc3aaa461272db7b8121d24f0fcf4573a3df5b6c6d053f2fe579383b546"
     },
     {
       "file": "Stillwater-aerial.png",
-      "sourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
       "source": "Stillwater.blend",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
@@ -1369,15 +1369,15 @@
         ],
         "lens": 46
       },
-      "seconds": 195.45,
+      "seconds": 170.96,
       "visualApproval": "PENDING",
       "webFile": "Stillwater-aerial.webp",
-      "webBytes": 346790,
-      "sha256": "2b71d3f0623ff30a1935d9fe3636ca3b9c12640fbfea052d2a2b4f12ee276bc9"
+      "webBytes": 351814,
+      "sha256": "f2d5834e561bbe49251f99fab63f0b1c51f9648837db0f5609061422936780de"
     },
     {
       "file": "Stillwater-entrance.png",
-      "sourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
       "source": "Stillwater.blend",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
@@ -1406,15 +1406,15 @@
         ],
         "lens": 35
       },
-      "seconds": 280.75,
+      "seconds": 324.22,
       "visualApproval": "PENDING",
       "webFile": "Stillwater-entrance.webp",
-      "webBytes": 186078,
-      "sha256": "f4cb4db08bea4222ea66a3545bc91a9dc735766dbc87daa1f317504ac2fcb9d4"
+      "webBytes": 202552,
+      "sha256": "9162bb9f1e17cb17ef045064e8cc1fcf57a897dc9efe6624027a5436136cdff6"
     },
     {
       "file": "Stillwater-landscape.png",
-      "sourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
       "source": "Stillwater.blend",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
@@ -1443,15 +1443,15 @@
         ],
         "lens": 35
       },
-      "seconds": 182.16,
+      "seconds": 196.69,
       "visualApproval": "PENDING",
       "webFile": "Stillwater-landscape.webp",
-      "webBytes": 227952,
-      "sha256": "46955b9eb5693adfb85ab5432ab7d716171d1ce658f201622c4c9f130e09a2e2"
+      "webBytes": 237320,
+      "sha256": "57af8fc8b44009f7c3f7196eab54133aac6e55b5019955db45bd5edc680d9657"
     },
     {
       "file": "Stillwater-facade.png",
-      "sourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
       "source": "Stillwater.blend",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
@@ -1480,15 +1480,15 @@
         ],
         "lens": 47
       },
-      "seconds": 181.43,
+      "seconds": 268.78,
       "visualApproval": "PENDING",
       "webFile": "Stillwater-facade.webp",
-      "webBytes": 165002,
-      "sha256": "105f30282bc8d31ca0046482e21dc29d389bd9f6475859125b760e66699ce16f"
+      "webBytes": 208434,
+      "sha256": "fe7e7b8499470bb0c6b36cc42279a6308b36165c2472cea38165fd9d6d4e1fe7"
     },
     {
       "file": "Stillwater-showroom.png",
-      "sourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
       "source": "Stillwater.blend",
       "renderer": "Cycles",
       "blender": "4.5.9 LTS",
@@ -1517,11 +1517,11 @@
         ],
         "lens": 44
       },
-      "seconds": 93.53,
+      "seconds": 107.52,
       "visualApproval": "PENDING",
       "webFile": "Stillwater-showroom.webp",
-      "webBytes": 209868,
-      "sha256": "a1e29681cf9d88b73ed503727651b0fb7d43a8ba2745e134a8a778a33e63e2d4"
+      "webBytes": 213958,
+      "sha256": "d94ad0c51b2fe0ab908aee4b38ba0ca870ecfbb5555182c9f7c6931cbe6d70d4"
     },
     {
       "file": "A0302-living.png",
@@ -1534,7 +1534,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 110.4159603,
+      "seconds": 102.92268840000008,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1547,23 +1547,23 @@
         ],
         "rotation": [
           1.3680105209350586,
-          -4.474935622056364e-8,
+          -4.474935622056364e-08,
           0.9478578567504883
         ],
-        "lens": 19,
+        "lens": 19.0,
         "type": "PERSP",
         "target": [
           2.74,
           -6.45,
           0.85
         ],
-        "sensorWidthMM": 36
+        "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
       "webFile": "tour/A0302-living.webp",
-      "webBytes": 84184,
-      "sha256": "9bef128329f13b37739793bb56ffc46480666aba07f0fc0a470e07dcf67ce223"
+      "webBytes": 83704,
+      "sha256": "00ebd44ceec9cd72571730a16f85889fddf7b15591e503521ce825fe0455710c"
     },
     {
       "file": "A0302-kitchen.png",
@@ -1576,7 +1576,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 89.83799229999994,
+      "seconds": 76.79193840000005,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1589,23 +1589,23 @@
         ],
         "rotation": [
           1.495469331741333,
-          -4.974769396426382e-8,
+          -4.974769396426382e-08,
           -0.685387134552002
         ],
-        "lens": 26,
+        "lens": 26.0,
         "type": "PERSP",
         "target": [
           8.47,
           -5.15,
           1.27
         ],
-        "sensorWidthMM": 36
+        "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
       "webFile": "tour/A0302-kitchen.webp",
-      "webBytes": 107108,
-      "sha256": "704545934ad3241d730997a1cb1e93b11e2816fbc2401edbe21dccc836b22aa8"
+      "webBytes": 110618,
+      "sha256": "9e7661e8848ec88ee4a3a90b0bb6ffaf06d7ef4cf2df35cf7523ddb16a9bdec4"
     },
     {
       "file": "A0302-dollhouse.png",
@@ -1616,7 +1616,7 @@
       "samples": 128,
       "width": 1600,
       "height": 1200,
-      "seconds": 77.8550841,
+      "seconds": 93.08472009999991,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1625,32 +1625,32 @@
         "position": [
           14.252941131591797,
           -16.4360294342041,
-          22
+          22.0
         ],
         "rotation": [
           0.5899726748466492,
-          2.2508618968686278e-8,
+          2.2508618968686278e-08,
           0.6829516887664795
         ],
-        "lens": 48,
+        "lens": 48.0,
         "type": "PERSP",
         "target": [
           5.126470691848922,
           -5.218014811346224,
           0.4
         ],
-        "sensorWidthMM": 36
+        "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
       "webFile": "A0302-dollhouse.webp",
-      "webBytes": 158706,
-      "sha256": "caace6ad817ede03ed2778fbeb1d8ac81ff4dcf01d28b5def7ffa0ec83d03362"
+      "webBytes": 159688,
+      "sha256": "dbaa70f5ad90ea26db0124fd34a05764179ccc5c92dd4e65f2d7385ef5436e5e"
     },
     {
       "room": "living",
       "source": "A0302.blend",
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
       "camera": [
         3.799999952316284,
         -6.800000190734863,
@@ -1658,13 +1658,13 @@
       ],
       "rotation": [
         1.5707964897155762,
-        0,
-        0
+        -0.0,
+        0.0
       ],
       "width": 2048,
       "height": 1024,
       "samples": 64,
-      "seconds": 138.62,
+      "seconds": 150.15,
       "engine": "CYCLES",
       "blender": "4.5.9 LTS",
       "device": [
@@ -1672,11 +1672,11 @@
       ],
       "transform": "AgX",
       "panorama": "A0302-living-360.webp",
-      "bytes": 130038,
-      "sha256": "1aa9df774d6462b73c5463fa8fd51d232c9be97b3ece52fcefd1f8285eb27c9b",
+      "bytes": 129998,
+      "sha256": "cce66473ecd9865f8367a23d30dbbe0ca05108e063ea4de40cb65f778f4b30d6",
       "file": "A0302-living-360.png",
       "webFile": "tour/A0302-living-360.webp",
-      "webBytes": 130038
+      "webBytes": 129998
     },
     {
       "file": "A0302-bedroom-1.png",
@@ -1689,7 +1689,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 88.91430180000009,
+      "seconds": 74.93750809999995,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1702,23 +1702,23 @@
         ],
         "rotation": [
           1.4416236877441406,
-          1.3424934053318793e-8,
+          1.3424934053318793e-08,
           0.44780397415161133
         ],
-        "lens": 23,
+        "lens": 23.0,
         "type": "PERSP",
         "target": [
           1.86,
           -1.18,
           1.09
         ],
-        "sensorWidthMM": 36
+        "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
       "webFile": "tour/A0302-bedroom-1.webp",
-      "webBytes": 57656,
-      "sha256": "1b0941d30ef32e95f9f045a6d93b6d2855ed138c820b2dc1c3da0c67dd2fb925"
+      "webBytes": 80028,
+      "sha256": "278606ae92bbe311691ea5ba6718f7049471b6c3a9589c8f24717bd4d4d05fb2"
     },
     {
       "file": "A0302-bedroom-2.png",
@@ -1731,7 +1731,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 85.98861049999994,
+      "seconds": 86.08287259999997,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1744,23 +1744,23 @@
         ],
         "rotation": [
           1.4458656311035156,
-          -1.9594779132603435e-9,
+          -1.9594779132603435e-09,
           0.35485121607780457
         ],
-        "lens": 22,
+        "lens": 22.0,
         "type": "PERSP",
         "target": [
           5.97,
           -1.22,
           1.15
         ],
-        "sensorWidthMM": 36
+        "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
       "webFile": "tour/A0302-bedroom-2.webp",
-      "webBytes": 86644,
-      "sha256": "3fdafcf0d33508b92fb62230505993419fe1cc6e88232e71daea768f43716903"
+      "webBytes": 89384,
+      "sha256": "6d12c07a63b104cfd60af1bd75a67e7a2b706622026160949ffdab3a98982c59"
     },
     {
       "file": "A0302-bath-1.png",
@@ -1773,7 +1773,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 79.66816610000001,
+      "seconds": 83.7331901,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1786,23 +1786,23 @@
         ],
         "rotation": [
           1.4583910703659058,
-          -4.2244760578569185e-8,
+          -4.2244760578569185e-08,
           0.49394145607948303
         ],
-        "lens": 20,
+        "lens": 20.0,
         "type": "PERSP",
         "target": [
           8.53,
           -0.23,
           1.29
         ],
-        "sensorWidthMM": 36
+        "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
       "webFile": "tour/A0302-bath-1.webp",
-      "webBytes": 76876,
-      "sha256": "b24abc0eefdd928e42e67aa4f4f9751706587986ff0ed57be4abfe2c74c95f38"
+      "webBytes": 78042,
+      "sha256": "d2bb9f0a9d2d48d5c4221b291cf3bf891a0e43299706892a34f2e5de1f8f1f0d"
     },
     {
       "file": "A0302-bath-2.png",
@@ -1815,7 +1815,7 @@
       "samples": 64,
       "width": 1280,
       "height": 880,
-      "seconds": 84.11235829999998,
+      "seconds": 89.38173619999998,
       "denoise": true,
       "view_transform": "AgX",
       "look": "AgX - Medium High Contrast",
@@ -1828,23 +1828,23 @@
         ],
         "rotation": [
           1.4452564716339111,
-          -5.598690577812704e-8,
+          -5.598690577812704e-08,
           0.5512415766716003
         ],
-        "lens": 22,
+        "lens": 22.0,
         "type": "PERSP",
         "target": [
           8.59,
           -2.12,
           1.26
         ],
-        "sensorWidthMM": 36
+        "sensorWidthMM": 36.0
       },
       "visual_approval": "PENDING",
-      "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+      "sourceSha256": "af57d780825eb8821ac67af5970cad7516f313f09f5b810a3472592d886aa439",
       "webFile": "tour/A0302-bath-2.webp",
-      "webBytes": 42516,
-      "sha256": "66ed6bfdf72892c651eda1320cbdf2e13abde9e0bf21bf1f7ee928a6e91912d4"
+      "webBytes": 45226,
+      "sha256": "e161d4ff75bd0d8950c0563ea66b77e7e44abebb793ca06aa4d0fa041f79cb3a"
     }
   ],
   "environment": {

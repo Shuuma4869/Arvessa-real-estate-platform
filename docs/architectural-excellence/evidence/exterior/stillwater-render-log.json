@@ -1,0 +1,309 @@
+{
+  "originalSceneSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+  "restoredSourceSHA256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+  "productionSceneSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+  "productionSourceBytes": 402110835,
+  "unitCount": 48,
+  "mappedTowers": [
+    "A",
+    "B"
+  ],
+  "photographs": [
+    {
+      "file": "Stillwater-day.png",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          50,
+          -89,
+          25
+        ],
+        "target": [
+          0,
+          -2.5,
+          8.2
+        ],
+        "lens": 46
+      },
+      "seconds": 157.32,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-day.webp",
+      "webBytes": 303924,
+      "sha256": "44254d49aafa458c6ca45078315b0e46ec6720e7634b97ddf363e41c4cb78a05"
+    },
+    {
+      "file": "Stillwater-golden.png",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          -46,
+          -81,
+          18
+        ],
+        "target": [
+          -2,
+          -3,
+          7.5
+        ],
+        "lens": 41
+      },
+      "seconds": 220.49,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-golden.webp",
+      "webBytes": 297590,
+      "sha256": "22003bd88f8b6df3efd31e18f1094402ff57433adeb938dfbc8498340f80a8cb"
+    },
+    {
+      "file": "Stillwater-night.png",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 112,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          33,
+          -67,
+          9
+        ],
+        "target": [
+          0,
+          -2,
+          8.4
+        ],
+        "lens": 34
+      },
+      "seconds": 190.62,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-night.webp",
+      "webBytes": 162746,
+      "sha256": "12507fc3aaa461272db7b8121d24f0fcf4573a3df5b6c6d053f2fe579383b546"
+    },
+    {
+      "file": "Stillwater-aerial.png",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          70,
+          -78,
+          92
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "lens": 46
+      },
+      "seconds": 170.96,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-aerial.webp",
+      "webBytes": 351814,
+      "sha256": "f2d5834e561bbe49251f99fab63f0b1c51f9648837db0f5609061422936780de"
+    },
+    {
+      "file": "Stillwater-entrance.png",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 112,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          -9.8,
+          -24.8,
+          2.2
+        ],
+        "target": [
+          -16.4,
+          -11.5,
+          2
+        ],
+        "lens": 35
+      },
+      "seconds": 324.22,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-entrance.webp",
+      "webBytes": 202552,
+      "sha256": "9162bb9f1e17cb17ef045064e8cc1fcf57a897dc9efe6624027a5436136cdff6"
+    },
+    {
+      "file": "Stillwater-landscape.png",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          -31,
+          -26.1,
+          1.8
+        ],
+        "target": [
+          3,
+          -16.9,
+          1.85
+        ],
+        "lens": 35
+      },
+      "seconds": 196.69,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-landscape.webp",
+      "webBytes": 237320,
+      "sha256": "57af8fc8b44009f7c3f7196eab54133aac6e55b5019955db45bd5edc680d9657"
+    },
+    {
+      "file": "Stillwater-facade.png",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          32,
+          -34,
+          9.5
+        ],
+        "target": [
+          20,
+          -6,
+          12
+        ],
+        "lens": 47
+      },
+      "seconds": 268.78,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-facade.webp",
+      "webBytes": 208434,
+      "sha256": "fe7e7b8499470bb0c6b36cc42279a6308b36165c2472cea38165fd9d6d4e1fe7"
+    },
+    {
+      "file": "Stillwater-showroom.png",
+      "sourceSHA256": "b69f02f8804c5649059a79e2d49029df4d902dc9eb203dc8946b10ea775b6e7d",
+      "source": "Stillwater.blend",
+      "renderer": "Cycles",
+      "blender": "4.5.9 LTS",
+      "backend": "GPU",
+      "devices": [
+        "AMD Radeon(TM) Graphics"
+      ],
+      "samples": 80,
+      "denoise": true,
+      "adaptiveThreshold": 0.03500000014901161,
+      "width": 1600,
+      "height": 1068,
+      "maxBounces": 10,
+      "view": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "camera": {
+        "position": [
+          62,
+          -98,
+          53
+        ],
+        "target": [
+          0,
+          0,
+          6
+        ],
+        "lens": 44
+      },
+      "seconds": 107.52,
+      "visualApproval": "PENDING",
+      "webFile": "Stillwater-showroom.webp",
+      "webBytes": 213958,
+      "sha256": "d94ad0c51b2fe0ab908aee4b38ba0ca870ecfbb5555182c9f7c6931cbe6d70d4"
+    }
+  ]
+}

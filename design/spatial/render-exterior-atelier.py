@@ -36,6 +36,9 @@ OUT=HERE.parents[1]/(".agent-work/closure-eebc5b8/exterior" if watergarden else 
 if "--estuary" in args:
     args.remove("--estuary")
     OUT=HERE.parents[1]/".agent-work/premium-93329f9/exterior"
+if "--arcade" in args:
+    args.remove("--arcade")
+    OUT=HERE.parents[1]/".agent-work/architectural-c182217/exterior"
 quality=args[0]
 if quality not in {"draft","final"}: raise ValueError(quality)
 directory=OUT/quality

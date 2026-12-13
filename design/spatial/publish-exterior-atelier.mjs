@@ -9,12 +9,14 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const closure = process.argv.includes("--water-garden");
 const premium = process.argv.includes("--estuary");
+const arcade = process.argv.includes("--arcade");
+const estuary = path.join(root, ".agent-work/premium-93329f9/exterior");
 const previous = path.join(root, ".agent-work/closure-eebc5b8/exterior");
 const rc = path.join(root, ".agent-work/definitive/exterior-v2");
-const source = premium ? path.join(root, ".agent-work/premium-93329f9/exterior") : closure ? path.join(root, ".agent-work/closure-eebc5b8/exterior") : rc;
+const source = arcade ? path.join(root,".agent-work/architectural-c182217/exterior") : premium ? estuary : closure ? path.join(root, ".agent-work/closure-eebc5b8/exterior") : rc;
 const oldSource = path.join(root, ".agent-work/photoreal/flagships");
 const output = path.join(root, "apps/web/public/spatial-flagships");
-const evidence = path.join(root, premium ? "docs/premium-upgrade/evidence/exterior" : closure ? "docs/quality-closure/evidence" : "docs/frontend-definitive/evidence");
+const evidence = path.join(root, arcade ? "docs/architectural-excellence/evidence/exterior" : premium ? "docs/premium-upgrade/evidence/exterior" : closure ? "docs/quality-closure/evidence" : "docs/frontend-definitive/evidence");
 await mkdir(evidence, { recursive: true });
 
 const labels = {
@@ -61,14 +63,17 @@ for (const record of records) {
   await copyFile(path.join(staging, record.webFile), tmp);
   await rename(tmp, path.join(output, record.webFile));
 }
+if (arcade) {
+  await sharp(path.join(staging,"Stillwater-landscape.webp")).resize(720).webp({quality:82}).toFile(path.join(output,"Stillwater-landscape-mobile.webp"));
+}
 const reportPath = path.join(output, "production-report.json");
 const report = JSON.parse(await readFile(reportPath, "utf8"));
 report.photographs = [...records, ...report.photographs.filter(row => !row.webFile.startsWith("Stillwater-"))];
 await writeFile(reportPath + ".tmp", JSON.stringify(report, null, 2) + "\n");
 await rename(reportPath + ".tmp", reportPath);
 
-const measurements = { originalSceneSHA256: await hash(path.join(premium ? previous : closure ? rc : oldSource, "Stillwater.blend")),
-  restoredSourceSHA256: premium ? JSON.parse(await readFile(path.join(root,"docs/quality-closure/evidence/stillwater-render-log.json"),"utf8")).productionSceneSHA256 : closure ? JSON.parse(await readFile(path.join(root,"docs/frontend-definitive/evidence/restore-Stillwater.json"),"utf8")).sourceSha256 : await hash(path.join(root, ".agent-work/definitive/source-baseline/Stillwater.blend")),
+const measurements = { originalSceneSHA256: await hash(path.join(arcade ? estuary : premium ? previous : closure ? rc : oldSource, "Stillwater.blend")),
+  restoredSourceSHA256: arcade ? JSON.parse(await readFile(path.join(root,"docs/premium-upgrade/evidence/exterior/restore-Stillwater.json"),"utf8")).sourceSha256 : premium ? JSON.parse(await readFile(path.join(root,"docs/quality-closure/evidence/stillwater-render-log.json"),"utf8")).productionSceneSHA256 : closure ? JSON.parse(await readFile(path.join(root,"docs/frontend-definitive/evidence/restore-Stillwater.json"),"utf8")).sourceSha256 : await hash(path.join(root, ".agent-work/definitive/source-baseline/Stillwater.blend")),
   productionSceneSHA256: sceneSHA256,
   productionSourceBytes: (await stat(path.join(source, "Stillwater.blend"))).size,
   unitCount: sourceMap.length, mappedTowers: [...new Set(sourceMap.map(unit => unit.tower))], photographs: records };
@@ -89,8 +94,8 @@ async function contactSheet(entries, out, width, height) {
 }
 await contactSheet(Object.entries(labels).map(([key, label]) => [path.join(staging, "Stillwater-" + key + ".webp"), label]),
   "stillwater-editorial-plates.webp", 640, 427);
-await contactSheet(["day", "aerial", "golden"].flatMap(key => [
-  [path.join(premium ? path.join(previous,"final") : closure ? path.join(rc,"final") : oldSource, "Stillwater-" + key + ".png"), "Before / " + key],
+await contactSheet((arcade ? ["facade","landscape","day","aerial"] : ["day", "aerial", "golden"]).flatMap(key => [
+  [path.join(arcade ? path.join(estuary,"final") : premium ? path.join(previous,"final") : closure ? path.join(rc,"final") : oldSource, "Stillwater-" + key + ".png"), "Before / " + key],
   [path.join(staging, "Stillwater-" + key + ".webp"), "After / " + key],
 ]), "stillwater-before-after.webp", 640, 427);
 console.log("Published", records.length, "measured Cycles plates; validated 48 unit anchors.");
