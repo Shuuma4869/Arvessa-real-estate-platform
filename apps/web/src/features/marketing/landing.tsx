@@ -55,7 +55,7 @@ const scenes = [
     image: "/spatial-flagships/Stillwater-golden.webp",
     title: "Bóng hiên trên mặt đứng.",
     copy: "Góc nắng thấp làm rõ chiều sâu ban công và các lớp vật liệu của mô hình The Stillwater.",
-    href: "/spatial-review?view=model",
+    href: "/showroom?view=model",
     point: "Mở phòng trưng bày",
     detail: "Mặt đứng phía hồ",
     x: 57,

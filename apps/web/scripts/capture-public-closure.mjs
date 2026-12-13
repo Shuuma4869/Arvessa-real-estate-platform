@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 const root = new URL("../../../",import.meta.url);
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers",root));
-const { chromium } = await import("@playwright/test");
+const { chromium, expect } = await import("@playwright/test");
 const evidence = new URL(process.env.ARVESSA_PUBLIC_EVIDENCE || "docs/quality-closure/evidence/spatial/",root);
 const base = "http://127.0.0.1:"+(process.env.ARVESSA_TEST_PORT || "3053");
 await mkdir(evidence,{recursive:true});
@@ -30,7 +30,7 @@ try {
     await hero.getByRole("button",{name:"Mô hình",exact:true}).click();
     await page.waitForFunction(()=>document.querySelector(".hero-scene-tabs [aria-pressed=true]")?.textContent==="Mô hình");
     await hero.locator(".scene-hotspot").click();
-    assert.equal(await hero.locator(".scene-hotspot-panel a").getAttribute("href"),"/spatial-review?view=model");
+    assert.equal(await hero.locator(".scene-hotspot-panel a").getAttribute("href"),"/showroom?view=model");
     assert.equal(await hero.locator(".hero-residence-study").getAttribute("href"),"/properties/A0302");
     await hero.locator(".hero-scene-image img").evaluate(async im=>{await im.decode()});
     await shot(hero,"landing-"+width);
@@ -83,11 +83,11 @@ try {
     assert.equal(await dimension.getAttribute("aria-pressed"),"true");
     const bedroom=plan.getByRole("button",{name:/Phòng ngủ 2 ·/});
     await bedroom.focus(); await page.keyboard.press("Enter");
-    assert.equal(await residence.locator(".residence-room-info h3").innerText(),"Phòng ngủ 2");
+    await expect(residence.locator(".residence-room-info h3")).toHaveText("Phòng ngủ 2");
     await shot(residence,"floorplan-"+width);
     const links = await page.locator(".residence-plan svg [role=button]").count();
     assert.equal(links,8);
-    checks.viewportChecks.push({width,viewportEmulated:mobile,planRooms:links,planSelection:"bedroom-2",sourceSceneLink:"/spatial-review?view=model",collection:{startTitle,endTitle,gesture:mobile?"emulated Chromium touch swipe":"mouse drag",occlusionChangedPixels:changed,occlusionInspectedPixels:original.length/3}});
+    checks.viewportChecks.push({width,viewportEmulated:mobile,planRooms:links,planSelection:"bedroom-2",sourceSceneLink:"/showroom?view=model",collection:{startTitle,endTitle,gesture:mobile?"emulated Chromium touch swipe":"mouse drag",occlusionChangedPixels:changed,occlusionInspectedPixels:original.length/3}});
     await context.close();
   }
   assert.deepEqual(checks.errors,[]);

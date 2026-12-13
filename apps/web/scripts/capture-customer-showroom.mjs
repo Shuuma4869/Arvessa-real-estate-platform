@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root, ".agent-work/browsers");
-const { chromium } = await import("playwright");
-const out = resolve(root, "docs/premium-upgrade/evidence/customer");
+const { chromium, expect } = await import("@playwright/test");
+const out = resolve(root, process.env.ARVESSA_CUSTOMER_EVIDENCE || "docs/premium-upgrade/evidence/customer");
 await mkdir(out, { recursive: true });
 const base = "http://127.0.0.1:" + (process.env.ARVESSA_TEST_PORT || 3062);
 const browser = await chromium.launch({
@@ -23,7 +23,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(base + "/spatial-review?view=model");
+    await page.goto(base + "/showroom?view=model");
     for (const scene of ["Stillwater","A0302"]) {
       const model = page.getByTestId("flagship-model");
       if (scene === "A0302") await page.getByRole("button",{name:/Bước vào căn A0302/}).click();
@@ -45,13 +45,14 @@ try {
         await page.getByLabel("Tháp",{ exact:true }).selectOption("B");
         await page.getByLabel("Tầng",{ exact:true }).selectOption("4");
         await page.getByRole("button",{name:/B0403/}).click();
-        assert.equal(await page.locator(".flagship-cta").getAttribute("href"),"/properties/B0403");
+        await expect(page.locator(".flagship-cta")).toHaveAttribute("href", "/properties/B0403");
+        await expect(page.getByTestId("flagship-selection")).toContainText("B0403");
         await page.getByLabel("Tháp",{ exact:true }).selectOption("A");
         await page.getByLabel("Tầng",{ exact:true }).selectOption("3");
         await page.getByRole("button",{name:/^A0302/}).click();
       } else {
         await page.getByRole("button",{name:"Phòng ngủ 2",exact:true}).click();
-        assert.match(await page.getByTestId("flagship-selection").innerText(),/Phòng ngủ 2/);
+        await expect(page.getByTestId("flagship-selection")).toContainText("Phòng ngủ 2");
       }
       report.runs.push({scene, viewportWidth:width, simulatedTouch:mobile, ...data});
     }
