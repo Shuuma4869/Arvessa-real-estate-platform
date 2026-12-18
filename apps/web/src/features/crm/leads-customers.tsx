@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { Lead, Customer } from "@/domain/types";
@@ -20,8 +21,19 @@ export function Leads() {
   const { data, session, run } = useDemo();
   const [edit, setEdit] = useState<Lead | null | undefined>(),
     [selected, setSelected] = useState(""),
-    [status, setStatus] = useState(""),
     [mergeTarget, setMergeTarget] = useState("");
+  const params = useSearchParams();
+  const status = params.get("crm-status") || "";
+  const savedFilters = [...new Map(data.savedSearches
+    .filter((search) => search.query.startsWith("crm-status="))
+    .map((search) => [search.query, search])).values()];
+  const filterQuery = `crm-status=${encodeURIComponent(status)}`;
+  function applyStatus(value: string) {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("crm-status", value);
+    else url.searchParams.delete("crm-status");
+    window.history.pushState(null, "", url);
+  }
   const writable = !!session && canWrite(session.role, "leads");
   const rows = data.leads.filter(
     (l) =>
@@ -36,7 +48,7 @@ export function Leads() {
           <select
             aria-label="Lọc trạng thái lead"
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => applyStatus(e.target.value)}
           >
             <option value="">Tất cả trạng thái</option>
             {[
@@ -51,11 +63,12 @@ export function Leads() {
           </select>
           <Action
             label="Lưu bộ lọc"
+            disabled={savedFilters.some((filter) => filter.query === filterQuery)}
             action={() =>
               run({
                 type: "search",
                 name: `CRM Lead: ${status || "Tất cả"}`,
-                query: `crm-status=${encodeURIComponent(status)}`,
+                query: filterQuery,
               })
             }
           />
@@ -67,6 +80,19 @@ export function Leads() {
           </Button>
         )}
       </div>
+      {savedFilters.length > 0 && (
+        <nav className="actions saved-lead-filters" aria-label="Bộ lọc lead đã lưu">
+          {savedFilters.map((filter) => {
+            const value = new URLSearchParams(filter.query).get("crm-status") || "";
+            return (
+              <Link key={filter.query} href={`/crm/leads?${filter.query}`}
+                aria-current={value === status ? "page" : undefined}>
+                {value || "Tất cả trạng thái"}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
       <DataTable
         rows={rows}
         searchText={(l) => `${l.name} ${l.email} ${l.phone}`}
@@ -99,7 +125,7 @@ export function Leads() {
             render: (l) =>
               data.employees.find((e) => e.id === l.assignee)?.name,
           },
-          { key: "budget", label: "Ngân sách", render: (l) => money(l.budget) },
+          { key: "budget", label: "Ngân sách", numberValue: (l) => l.budget, render: (l) => money(l.budget) },
         ]}
       />
       {edit !== undefined && (
@@ -244,7 +270,7 @@ export function Customers() {
             label: "Liên hệ",
             render: (c) => (restricted ? "••••@example.test" : c.email),
           },
-          { key: "budget", label: "Ngân sách", render: (c) => money(c.budget) },
+          { key: "budget", label: "Ngân sách", numberValue: (l) => l.budget, render: (c) => money(c.budget) },
           { key: "needs", label: "Nhu cầu", render: (c) => c.preferences },
           {
             key: "owner",

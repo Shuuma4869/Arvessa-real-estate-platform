@@ -1,0 +1,822 @@
+{
+  "unit": {
+    "passed": 78,
+    "failed": 0,
+    "cases": [
+      {
+        "file": "command-session.test.ts",
+        "title": "rejects a queued action if the active actor changes before execution",
+        "status": "passed"
+      },
+      {
+        "file": "components.test.tsx",
+        "title": "UI components table search and pagination change visible rows",
+        "status": "passed"
+      },
+      {
+        "file": "components.test.tsx",
+        "title": "UI components dialog has accessible name and closes via button",
+        "status": "passed"
+      },
+      {
+        "file": "components.test.tsx",
+        "title": "UI components destructive action requires confirmation and invokes once",
+        "status": "passed"
+      },
+      {
+        "file": "components.test.tsx",
+        "title": "UI components async failure is shown instead of success",
+        "status": "passed"
+      },
+      {
+        "file": "components.test.tsx",
+        "title": "UI components carousel keyboard navigation changes focused project without autoplay",
+        "status": "passed"
+      },
+      {
+        "file": "components.test.tsx",
+        "title": "UI components property favorites toggle state through adapter",
+        "status": "passed"
+      },
+      {
+        "file": "components.test.tsx",
+        "title": "UI components form rejects duplicate email and keeps entered data",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Domain dữ liệu & discovery procedural model has exact inventory cardinality",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Domain dữ liệu & discovery filters price, area, direction and bedrooms together",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Domain dữ liệu & discovery searches and sorts deterministically",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Domain dữ liệu & discovery returns empty for impossible filters",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Domain dữ liệu & discovery calculates zero-interest and amortized payments",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Domain dữ liệu & discovery formats currency and escapes CSV formulas",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions buyer cannot enter sales CRM by URL",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions buyer cannot enter leader CRM by URL",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions buyer cannot enter support CRM by URL",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions buyer cannot enter legal CRM by URL",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions buyer cannot enter finance CRM by URL",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions buyer cannot enter manager CRM by URL",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions buyer cannot enter admin CRM by URL",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions buyer cannot enter platform CRM by URL",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions separates finance, sales and approval authority",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions blocks buyer editing another profile",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Role-aware UX decisions blocks sales editing out-of-scope lead",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments holds one unit, reflects inventory and history",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments idempotent hold does not duplicate",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments a second distinct request conflicts",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments simulated conflict does not claim inventory",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments offline fails without mutating input",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments price-change fails without mutating input",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments ineligible project denies hold",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments expiry releases inventory and blocks payment",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments countdown never negative",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments invalid transitions are rejected",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments cancel releases unit",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments extension approval changes deadline",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments sales cannot approve an extension",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments rejecting extension retains deadline",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments stale extension approval cannot revive expired unit",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments payment confirmation updates unit exactly once",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments failed payment can retry while hold remains valid",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments unknown result stays reserved for reconciliation after expiry",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments sales cannot reconcile",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Strict holds and payments refund request requires approval and releases only when approved",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows lead duplicate blocked, conversion creates linked opportunity",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows public inquiry updates same-email record rather than duplicate",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows won stage needs confirmed deposit",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows lost stage needs a reason",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows appointment collision has actionable error",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows contract approval and signing update same reservation",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows price change applies only after approval",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows privacy opt-out clears viewed list",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows ticket messages persist and stay linked to buyer",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Linked business workflows reset returns deterministic fixture and sound off",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Integrity of governance and linked records waitlist does not lock stock and rejects duplicate enrollment",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Integrity of governance and linked records project floor extension preserves occupied inventory and exact 3D cardinality",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Integrity of governance and linked records merging retains source record and combines history",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Integrity of governance and linked records refund approval cancels pending contract and dependent approval",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Integrity of governance and linked records rejected refund preserves confirmed payment and inventory",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Financial adjustment approval changes payment and reservation amount only after finance approval",
+        "status": "passed"
+      },
+      {
+        "file": "domain.test.ts",
+        "title": "Financial adjustment approval rejects stale adjustment after contract started",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "Lịch tham quan và chuyển giao yêu cầu xác nhận lại khi khách dời lịch đã duyệt và giữ nhân viên đang phụ trách",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "Lịch tham quan và chuyển giao chặn sửa lịch không thuộc nhân viên và giờ trùng dù khác cách biểu diễn",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "Lịch tham quan và chuyển giao tất cả hồ sơ giữ nguyên nếu người nhận bận, giữ lịch sử khi chuyển giao thành công",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "Hồ sơ và phạm vi hoạt động chỉnh sửa hồ sơ buyer bảo toàn ghi chú CRM và người phụ trách",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "Hồ sơ và phạm vi hoạt động sửa giá trị cơ hội không làm mất giai đoạn, lý do và chủ hồ sơ",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "Hồ sơ và phạm vi hoạt động thông báo theo hồ sơ kể cả khi CRM cập nhật, không lẫn hai khách cùng vai trò",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "Hồ sơ và phạm vi hoạt động duy trì 84 căn và đủ 14/8 module với phạm vi chín vai trò",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "khóa nội dung chiến dịch đang duyệt và mở lại khi bị trả về",
+        "status": "passed"
+      },
+      {
+        "file": "enterprise.test.ts",
+        "title": "khách có thể mở lại ticket đã giải quyết và giữ nguyên người xử lý",
+        "status": "passed"
+      },
+      {
+        "file": "residence.test.ts",
+        "title": "residence spatial contract 1 bedroom layout conserves area and has no overlapping rooms",
+        "status": "passed"
+      },
+      {
+        "file": "residence.test.ts",
+        "title": "residence spatial contract 2 bedroom layout conserves area and has no overlapping rooms",
+        "status": "passed"
+      },
+      {
+        "file": "residence.test.ts",
+        "title": "residence spatial contract 3 bedroom layout conserves area and has no overlapping rooms",
+        "status": "passed"
+      },
+      {
+        "file": "residence.test.ts",
+        "title": "inventory to spatial assets preserves the registered A0302 plan and eight selectable rooms",
+        "status": "passed"
+      },
+      {
+        "file": "residence.test.ts",
+        "title": "inventory to spatial assets two-bedroom briefs produce distinct kitchen divisions and circulation studies",
+        "status": "passed"
+      },
+      {
+        "file": "residence.test.ts",
+        "title": "inventory to spatial assets uses a deeper terrace for the recorded penthouse brief",
+        "status": "passed"
+      },
+      {
+        "file": "residence.test.ts",
+        "title": "inventory to spatial assets keeps the actual bathroom count and withholds mismatched panoramas",
+        "status": "passed"
+      }
+    ]
+  },
+  "chromium": {
+    "stats": {
+      "expected": 54,
+      "unexpected": 0
+    },
+    "method": "Combined local evidence. Full-suite results and the repeated complete photoreal.spec.ts after the idle resolution fix. GitHub Actions runs the full suite on the delivered commit.",
+    "initialRun": {
+      "startTime": "2026-12-03T22:13:12.895Z",
+      "duration": 286358.599,
+      "expected": 53,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "spatialRerun": {
+      "startTime": "2026-12-03T22:18:46.104Z",
+      "duration": 38965.511999999995,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "definitive-public.spec.ts",
+        "title": "public collection and vertical inventory at 1440px",
+        "status": "passed",
+        "durationMs": 2310
+      },
+      {
+        "file": "definitive-public.spec.ts",
+        "title": "public collection and vertical inventory at 390px",
+        "status": "passed",
+        "durationMs": 1964
+      },
+      {
+        "file": "definitive-public.spec.ts",
+        "title": "masterplan selects the same unit across geometry tiers",
+        "status": "passed",
+        "durationMs": 25319
+      },
+      {
+        "file": "enterprise.spec.ts",
+        "title": "công việc cá nhân được hoàn tất và đồng bộ với danh sách CRM",
+        "status": "passed",
+        "durationMs": 1498
+      },
+      {
+        "file": "enterprise.spec.ts",
+        "title": "quản trị chuyển giữa ma trận CRM và Management",
+        "status": "passed",
+        "durationMs": 943
+      },
+      {
+        "file": "enterprise.spec.ts",
+        "title": "khách đổi giờ sau xác nhận, chuyên viên duyệt lại và khách nhận thông báo",
+        "status": "passed",
+        "durationMs": 3079
+      },
+      {
+        "file": "enterprise.spec.ts",
+        "title": "bàn giao lịch thay đổi cả dashboard và danh sách của chuyên viên",
+        "status": "passed",
+        "durationMs": 2845
+      },
+      {
+        "file": "enterprise.spec.ts",
+        "title": "luồng quên mật khẩu xác minh mã và giữ hồ sơ khách sau tải lại",
+        "status": "passed",
+        "durationMs": 1861
+      },
+      {
+        "file": "enterprise.spec.ts",
+        "title": "xuất báo cáo theo dự án và kỳ, lưu cấu hình quản trị qua lần tải lại",
+        "status": "passed",
+        "durationMs": 2244
+      },
+      {
+        "file": "enterprise.spec.ts",
+        "title": "yêu cầu hỗ trợ đi từ khách sang chăm sóc rồi mở lại cùng hội thoại",
+        "status": "passed",
+        "durationMs": 4467
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "deposit → legal version → manager approval → signed contract → buyer",
+        "status": "passed",
+        "durationMs": 8429
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "refund rejection then approval updates linked buyer payment and stock",
+        "status": "passed",
+        "durationMs": 8031
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "waitlist buyer → sales callback and project inventory extension",
+        "status": "passed",
+        "durationMs": 3028
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "public consultation creates CRM record and CMS updates landing",
+        "status": "passed",
+        "durationMs": 1836
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "signup validates password, verifies OTP, keeps profile but no password",
+        "status": "passed",
+        "durationMs": 2624
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "actual 3D pointer raycast selects a different unit and supports drag",
+        "status": "passed",
+        "durationMs": 13829
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "extended accessibility, responsive workspace and visual evidence",
+        "status": "passed",
+        "durationMs": 16546
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "finance adjustment requires approval and updates buyer amount",
+        "status": "passed",
+        "durationMs": 5351
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "preferences persist, dark contrast, sound opt-in and session expiry",
+        "status": "passed",
+        "durationMs": 2209
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "WebGL unavailable recovers to keyboard-operable 2D",
+        "status": "passed",
+        "durationMs": 795
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "all nine demo roles land in allowed areas",
+        "status": "passed",
+        "durationMs": 4742
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "Customer 360 presents the same deposit as Buyer Payments",
+        "status": "passed",
+        "durationMs": 2931
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "mobile buyer completes deposit and can use appointment dialog",
+        "status": "passed",
+        "durationMs": 2314
+      },
+      {
+        "file": "flagship.spec.ts",
+        "title": "active masterplan tower remains readable and links to matching inventory",
+        "status": "passed",
+        "durationMs": 9035
+      },
+      {
+        "file": "flagship.spec.ts",
+        "title": "floorplan types, furnished WebGL, room navigation and real panorama keyboard",
+        "status": "passed",
+        "durationMs": 15156
+      },
+      {
+        "file": "flagship.spec.ts",
+        "title": "new spatial controls are accessible and mobile fits",
+        "status": "passed",
+        "durationMs": 1642
+      },
+      {
+        "file": "flagship.spec.ts",
+        "title": "coverflow drag releases CTA and hero changes actual image",
+        "status": "passed",
+        "durationMs": 2368
+      },
+      {
+        "file": "performance.spec.ts",
+        "title": "production lab performance: LCP, CLS and interaction timing",
+        "status": "passed",
+        "durationMs": 33173
+      },
+      {
+        "file": "photoreal.spec.ts",
+        "title": "flagship exterior loads a real GLB, rotates, and keeps inventory links",
+        "status": "passed",
+        "durationMs": 23928,
+        "run": "after restoring idle render scale"
+      },
+      {
+        "file": "photoreal.spec.ts",
+        "title": "A0302 GLB and floorplan retain room selection and recover context loss",
+        "status": "passed",
+        "durationMs": 11681,
+        "run": "after restoring idle render scale"
+      },
+      {
+        "file": "photoreal.spec.ts",
+        "title": "flagship panorama changes with keyboard and review remains usable on mobile",
+        "status": "passed",
+        "durationMs": 2522,
+        "run": "after restoring idle render scale"
+      },
+      {
+        "file": "recovery.spec.ts",
+        "title": "unsupported saved data survives a demo session without losing the original",
+        "status": "passed",
+        "durationMs": 1191
+      },
+      {
+        "file": "recovery.spec.ts",
+        "title": "older buyer records gain optional fields and keep their selection",
+        "status": "passed",
+        "durationMs": 889
+      },
+      {
+        "file": "visual.spec.ts",
+        "title": "project masterplan hotspot opens the matching 3D tower and gallery closes with keyboard",
+        "status": "passed",
+        "durationMs": 999
+      },
+      {
+        "file": "visual.spec.ts",
+        "title": "camera presets preserve unit selection with reduced motion and day/night",
+        "status": "passed",
+        "durationMs": 6363
+      },
+      {
+        "file": "visual.spec.ts",
+        "title": "legacy project imagery remains distinct without resetting saved buyer data",
+        "status": "passed",
+        "durationMs": 1204
+      },
+      {
+        "file": "visual.spec.ts",
+        "title": "new project, brand and mobile navigation remain accessible",
+        "status": "passed",
+        "durationMs": 2576
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "public landing → project → detail and carousel keyboard",
+        "status": "passed",
+        "durationMs": 1027
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "discovery filters, empty state, quick view and compare",
+        "status": "passed",
+        "durationMs": 1313
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "3D canvas loads and selection navigates to correct property; 2D fallback usable",
+        "status": "passed",
+        "durationMs": 4327
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "buyer cannot open CRM and sales cannot open financial moduleKey",
+        "status": "passed",
+        "durationMs": 1424
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "buyer favorites persist across reload",
+        "status": "passed",
+        "durationMs": 1188
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "buyer creates appointment and collision is blocked",
+        "status": "passed",
+        "durationMs": 1870
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "hold, success payment, transaction history and reload",
+        "status": "passed",
+        "durationMs": 2586
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "conflict is explicit and has no payment action",
+        "status": "passed",
+        "durationMs": 1460
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "expired hold releases selection",
+        "status": "passed",
+        "durationMs": 7244
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "failed payment can retry, pending can reconcile in finance role",
+        "status": "passed",
+        "durationMs": 4673
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "offline scenario errors and recovery completes",
+        "status": "passed",
+        "durationMs": 1753
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "sales creates lead, converts opportunity, changes stage",
+        "status": "passed",
+        "durationMs": 2380
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "extension flows from buyer to management approval",
+        "status": "passed",
+        "durationMs": 3287
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "buyer profile and support conversation",
+        "status": "passed",
+        "durationMs": 2359
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "all CRM modules and management modules render without runtime errors",
+        "status": "passed",
+        "durationMs": 2995
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "responsive widths, keyboard, sound off and reduced-motion",
+        "status": "passed",
+        "durationMs": 2779
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "accessibility smoke on public, auth and workspace",
+        "status": "passed",
+        "durationMs": 4449
+      }
+    ]
+  },
+  "firefox": {
+    "stats": {
+      "startTime": "2026-12-03T10:55:26.671Z",
+      "duration": 36912.989,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "extended.spec.ts",
+        "title": "deposit → legal version → manager approval → signed contract → buyer",
+        "status": "passed",
+        "durationMs": 17910
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "all nine demo roles land in allowed areas",
+        "status": "passed",
+        "durationMs": 8643
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "discovery filters, empty state, quick view and compare",
+        "status": "passed",
+        "durationMs": 2003
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "buyer favorites persist across reload",
+        "status": "passed",
+        "durationMs": 2276
+      }
+    ]
+  },
+  "webkit": {
+    "stats": {
+      "startTime": "2026-12-03T16:14:58.338Z",
+      "duration": 35439.613,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "extended.spec.ts",
+        "title": "deposit → legal version → manager approval → signed contract → buyer",
+        "status": "passed",
+        "durationMs": 16133
+      },
+      {
+        "file": "extended.spec.ts",
+        "title": "all nine demo roles land in allowed areas",
+        "status": "passed",
+        "durationMs": 11626
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "discovery filters, empty state, quick view and compare",
+        "status": "passed",
+        "durationMs": 2925
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "buyer favorites persist across reload",
+        "status": "passed",
+        "durationMs": 2677
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "potted_plant_02",
+    "bytes": 952872,
+    "sha256": "9543cb193e43e1d9bc36c3604b2cfbe2a83bb28b5bcebcd20e7c5a40056497c2"
+  },
+  {
+    "name": "dining_chair_02",
+    "bytes": 307016,
+    "sha256": "252a16dc0e36dd954af3b0de0be416871ca1be993a7a4701d268fc3200c4c44e"
+  },
+  {
+    "name": "modern_arm_chair_01",
+    "bytes": 142488,
+    "sha256": "4783291852930b16518239b0e6b12fd34e3d8b9a19e3bc7b9a672119d0c6cbb7"
+  },
+  {
+    "name": "kitchen-joinery",
+    "bytes": 227144,
+    "sha256": "983cc2e3c0b929a147fb261fd0bac074a84599b4b43d21ccf410d2520c965efe"
+  },
+  {
+    "name": "clay-vanity",
+    "bytes": 106308,
+    "sha256": "9fa7b3bb1cce91d7f0cb523950784a2bcaf140d73d5080e83c899725f482e342"
+  },
+  {
+    "name": "walnut-bed",
+    "bytes": 323520,
+    "sha256": "0dc496bdb1bfd2860208f44b195320a2376666d98a7f752a40e1b6a6603b01a4"
+  },
+  {
+    "name": "fern-bed",
+    "bytes": 217808,
+    "sha256": "f433aafe0498e29962e73100ad3f1617986cb0e3b44becfb59a4ac0197a4cc0a"
+  }
+]

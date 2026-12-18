@@ -1,0 +1,12 @@
+{
+  "scene": "Stillwater",
+  "sourceSha256": "9649df0f4adf063adfaa5d7296fb807a35d576e19fb193427bf426d6cadad9f0",
+  "archiveSha256": "958754b2139b2d9abd54a6ce5f1681fb20edd7f360e74a371e437a66af4a5b36",
+  "archive": ".agent-work/premium-93329f9/sources/Stillwater-9649df0f4adf.blend",
+  "bytes": 401880090,
+  "blender": "4.5.9 LTS",
+  "reopened": true,
+  "embeddedImages": 74,
+  "externalLibraries": 0,
+  "objects": 5335
+}

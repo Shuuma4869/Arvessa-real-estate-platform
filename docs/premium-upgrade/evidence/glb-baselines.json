@@ -1,0 +1,240 @@
+{
+  "eebc5b8": {
+    "A0302-balanced.glb": {
+      "bytes": 7015668,
+      "embeddedImagesBytes": 540270,
+      "images": 31,
+      "remainingBytes": 6475398,
+      "materials": 23,
+      "meshes": 4,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "A0302-light.glb": {
+      "bytes": 4745956,
+      "embeddedImagesBytes": 141218,
+      "images": 31,
+      "remainingBytes": 4604738,
+      "materials": 23,
+      "meshes": 4,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "A0302.glb": {
+      "bytes": 12820696,
+      "embeddedImagesBytes": 6345184,
+      "images": 31,
+      "remainingBytes": 6475512,
+      "materials": 23,
+      "meshes": 4,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "Stillwater-balanced.glb": {
+      "bytes": 20809368,
+      "embeddedImagesBytes": 723966,
+      "images": 26,
+      "remainingBytes": 20085402,
+      "materials": 23,
+      "meshes": 9,
+      "extensions": [
+        "EXT_mesh_gpu_instancing",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "Stillwater-light.glb": {
+      "bytes": 18707860,
+      "embeddedImagesBytes": 194534,
+      "images": 26,
+      "remainingBytes": 18513326,
+      "materials": 23,
+      "meshes": 9,
+      "extensions": [
+        "EXT_mesh_gpu_instancing",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "Stillwater.glb": {
+      "bytes": 26664104,
+      "embeddedImagesBytes": 6578650,
+      "images": 26,
+      "remainingBytes": 20085454,
+      "materials": 23,
+      "meshes": 9,
+      "extensions": [
+        "EXT_mesh_gpu_instancing",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "93329f9": {
+    "A0302-balanced.glb": {
+      "bytes": 9952784,
+      "embeddedImagesBytes": 867614,
+      "images": 40,
+      "remainingBytes": 9085170,
+      "materials": 43,
+      "meshes": 4,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "A0302-light.glb": {
+      "bytes": 6320652,
+      "embeddedImagesBytes": 234714,
+      "images": 40,
+      "remainingBytes": 6085938,
+      "materials": 43,
+      "meshes": 4,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "A0302.glb": {
+      "bytes": 18082932,
+      "embeddedImagesBytes": 8997570,
+      "images": 40,
+      "remainingBytes": 9085362,
+      "materials": 43,
+      "meshes": 4,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "Stillwater-balanced.glb": {
+      "bytes": 23011252,
+      "embeddedImagesBytes": 1196234,
+      "images": 42,
+      "remainingBytes": 21815018,
+      "materials": 35,
+      "meshes": 21,
+      "extensions": [
+        "EXT_mesh_gpu_instancing",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "Stillwater-light.glb": {
+      "bytes": 5999292,
+      "embeddedImagesBytes": 468368,
+      "images": 42,
+      "remainingBytes": 5530924,
+      "materials": 35,
+      "meshes": 21,
+      "extensions": [
+        "EXT_mesh_gpu_instancing",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    "Stillwater.glb": {
+      "bytes": 31746304,
+      "embeddedImagesBytes": 9931202,
+      "images": 42,
+      "remainingBytes": 21815102,
+      "materials": 35,
+      "meshes": 21,
+      "extensions": [
+        "EXT_mesh_gpu_instancing",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_ior",
+        "KHR_materials_sheen",
+        "KHR_materials_specular",
+        "KHR_materials_transmission",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    }
+  }
+}

@@ -262,6 +262,7 @@ export interface Column<T> {
   key: string;
   label: string;
   render: (row: T) => ReactNode;
+  numberValue?: (row: T) => number;
 }
 export function DataTable<T extends { id: string }>({
   rows,
@@ -277,15 +278,17 @@ export function DataTable<T extends { id: string }>({
   const [q, setQ] = useState(""),
     [page, setPage] = useState(1),
     [order, setOrder] = useState("asc");
+  const [direction, columnKey] = order.split(":");
+  const numberValue = columns.find((column) => column.key === columnKey)?.numberValue;
+  const searchTerm = q.trim().toLocaleLowerCase("vi");
   const filtered = rows
-    .filter((r) =>
-      searchText(r).toLocaleLowerCase("vi").includes(q.toLocaleLowerCase("vi")),
-    )
-    .sort((a, b) =>
-      order === "asc"
-        ? searchText(a).localeCompare(searchText(b))
-        : searchText(b).localeCompare(searchText(a)),
-    );
+    .filter((row) => searchText(row).toLocaleLowerCase("vi").includes(searchTerm))
+    .sort((a, b) => {
+      const comparison = numberValue
+        ? numberValue(a) - numberValue(b)
+        : searchText(a).localeCompare(searchText(b), "vi", { numeric: true });
+      return direction === "desc" ? -comparison : comparison;
+    });
   const pages = Math.max(1, Math.ceil(filtered.length / 8)),
     current = Math.min(page, pages);
   return (
@@ -306,10 +309,16 @@ export function DataTable<T extends { id: string }>({
         <select
           aria-label="Sắp xếp bảng"
           value={order}
-          onChange={(e) => setOrder(e.target.value)}
+          onChange={(e) => { setOrder(e.target.value); setPage(1); }}
         >
           <option value="asc">Tên A → Z</option>
           <option value="desc">Tên Z → A</option>
+          {columns.filter((column) => column.numberValue).map((column) => (
+            <optgroup key={column.key} label={column.label}>
+              <option value={`asc:${column.key}`}>{column.label} tăng dần</option>
+              <option value={`desc:${column.key}`}>{column.label} giảm dần</option>
+            </optgroup>
+          ))}
         </select>
         <span>{filtered.length} hồ sơ</span>
       </div>
@@ -319,7 +328,7 @@ export function DataTable<T extends { id: string }>({
             <thead>
               <tr>
                 {columns.map((c) => (
-                  <th key={c.key} scope="col">
+                  <th key={c.key} scope="col" aria-sort={columnKey === c.key ? (direction === "asc" ? "ascending" : "descending") : undefined}>
                     {c.label}
                   </th>
                 ))}

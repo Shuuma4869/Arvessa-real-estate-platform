@@ -1,0 +1,7 @@
+{
+  "quality": "light",
+  "firstFrameMs": "2677",
+  "triangles": "3118487",
+  "modelBytes": "5999292",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

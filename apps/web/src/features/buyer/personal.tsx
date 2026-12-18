@@ -9,12 +9,17 @@ import { stopSound } from "@/lib/sound";
 export function MyProperties() {
   const { data } = useDemo();
   const [tab, setTab] = useState("favorites");
+  const searches = data.savedSearches.filter(
+    (s) => !s.query.startsWith("crm-"),
+  );
   const ids =
     tab === "favorites"
       ? data.favorites
       : tab === "recent"
         ? data.recentlyViewed
         : data.comparisons;
+  const byId = new Map(data.properties.map((property) => [property.id, property]));
+  const properties = ids.flatMap((id) => byId.get(id) ?? []);
   return (
     <>
       <div className="tabs">
@@ -26,6 +31,7 @@ export function MyProperties() {
         ].map(([id, label]) => (
           <button
             key={id}
+            aria-pressed={tab === id}
             className={tab === id ? "active" : ""}
             onClick={() => setTab(id)}
           >
@@ -34,20 +40,15 @@ export function MyProperties() {
         ))}
       </div>
       {tab === "search" ? (
-        data.savedSearches.length ? (
+        searches.length ? (
           <div className="panel">
-            {data.savedSearches
-              .filter((s) => !s.query.startsWith("crm-"))
-              .map((s, i) => (
-                <p key={i}>
-                  <Link
-                    className="underlined-link"
-                    href={`/discover?${s.query}`}
-                  >
-                    {s.name}
-                  </Link>
-                </p>
-              ))}
+            {searches.map((s, i) => (
+              <p key={i}>
+                <Link className="underlined-link" href={`/discover?${s.query}`}>
+                  {s.name}
+                </Link>
+              </p>
+            ))}
           </div>
         ) : (
           <Empty title="Chưa lưu tìm kiếm" />
@@ -69,13 +70,11 @@ export function MyProperties() {
             </Link>
           )}
           <div className="property-grid">
-            {data.properties
-              .filter((p) => ids.includes(p.id))
-              .map((p) => (
+            {properties.map((p) => (
                 <PropertyCard key={p.id} property={p} />
               ))}
           </div>
-          {!ids.length && (
+          {!properties.length && (
             <Empty title="Chưa có căn trong danh sách này">
               <Link className="underlined-link" href="/discover">
                 Khám phá bộ sưu tập

@@ -1,0 +1,12 @@
+{
+  "scene": "A0302",
+  "sourceSha256": "3d0406c8d33e0a7c58fcc08a19a65a7a8d5441b3fe1e270e2d45a411c3458bec",
+  "archiveSha256": "54a890ac7a5adcac30866733aa4bcff2835821d05d95426ffa7c49d97a90d2dd",
+  "archive": ".agent-work/quality-closure/portable-sources/A0302-3d0406c8d33e.blend",
+  "bytes": 287650277,
+  "blender": "4.5.9 LTS",
+  "reopened": true,
+  "embeddedImages": 57,
+  "externalLibraries": 0,
+  "objects": 1105
+}

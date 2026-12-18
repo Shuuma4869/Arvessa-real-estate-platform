@@ -1,0 +1,63 @@
+.residence-plan { background: #f4eddd; }
+.residence-plan .plan-tools { flex-wrap:wrap; }
+.residence-plan .plan-tools span { color:#374c41; font-weight:650; }
+.residence-plan .plan-cut path { fill:none; stroke:#3d5144; }
+.residence-plan .plan-cut .plan-external-wall { stroke-width:.17; stroke-linecap:square; stroke-linejoin:miter; }
+.residence-plan .plan-cut .plan-internal-wall { stroke-width:.095; stroke-linecap:butt; }
+.residence-plan .plan-cut .plan-glass path, .residence-plan .plan-cut path.plan-glass { fill:#f2eddb; stroke:#657970; stroke-width:.036; }
+.residence-plan .plan-cut .plan-window-jamb { stroke-width:.063; }
+.residence-plan .plan-cut .door-leaf { stroke-width:.055; }
+.residence-plan .plan-cut .door-swing { stroke:#788773; stroke-width:.023; }
+.residence-plan .plan-cut .plan-rail { stroke-width:.028; }
+.residence-plan .room-footprint { stroke:none; fill:#f7efdf; }
+.residence-plan g.selected .room-footprint { fill:#d9e2cb; stroke:none; }
+.residence-plan g[role=button]:focus-visible .room-footprint { stroke:#245a41; stroke-width:.09; }
+.residence-plan .plan-furniture { fill:#e6e1cd; stroke:#677969; stroke-width:.035; }
+.residence-plan .plan-furniture path { fill:none; }
+.residence-plan .plan-room-label { font-size:.245px; font-weight:600; paint-order:stroke; stroke:#f3efdf; stroke-width:.071; }
+.residence-plan .plan-axis { stroke:#9d9f88; stroke-width:.019; stroke-dasharray:.11 .11; }
+.residence-plan .plan-register { font-size:.24px; letter-spacing:.035px; fill:#53624f; }
+.residence-plan .plan-scale { stroke:#3d5144; stroke-width:.035; fill:none; }
+.residence-plan .sheet-caption { font-size:.76rem; margin:.6rem 0 .2rem; color:#455e50; }
+
+.residence-minimap .map-bearing { transform:rotate(var(--look-angle,0deg)); fill:#46846a; opacity:.78; }
+.residence-plan .plan-section-mark { fill:#4d6655; }
+.residence-experience[data-expanded=true] {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0;
+  padding: clamp(8px, 1.25vw, 18px);
+  background: #f6f1e7;
+}
+.residence-experience[data-expanded=true] .residence-heading { padding: 0 0 10px; align-items: center; }
+.residence-experience[data-expanded=true] .residence-heading h2,
+.residence-experience[data-expanded=true] > .fine-print { display: none; }
+.residence-experience[data-expanded=true] .residence-stage { height: 100%; min-height: 0; }
+.residence-experience[data-expanded=true] .residence-view { min-height: 0; }
+@media(max-width:700px) {
+  .residence-experience[data-expanded=true] .residence-heading { display: flex; justify-content: center; }
+  .residence-experience[data-expanded=true] .residence-heading > div:first-child,
+  .residence-experience[data-expanded=true] .residence-info { display: none; }
+  .residence-experience[data-expanded=true] .residence-tabs { margin: 0; }
+  .residence-experience[data-expanded=true] .residence-stage { display: block; }
+  .residence-experience[data-expanded=true] .residence-view { height: 100%; }
+  .residence-experience[data-expanded=true] .residence-controls { gap: 4px; }
+  .residence-experience[data-expanded=true] .residence-controls button { padding: 7px 8px; }
+  .residence-plan .plan-room-label { font-size: .265px; }
+}
+
+.residence-stage.mode-dollhouse .residence-view {
+  background: radial-gradient(ellipse at 46% 30%, #b8b4a9, #928d80 70%, #807c70);
+}
+.plan-key { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; font-size:.72rem; color:#344a3d; }
+.plan-key span { display:inline-flex; align-items:center; gap:7px; }
+.plan-key i { display:inline-block; width:19px; border-top:3px solid #3d5144; }
+.plan-key .pane { height:5px; border:1px solid #657970; }
+.plan-key .swing { height:11px; width:11px; border:solid #657970; border-width:1px 1px 0; border-radius:0 100% 0 0; }

@@ -1,0 +1,2773 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": [
+    1440,
+    960
+  ],
+  "properties": [
+    {
+      "unit": "A0101",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 85,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0102",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 103,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0103",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 121,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0104",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 1,
+      "type": "Penthouse",
+      "area": 139,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0201",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 87,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0202",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 105,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0203",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 123,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0204",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 2,
+      "type": "Penthouse",
+      "area": 141,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "SOLD",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0301",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 89,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0302",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 107,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "registered",
+      "topology": "A0302",
+      "modelURLs": [
+        "/spatial-flagships/A0302-balanced.glb"
+      ],
+      "panoramaURLs": [
+        "/spatial-flagships/tour/A0302-living-360.webp",
+        "/spatial-flagships/tour/A0302-kitchen-360.webp",
+        "/spatial-flagships/tour/A0302-hall-360.webp",
+        "/spatial-flagships/tour/A0302-balcony-360.webp",
+        "/spatial-flagships/tour/A0302-bedroom-1-360.webp",
+        "/spatial-flagships/tour/A0302-bedroom-2-360.webp",
+        "/spatial-flagships/tour/A0302-bath-1-360.webp",
+        "/spatial-flagships/tour/A0302-bath-2-360.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0303",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 125,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0304",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 3,
+      "type": "Penthouse",
+      "area": 143,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0401",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 91,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0402",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 109,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0403",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 127,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0404",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 4,
+      "type": "Penthouse",
+      "area": 145,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0501",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 93,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0502",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 111,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0503",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 129,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0504",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 5,
+      "type": "Penthouse",
+      "area": 147,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0601",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 6,
+      "type": "Căn hộ",
+      "area": 95,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0602",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 6,
+      "type": "Căn hộ",
+      "area": 113,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0603",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 6,
+      "type": "Căn hộ",
+      "area": 131,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "A0604",
+      "project": "stillwater",
+      "tower": "A",
+      "floor": 6,
+      "type": "Penthouse",
+      "area": 149,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0101",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 85,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0102",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 103,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0103",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 121,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0104",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 1,
+      "type": "Penthouse",
+      "area": 139,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0201",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 87,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0202",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 105,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0203",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 123,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0204",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 2,
+      "type": "Penthouse",
+      "area": 141,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "SOLD",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0301",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 89,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0302",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 107,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0303",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 125,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0304",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 3,
+      "type": "Penthouse",
+      "area": 143,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0401",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 91,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0402",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 109,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0403",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 127,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0404",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 4,
+      "type": "Penthouse",
+      "area": 145,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0501",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 93,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0502",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 111,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0503",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 129,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0504",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 5,
+      "type": "Penthouse",
+      "area": 147,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0601",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 6,
+      "type": "Căn hộ",
+      "area": 95,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0602",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 6,
+      "type": "Căn hộ",
+      "area": 113,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0603",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 6,
+      "type": "Căn hộ",
+      "area": 131,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "B0604",
+      "project": "stillwater",
+      "tower": "B",
+      "floor": 6,
+      "type": "Penthouse",
+      "area": 149,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/stillwater#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0101",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 85,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0102",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 103,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0103",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 121,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0104",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 1,
+      "type": "Penthouse",
+      "area": 139,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0201",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 87,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0202",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 105,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0203",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 123,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0204",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 2,
+      "type": "Penthouse",
+      "area": 141,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "SOLD",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0301",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 89,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0302",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 107,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0303",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 125,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0304",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 3,
+      "type": "Penthouse",
+      "area": 143,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0401",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 91,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0402",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 109,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0403",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 127,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "C0404",
+      "project": "cedar",
+      "tower": "C",
+      "floor": 4,
+      "type": "Penthouse",
+      "area": 145,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/cedar#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0101",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 85,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0102",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 103,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0103",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 1,
+      "type": "Căn hộ",
+      "area": 121,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0104",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 1,
+      "type": "Penthouse",
+      "area": 139,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0201",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 87,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0202",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 105,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0203",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 2,
+      "type": "Căn hộ",
+      "area": 123,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0204",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 2,
+      "type": "Penthouse",
+      "area": 141,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "SOLD",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0301",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 89,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0302",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 107,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0303",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 3,
+      "type": "Căn hộ",
+      "area": 125,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0304",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 3,
+      "type": "Penthouse",
+      "area": 143,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0401",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 91,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0402",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 109,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0403",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 4,
+      "type": "Căn hộ",
+      "area": 127,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0404",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 4,
+      "type": "Penthouse",
+      "area": 145,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0501",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 93,
+      "beds": 1,
+      "baths": 1,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "1br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0502",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 111,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "open",
+      "source": "concept",
+      "topology": "2br",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0503",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 5,
+      "type": "Căn hộ",
+      "area": 129,
+      "beds": 2,
+      "baths": 2,
+      "direction": "Đông Nam",
+      "view": "Sông",
+      "availability": "AVAILABLE",
+      "plan": "gallery",
+      "source": "concept",
+      "topology": "2br-gallery",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    },
+    {
+      "unit": "D0504",
+      "project": "horizon",
+      "tower": "D",
+      "floor": 5,
+      "type": "Penthouse",
+      "area": 147,
+      "beds": 3,
+      "baths": 2,
+      "direction": "Tây Bắc",
+      "view": "Vườn",
+      "availability": "AVAILABLE",
+      "plan": "terrace",
+      "source": "concept",
+      "topology": "3br-terrace",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ],
+      "facade": "/projects/horizon#masterplan",
+      "unitWindowView": "unavailable",
+      "registeredViewSurvey": false
+    }
+  ],
+  "rooms": [
+    {
+      "id": "living",
+      "adjacent": [
+        "kitchen",
+        "hall",
+        "balcony"
+      ],
+      "navigatedTo": "kitchen"
+    },
+    {
+      "id": "kitchen",
+      "adjacent": [
+        "living"
+      ],
+      "navigatedTo": "living"
+    },
+    {
+      "id": "hall",
+      "adjacent": [
+        "bedroom-1",
+        "bedroom-2",
+        "bath-2",
+        "living"
+      ],
+      "navigatedTo": "bedroom-1"
+    },
+    {
+      "id": "bedroom-1",
+      "adjacent": [
+        "hall"
+      ],
+      "navigatedTo": "hall"
+    },
+    {
+      "id": "bedroom-2",
+      "adjacent": [
+        "hall",
+        "bath-1"
+      ],
+      "navigatedTo": "hall"
+    },
+    {
+      "id": "bath-1",
+      "adjacent": [
+        "bedroom-2"
+      ],
+      "navigatedTo": "bedroom-2"
+    },
+    {
+      "id": "bath-2",
+      "adjacent": [
+        "hall"
+      ],
+      "navigatedTo": "hall"
+    },
+    {
+      "id": "balcony",
+      "adjacent": [
+        "living"
+      ],
+      "navigatedTo": "living"
+    }
+  ],
+  "errors": [],
+  "catalogAssetsVerified": 20,
+  "topologies": {
+    "1br": {
+      "representative": "A0101",
+      "roomShapes": "[[0,0,5.999999999999998,4],[5.999999999999998,0,2.4,4],[0,4,8.399999999999999,1.2],[0,5.2,5.039999999999999,4.4],[5.039999999999999,5.2,3.3599999999999994,4.4],[0,9.6,8.399999999999999,1.8]]",
+      "rooms": 6,
+      "geometry": "Three.js furnished study generated from layout",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/1br-living.webp",
+        "/images/tours/1br-kitchen.webp",
+        "/images/tours/1br-balcony.webp",
+        "/images/tours/1br-bedroom-1.webp"
+      ]
+    },
+    "2br": {
+      "representative": "A0102",
+      "roomShapes": "[[0,0,4.3999999999999995,4],[4.3999999999999995,0,4.3999999999999995,4],[8.799999999999999,0,2.4,2],[8.799999999999999,2,2.4,2],[0,4,11.2,1.2],[0,5.2,6.72,4.4],[6.72,5.2,4.4799999999999995,4.4],[0,9.6,11.2,1.8]]",
+      "rooms": 8,
+      "geometry": "Three.js furnished study generated from layout",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-living.webp",
+        "/images/tours/2br-kitchen.webp",
+        "/images/tours/2br-balcony.webp",
+        "/images/tours/2br-bedroom-1.webp"
+      ]
+    },
+    "2br-gallery": {
+      "representative": "A0103",
+      "roomShapes": "[[0,0,4.8,4],[4.8,0,4.8,4],[9.6,0,2.4,2],[9.6,2,2.4,2],[0,4,12,1.2],[0,5.2,6.6000000000000005,4.4],[6.6000000000000005,5.2,5.3999999999999995,4.4],[0,9.6,12,1.8]]",
+      "rooms": 8,
+      "geometry": "Three.js furnished study generated from layout",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/2br-gallery-living.webp",
+        "/images/tours/2br-gallery-kitchen.webp",
+        "/images/tours/2br-gallery-balcony.webp",
+        "/images/tours/2br-gallery-bedroom-1.webp"
+      ]
+    },
+    "3br-terrace": {
+      "representative": "A0104",
+      "roomShapes": "[[0,0,3.866666666666666,4],[3.866666666666666,0,3.866666666666666,4],[7.733333333333332,0,3.866666666666666,4],[11.599999999999998,0,2.4,2],[11.599999999999998,2,2.4,2],[0,4,13.999999999999998,1.2],[0,5.2,8.399999999999999,4.4],[8.399999999999999,5.2,5.6,4.4],[0,9.6,13.999999999999998,3.15]]",
+      "rooms": 9,
+      "geometry": "Three.js furnished study generated from layout",
+      "modelURLs": [
+        "/spatial-flagships/library/dining_chair_02.glb",
+        "/spatial-flagships/library/modern_arm_chair_01.glb",
+        "/spatial-flagships/library/potted_plant_02.glb",
+        "/spatial-flagships/library/velvet-sofa.glb"
+      ],
+      "panoramaURLs": [
+        "/images/tours/3br-terrace-living.webp",
+        "/images/tours/3br-terrace-kitchen.webp",
+        "/images/tours/3br-terrace-balcony.webp",
+        "/images/tours/3br-terrace-bedroom-1.webp"
+      ]
+    },
+    "A0302": {
+      "representative": "A0302",
+      "roomShapes": "[[0,0,4.3999999999999995,4],[4.3999999999999995,0,4.3999999999999995,4],[8.799999999999999,0,2.4,2],[8.799999999999999,2,2.4,2],[0,4,11.2,1.2],[0,5.2,6.72,4.4],[6.72,5.2,4.4799999999999995,4.4],[0,9.6,11.2,1.8]]",
+      "rooms": 8,
+      "geometry": "Blender GLB with registered room picking",
+      "modelURLs": [
+        "/spatial-flagships/A0302-balanced.glb"
+      ],
+      "panoramaURLs": [
+        "/spatial-flagships/tour/A0302-living-360.webp",
+        "/spatial-flagships/tour/A0302-kitchen-360.webp",
+        "/spatial-flagships/tour/A0302-hall-360.webp",
+        "/spatial-flagships/tour/A0302-balcony-360.webp",
+        "/spatial-flagships/tour/A0302-bedroom-1-360.webp",
+        "/spatial-flagships/tour/A0302-bedroom-2-360.webp",
+        "/spatial-flagships/tour/A0302-bath-1-360.webp",
+        "/spatial-flagships/tour/A0302-bath-2-360.webp"
+      ]
+    }
+  }
+}

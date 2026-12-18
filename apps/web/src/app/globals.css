@@ -3062,3 +3062,8 @@ td strong {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+
+.saved-lead-filters { flex-wrap: wrap; margin: 0 0 1rem; }
+.saved-lead-filters a { border: 1px solid currentColor; border-radius: 2rem; padding: .45rem .9rem; font-size: .8rem; }
+.saved-lead-filters a[aria-current="page"] { background: #203b34; color: #fff; }

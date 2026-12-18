@@ -1,5 +1,6 @@
 "use client";
 import { ArtImage } from "@/components/art-image";
+import { propertyVisual } from "@/lib/visual-assets";
 import { useState } from "react";
 import Link from "next/link";
 import { useDemo } from "@/services/store";
@@ -265,8 +266,8 @@ export function Inventory() {
           }}
           columns={[
             { key: "id", label: "Căn", render: (p) => p.id },
-            { key: "area", label: "Diện tích", render: (p) => `${p.area} m²` },
-            { key: "price", label: "Giá", render: (p) => money(p.price) },
+            { key: "area", label: "Diện tích", numberValue: (p) => p.area, render: (p) => `${p.area} m²` },
+            { key: "price", label: "Giá", numberValue: (p) => p.price, render: (p) => money(p.price) },
             {
               key: "status",
               label: "Tình trạng",
@@ -278,7 +279,7 @@ export function Inventory() {
       {p && (
         <Modal title={`Hồ sơ căn ${p.id}`} onClose={() => setSelected("")}>
           <ArtImage
-            src={p.image}
+            src={propertyVisual(p)}
             projectId={p.projectId}
             alt={`Minh họa căn ${p.id}`}
             width="600"

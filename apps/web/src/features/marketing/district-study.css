@@ -1,0 +1,30 @@
+.project-visuals .masterplan-layout {
+  align-items: stretch;
+  gap: 0;
+  grid-template-columns: minmax(0,1fr) minmax(265px,29%);
+  border: 1px solid #c5c8bb;
+  border-radius: 15px;
+  overflow: hidden;
+  background:#eae8dd;
+}
+.project-visuals .masterplan-layout .district-stage {
+  min-height:clamp(470px,49vw,660px);
+  border-radius:0;
+  border:0;
+}
+.project-visuals .masterplan-copy {
+  padding:clamp(20px,2.4vw,38px);
+  background:#f9f6ef;
+  align-self:stretch;
+}
+.project-visuals .masterplan-copy h3 {font-size:clamp(27px,2.5vw,43px);line-height:1.05}
+.project-visuals .district-design-note {font-size:.86rem;line-height:1.45;color:#42584c}
+.project-visuals .district-selected {border-left:2px solid #667b65;}
+.project-visuals .district-camera {z-index:7}
+@media(max-width:780px){
+ .project-visuals .masterplan-layout {grid-template-columns:minmax(0,1fr)}
+ .project-visuals .masterplan-layout .district-stage {min-height:clamp(335px,75vw,460px)}
+ .project-visuals .masterplan-copy {padding:18px}
+ .project-visuals .district-camera {gap:3px; flex-wrap:wrap}
+ .project-visuals .district-camera select,.project-visuals .district-camera button {font-size:.72rem}
+}

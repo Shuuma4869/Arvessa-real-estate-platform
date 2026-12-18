@@ -1,0 +1,13 @@
+{
+  "desktop": {
+    "images": 14,
+    "overflow": 0,
+    "loaded": true
+  },
+  "mobile": {
+    "images": 14,
+    "overflow": 0,
+    "loaded": true
+  },
+  "references": 6
+}

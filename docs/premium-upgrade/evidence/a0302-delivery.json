@@ -1,0 +1,114 @@
+{
+  "sourceSha256": "db06c2edb5daf3e9da60054bb2f3ebe246c621b4e79a96316d50a28b0e11f791",
+  "verifiedArchives": 1,
+  "verifiedModelTiers": 3,
+  "rooms": [
+    {
+      "room": "living",
+      "camera": [
+        3.799999952316284,
+        -6.800000190734863,
+        1.5499999523162842
+      ],
+      "destinations": [
+        "kitchen",
+        "hall",
+        "balcony"
+      ],
+      "bytes": 130038
+    },
+    {
+      "room": "kitchen",
+      "camera": [
+        7.119999885559082,
+        -6.239999771118164,
+        1.5499999523162842
+      ],
+      "destinations": [
+        "living"
+      ],
+      "bytes": 174362
+    },
+    {
+      "room": "hall",
+      "camera": [
+        4.800000190734863,
+        -4.190000057220459,
+        1.5499999523162842
+      ],
+      "destinations": [
+        "bedroom-1",
+        "bedroom-2",
+        "bath-2",
+        "living"
+      ],
+      "bytes": 161784
+    },
+    {
+      "room": "bedroom-1",
+      "camera": [
+        3.369999885559082,
+        -3.049999952316284,
+        1.5499999523162842
+      ],
+      "destinations": [
+        "hall"
+      ],
+      "bytes": 84536
+    },
+    {
+      "room": "bedroom-2",
+      "camera": [
+        7.449999809265137,
+        -3.059999942779541,
+        1.5499999523162842
+      ],
+      "destinations": [
+        "hall",
+        "bath-1"
+      ],
+      "bytes": 102200
+    },
+    {
+      "room": "bath-1",
+      "camera": [
+        9.170000076293945,
+        -1.2000000476837158,
+        1.4800000190734863
+      ],
+      "destinations": [
+        "bedroom-2"
+      ],
+      "bytes": 94210
+    },
+    {
+      "room": "bath-2",
+      "camera": [
+        9.180000305175781,
+        -3.1600000858306885,
+        1.4800000190734863
+      ],
+      "destinations": [
+        "hall"
+      ],
+      "bytes": 102642
+    },
+    {
+      "room": "balcony",
+      "camera": [
+        5.300000190734863,
+        -9.510000228881836,
+        1.5499999523162842
+      ],
+      "destinations": [
+        "living"
+      ],
+      "bytes": 223054
+    }
+  ],
+  "reciprocalConnections": 7,
+  "hires": [
+    "living"
+  ],
+  "totalPanoramaBytes": 1072826
+}

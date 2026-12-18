@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-16",
+  "date": "2026-12-03",
   "browser": "159.0.8154.6",
   "kind": "Local lab only; event durations are not field INP",
   "conditions": "Production loopback; 3 cold browser contexts each. Mobile: 390x844, CPU x4, RTT 100ms, download 200000 B/s. Desktop: 1440x1000, unthrottled. DPR 1. No field samples.",
@@ -7,18 +7,19 @@
     {
       "profile": "desktop-local",
       "run": 1,
-      "lcp": 288,
-      "cls": 0.02665223088770737,
+      "lcp": 212,
+      "cls": 0.053801125232084294,
       "events": [
-        80,
-        80,
-        80,
-        72,
-        72,
-        72
+        296,
+        296,
+        296,
+        240,
+        240,
+        240
       ],
       "longTasks": [
-        103
+        115,
+        50
       ],
       "supported": [
         "element",
@@ -37,23 +38,97 @@
         "soft-navigation",
         "visibility-state"
       ],
-      "transferBytes": 1131895,
-      "resources": 44
+      "transferBytes": 1305019,
+      "resources": 54
     },
     {
       "profile": "desktop-local",
       "run": 2,
-      "lcp": 200,
-      "cls": 0.026680095923152968,
+      "lcp": 288,
+      "cls": 0.05036737554856288,
       "events": [
-        96,
-        96,
-        96,
-        136,
-        136,
-        136
+        328,
+        328,
+        328,
+        264,
+        264,
+        264
       ],
       "longTasks": [
+        50
+      ],
+      "supported": [
+        "element",
+        "event",
+        "first-input",
+        "interaction-contentful-paint",
+        "largest-contentful-paint",
+        "layout-shift",
+        "long-animation-frame",
+        "longtask",
+        "mark",
+        "measure",
+        "navigation",
+        "paint",
+        "resource",
+        "soft-navigation",
+        "visibility-state"
+      ],
+      "transferBytes": 1305019,
+      "resources": 54
+    },
+    {
+      "profile": "desktop-local",
+      "run": 3,
+      "lcp": 308,
+      "cls": 0.053801125232084294,
+      "events": [
+        280,
+        280,
+        280,
+        208,
+        208,
+        208
+      ],
+      "longTasks": [
+        169,
+        76
+      ],
+      "supported": [
+        "element",
+        "event",
+        "first-input",
+        "interaction-contentful-paint",
+        "largest-contentful-paint",
+        "layout-shift",
+        "long-animation-frame",
+        "longtask",
+        "mark",
+        "measure",
+        "navigation",
+        "paint",
+        "resource",
+        "soft-navigation",
+        "visibility-state"
+      ],
+      "transferBytes": 1305018,
+      "resources": 54
+    },
+    {
+      "profile": "mobile-lab-4x-cpu",
+      "run": 1,
+      "lcp": 1864,
+      "cls": 0.00004597346995281398,
+      "events": [
+        56,
+        56,
+        56,
+        88,
+        88,
+        88
+      ],
+      "longTasks": [
+        191,
         93
       ],
       "supported": [
@@ -73,102 +148,26 @@
         "soft-navigation",
         "visibility-state"
       ],
-      "transferBytes": 1131895,
-      "resources": 44
-    },
-    {
-      "profile": "desktop-local",
-      "run": 3,
-      "lcp": 200,
-      "cls": 0.026680095923152968,
-      "events": [
-        64,
-        64,
-        64,
-        152,
-        152,
-        152
-      ],
-      "longTasks": [
-        92
-      ],
-      "supported": [
-        "element",
-        "event",
-        "first-input",
-        "interaction-contentful-paint",
-        "largest-contentful-paint",
-        "layout-shift",
-        "long-animation-frame",
-        "longtask",
-        "mark",
-        "measure",
-        "navigation",
-        "paint",
-        "resource",
-        "soft-navigation",
-        "visibility-state"
-      ],
-      "transferBytes": 1131896,
-      "resources": 44
-    },
-    {
-      "profile": "mobile-lab-4x-cpu",
-      "run": 1,
-      "lcp": 1896,
-      "cls": 0,
-      "events": [
-        72,
-        72,
-        72,
-        80,
-        80,
-        80
-      ],
-      "longTasks": [
-        186,
-        59,
-        102,
-        71
-      ],
-      "supported": [
-        "element",
-        "event",
-        "first-input",
-        "interaction-contentful-paint",
-        "largest-contentful-paint",
-        "layout-shift",
-        "long-animation-frame",
-        "longtask",
-        "mark",
-        "measure",
-        "navigation",
-        "paint",
-        "resource",
-        "soft-navigation",
-        "visibility-state"
-      ],
-      "transferBytes": 536339,
-      "resources": 42
+      "transferBytes": 883754,
+      "resources": 51
     },
     {
       "profile": "mobile-lab-4x-cpu",
       "run": 2,
-      "lcp": 1884,
-      "cls": 0,
+      "lcp": 1872,
+      "cls": 0.00004597346995281398,
       "events": [
-        64,
-        64,
-        64,
-        80,
-        80,
-        80
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
       ],
       "longTasks": [
-        187,
-        55,
-        64,
-        72
+        148,
+        53,
+        53
       ],
       "supported": [
         "element",
@@ -187,27 +186,24 @@
         "soft-navigation",
         "visibility-state"
       ],
-      "transferBytes": 536336,
-      "resources": 42
+      "transferBytes": 883223,
+      "resources": 50
     },
     {
       "profile": "mobile-lab-4x-cpu",
       "run": 3,
-      "lcp": 1920,
-      "cls": 0,
+      "lcp": 1856,
+      "cls": 0.00004597346995281398,
       "events": [
-        64,
-        64,
-        64,
-        88,
-        88,
-        88
+        56,
+        56,
+        56,
+        72,
+        72,
+        72
       ],
       "longTasks": [
-        194,
-        53,
-        66,
-        72,
+        176,
         51
       ],
       "supported": [
@@ -227,8 +223,8 @@
         "soft-navigation",
         "visibility-state"
       ],
-      "transferBytes": 536337,
-      "resources": 42
+      "transferBytes": 883752,
+      "resources": 51
     }
   ]
 }

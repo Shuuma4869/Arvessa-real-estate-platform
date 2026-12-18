@@ -1,0 +1,78 @@
+{
+  "browser": "159.0.8154.6",
+  "archetypes": [
+    {
+      "name": "one-bedroom",
+      "property": "A0101",
+      "geometry": {
+        "engine": "three.js r187",
+        "renderCount": "2",
+        "drawCalls": "94",
+        "rooms": "6",
+        "furnitureReady": "true"
+      }
+    },
+    {
+      "name": "two-bedroom-open",
+      "property": "A0102",
+      "geometry": {
+        "engine": "three.js r187",
+        "renderCount": "2",
+        "drawCalls": "112",
+        "rooms": "8",
+        "furnitureReady": "true"
+      }
+    },
+    {
+      "name": "two-bedroom-gallery",
+      "property": "A0103",
+      "geometry": {
+        "engine": "three.js r187",
+        "renderCount": "2",
+        "drawCalls": "112",
+        "rooms": "8",
+        "furnitureReady": "true"
+      }
+    },
+    {
+      "name": "three-bedroom-terrace",
+      "property": "A0104",
+      "geometry": {
+        "engine": "three.js r187",
+        "renderCount": "2",
+        "drawCalls": "130",
+        "rooms": "9",
+        "furnitureReady": "true"
+      }
+    }
+  ],
+  "fullscreen": [
+    {
+      "unit": "A0103",
+      "mode": "browser-native",
+      "width": 4096,
+      "fov": 48
+    },
+    {
+      "unit": "A0302",
+      "mode": "browser-native",
+      "width": 4096,
+      "fov": 48
+    },
+    {
+      "unit": "A0302",
+      "mode": "browser-native",
+      "viewport": [
+        390,
+        844
+      ],
+      "minimapBounds": {
+        "x": 265,
+        "y": 724,
+        "width": 100,
+        "height": 95
+      }
+    }
+  ],
+  "errors": []
+}

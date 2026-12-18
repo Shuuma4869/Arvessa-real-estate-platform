@@ -13,7 +13,7 @@ test("project masterplan hotspot opens the matching 3D tower and gallery closes 
   await page.keyboard.press("Escape");
   await expect(photo).toBeFocused();
   await page
-    .getByRole("button", { name: "Khám phá tháp B", exact: true })
+    .getByRole("button", { name: "Khám phá tháp B · 6 tầng", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Tháp B. Một góc nhìn riêng." }),

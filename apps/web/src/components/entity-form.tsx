@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { appointmentStatuses } from "@/domain/appointments";
 import { Entity, EntityRecord } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { Field, Button, Modal } from "./ui";
@@ -207,11 +208,23 @@ export function EntityForm({
       setBusy(false);
     }
   };
+  const ticketStatus =
+    entity === "tickets" && record && "status" in record
+      ? record.status
+      : undefined;
+  const canReopen = ticketStatus === "Đã giải quyết";
   const displayed = fields[entity].filter(
     (f) =>
+      !(entity === "tickets" && record && f.key === "message") &&
+      !(
+        entity === "tickets" &&
+        session?.role === "buyer" &&
+        f.key === "status" &&
+        !canReopen
+      ) &&
       !(
         session?.role === "buyer" &&
-        ["customerId", "assignee", "staff", "notes", "consent"].includes(f.key)
+        ["customerId", "assignee", "staff", "notes"].includes(f.key)
       ),
   );
   return (
@@ -222,6 +235,18 @@ export function EntityForm({
       <form onSubmit={submit}>
         <div className="form-grid">
           {displayed.map((f) => {
+            const choices =
+              entity === "appointments" && f.key === "status" && session
+                ? appointmentStatuses(
+                    session.role,
+                    record && "status" in record ? record.status : undefined,
+                  )
+                : entity === "tickets" &&
+                    f.key === "status" &&
+                    session?.role === "buyer" &&
+                    canReopen
+                  ? ["Đã giải quyết", "Mở lại"]
+                  : f.options;
             const options =
               f.type === "staff"
                 ? data.employees
@@ -234,7 +259,7 @@ export function EntityForm({
                         value: e.id,
                         label: `${e.id} · ${e.area} m²`,
                       }))
-                    : f.options?.map((x) => ({ value: x, label: x }));
+                    : choices?.map((x) => ({ value: x, label: x }));
             return (
               <Field
                 key={f.key}
