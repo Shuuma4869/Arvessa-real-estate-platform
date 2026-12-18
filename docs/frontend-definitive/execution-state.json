@@ -1,8 +1,8 @@
 {
-  "programStatus": "architectural_excellence_in_progress",
+  "programStatus": "release_candidate_awaiting_owner_and_device_review",
   "currentPhase": "E9",
   "currentWorkstream": 16,
-  "currentTask": "So các phép đo trên bản production, xác nhận CI và bàn giao cho chủ dự án.",
+  "currentTask": "Nghiệm thu mỹ thuật và đánh giá trên điện thoại vật lý.",
   "completedTasks": [
     "Đối chiếu 6 ảnh gốc và giao diện trước/sau",
     "Khôi phục hai nguồn Blender v2",
@@ -18,7 +18,11 @@
     "6 GLB giải nén hợp lệ",
     "14 cặp giao diện trước/sau, 6 reference đọc tại máy, video chạy được",
     "Hai bản Blender đóng gói được mở lại",
-    "Dữ liệu phiên bản cũ và dữ liệu chưa hỗ trợ"
+    "Dữ liệu phiên bản cũ và dữ liệu chưa hỗ trợ",
+    "61 bài Chromium cục bộ và 4 bài cho mỗi trình duyệt Firefox, WebKit",
+    "18 lượt xoay trên GPU Windows và bốn lần phục hồi WebGL",
+    "SHA-256 hai nguồn Blender đóng gói và hai video khách hàng",
+    "56 tổ hợp viewport và 16 lần quét axe"
   ],
   "pendingTasks": [
     "Nghiệm thu mỹ thuật của chủ dự án",
@@ -43,7 +47,7 @@
     "firefoxSmoke": 4,
     "webkitSmoke": 4,
     "ci": "https://github.com/Shuuma4869/Arvessa-real-estate-platform/pull/1/checks",
-    "recordedAtCommit": "5660dc4"
+    "recordedAtCommit": "04f59787a7d93744860accdc3a349a45d9123e58"
   },
   "evidencePaths": [
     "docs/architectural-excellence/verification.md",
@@ -53,7 +57,10 @@
     "docs/architectural-excellence/evidence/residences/residence-coverage.json",
     "docs/architectural-excellence/evidence/recordings/captures.json",
     "docs/architectural-excellence/evidence/exterior/restore-Stillwater.json",
-    "docs/architectural-excellence/evidence/interior/restore-A0302.json"
+    "docs/architectural-excellence/evidence/interior/restore-A0302.json",
+    "docs/architectural-excellence/evidence/realtime/runtime.json",
+    "docs/architectural-excellence/evidence/page-performance.json",
+    "docs/architectural-excellence/evidence/coverflow-architectural-final.json"
   ],
   "qualityGates": {
     "baseline": "verified",
@@ -71,7 +78,7 @@
     "Ánh sáng WebGL và ảnh marketing khác với render Cycles",
     "Chi tiết bản vẽ ở mức demo"
   ],
-  "nextAction": "Xác minh số đo trình diễn 3D, cập nhật hồ sơ kết quả và kiểm tra workflow của HEAD đã push.",
+  "nextAction": "Chủ dự án mở phòng duyệt và đối chiếu hai cảnh. Khi có điện thoại, ghi kết quả vào biên bản thiết bị.",
   "backendAuthorization": false,
   "mergeAuthorization": false,
   "ownerAcceptance": "pending",
@@ -97,14 +104,14 @@
       "E4": "Route khách /showroom, masterplan, mặt bằng, chọn phòng và tour đã được kiểm tra trong trình duyệt.",
       "E5": "Đã kiểm tra ba dự án, 84 hồ sơ, một cảnh A0302 riêng và bốn mẫu dùng chung cho 83 căn.",
       "E6": "Buyer, CRM, Management, booking, payment và ma trận 270 tổ hợp quyền đã có kết quả.",
-      "E7": "Đã đo 56 tổ hợp trang và chiều rộng, 16 lượt axe và ghi hình desktop. Đang tổng hợp chi phí WebGL. Android/iPhone thật còn chờ.",
+      "E7": "56 tổ hợp responsive, 16 lượt axe, 18 lần xoay WebGL. Kiểm tra hồi phục context và chuyển cảnh đạt. Đo trên thiết bị vật lý còn mở.",
       "E8": "Đã so từng REF, sửa đánh dấu căn trên mặt đứng và đưa ảnh kiến trúc lên sớm 199 px ở khung 390 px.",
-      "E9": "Có trang duyệt offline, hai video, ảnh, hướng dẫn chạy và bàn giao nguồn. Đang xác nhận CI cuối."
+      "E9": "Đã đóng gói phòng duyệt, video, số đo và hướng dẫn. CI theo commit bàn giao được liên kết trên PR #1."
     },
     "review": "docs/architectural-excellence/review.html",
     "lastVerifiedCI": {
-      "sha": "5660dc4",
-      "url": "https://github.com/Shuuma4869/Arvessa-real-estate-platform/actions/runs/49119986248",
+      "sha": "04f59787a7d93744860accdc3a349a45d9123e58",
+      "url": "https://github.com/Shuuma4869/Arvessa-real-estate-platform/actions/runs/50272478685",
       "conclusion": "success"
     }
   }

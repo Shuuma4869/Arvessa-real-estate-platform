@@ -44,6 +44,27 @@ Nguồn Stillwater đóng gói 402.110.835 byte với 76 ảnh nhúng. Nguồn A
 
 Gói Light của Stillwater tăng 556.464 byte, A0302 tăng 465.044 byte so với mốc ban đầu. Bộ GLB nội thất của bốn mẫu còn lại dùng 3,15–3,47 MB ở khung hẹp. Các số này tính GLB và texture nhúng. [Lớp ngoại thất](evidence/exterior/runtime-layers.json) · [Nội thất theo cấp](evidence/interior/a0302-models.json) · [Số đo bốn mẫu](residences.md)
 
+## Kiểm thử và hiệu năng
+
+Typecheck, ESLint và production build đạt. Bộ kiểm thử gồm 79 unit/component, 61 kịch bản Chromium và bốn kịch bản nghiệp vụ trên từng trình duyệt Firefox, WebKit. Luồng thanh toán được thử đến bước duyệt hợp đồng, hồ sơ người mua và cập nhật kho. Ở tám trang đại diện, 56 lượt kiểm tra kích thước đều vừa chiều rộng. 16 lượt axe ở 390 và 1440 px ghi nhận 0 vi phạm tự động. Mã ứng dụng sau lần sửa giao diện cuối là `04f59787a7d93744860accdc3a349a45d9123e58`. [CI của bản ứng dụng](https://github.com/Shuuma4869/Arvessa-real-estate-platform/actions/runs/50272478685) · [Trạng thái bản bàn giao trên PR #1](https://github.com/Shuuma4869/Arvessa-real-estate-platform/pull/1/checks)
+
+Mười tám lượt xoay trên Windows dùng Chromium và GPU Radeon, mỗi lượt lấy mẫu ít nhất 30 giây. Bảng ghi khoảng FPS của ba lượt cho mỗi cấu hình. Cột p95 là trung vị của ba giá trị p95 thời gian khung hình. Khung 390 px dùng cảm ứng và DPR mô phỏng trên cùng máy Windows.
+
+| Cảnh | Khung và cấp | FPS quan sát | p95, ms |
+| --- | --- | ---: | ---: |
+| Stillwater | Desktop Balanced | 59,8–60,0 | 18,0 |
+| Stillwater | Desktop High | 58,6–60,0 | 18,1 |
+| A0302 | Desktop Balanced | 59,1–60,0 | 18,0 |
+| A0302 | Desktop High | 59,9–60,0 | 18,2 |
+| Stillwater | 390 px Light | 60,0 | 17,9 |
+| A0302 | 390 px Light | 60,0 | 17,9 |
+
+Một lần mở nguội Stillwater Balanced mất 6,33 giây tới khung hình đầu, so với 3,01 giây ở mốc cũ. Khi mở lại, kết quả là 1,81 giây. Các lượt mở nguội và giữ nóng có một mẫu cho từng cấu hình, một số tác vụ kiểm thử khác chạy trên cùng máy. Trong cả bốn luồng desktop/mobile, khôi phục WebGL giữ được lựa chọn và mô hình ngừng vẽ khi đứng yên. Sau các lần chuyển cảnh, mỗi lần chỉ có một canvas đang dùng. [Nhật ký WebGL và chuyển cảnh](evidence/realtime/runtime.json) · [Số đo c182217](../premium-upgrade/evidence/realtime/runtime.json)
+
+Phép đo riêng trên 25 thao tác coverflow cho p75 **56 ms**, so với **72 ms** ở c182217. Phép đo toàn trang trong bộ hồi quy ghi p75 sự kiện desktop **176 ms**, so với **120 ms** ở mốc cũ. Trong ba lần mở nguội desktop, LCP nằm trong 300–380 ms và CLS cao nhất là 0,057. Khi giả lập CPU chậm 4 lần và mạng 200.000 byte/s, LCP nằm trong 1,37–2,00 giây. Các số này được đo trên localhost. INP thực địa và tốc độ trên điện thoại thật còn chờ dữ liệu. [Coverflow](evidence/coverflow-architectural-final.json) · [Sáu lần mở trang](evidence/page-performance.json)
+
+Khi chạy riêng đúng bài kiểm thử toàn trang thêm ba lần cho mỗi cấu hình, p75 sự kiện là 72 ms ở desktop và 48 ms ở cấu hình di động. Cả lần chạy chung lẫn lần chạy riêng đều được lưu để thấy mức dao động. [Kết quả chạy riêng](evidence/page-performance-isolated.json)
+
 ## Điều kiện nghiệm thu
 
 Chủ dự án cần xem cảnh quan xa của hai dự án ý tưởng, độ lặp của cây và chênh lệch ánh sáng giữa WebGL với Cycles. Cảnh WebGL có bóng cứng hơn, nhất là khi nhìn xuyên nhiều phòng. Ảnh đối chiếu và video đã ghi trên máy Windows. Độ trễ cảm ứng, nhiệt độ khi xoay lâu và thao tác đọc màn hình trên Android/iPhone thật còn cần thử trên thiết bị. [So sánh ngoại thất](evidence/exterior/cycles-webgl.webp) · [So sánh nội thất](evidence/interior/cycles-webgl-comparison.webp)

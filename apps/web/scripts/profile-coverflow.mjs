@@ -40,7 +40,7 @@ try {
   }
   const durations = records.flatMap(r => Array.from(new Set(r.events.map(e => e.id)), id => Math.max(...r.events.filter(e => e.id===id).map(e=>e.duration))));
   const sorted = durations.sort((a,b)=>a-b);
-  const folder = new URL("docs/premium-upgrade/evidence/",root);
+  const folder = new URL(process.env.ARVESSA_PERFORMANCE_EVIDENCE || "docs/premium-upgrade/evidence/",root);
   await mkdir(folder,{recursive:true});
   const result = { label, browser:browser.version(), viewport:"1440x1000", repetitions:5, controlsPerRun:5, observableInteractions:sorted.length, thresholdMs:16, p75ObservedMs:sorted[Math.ceil(sorted.length*.75)-1]??null, records };
   await writeFile(new URL("coverflow-"+label+".json",folder), JSON.stringify(result,null,2)+"\n");

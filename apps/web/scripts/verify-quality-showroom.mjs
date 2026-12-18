@@ -107,8 +107,14 @@ async function loadStats(page, cdp, filename, net) {
         .filter((e) => new URL(e.name).pathname.endsWith("/" + filename))
         .at(-1);
       if (!timing) throw Error("Missing ResourceTiming for " + filename);
+      const click = performance.getEntriesByName("model-click").at(-1).startTime;
+      const geometryRequests = performance.getEntriesByType("resource")
+        .filter(entry => entry.startTime >= click && new URL(entry.name).pathname.endsWith(".glb"))
+        .map(entry => ({path:new URL(entry.name).pathname, transferred:entry.transferSize,
+          compressed:entry.encodedBodySize, decoded:entry.decodedBodySize, durationMs:entry.duration}));
       return {
         modelBytes: Number(d.assetBytes),
+        geometryRequests,
         parseMs: Number(d.decodeMs),
         firstRenderedFrameMs: Number(d.firstFrameMs),
         clickToObservedFrameMs: Math.round(
@@ -125,7 +131,7 @@ async function loadStats(page, cdp, filename, net) {
     }, filename);
   return {
     ...result,
-    network: net.at(-1),
+    network: net.findLast(request => request.url.endsWith("/" + filename)),
     heap: await cdp.send("Runtime.getHeapUsage"),
   };
 }
@@ -202,7 +208,7 @@ async function equivalentCamera(page, scene, model) {
 async function compareShowroomWithBaseline(scene, latest) {
   const previous = resolve(
     root,
-    "docs/quality-closure/evidence/realtime",
+    process.env.ARVESSA_SHOWROOM_BASELINE || "docs/quality-closure/evidence/realtime",
     scene.name + "-desktop.jpg",
   );
   const width = 740,
@@ -226,7 +232,7 @@ async function compareShowroomWithBaseline(scene, latest) {
     .toFile(resolve(out, combined));
   data.captures.push({
     scene: scene.name,
-    baseline: "93329f9",
+    baseline: process.env.ARVESSA_SHOWROOM_BASELINE_COMMIT || "93329f9",
     baselineFile: basename(previous),
     current: latest,
     comparison: combined,
@@ -354,6 +360,8 @@ async function runViewport(layout) {
         sha256: hash,
         cold: await loadStats(page, cdp, filename, net),
       };
+      assert.equal(run.cold.geometryRequests.reduce((sum,entry)=>sum+entry.decoded,0), run.cold.modelBytes,
+        "The model byte count must match the decoded GLBs transferred for this scene");
       data.runs.push(run);
       const model = page.getByTestId("flagship-model");
       await model.scrollIntoViewIfNeeded();
