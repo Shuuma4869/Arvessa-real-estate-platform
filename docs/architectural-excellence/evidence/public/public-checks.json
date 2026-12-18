@@ -6,7 +6,7 @@
       "viewportEmulated": false,
       "planRooms": 8,
       "planSelection": "bedroom-2",
-      "sourceSceneLink": "/spatial-review?view=model",
+      "sourceSceneLink": "/showroom?view=model",
       "collection": {
         "startTitle": "Cedar House",
         "endTitle": "Horizon Bay",
@@ -20,13 +20,13 @@
       "viewportEmulated": true,
       "planRooms": 8,
       "planSelection": "bedroom-2",
-      "sourceSceneLink": "/spatial-review?view=model",
+      "sourceSceneLink": "/showroom?view=model",
       "collection": {
         "startTitle": "Cedar House",
         "endTitle": "Horizon Bay",
         "gesture": "emulated Chromium touch swipe",
         "occlusionChangedPixels": 0,
-        "occlusionInspectedPixels": 51604
+        "occlusionInspectedPixels": 51338
       }
     }
   ],

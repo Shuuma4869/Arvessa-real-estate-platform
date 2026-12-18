@@ -23,6 +23,8 @@ Repository chính thức: [Shuuma4869/Arvessa-real-estate-platform](https://gith
 
 ## Phòng duyệt ARVESSA
 
+Bản bàn giao kiến trúc có phòng duyệt ngoại tuyến, hai video thao tác và ảnh đối chiếu từ mốc `c182217`. Chạy `npm --prefix apps/web run start -- --port 3088` sau khi build để mở các liên kết demo trong phòng duyệt. Khách có thể vào `/showroom`, chọn tháp, tầng và căn, hoặc vào thẳng phòng ngủ của A0302 từ trang căn hộ. [Phòng duyệt hiện hành](docs/architectural-excellence/review.html) · [Báo cáo kỹ thuật](docs/architectural-excellence/verification.md)
+
 Mở [bản đối chiếu sáu trải nghiệm](docs/premium-upgrade/review.html) để xem showroom, masterplan, mặt bằng, coverflow, tour 360° và trang chủ. Trong ứng dụng, vào `/spatial-review?view=model` để xoay sa bàn và chọn căn. Chọn A0302 rồi **Bước vào căn A0302** để mở nội thất. [Số đo trên trình duyệt](docs/premium-upgrade/verification.md) · [Nguồn và giấy phép](docs/premium-upgrade/asset-matrix.html) · [Kiểm thử điện thoại thật](docs/premium-upgrade/device-lan.md)
 
 ## Hồ sơ đối chiếu tại eebc5b8

@@ -42,4 +42,6 @@ Bản đầu dùng ngoại cảnh sáng trên nửa phải. Ở c182217, khu v�
 
 ## Phạm vi của kết luận
 
+Sau vòng đối chiếu trên, mặt đứng Stillwater có thêm lớp đánh dấu đúng ô căn đang chọn. Trang chủ cũng thu gọn phần chữ trên điện thoại. Ở khung 390 × 844, mép trên ảnh chuyển từ y = 593 lên y = 394, còn hai nút hành động nằm trọn trong 340 px đầu. [Trước](evidence/public/hero-before-390.jpg) · [Sau](evidence/public/hero-after-390.jpg) · [Sa bàn sau điều chỉnh](evidence/showroom/Stillwater-1440.jpg)
+
 Có bằng chứng quan sát được cho việc sửa hình học, bộ đồ đóng, mặt bằng và quan hệ giữa các tuyến khách. Các điểm chưa thuyết phục nhất theo mục tiêu tham chiếu là độ sâu bối cảnh phía sau cụm tháp, ánh sáng trong dollhouse khi nhìn nhiều phòng cùng lúc và tỷ lệ hình kiến trúc trên màn hình điện thoại đầu tiên. Khả năng đọc nhãn căn trên mô hình và chất lượng ánh sáng chỉ nên được chốt sau khi xem ngoài môi trường đo, ở khoảng cách nhìn thực. Nghiệm thu mỹ thuật và thao tác trên Android/iPhone thật vẫn chờ chủ dự án.

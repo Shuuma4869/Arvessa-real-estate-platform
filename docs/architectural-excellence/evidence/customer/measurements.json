@@ -418,26 +418,7 @@
     {
       "width": 390,
       "name": "floorplan",
-      "violations": [
-        {
-          "id": "label-content-name-mismatch",
-          "impact": "serious",
-          "nodes": [
-            {
-              "target": [
-                "g[aria-label=\"Phòng tắm 1 · 4 m²\"]"
-              ],
-              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
-            },
-            {
-              "target": [
-                "g[aria-label=\"Phòng tắm 2 · 4 m²\"]"
-              ],
-              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
-            }
-          ]
-        }
-      ]
+      "violations": []
     },
     {
       "width": 390,
@@ -477,26 +458,7 @@
     {
       "width": 1440,
       "name": "floorplan",
-      "violations": [
-        {
-          "id": "label-content-name-mismatch",
-          "impact": "serious",
-          "nodes": [
-            {
-              "target": [
-                "g[aria-label=\"Phòng tắm 1 · 4 m²\"]"
-              ],
-              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
-            },
-            {
-              "target": [
-                "g[aria-label=\"Phòng tắm 2 · 4 m²\"]"
-              ],
-              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
-            }
-          ]
-        }
-      ]
+      "violations": []
     },
     {
       "width": 1440,
