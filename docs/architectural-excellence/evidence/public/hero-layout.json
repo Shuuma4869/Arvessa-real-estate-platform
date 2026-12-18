@@ -1,0 +1,58 @@
+[
+  {
+    "label": "before",
+    "width": 360,
+    "photoTop": 593,
+    "ctaBottom": 517,
+    "overflow": false
+  },
+  {
+    "label": "before",
+    "width": 390,
+    "photoTop": 593,
+    "ctaBottom": 517,
+    "overflow": false
+  },
+  {
+    "label": "before",
+    "width": 430,
+    "photoTop": 593,
+    "ctaBottom": 517,
+    "overflow": false
+  },
+  {
+    "label": "before",
+    "width": 1440,
+    "photoTop": 118,
+    "ctaBottom": 558,
+    "overflow": false
+  },
+  {
+    "label": "after",
+    "width": 360,
+    "photoTop": 388,
+    "ctaBottom": 334,
+    "overflow": false
+  },
+  {
+    "label": "after",
+    "width": 390,
+    "photoTop": 394,
+    "ctaBottom": 340,
+    "overflow": false
+  },
+  {
+    "label": "after",
+    "width": 430,
+    "photoTop": 402,
+    "ctaBottom": 348,
+    "overflow": false
+  },
+  {
+    "label": "after",
+    "width": 1440,
+    "photoTop": 118,
+    "ctaBottom": 558,
+    "overflow": false
+  }
+]

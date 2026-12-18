@@ -26,7 +26,10 @@ try {
     await page.goto(base + "/showroom?view=model");
     for (const scene of ["Stillwater","A0302"]) {
       const model = page.getByTestId("flagship-model");
-      if (scene === "A0302") await page.getByRole("button",{name:/Bước vào căn A0302/}).click();
+      if (scene === "A0302") {
+        await page.getByRole("button",{name:/Bước vào căn A0302/}).click();
+        await expect(page.getByRole("button", {name: /Residence A0302/})).toHaveAttribute("aria-pressed", "true");
+      }
       await page.waitForFunction(() => {
         const d = document.querySelector('[data-testid="flagship-model"]')?.dataset;
         return d?.loaded === "true" && Number(d.firstFrameMs) > 0;

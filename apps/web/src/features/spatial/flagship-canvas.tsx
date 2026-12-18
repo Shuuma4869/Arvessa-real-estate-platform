@@ -325,6 +325,22 @@ export default function FlagshipCanvas({
     scene.add(marker);
     geometries.add(marker.geometry);
     materials.add(marker.material as THREE.Material);
+    // The inventory coordinates lie behind balcony rails. Use a translucent locator
+    // so the selected bay remains legible through the facade when orbiting.
+    let facadeLocator: THREE.Mesh | undefined;
+    if (!interior) {
+      const face = new THREE.PlaneGeometry(1, 1);
+      const tint = new THREE.MeshBasicMaterial({
+        color: 0xffdf78, opacity: 0.46, transparent: true,
+        side: THREE.DoubleSide, depthTest: false, depthWrite: false, toneMapped: false,
+      });
+      facadeLocator = new THREE.Mesh(face, tint);
+      facadeLocator.renderOrder = 20;
+      facadeLocator.visible = false;
+      scene.add(facadeLocator);
+      geometries.add(face);
+      materials.add(tint);
+    }
     const modelUrl = `/spatial-flagships/${sceneName}${tier === "high" ? "" : `-${tier}`}.glb`;
     const abort = new AbortController();
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -616,9 +632,14 @@ export default function FlagshipCanvas({
         previousSelection = selection.current;
         const mesh = pickers.find((p) => p.userData.id === previousSelection);
         marker.visible = Boolean(mesh);
+        if (facadeLocator) facadeLocator.visible = Boolean(mesh);
         if (mesh) {
           marker.box.setFromObject(mesh);
           marker.updateMatrixWorld(true);
+          if (facadeLocator) {
+            marker.box.getCenter(facadeLocator.position);
+            marker.box.getSize(facadeLocator.scale);
+          }
         }
         dirty = true;
       }
