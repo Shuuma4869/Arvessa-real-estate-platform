@@ -1,4 +1,10 @@
 :root {
+  --solar: #ffd43b;
+  --solar-hover: #f5b700;
+  --solar-pressed: #e9ae00;
+  --solar-soft: #fff7d6;
+  --carbon: #17181c;
+  --graphite: #25272c;
   --ivory: #f7f8f7;
   --paper: #ffffff;
   --sand: #e6ecee;

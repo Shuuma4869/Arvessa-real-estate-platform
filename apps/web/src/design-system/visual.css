@@ -461,7 +461,7 @@
   border-radius: 7px;
 }
 .workspace {
-  background: #f1f5f7;
+  background: var(--ivory);
 }
 .workspace-sidebar {
   background: #fff;
@@ -472,12 +472,12 @@
   border-radius: 7px;
 }
 .workspace-sidebar nav a.active {
-  background: #e2f0f2;
-  color: #095760;
-  box-shadow: inset 3px 0 #087c83;
+  background: var(--solar-soft);
+  color: var(--carbon);
+  box-shadow: inset 3px 0 var(--solar-pressed);
 }
 .workspace-sidebar nav a:hover {
-  background: #edf4f6;
+  background: var(--sand);
 }
 .workspace-topbar {
   background: #fff;

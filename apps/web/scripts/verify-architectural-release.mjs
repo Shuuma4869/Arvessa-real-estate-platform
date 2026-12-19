@@ -11,7 +11,7 @@ const { chromium } = await import("playwright");
 const port = process.env.ARVESSA_TEST_PORT || "3078";
 assert.match(port, /^\d+$/);
 const baseURL = `http://127.0.0.1:${port}`;
-const folder = new URL("docs/architectural-excellence/evidence/customer/", root);
+const folder = new URL(process.env.ARVESSA_VIEWPORT_EVIDENCE || "docs/architectural-excellence/evidence/customer/", root);
 const report = { browser: "", measurements: [], accessibility: [], errors: [] };
 await mkdir(folder, { recursive: true });
 const browser = await chromium.launch();
@@ -35,8 +35,9 @@ const routes = [
   ["management", "/management/security", ".workspace-content", "admin"],
 ];
 
+const widths = [320, 360, 390, 430, 768, 1024, 1280, 1366, 1440, 1920, 2560];
 try {
-  for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
+  for (const width of widths) {
     const height = width <= 430 ? 844 : 960;
     const context = await browser.newContext({ baseURL, viewport: { width, height }, hasTouch: width <= 768 });
     try {
@@ -72,7 +73,7 @@ try {
   await browser.close();
   await writeFile(new URL("measurements.json", folder), JSON.stringify(report, null, 2) + "\n");
 }
-assert.equal(report.measurements.length, routes.length * 7);
+assert.equal(report.measurements.length, routes.length * widths.length);
 assert.deepEqual(report.measurements.filter((result) => result.pageWidth > result.width), []);
 assert.deepEqual(report.errors, []);
 assert.deepEqual(report.accessibility.flatMap((audit) =>
