@@ -1,9 +1,9 @@
 # Bàn giao bản Solar để duyệt
-Mã ứng dụng được kiểm tra tại 33d9d12. Có 81 kiểm thử unit/component và 61 kịch bản Chromium đạt, gồm cả đặt chỗ, giải phóng tồn kho, xử lý thanh toán lỗi, duyệt hợp đồng và đối soát Buyer/CRM. Bản production khởi động trên cổng 3096. Có 88 phép đo chiều rộng tại tám trang và 16 lần chạy axe. [Dữ liệu bố cục và trợ năng](evidence/surfaces/measurements.json).
+Mốc kiểm tra nghiệp vụ 33d9d12. Bản tiếp theo thêm bối cảnh HDRI ngoài trời cho Stillwater, giữ chế độ sa bàn và chuỗi chọn căn. Có 81 kiểm thử unit/component và 61 kịch bản Chromium đạt, gồm cả đặt chỗ, giải phóng tồn kho, xử lý thanh toán lỗi, duyệt hợp đồng và đối soát Buyer/CRM. Bản Reality kế tiếp chạy trên cổng 3098. Có 88 phép đo chiều rộng tại tám trang và 16 lần chạy axe. [Dữ liệu bố cục và trợ năng](evidence/surfaces/measurements.json).
 
 ## Số đo WebGL
 
-Ba lượt xoay liên tục cho từng cấu hình. Máy Windows dùng Ryzen 7 6800H và Chromium 159 trên localhost. Bản dựng đo ở cổng 3095 có cùng mã showroom với 33d9d12. Mở nguội có một mẫu cho mỗi cấu hình. Đơn vị MB thập phân.
+Ba lượt xoay liên tục cho từng cấu hình. Máy Windows dùng Ryzen 7 6800H và Chromium 159 trên localhost. Bảng dưới đo ở cổng 3095 trong chế độ sa bàn. Phép thử kéo bằng con trỏ trên bản ngoài trời và sa bàn dùng cổng 3097, gồm thời gian điều phối input của trình duyệt. [Kết quả kéo](evidence/walkthrough/setting-drag.json). Mở nguội có một mẫu cho mỗi cấu hình. Đơn vị MB thập phân.
 
 | Cảnh | Thiết bị và cấp | Model MB | Khung đầu nguội, giây | Khoảng FPS | p95 thời gian khung, trung vị ms |
 | --- | --- | ---: | ---: | ---: | ---: |

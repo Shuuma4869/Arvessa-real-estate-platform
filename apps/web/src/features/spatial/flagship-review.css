@@ -649,3 +649,26 @@
   object-fit: cover;
   border-radius: .35rem;
 }
+
+.furnished-sheet {
+  position: relative;
+  width: min(100%, 73vh);
+  margin: auto;
+}
+.furnished-sheet img { display: block; width: 100%; height: auto; }
+.furnished-sheet button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #172122e6;
+  color: white;
+  border: 1px solid white;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 7px;
+  border-radius: 24px;
+  font: 500 clamp(10px, 1vw, 14px) system-ui;
+  white-space: nowrap;
+}
+.furnished-sheet button[aria-pressed="true"] { background: #ffda54; color: #182126; }
+.inventory-availability { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 12px 0; }
+.inventory-availability input { width: 18px; height: 18px; }

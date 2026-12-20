@@ -1,0 +1,50 @@
+{
+  "browser": "159.0.8154.6",
+  "method": "One continuous 12 s CDP pointer drag per setting and viewport. Rate counts rendered application frames and includes driver latency. Windows desktop, mobile viewport emulated.",
+  "results": [
+    {
+      "width": 1440,
+      "setting": "site",
+      "adapter": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstFrameMs": 5215,
+      "bytes": 26063208,
+      "durationMs": 12028.4427,
+      "frames": 339,
+      "renderedFramesPerSecond": 28.183199476021947,
+      "inputIntervalP95Ms": 51.34299999999712
+    },
+    {
+      "width": 1440,
+      "setting": "atelier",
+      "adapter": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstFrameMs": 1860,
+      "bytes": 26063208,
+      "durationMs": 12057.7595,
+      "frames": 351,
+      "renderedFramesPerSecond": 29.10988563007912,
+      "inputIntervalP95Ms": 38.39360000000306
+    },
+    {
+      "width": 390,
+      "setting": "site",
+      "adapter": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstFrameMs": 1822,
+      "bytes": 6760280,
+      "durationMs": 12047.430400000005,
+      "frames": 355,
+      "renderedFramesPerSecond": 29.466864568895943,
+      "inputIntervalP95Ms": 36.74859999999899
+    },
+    {
+      "width": 390,
+      "setting": "atelier",
+      "adapter": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstFrameMs": 727,
+      "bytes": 6760280,
+      "durationMs": 12032.063200000004,
+      "frames": 353,
+      "renderedFramesPerSecond": 29.338276747083565,
+      "inputIntervalP95Ms": 39.296500000004016
+    }
+  ]
+}

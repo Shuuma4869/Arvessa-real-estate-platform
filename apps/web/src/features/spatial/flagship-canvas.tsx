@@ -15,6 +15,7 @@ import {
   contactFootprint,
   studioReflections,
 } from "./model-studio";
+import stations from "./a0302-tour.json";
 import { residenceLayout } from "./residence-layout";
 
 import { solarPresets, type CameraPreset, type SolarPeriod } from "./solar-presets";
@@ -25,7 +26,7 @@ type Props = {
   selected: string;
   onSelect: (id: string) => void;
   reset: number;
-  view: CameraPreset;
+  view: CameraPreset | "room" | "walk";
   period?: SolarPeriod;
   quality?: ModelQuality;
   landscape?: boolean;
@@ -149,15 +150,32 @@ export default function FlagshipCanvas({
     const targetGoal = new THREE.Vector3();
     const initialCamera = new THREE.Vector3();
     const initialTarget = new THREE.Vector3();
+    const fromOrbit = new THREE.Spherical(), toOrbit = new THREE.Spherical();
+    let orbitDelta = 0;
     let poseStart = -1;
     let appliedPose = "";
     const pickers: THREE.Mesh[] = [];
     const compose = () => {
       const preset = pose.current.view;
       targetGoal.copy(target);
+      const walk = interior && preset === "walk";
+      controls.minDistance = walk ? 0.05 : interior ? 6 : 35;
+      controls.maxDistance = walk ? 0.05 : interior ? 30 : 170;
+      controls.maxPolarAngle = walk ? Math.PI * 0.92 : Math.PI * 0.49;
+      controls.enablePan = !walk;
+      controls.enableZoom = !walk;
       if (interior) {
         cameraGoal.set(16, 17, 19);
-        if (preset === "plate") {
+        if (preset === "room") {
+          const picker = pickers.find(p => p.userData.id === selection.current);
+          if (picker) targetGoal.copy(picker.position);
+          cameraGoal.copy(targetGoal).add(new THREE.Vector3(1.4, 7.3, 2.4));
+        } else if (walk) {
+          const station = stations[selection.current as keyof typeof stations] ?? stations.living;
+          const [x, y, z] = station.blender;
+          cameraGoal.set(x, z, -y);
+          targetGoal.set(x + 0.05 * Math.sin(station.yaw), z - 0.006, -y - 0.05 * Math.cos(station.yaw));
+        } else if (preset === "plate") {
           cameraGoal.set(14.252941, 22, 16.436029);
           targetGoal.set(5.126471, 0.4, 5.218014);
         }
@@ -169,8 +187,9 @@ export default function FlagshipCanvas({
         const bay = pickers.find(p => p.userData.id === selection.current);
         if (bay) targetGoal.copy(bay.position);
         if (preset === "tower") targetGoal.y = 10;
-        if (preset === "facade") cameraGoal.set(0, 3, 47);
-        else cameraGoal.set(18, preset === "floor" ? 5 : 17, 38);
+        const side = targetGoal.z < 0 ? -1 : 1;
+        if (preset === "facade") cameraGoal.set(0, 3, side * 47);
+        else cameraGoal.set(side * 18, preset === "floor" ? 5 : 17, side * 38);
         cameraGoal.add(targetGoal);
       } else if (preset === "aerial") {
         cameraGoal.set(60, 80, 70);
@@ -196,6 +215,7 @@ export default function FlagshipCanvas({
                 : Math.min(aspect, interior ? 1.33 : 1.5)),
           ),
       );
+      if (walk) camera.fov = aspect < 1 ? 83 : 68;
       camera.updateProjectionMatrix();
     };
     compose();
@@ -538,7 +558,23 @@ export default function FlagshipCanvas({
     const cancelTap = () => {
       tap = null;
     };
+    const pickVisible = () => ray.intersectObjects(pickers).find(({ object }) =>
+      interior || (camera.position.z - object.position.z) * object.position.z > 0,
+    );
+    const hover = (event: PointerEvent) => {
+      if (event.buttons || event.pointerType !== "mouse" || pose.current.view === "walk") return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.set(2 * (event.clientX - rect.left) / rect.width - 1, 1 - 2 * (event.clientY - rect.top) / rect.height);
+      ray.setFromCamera(pointer, camera);
+      const id = pickVisible()?.object.userData.id;
+      renderer.domElement.style.cursor = id ? "pointer" : "grab";
+      renderer.domElement.title = id && !interior ? "Căn " + id : "";
+    };
     const release = (event: PointerEvent) => {
+      if (pose.current.view === "walk") {
+        cancelTap();
+        return;
+      }
       trackTap(event);
       if (tap?.id !== event.pointerId) return;
       tap = null;
@@ -548,7 +584,7 @@ export default function FlagshipCanvas({
         (-(event.clientY - rect.top) / rect.height) * 2 + 1,
       );
       ray.setFromCamera(pointer, camera);
-      const hit = ray.intersectObjects(pickers)[0];
+      const hit = pickVisible();
       if (hit) callback.current(hit.object.userData.id);
     };
     const lost = (event: Event) => {
@@ -560,6 +596,7 @@ export default function FlagshipCanvas({
     renderer.domElement.addEventListener("pointerdown", press);
     renderer.domElement.addEventListener("pointerup", release);
     renderer.domElement.addEventListener("pointermove", trackTap);
+    renderer.domElement.addEventListener("pointermove", hover);
     renderer.domElement.addEventListener("pointercancel", cancelTap);
     renderer.domElement.addEventListener("webglcontextlost", lost);
     const resize = new ResizeObserver(() => {
@@ -602,22 +639,41 @@ export default function FlagshipCanvas({
         el.dataset.daylight = appliedLight;
         dirty = true;
       }
-      const focused = ["floor", "tower", "facade"].includes(pose.current.view);
+      const focused = ["floor", "tower", "facade", "room", "walk"].includes(pose.current.view);
       const nextPose = pose.current.view + pose.current.reset + (focused ? selection.current + pickers.length : "");
       if (nextPose !== appliedPose) {
         compose();
         initialCamera.copy(camera.position);
         initialTarget.copy(controls.target);
-        poseStart = now;
+        fromOrbit.setFromVector3(camera.position.clone().sub(initialTarget));
+        toOrbit.setFromVector3(cameraGoal.clone().sub(targetGoal));
+        const delta = toOrbit.theta - fromOrbit.theta;
+        orbitDelta = Math.atan2(Math.sin(delta), Math.cos(delta));
+        // Keep station changes inside the selected room rather than crossing walls.
+        if (pose.current.view === "walk" || appliedPose.startsWith("walk")) {
+          camera.position.copy(cameraGoal);
+          controls.target.copy(targetGoal);
+          controls.update();
+          poseStart = -1;
+          dirty = true;
+        } else {
+          poseStart = now;
+        }
         appliedPose = nextPose;
       }
       if (poseStart >= 0) {
+        const duration = 420 + Math.abs(orbitDelta) * 240;
         const fraction = matchMedia("(prefers-reduced-motion: reduce)").matches
           ? 1
-          : Math.min(1, (now - poseStart) / 420);
+          : Math.min(1, (now - poseStart) / duration);
         const t = 1 - (1 - fraction) ** 3;
-        camera.position.lerpVectors(initialCamera, cameraGoal, t);
         controls.target.lerpVectors(initialTarget, targetGoal, t);
+        // A straight line from front to rear would cut through both façades.
+        camera.position.setFromSphericalCoords(
+          THREE.MathUtils.lerp(fromOrbit.radius, toOrbit.radius, t),
+          THREE.MathUtils.lerp(fromOrbit.phi, toOrbit.phi, t),
+          fromOrbit.theta + orbitDelta * t,
+        ).add(controls.target);
         controls.update();
         dirty = true;
         if (fraction === 1) poseStart = -1;
@@ -756,6 +812,7 @@ export default function FlagshipCanvas({
       renderer.domElement.removeEventListener("pointerdown", press);
       renderer.domElement.removeEventListener("pointerup", release);
       renderer.domElement.removeEventListener("pointermove", trackTap);
+      renderer.domElement.removeEventListener("pointermove", hover);
       renderer.domElement.removeEventListener("pointercancel", cancelTap);
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       geometries.forEach((g) => g.dispose());
@@ -797,7 +854,7 @@ export default function FlagshipCanvas({
         </div>
       )}
       <p className="flagship-model-caption">
-        Kéo để xoay · Chụm hai ngón hoặc cuộn để thu phóng {diagnostics && <span>{metrics}</span>}
+        {view === "walk" ? "Kéo để quan sát từ điểm đứng" : "Kéo để xoay · Chụm hai ngón hoặc cuộn để thu phóng"} {diagnostics && <span>{metrics}</span>}
       </p>
       {diagnostics && !status && (
         <div className="flagship-benchmark">

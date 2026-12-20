@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { useDemo } from "@/services/store";
+import { Badge } from "@/components/ui";
 import { compactMoney } from "@/domain/format";
 import { residenceLayout } from "./residence-layout";
 import { ResidencePlan } from "./residence-plan";
@@ -60,14 +61,18 @@ function Showroom({ customer }: { customer: boolean }) {
   const scene = params.get("scene") === "A0302" ? "A0302" : "Stillwater";
   const requestedMode = params.get("view");
   const mode = requestedMode && (["photo", "model"].includes(requestedMode)
-    || (scene === "A0302" && ["plan", "tour"].includes(requestedMode)))
+    || (scene === "A0302" && ["plan", "tour", "furnished"].includes(requestedMode)))
     ? requestedMode : customer ? "model" : "photo";
   const [reset, setReset] = useState(0);
   const cameraParam = params.get("camera") ?? "";
   const lightParam = params.get("light") ?? "";
   const view: CameraPreset = Object.hasOwn(cameraLabels, cameraParam) ? cameraParam as CameraPreset : "perspective";
   const period: SolarPeriod = Object.hasOwn(solarPresets, lightParam) ? lightParam as SolarPeriod : "midday";
-  const setView = (camera: CameraPreset) => updateShowroom({ camera });
+  const interiorCamera = cameraParam === "room" || cameraParam === "walk" || cameraParam === "plate"
+    ? cameraParam : "perspective";
+  const [showAreas, setShowAreas] = useState(true);
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const setView = (camera: CameraPreset | "room" | "walk") => updateShowroom({ camera });
   const [quality, setQuality] = useState<
     "auto" | "light" | "balanced" | "high"
   >("auto");
@@ -134,6 +139,7 @@ function Showroom({ customer }: { customer: boolean }) {
               ...(scene === "A0302"
                 ? [
                     ["plan", "Mặt bằng"],
+                    ["furnished", "Bố trí nội thất"],
                     ["tour", "Tour căn hộ 360°"],
                   ]
                 : []),
@@ -190,14 +196,31 @@ function Showroom({ customer }: { customer: boolean }) {
               onSelect={scene === "Stillwater" ? chooseUnit : setRoom}
               reset={reset}
               period={period}
-              view={view}
+              view={scene === "A0302" ? interiorCamera : view}
               quality={quality === "auto" ? undefined : quality}
             />
+          )}
+          {mode === "furnished" && (
+            <div className="furnished-sheet">
+              <Image src="/spatial-flagships/A0302-furnished.webp" width={1440} height={1440}
+                alt="Mặt bằng có nội thất A0302 nhìn thẳng từ trên xuống" unoptimized />
+              {layout.rooms.map(r => {
+                // Orthographic Blender camera centred on the apartment, spanning 11.8 m.
+                const scale = Math.sqrt(107 / (layout.width * layout.depth));
+                const left = 50 + ((r.x + r.w / 2) * scale - 5.13) * 100 / 11.8;
+                const top = 50 + ((r.z + r.d / 2) * scale - 5.22) * 100 / 11.8;
+                return <button key={r.id} aria-label={r.name} aria-pressed={room === r.id}
+                  style={{left: left + "%", top: top + "%"}} onClick={() => setRoom(r.id)}>
+                  {showAreas ? r.area + " m²" : "•"}
+                </button>;
+              })}
+            </div>
           )}
           {mode === "plan" && (
             <div className="flagship-plan">
               <ResidencePlan
                 layout={layout}
+                registered
                 selected={room}
                 onSelect={setRoom}
               />
@@ -223,6 +246,14 @@ function Showroom({ customer }: { customer: boolean }) {
                 onChange={event => updateShowroom({ setting: event.target.value })}>
                 <option value="site">Cảnh quan</option>
                 <option value="atelier">Sa bàn</option>
+              </select>
+            </label>}
+            {mode === "model" && scene === "A0302" && <label>Điểm nhìn
+              <select value={interiorCamera} onChange={event => setView(event.target.value as typeof interiorCamera)}>
+                <option value="perspective">Toàn căn</option>
+                <option value="plate">Góc phối cảnh</option>
+                <option value="room">Cận phòng</option>
+                <option value="walk">Trong phòng</option>
               </select>
             </label>}
             {mode === "model" && <label>Ánh sáng
@@ -265,9 +296,10 @@ function Showroom({ customer }: { customer: boolean }) {
               ))
             ) : (
               <>
-                <button onClick={() => setReset((n) => n + 1)}>
+                {mode === "furnished" && <button aria-pressed={showAreas} onClick={() => setShowAreas(!showAreas)}>Diện tích</button>}
+                {(mode === "model" || mode === "tour") && <button onClick={() => setReset((n) => n + 1)}>
                   Đặt lại góc nhìn
-                </button>
+                </button>}
                 {mode === "model" && (
                   <button
                     aria-pressed={view === "plate"}
@@ -291,7 +323,9 @@ function Showroom({ customer }: { customer: boolean }) {
                 <span>
                   {mode === "tour"
                     ? "Kéo / chạm để nhìn quanh · +/− để zoom"
-                    : "Chọn trực tiếp hoặc dùng danh sách bên cạnh"}
+                    : mode === "model" && scene === "A0302" && interiorCamera === "walk"
+                      ? "Kéo để nhìn quanh · Chọn phòng trong danh sách"
+                      : "Chọn trên hình hoặc trong danh sách"}
                 </span>
               </>
             )}
@@ -355,6 +389,10 @@ function Showroom({ customer }: { customer: boolean }) {
                   </select>
                 </label>
               </div>
+              <label className="inventory-availability">
+                <input type="checkbox" checked={onlyAvailable} onChange={event => setOnlyAvailable(event.target.checked)} />
+                Chỉ hiện căn còn trống trên tầng
+              </label>
               <div
                 className="flagship-unit-list"
                 aria-label="Chọn căn trong inventory"
@@ -364,7 +402,7 @@ function Showroom({ customer }: { customer: boolean }) {
                     (p) =>
                       p.projectId === "stillwater" &&
                       p.tower === tower &&
-                      p.floor === floor,
+                      p.floor === floor && (!onlyAvailable || p.availability === "AVAILABLE"),
                   )
                   .map((p) => (
                     <button
@@ -379,6 +417,9 @@ function Showroom({ customer }: { customer: boolean }) {
                     </button>
                   ))}
               </div>
+              {onlyAvailable && !data.properties.some(p => p.projectId === "stillwater" && p.tower === tower && p.floor === floor && p.availability === "AVAILABLE") &&
+                <p role="status">Tầng này đã hết căn trống.</p>}
+              <Badge>{property.availability}</Badge>
               <p className="flagship-selected" data-testid="flagship-selection">
                 {property.id} <span>{compactMoney(property.price)}</span>
               </p>
