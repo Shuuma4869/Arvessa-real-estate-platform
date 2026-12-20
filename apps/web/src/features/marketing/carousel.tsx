@@ -28,9 +28,7 @@ export function ImmersivePropertyCarousel() {
       unit: false,
       name: p.name,
       kicker: p.location,
-      image: p.id === "stillwater" && p.image === "/images/residence-exterior.svg"
-        ? "/spatial-flagships/Stillwater-golden.webp"
-        : resolveVisual(p.image, p.id),
+      image: resolveVisual(p.image, p.id),
       href: `/projects/${p.id}`,
       label: `Dự án ${i + 1}: ${p.name}`,
       spec: `${p.towers.length} tháp · ${p.floors} tầng · Bộ sưu tập dự án`,
@@ -48,9 +46,7 @@ export function ImmersivePropertyCarousel() {
         unit: true,
         name: p.beds === 1 ? "The Garden Suite" : "The Lake Residence",
         kicker: `THE STILLWATER / ${p.id}`,
-        image: p.id === "A0302" && p.image.startsWith("/images/residence-")
-          ? "/spatial-flagships/tour/A0302-living.webp"
-          : propertyVisual(p),
+        image: propertyVisual(p),
         href: `/properties/${p.id}`,
         label: `Căn ${p.id}`,
         spec: `${p.beds} phòng ngủ · ${p.area} m² · Tầng ${p.floor}`,

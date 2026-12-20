@@ -48,12 +48,8 @@ export function ProjectVisuals({ project }: { project: Project }) {
       ? spot
       : project.towers[0];
   const districtStudy = project.id === "cedar" || project.id === "horizon";
-  const figures = project.id === "stillwater" ? [
-    { src: "/spatial-flagships/Stillwater-facade.webp", label: "Chi tiết mặt đứng", medium: "Mặt đứng The Stillwater · ảnh từ cảnh Blender" },
-    { src: "/spatial-flagships/tour/A0302-living.webp", label: "Phòng khách A0302", medium: "Căn A0302 · ảnh từ cảnh Blender" },
-    { src: "/spatial-flagships/Stillwater-landscape.webp", label: "Vườn nước", medium: "Lối dạo The Stillwater · ảnh từ cảnh Blender" },
-  ] : projectGallery(project.id, project.image).map((src) => ({
-    src, label: "Kiến trúc", medium: "Phối cảnh ý tưởng của dự án",
+  const figures = projectGallery(project.id, project.image).map((src, index) => ({
+    src, label: ["Kiến trúc", "Nội thất", "Tiện ích"][index], medium: "Phối cảnh ý tưởng của dự án",
   }));
   if (districtStudy) {
     for (const [view, label] of [["aerial","Toàn khu"],["facade","Chi tiết mặt đứng"]]) {

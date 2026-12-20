@@ -33,14 +33,36 @@ export function projectGallery(id: string, src: string) {
 }
 export function propertyVisual(property: Property) {
   if (
-    property.projectId !== "stillwater" ||
     !property.image.startsWith("/images/residence-")
   )
     return resolveVisual(property.image, property.projectId);
-  if (property.id === "A0302") return "/spatial-flagships/tour/A0302-living.webp";
   return property.beds === 1
     ? `${library}stillwater-one-bedroom-1600.webp`
     : property.beds === 2
       ? `${library}stillwater-two-bedroom-1600.webp`
       : visualAssets.interior;
+}
+
+export function residenceVisualProfile(property: Property, projectImage: string) {
+  const cardImage = propertyVisual(property);
+  const dedicated = property.projectId === "stillwater" && property.id === "A0302";
+  const renderGallery = dedicated
+    ? ["living", "dining", "kitchen", "bedroom-1", "bedroom-2", "bath-1", "bath-2", "balcony"]
+        .map(room => `/spatial-flagships/tour/A0302-${room}.webp`)
+    : [];
+  const base = `/properties/${property.id}`;
+  return {
+    cardImage,
+    heroImage: cardImage,
+    marketingImage: cardImage,
+    interiorGallery: [cardImage],
+    exteriorGallery: [resolveVisual(projectImage, property.projectId)],
+    lifestyleGallery: property.projectId === "stillwater" ? [visualAssets.pool] : [],
+    renderGallery,
+    fallbackImage: resolveVisual(projectImage, property.projectId),
+    representationType: dedicated ? "dedicated-residence" : "representative-unit-type",
+    floorplan: `${base}?view=plan#residence`,
+    dollhouse: `${base}?view=dollhouse#residence`,
+    panorama: `${base}?view=tour#residence`,
+  };
 }

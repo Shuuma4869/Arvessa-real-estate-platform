@@ -82,7 +82,7 @@ export default function ProjectPage({ id }: { id: string }) {
             </div>
           </div>
           <ArtImage
-            src={id === "stillwater" ? "/spatial-flagships/tour/A0302-dining.webp" : project.image}
+            src={id === "stillwater" ? visualAssets.interior : project.image}
             projectId={project.id}
             alt={`Nghiên cứu không gian ${project.name}`}
             width="1600"

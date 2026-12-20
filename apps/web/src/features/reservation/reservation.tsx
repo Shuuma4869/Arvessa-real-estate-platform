@@ -1,4 +1,5 @@
 "use client";
+import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { PropertyPreview } from "@/components/property-preview";
 import { useState, useEffect, useRef } from "react";
@@ -146,7 +147,7 @@ export default function ReservationWizard({
             <>
               <h2>Xem lại lựa chọn</h2>
               <ArtImage
-                src={p.image}
+                src={propertyVisual(p)}
                 projectId={p.projectId}
                 alt={`Minh họa ${project.name}`}
                 width="800"

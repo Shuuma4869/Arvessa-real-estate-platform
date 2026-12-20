@@ -1,7 +1,7 @@
 "use client";
 import { ArtImage } from "@/components/art-image";
 import { ResidenceExperience } from "../spatial/residence-experience";
-import { propertyVisual, projectGallery } from "@/lib/visual-assets";
+import { residenceVisualProfile } from "@/lib/visual-assets";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useDemo } from "@/services/store";
@@ -31,12 +31,10 @@ export default function PropertyDetail({ id }: { id: string }) {
       </main>
     );
   const project = data.projects.find((x) => x.id === p.projectId)!;
-  const authored = p.id === "A0302" && p.projectId === "stillwater";
+  const profile = residenceVisualProfile(p, project.image);
+  const authored = profile.representationType === "dedicated-residence";
   const images = [...new Set([
-    propertyVisual(p),
-    ...(authored
-      ? ["living", "dining", "kitchen", "bedroom-1", "bedroom-2", "bath-1", "bath-2", "balcony"].map((room) => `/spatial-flagships/tour/A0302-${room}.webp`)
-      : projectGallery(project.id, project.image)),
+    ...profile.interiorGallery, ...profile.renderGallery, ...profile.exteriorGallery, ...profile.lifestyleGallery,
   ])];
   return (
     <main id="main" className="public-page container">
@@ -98,7 +96,7 @@ export default function PropertyDetail({ id }: { id: string }) {
             <p>{project.story}</p>
             <p>
               {authored
-                ? "Các góc phòng được dựng từ cùng mô hình với mặt bằng và tour A0302."
+                ? "Ảnh mở đầu minh họa phong cách căn hai phòng ngủ. Bộ ảnh phòng tiếp theo được dựng từ cùng mô hình với tour A0302. Ảnh ngoại thất và tiện ích minh họa dự án."
                 : "Hình minh họa thể hiện ý tưởng không gian của dự án."}
             </p>
             <LinkButton href={`/explorer?project=${project.id}&unit=${p.id}`}>

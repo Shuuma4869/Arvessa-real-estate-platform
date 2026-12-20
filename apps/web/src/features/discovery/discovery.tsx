@@ -1,4 +1,5 @@
 "use client";
+import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -342,7 +343,7 @@ export default function Discovery() {
       {quick && (
         <Modal title={quick.name} onClose={() => setQuick(null)}>
           <ArtImage
-            src={quick.image}
+            src={propertyVisual(quick)}
             projectId={quick.projectId}
             alt={`Minh họa ${quick.id}`}
             width="600"

@@ -292,20 +292,7 @@ export function Personal() {
               {label}
             </label>
           ))}
-          <hr />
-          <h3>Khôi phục môi trường trình diễn</h3>
-          <p className="fine-print">
-            Đặt lại toàn bộ hồ sơ demo trên trình duyệt này. Không tác động đến
-            file mã nguồn.
-          </p>
-          <Action
-            label="Đặt lại dữ liệu demo"
-            confirm
-            action={() => {
-              stopSound();
-              return run({ type: "reset" });
-            }}
-          />
+
         </div>
       </section>
       {edit && customer && (

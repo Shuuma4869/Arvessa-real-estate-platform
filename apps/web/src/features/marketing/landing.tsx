@@ -19,7 +19,7 @@ import "./public-spatial.css";
 const scenes = [
   {
     label: "Kiến trúc",
-    image: "/spatial-flagships/Stillwater-landscape.webp",
+    image: "/images/library/stillwater-blue-hour-1600.webp",
     title: "Những lớp hiên đón ánh sáng.",
     copy: "Hai tháp thấp tầng và nhịp ban công mở ra mặt nước.",
     href: "/projects/stillwater",
@@ -30,23 +30,23 @@ const scenes = [
   },
   {
     label: "Không gian",
-    image: "/spatial-flagships/tour/A0302-living.webp",
+    image: "/images/library/stillwater-two-bedroom-1600.webp",
     title: "Một khoảng sống dành riêng.",
     copy: "Vật liệu tự nhiên, ánh sáng dịu và không gian kết nối.",
     href: "/properties/A0302",
     point: "Bước vào căn A0302",
-    detail: "Phòng khách A0302",
+    detail: "Không gian hai phòng ngủ",
     x: 47,
     y: 61,
   },
   {
     label: "Tiện ích",
-    image: "/spatial-flagships/Stillwater-entrance.webp",
-    title: "Dưới mái sảnh đón.",
-    copy: "Hàng cột đá và mái hiên sâu dẫn từ sân vườn vào tháp A.",
+    image: "/images/library/stillwater-pool-1600.webp",
+    title: "Bên hồ nước.",
+    copy: "Mặt hồ nối dài đường chân trời và mở ra khoảng nghỉ ngoài trời.",
     href: "/projects/stillwater#masterplan",
     point: "Xem tổng mặt bằng",
-    detail: "Sảnh tháp A",
+    detail: "Hồ bơi",
     x: 62,
     y: 68,
   },
@@ -110,7 +110,7 @@ export default function Landing() {
           <div className="hero-study-pair">
           <Link href="/properties/A0302" className="hero-residence-study">
             <ArtImage
-              src="/spatial-flagships/tour/A0302-living.webp"
+              src="/images/library/stillwater-two-bedroom-1600.webp"
               alt=""
               width={180}
               height={108}
@@ -140,7 +140,7 @@ export default function Landing() {
               {scene === 0 && (
                 <source
                   media="(max-width:700px)"
-                  srcSet="/spatial-flagships/Stillwater-landscape-mobile.webp"
+                  srcSet="/images/library/stillwater-blue-hour-mobile.webp"
                 />
               )}
               <ArtImage
@@ -326,8 +326,8 @@ export default function Landing() {
       <section className="atelier-living">
         <div className="atelier-living-image">
           <ArtImage
-            src="/spatial-flagships/tour/A0302-bedroom-1.webp"
-            alt="Phòng ngủ chính của căn A0302, nhìn từ cuối giường"
+            src="/images/library/stillwater-penthouse-1600.webp"
+            alt="Minh họa không gian sống tại The Stillwater"
             width={1600}
             height={1067}
             loading="lazy"

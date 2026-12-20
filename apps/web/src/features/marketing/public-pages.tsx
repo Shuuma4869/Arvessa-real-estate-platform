@@ -1,4 +1,5 @@
 "use client";
+import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -213,7 +214,7 @@ export function Compare() {
                 {properties.map((p) => (
                   <th key={p.id}>
                     <ArtImage
-                      src={p.image}
+                      src={propertyVisual(p)}
                       projectId={p.projectId}
                       alt={`Minh họa ${p.id}`}
                       width="180"
