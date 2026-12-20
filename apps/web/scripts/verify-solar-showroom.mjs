@@ -34,10 +34,17 @@ async function capture(name) {
   await sharp(buffer).resize({width: 1200, withoutEnlargement: true}).webp({quality: 85}).toFile(path.join(out, name + ".webp"));
 }
 try {
-  await page.goto("/showroom?unit=A0302&view=model");
+  await page.goto("/sign-in");
+  await page.getByLabel("Vai trò trình diễn").selectOption("buyer");
+  await page.getByRole("button", { name: "Vào không gian demo" }).click();
+  await page.getByLabel("Chuyển vai trò demo").waitFor();
+  await page.goto("/showroom?unit=A0101&view=model");
   await model.locator('canvas').waitFor();
   await page.waitForSelector('[data-testid="flagship-model"][data-loaded="true"]');
   await model.scrollIntoViewIfNeeded();
+  await page.getByLabel("Tầng", {exact: true}).selectOption("3");
+  await page.locator(".flagship-unit-list button").filter({hasText: "A0302"}).click();
+  await page.waitForSelector('[data-selection="A0302"]');
   const points = page.getByLabel("Điểm nhìn");
   for (const preset of await points.locator("option").evaluateAll(options => options.map(option => option.value))) {
     await points.selectOption(preset);
@@ -62,12 +69,19 @@ try {
   await page.waitForURL(/view=tour/);
   await page.locator(".flagship-stage canvas[data-room=living][data-panorama-width]").waitFor();
   await capture("living-tour");
-  await writeFile(path.join(out, "interaction.json"), JSON.stringify({browser:browser.version(), cameras, lighting, room:page.url().split("?")[1]}, null, 2));
+  const room = new URL(page.url()).searchParams.get("room");
+  await page.getByRole("link", {name: /Xem hồ sơ căn A0302/}).click();
+  await page.locator("canvas[data-room=living][data-panorama-width]").waitFor();
+  await page.locator('a[href="/appointments?property=A0302"]').click();
+  await page.getByRole("button", {name:"Chọn lịch tham quan"}).click();
+  await page.getByRole("dialog").waitFor();
+  const appointment = new URL(page.url()).searchParams.get("property");
+  assert.equal(appointment, "A0302");
+  await writeFile(path.join(out, "interaction.json"), JSON.stringify({
+    browser: browser.version(), cameras, lighting, room, appointment
+  }, null, 2) + "\n");
   await context.close();
   await page.video().saveAs(path.join(out, "showroom.webm"));
 } finally {
   await browser.close();
 }
-
-
-

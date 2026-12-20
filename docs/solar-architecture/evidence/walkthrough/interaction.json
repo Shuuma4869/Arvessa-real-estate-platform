@@ -16,5 +16,6 @@
     "golden": "8.25,13.35,47.80",
     "evening": "8.25,13.35,47.80"
   },
-  "room": "unit=A0302&view=tour&camera=perspective&light=evening&scene=A0302&photo=0&room=living"
+  "room": "living",
+  "appointment": "A0302"
 }

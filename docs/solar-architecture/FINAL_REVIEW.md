@@ -16,7 +16,7 @@ Ba lượt xoay liên tục cho từng cấu hình. Máy Windows dùng Ryzen 7 6
 
 ## Mốc cần đối chiếu
 
-Ở giây 0 và 2,5 của clip tham chiếu, người xem chuyển từ mặt đứng vào mặt cắt. Ở giây 5 và 12,5, phòng ngủ và phòng khách trở thành điểm nhìn gần. Ở giây 15 và 17,5, danh sách tầng và góc sảnh đưa người xem trở về tòa nhà. Video ARVESSA ghi thao tác chuyển camera, giữ lựa chọn A0302, mở mô hình căn và vào tour phòng khách. [Video](evidence/walkthrough/showroom.webm) · [Tọa độ đã đo](evidence/walkthrough/interaction.json).
+Ở giây 0 và 2,5 của clip tham chiếu, người xem chuyển từ mặt đứng vào mặt cắt. Ở giây 5 và 12,5, phòng ngủ và phòng khách trở thành điểm nhìn gần. Ở giây 15 và 17,5, danh sách tầng và góc sảnh đưa người xem trở về tòa nhà. Video ARVESSA ghi thao tác chuyển camera, giữ lựa chọn A0302, mở mô hình căn, vào tour phòng khách và mở biểu mẫu đặt lịch có đúng mã A0302. Video dừng trước thao tác gửi lịch. [Video](evidence/walkthrough/showroom.webm) · [Tọa độ đã đo](evidence/walkthrough/interaction.json).
 
 ## Nguồn và nghiệm thu
 
