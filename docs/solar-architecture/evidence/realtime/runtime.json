@@ -1,0 +1,1380 @@
+{
+  "recordedAt": "2026-12-20T02:24:15.526Z",
+  "browser": "159.0.8154.6",
+  "os": "win32 10.0.26200",
+  "cpu": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+  "logicalProcessors": 16,
+  "totalSystemBytes": 16312639488,
+  "origin": "http://127.0.0.1:3095",
+  "method": "Loopback production HTTP. Click to next paint includes UI and lazy imports. GLB parse includes embedded textures. Frame times are requestAnimationFrame intervals during continuous orbit; framebuffer segments count draw-target changes in a steady frame. CDP heap is JS isolate heap, texture bytes are estimated, neither represents total VRAM.",
+  "runs": [
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "displayDpr": 1,
+      "scene": "Stillwater",
+      "tier": "balanced",
+      "filename": "Stillwater-balanced.glb",
+      "sha256": "6f55d5e7ed4f2b0c9bb409bbdf57dc44759ec9b5c93ba13adbac6587f601bf14",
+      "cold": {
+        "modelBytes": 26063208,
+        "geometryRequests": [
+          {
+            "path": "/spatial-flagships/estuary-details.glb",
+            "transferred": 1220059,
+            "compressed": 1219759,
+            "decoded": 3051956,
+            "durationMs": 174.5
+          },
+          {
+            "path": "/spatial-flagships/Stillwater-balanced.glb",
+            "transferred": 9507908,
+            "compressed": 9507608,
+            "decoded": 23011252,
+            "durationMs": 1274.5
+          }
+        ],
+        "parseMs": 174,
+        "firstRenderedFrameMs": 3538,
+        "clickToObservedFrameMs": 3917,
+        "resource": {
+          "transferBytes": 9507908,
+          "encodedBodyBytes": 9507608,
+          "durationMs": 1274.5,
+          "deliveryType": ""
+        },
+        "network": {
+          "url": "/spatial-flagships/Stillwater-balanced.glb",
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "status": 200,
+          "encodedNetworkBytes": 9514839
+        },
+        "heap": {
+          "usedSize": 12317624,
+          "totalSize": 29499392,
+          "embedderHeapUsedSize": 2752744,
+          "backingStorageSize": 112356219
+        }
+      },
+      "picking": {
+        "before": "A0302\n8,24 tỷ",
+        "after": "A0104\n10,08 tỷ",
+        "normalizedXY": [
+          0.45,
+          0.48
+        ],
+        "pointerUpToObservedPaintMs": 35.800000000046566,
+        "selectedId": "A0104"
+      },
+      "orbits": [
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 80
+          },
+          "drawingBuffer": [
+            993,
+            685
+          ],
+          "durationMs": 30014,
+          "frames": 1800,
+          "fps": 59.97201306057173,
+          "p50FrameMs": 16.699999999953434,
+          "p99FrameMs": 24.5,
+          "gpuTextures": 66,
+          "gpuGeometries": 71,
+          "modelBytes": 26063208,
+          "decodeMs": 174,
+          "p95FrameMs": 18.199999999953434,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 993,
+          "height": 685,
+          "dpr": 1,
+          "loadMs": 1571,
+          "firstFrameMs": 3538,
+          "drawCalls": 80,
+          "triangles": 2586428,
+          "textureBytesEstimate": 78424747,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        },
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 80
+          },
+          "drawingBuffer": [
+            993,
+            685
+          ],
+          "durationMs": 30000.199999999953,
+          "frames": 1797,
+          "fps": 59.89960066932896,
+          "p50FrameMs": 16.699999999953434,
+          "p99FrameMs": 26.399999999906868,
+          "gpuTextures": 66,
+          "gpuGeometries": 71,
+          "modelBytes": 26063208,
+          "decodeMs": 174,
+          "p95FrameMs": 18.70000000006985,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 993,
+          "height": 685,
+          "dpr": 1,
+          "loadMs": 1571,
+          "firstFrameMs": 3538,
+          "drawCalls": 80,
+          "triangles": 2586428,
+          "textureBytesEstimate": 78424747,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        },
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 80
+          },
+          "drawingBuffer": [
+            993,
+            685
+          ],
+          "durationMs": 30013.099999999977,
+          "frames": 1793,
+          "fps": 59.740579946756625,
+          "p50FrameMs": 16.699999999953434,
+          "p99FrameMs": 25.599999999976717,
+          "gpuTextures": 66,
+          "gpuGeometries": 71,
+          "modelBytes": 26063208,
+          "decodeMs": 174,
+          "p95FrameMs": 18.20000000006985,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 993,
+          "height": 685,
+          "dpr": 1,
+          "loadMs": 1571,
+          "firstFrameMs": 3538,
+          "drawCalls": 80,
+          "triangles": 2586428,
+          "textureBytesEstimate": 78424747,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        }
+      ],
+      "orbit": {
+        "framebufferProfile": {
+          "passes": 1,
+          "draws": 80
+        },
+        "drawingBuffer": [
+          993,
+          685
+        ],
+        "durationMs": 30014,
+        "frames": 1800,
+        "fps": 59.97201306057173,
+        "p50FrameMs": 16.699999999953434,
+        "p99FrameMs": 24.5,
+        "gpuTextures": 66,
+        "gpuGeometries": 71,
+        "modelBytes": 26063208,
+        "decodeMs": 174,
+        "p95FrameMs": 18.199999999953434,
+        "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 993,
+        "height": 685,
+        "dpr": 1,
+        "loadMs": 1571,
+        "firstFrameMs": 3538,
+        "drawCalls": 80,
+        "triangles": 2586428,
+        "textureBytesEstimate": 78424747,
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      },
+      "idleRenderDelta": 0,
+      "horizontalOverflow": false,
+      "warm": {
+        "modelBytes": 26063208,
+        "geometryRequests": [
+          {
+            "path": "/spatial-flagships/estuary-details.glb",
+            "transferred": 300,
+            "compressed": 1219759,
+            "decoded": 3051956,
+            "durationMs": 41.5
+          },
+          {
+            "path": "/spatial-flagships/Stillwater-balanced.glb",
+            "transferred": 9507908,
+            "compressed": 9507608,
+            "decoded": 23011252,
+            "durationMs": 596.6999999999534
+          }
+        ],
+        "parseMs": 136,
+        "firstRenderedFrameMs": 1093,
+        "clickToObservedFrameMs": 1162,
+        "resource": {
+          "transferBytes": 9507908,
+          "encodedBodyBytes": 9507608,
+          "durationMs": 596.6999999999534,
+          "deliveryType": ""
+        },
+        "network": {
+          "url": "/spatial-flagships/Stillwater-balanced.glb",
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "status": 200,
+          "encodedNetworkBytes": 9514839
+        },
+        "heap": {
+          "usedSize": 11559744,
+          "totalSize": 39460864,
+          "embedderHeapUsedSize": 2278800,
+          "backingStorageSize": 61690592
+        }
+      },
+      "recovery": {
+        "preservedSelection": "A0104\n10,08 tỷ",
+        "firstFrameMs": 1150
+      },
+      "highDetail": {
+        "file": "Stillwater.glb",
+        "sha256": "49902f4e1a0502d4e23859648de2948e8ae74794513da8bd9e0d6df0c3e282b0",
+        "orbits": [
+          {
+            "framebufferProfile": {
+              "passes": 2,
+              "draws": 142
+            },
+            "drawingBuffer": [
+              993,
+              685
+            ],
+            "durationMs": 30016,
+            "frames": 1791,
+            "fps": 59.66817697228145,
+            "p50FrameMs": 16.699999999953434,
+            "p99FrameMs": 29.100000000093132,
+            "gpuTextures": 67,
+            "gpuGeometries": 71,
+            "modelBytes": 34798260,
+            "decodeMs": 240,
+            "p95FrameMs": 18.300000000046566,
+            "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "width": 993,
+            "height": 685,
+            "dpr": 1,
+            "loadMs": 1111,
+            "firstFrameMs": 2623,
+            "drawCalls": 142,
+            "triangles": 4764578,
+            "textureBytesEstimate": 267168427,
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+          },
+          {
+            "framebufferProfile": {
+              "passes": 2,
+              "draws": 142
+            },
+            "drawingBuffer": [
+              993,
+              685
+            ],
+            "durationMs": 30014.899999999907,
+            "frames": 1699,
+            "fps": 56.60521940769436,
+            "p50FrameMs": 16.699999999953434,
+            "p99FrameMs": 38.699999999953434,
+            "gpuTextures": 67,
+            "gpuGeometries": 71,
+            "modelBytes": 34798260,
+            "decodeMs": 240,
+            "p95FrameMs": 19.5,
+            "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "width": 993,
+            "height": 685,
+            "dpr": 1,
+            "loadMs": 1111,
+            "firstFrameMs": 2623,
+            "drawCalls": 142,
+            "triangles": 4764578,
+            "textureBytesEstimate": 267168427,
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+          },
+          {
+            "framebufferProfile": {
+              "passes": 2,
+              "draws": 142
+            },
+            "drawingBuffer": [
+              993,
+              685
+            ],
+            "durationMs": 30011.300000000047,
+            "frames": 1678,
+            "fps": 55.91227304382007,
+            "p50FrameMs": 16.699999999953434,
+            "p99FrameMs": 63.5,
+            "gpuTextures": 67,
+            "gpuGeometries": 71,
+            "modelBytes": 34798260,
+            "decodeMs": 240,
+            "p95FrameMs": 25.900000000023283,
+            "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "width": 993,
+            "height": 685,
+            "dpr": 1,
+            "loadMs": 1111,
+            "firstFrameMs": 2623,
+            "drawCalls": 142,
+            "triangles": 4764578,
+            "textureBytesEstimate": 267168427,
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+          }
+        ],
+        "orbit": {
+          "framebufferProfile": {
+            "passes": 2,
+            "draws": 142
+          },
+          "drawingBuffer": [
+            993,
+            685
+          ],
+          "durationMs": 30016,
+          "frames": 1791,
+          "fps": 59.66817697228145,
+          "p50FrameMs": 16.699999999953434,
+          "p99FrameMs": 29.100000000093132,
+          "gpuTextures": 67,
+          "gpuGeometries": 71,
+          "modelBytes": 34798260,
+          "decodeMs": 240,
+          "p95FrameMs": 18.300000000046566,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 993,
+          "height": 685,
+          "dpr": 1,
+          "loadMs": 1111,
+          "firstFrameMs": 2623,
+          "drawCalls": 142,
+          "triangles": 4764578,
+          "textureBytesEstimate": 267168427,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        }
+      }
+    },
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "displayDpr": 1,
+      "scene": "A0302",
+      "tier": "balanced",
+      "filename": "A0302-balanced.glb",
+      "sha256": "84736dde3e1ad7edd5caff5bf9f9c6046224073d69d654c55e0eeaa3ccc76c71",
+      "cold": {
+        "modelBytes": 12779140,
+        "geometryRequests": [
+          {
+            "path": "/spatial-flagships/A0302-balanced.glb",
+            "transferred": 6675999,
+            "compressed": 6675699,
+            "decoded": 12779140,
+            "durationMs": 546.5
+          }
+        ],
+        "parseMs": 153,
+        "firstRenderedFrameMs": 1941,
+        "clickToObservedFrameMs": 1995,
+        "resource": {
+          "transferBytes": 6675999,
+          "encodedBodyBytes": 6675699,
+          "durationMs": 546.5,
+          "deliveryType": ""
+        },
+        "network": {
+          "url": "/spatial-flagships/A0302-balanced.glb",
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "status": 200,
+          "encodedNetworkBytes": 6680776
+        },
+        "heap": {
+          "usedSize": 32101344,
+          "totalSize": 64626688,
+          "embedderHeapUsedSize": 2856016,
+          "backingStorageSize": 54945993
+        }
+      },
+      "picking": {
+        "before": "Phòng khách\n24.8 m²",
+        "after": "Phòng ngủ 2\n14.7 m²",
+        "normalizedXY": [
+          0.25,
+          0.48
+        ],
+        "pointerUpToObservedPaintMs": 15.900000000023283,
+        "selectedId": "bedroom-2"
+      },
+      "orbits": [
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 68
+          },
+          "drawingBuffer": [
+            993,
+            685
+          ],
+          "durationMs": 30015,
+          "frames": 1798,
+          "fps": 59.90338164251207,
+          "p50FrameMs": 16.600000000093132,
+          "p99FrameMs": 23.599999999976717,
+          "gpuTextures": 64,
+          "gpuGeometries": 64,
+          "modelBytes": 12779140,
+          "decodeMs": 153,
+          "p95FrameMs": 18.20000000006985,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 993,
+          "height": 685,
+          "dpr": 1,
+          "loadMs": 780,
+          "firstFrameMs": 1941,
+          "drawCalls": 68,
+          "triangles": 854686,
+          "textureBytesEstimate": 76819115,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        },
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 68
+          },
+          "drawingBuffer": [
+            993,
+            685
+          ],
+          "durationMs": 30015.100000000093,
+          "frames": 1789,
+          "fps": 59.60333298906199,
+          "p50FrameMs": 16.600000000093132,
+          "p99FrameMs": 27.899999999906868,
+          "gpuTextures": 64,
+          "gpuGeometries": 64,
+          "modelBytes": 12779140,
+          "decodeMs": 153,
+          "p95FrameMs": 18.599999999976717,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 993,
+          "height": 685,
+          "dpr": 1,
+          "loadMs": 780,
+          "firstFrameMs": 1941,
+          "drawCalls": 68,
+          "triangles": 854686,
+          "textureBytesEstimate": 76819115,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        },
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 68
+          },
+          "drawingBuffer": [
+            993,
+            685
+          ],
+          "durationMs": 30015,
+          "frames": 1800,
+          "fps": 59.97001499250375,
+          "p50FrameMs": 16.699999999953434,
+          "p99FrameMs": 19.900000000023283,
+          "gpuTextures": 64,
+          "gpuGeometries": 64,
+          "modelBytes": 12779140,
+          "decodeMs": 153,
+          "p95FrameMs": 18.099999999976717,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 993,
+          "height": 685,
+          "dpr": 1,
+          "loadMs": 780,
+          "firstFrameMs": 1941,
+          "drawCalls": 68,
+          "triangles": 854686,
+          "textureBytesEstimate": 76819115,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        }
+      ],
+      "orbit": {
+        "framebufferProfile": {
+          "passes": 1,
+          "draws": 68
+        },
+        "drawingBuffer": [
+          993,
+          685
+        ],
+        "durationMs": 30015,
+        "frames": 1798,
+        "fps": 59.90338164251207,
+        "p50FrameMs": 16.600000000093132,
+        "p99FrameMs": 23.599999999976717,
+        "gpuTextures": 64,
+        "gpuGeometries": 64,
+        "modelBytes": 12779140,
+        "decodeMs": 153,
+        "p95FrameMs": 18.20000000006985,
+        "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 993,
+        "height": 685,
+        "dpr": 1,
+        "loadMs": 780,
+        "firstFrameMs": 1941,
+        "drawCalls": 68,
+        "triangles": 854686,
+        "textureBytesEstimate": 76819115,
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      },
+      "idleRenderDelta": 0,
+      "horizontalOverflow": false,
+      "warm": {
+        "modelBytes": 12779140,
+        "geometryRequests": [
+          {
+            "path": "/spatial-flagships/A0302-balanced.glb",
+            "transferred": 6675999,
+            "compressed": 6675699,
+            "decoded": 12779140,
+            "durationMs": 616.3000000000466
+          }
+        ],
+        "parseMs": 163,
+        "firstRenderedFrameMs": 1319,
+        "clickToObservedFrameMs": 1379,
+        "resource": {
+          "transferBytes": 6675999,
+          "encodedBodyBytes": 6675699,
+          "durationMs": 616.3000000000466,
+          "deliveryType": ""
+        },
+        "network": {
+          "url": "/spatial-flagships/A0302-balanced.glb",
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "status": 200,
+          "encodedNetworkBytes": 6680776
+        },
+        "heap": {
+          "usedSize": 18569212,
+          "totalSize": 25305088,
+          "embedderHeapUsedSize": 3391760,
+          "backingStorageSize": 81858317
+        }
+      },
+      "recovery": {
+        "preservedSelection": "Phòng ngủ 2\n14.7 m²",
+        "firstFrameMs": 1340
+      },
+      "highDetail": {
+        "file": "A0302.glb",
+        "sha256": "8571d94cca26c2c9434ed8929433e34cc393220ca98ce9430e9b65529962ade3",
+        "orbits": [
+          {
+            "framebufferProfile": {
+              "passes": 2,
+              "draws": 133
+            },
+            "drawingBuffer": [
+              993,
+              685
+            ],
+            "durationMs": 30015.599999999977,
+            "frames": 1801,
+            "fps": 60.0021322245766,
+            "p50FrameMs": 16.699999999953434,
+            "p99FrameMs": 19.599999999976717,
+            "gpuTextures": 65,
+            "gpuGeometries": 64,
+            "modelBytes": 24995152,
+            "decodeMs": 424,
+            "p95FrameMs": 18.099999999976717,
+            "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "width": 993,
+            "height": 685,
+            "dpr": 1,
+            "loadMs": 1234,
+            "firstFrameMs": 2779,
+            "drawCalls": 133,
+            "triangles": 1706548,
+            "textureBytesEstimate": 303060309,
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+          },
+          {
+            "framebufferProfile": {
+              "passes": 2,
+              "draws": 133
+            },
+            "drawingBuffer": [
+              993,
+              685
+            ],
+            "durationMs": 30014.400000000023,
+            "frames": 1799,
+            "fps": 59.93789647635797,
+            "p50FrameMs": 16.600000000093132,
+            "p99FrameMs": 18.599999999976717,
+            "gpuTextures": 65,
+            "gpuGeometries": 64,
+            "modelBytes": 24995152,
+            "decodeMs": 424,
+            "p95FrameMs": 18.099999999976717,
+            "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "width": 993,
+            "height": 685,
+            "dpr": 1,
+            "loadMs": 1234,
+            "firstFrameMs": 2779,
+            "drawCalls": 133,
+            "triangles": 1706548,
+            "textureBytesEstimate": 303060309,
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+          },
+          {
+            "framebufferProfile": {
+              "passes": 2,
+              "draws": 133
+            },
+            "drawingBuffer": [
+              993,
+              685
+            ],
+            "durationMs": 30015,
+            "frames": 1800,
+            "fps": 59.97001499250375,
+            "p50FrameMs": 16.699999999953434,
+            "p99FrameMs": 23.800000000046566,
+            "gpuTextures": 65,
+            "gpuGeometries": 64,
+            "modelBytes": 24995152,
+            "decodeMs": 424,
+            "p95FrameMs": 18.100000000093132,
+            "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "width": 993,
+            "height": 685,
+            "dpr": 1,
+            "loadMs": 1234,
+            "firstFrameMs": 2779,
+            "drawCalls": 133,
+            "triangles": 1706548,
+            "textureBytesEstimate": 303060309,
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+          }
+        ],
+        "orbit": {
+          "framebufferProfile": {
+            "passes": 2,
+            "draws": 133
+          },
+          "drawingBuffer": [
+            993,
+            685
+          ],
+          "durationMs": 30015.599999999977,
+          "frames": 1801,
+          "fps": 60.0021322245766,
+          "p50FrameMs": 16.699999999953434,
+          "p99FrameMs": 19.599999999976717,
+          "gpuTextures": 65,
+          "gpuGeometries": 64,
+          "modelBytes": 24995152,
+          "decodeMs": 424,
+          "p95FrameMs": 18.099999999976717,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 993,
+          "height": 685,
+          "dpr": 1,
+          "loadMs": 1234,
+          "firstFrameMs": 2779,
+          "drawCalls": 133,
+          "triangles": 1706548,
+          "textureBytesEstimate": 303060309,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        }
+      }
+    },
+    {
+      "device": "mobile-emulation",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "displayDpr": 3,
+      "scene": "Stillwater",
+      "tier": "light",
+      "filename": "Stillwater-light.glb",
+      "sha256": "21e74bcf4fc8c5cb309eb1c96ea52a4990f074657b4d508fbb0caf0b82fabad5",
+      "cold": {
+        "modelBytes": 6760280,
+        "geometryRequests": [
+          {
+            "path": "/spatial-flagships/estuary-details-light.glb",
+            "transferred": 285164,
+            "compressed": 284864,
+            "decoded": 760988,
+            "durationMs": 19.300000000046566
+          },
+          {
+            "path": "/spatial-flagships/Stillwater-light.glb",
+            "transferred": 3969865,
+            "compressed": 3969565,
+            "decoded": 5999292,
+            "durationMs": 189
+          }
+        ],
+        "parseMs": 71,
+        "firstRenderedFrameMs": 753,
+        "clickToObservedFrameMs": 1113,
+        "resource": {
+          "transferBytes": 3969865,
+          "encodedBodyBytes": 3969565,
+          "durationMs": 189,
+          "deliveryType": ""
+        },
+        "network": {
+          "url": "/spatial-flagships/Stillwater-light.glb",
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "status": 200,
+          "encodedNetworkBytes": 3972636
+        },
+        "heap": {
+          "usedSize": 12953708,
+          "totalSize": 26091520,
+          "embedderHeapUsedSize": 2347904,
+          "backingStorageSize": 28466411
+        }
+      },
+      "picking": {
+        "before": "A0302\n8,24 tỷ",
+        "after": "B0401\n7,32 tỷ",
+        "normalizedXY": [
+          0.35,
+          0.48
+        ],
+        "pointerUpToObservedPaintMs": 40.70000000006985,
+        "selectedId": "B0401"
+      },
+      "orbits": [
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 80
+          },
+          "drawingBuffer": [
+            330,
+            330
+          ],
+          "durationMs": 30015.399999999907,
+          "frames": 1800,
+          "fps": 59.96921580255488,
+          "p50FrameMs": 16.600000000093132,
+          "p99FrameMs": 21.300000000046566,
+          "gpuTextures": 67,
+          "gpuGeometries": 71,
+          "modelBytes": 6760280,
+          "decodeMs": 71,
+          "p95FrameMs": 18.099999999976717,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 330,
+          "height": 330,
+          "dpr": 1,
+          "loadMs": 312,
+          "firstFrameMs": 753,
+          "drawCalls": 80,
+          "triangles": 1593292,
+          "textureBytesEstimate": 22421504,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        },
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 80
+          },
+          "drawingBuffer": [
+            330,
+            330
+          ],
+          "durationMs": 30015.29999999993,
+          "frames": 1801,
+          "fps": 60.00273194004405,
+          "p50FrameMs": 16.699999999953434,
+          "p99FrameMs": 18.29999999993015,
+          "gpuTextures": 67,
+          "gpuGeometries": 71,
+          "modelBytes": 6760280,
+          "decodeMs": 71,
+          "p95FrameMs": 17.899999999906868,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 330,
+          "height": 330,
+          "dpr": 1,
+          "loadMs": 312,
+          "firstFrameMs": 753,
+          "drawCalls": 80,
+          "triangles": 1593292,
+          "textureBytesEstimate": 22421504,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        },
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 80
+          },
+          "drawingBuffer": [
+            330,
+            330
+          ],
+          "durationMs": 30015.699999999953,
+          "frames": 1801,
+          "fps": 60.00193232208487,
+          "p50FrameMs": 16.600000000093132,
+          "p99FrameMs": 18.100000000093132,
+          "gpuTextures": 67,
+          "gpuGeometries": 71,
+          "modelBytes": 6760280,
+          "decodeMs": 71,
+          "p95FrameMs": 17.699999999953434,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 330,
+          "height": 330,
+          "dpr": 1,
+          "loadMs": 312,
+          "firstFrameMs": 753,
+          "drawCalls": 80,
+          "triangles": 1593292,
+          "textureBytesEstimate": 22421504,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        }
+      ],
+      "orbit": {
+        "framebufferProfile": {
+          "passes": 1,
+          "draws": 80
+        },
+        "drawingBuffer": [
+          330,
+          330
+        ],
+        "durationMs": 30015.399999999907,
+        "frames": 1800,
+        "fps": 59.96921580255488,
+        "p50FrameMs": 16.600000000093132,
+        "p99FrameMs": 21.300000000046566,
+        "gpuTextures": 67,
+        "gpuGeometries": 71,
+        "modelBytes": 6760280,
+        "decodeMs": 71,
+        "p95FrameMs": 18.099999999976717,
+        "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 330,
+        "height": 330,
+        "dpr": 1,
+        "loadMs": 312,
+        "firstFrameMs": 753,
+        "drawCalls": 80,
+        "triangles": 1593292,
+        "textureBytesEstimate": 22421504,
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      },
+      "idleRenderDelta": 0,
+      "horizontalOverflow": false,
+      "warm": {
+        "modelBytes": 6760280,
+        "geometryRequests": [
+          {
+            "path": "/spatial-flagships/estuary-details-light.glb",
+            "transferred": 300,
+            "compressed": 284864,
+            "decoded": 760988,
+            "durationMs": 4.100000000093132
+          },
+          {
+            "path": "/spatial-flagships/Stillwater-light.glb",
+            "transferred": 300,
+            "compressed": 3969565,
+            "decoded": 5999292,
+            "durationMs": 90.5
+          }
+        ],
+        "parseMs": 66,
+        "firstRenderedFrameMs": 384,
+        "clickToObservedFrameMs": 432,
+        "resource": {
+          "transferBytes": 300,
+          "encodedBodyBytes": 3969565,
+          "durationMs": 90.5,
+          "deliveryType": "cache"
+        },
+        "network": {
+          "url": "/spatial-flagships/Stillwater-light.glb",
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "status": 200,
+          "encodedNetworkBytes": 413
+        },
+        "heap": {
+          "usedSize": 12572400,
+          "totalSize": 41033728,
+          "embedderHeapUsedSize": 3098232,
+          "backingStorageSize": 28469568
+        }
+      },
+      "recovery": {
+        "preservedSelection": "A0302\n8,24 tỷ",
+        "firstFrameMs": 357
+      }
+    },
+    {
+      "device": "mobile-emulation",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "displayDpr": 3,
+      "scene": "A0302",
+      "tier": "light",
+      "filename": "A0302-light.glb",
+      "sha256": "6fe09140e408a9c4b650d188a29993a2b2a43d6b36bd5926e4b24054f4b76e24",
+      "cold": {
+        "modelBytes": 4988792,
+        "geometryRequests": [
+          {
+            "path": "/spatial-flagships/A0302-light.glb",
+            "transferred": 2786790,
+            "compressed": 2786490,
+            "decoded": 4988792,
+            "durationMs": 155.30000000004657
+          }
+        ],
+        "parseMs": 47,
+        "firstRenderedFrameMs": 355,
+        "clickToObservedFrameMs": 395,
+        "resource": {
+          "transferBytes": 2786790,
+          "encodedBodyBytes": 2786490,
+          "durationMs": 155.30000000004657,
+          "deliveryType": ""
+        },
+        "network": {
+          "url": "/spatial-flagships/A0302-light.glb",
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "status": 200,
+          "encodedNetworkBytes": 2788925
+        },
+        "heap": {
+          "usedSize": 21500768,
+          "totalSize": 52043776,
+          "embedderHeapUsedSize": 6022392,
+          "backingStorageSize": 67528311
+        }
+      },
+      "picking": {
+        "before": "Phòng khách\n24.8 m²",
+        "after": "Phòng ngủ 2\n14.7 m²",
+        "normalizedXY": [
+          0.25,
+          0.48
+        ],
+        "pointerUpToObservedPaintMs": 43.699999999953434,
+        "selectedId": "bedroom-2"
+      },
+      "orbits": [
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 68
+          },
+          "drawingBuffer": [
+            330,
+            330
+          ],
+          "durationMs": 30015,
+          "frames": 1801,
+          "fps": 60.00333166749958,
+          "p50FrameMs": 16.600000000093132,
+          "p99FrameMs": 18.100000000093132,
+          "gpuTextures": 64,
+          "gpuGeometries": 64,
+          "modelBytes": 4988792,
+          "decodeMs": 47,
+          "p95FrameMs": 17.699999999953434,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 330,
+          "height": 330,
+          "dpr": 1,
+          "loadMs": 237,
+          "firstFrameMs": 355,
+          "drawCalls": 68,
+          "triangles": 355954,
+          "textureBytesEstimate": 20256085,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        },
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 68
+          },
+          "drawingBuffer": [
+            330,
+            330
+          ],
+          "durationMs": 30014.300000000047,
+          "frames": 1801,
+          "fps": 60.00473107818597,
+          "p50FrameMs": 16.600000000093132,
+          "p99FrameMs": 18.199999999953434,
+          "gpuTextures": 64,
+          "gpuGeometries": 64,
+          "modelBytes": 4988792,
+          "decodeMs": 47,
+          "p95FrameMs": 17.800000000046566,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 330,
+          "height": 330,
+          "dpr": 1,
+          "loadMs": 237,
+          "firstFrameMs": 355,
+          "drawCalls": 68,
+          "triangles": 355954,
+          "textureBytesEstimate": 20256085,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        },
+        {
+          "framebufferProfile": {
+            "passes": 1,
+            "draws": 68
+          },
+          "drawingBuffer": [
+            330,
+            330
+          ],
+          "durationMs": 30014.300000000047,
+          "frames": 1801,
+          "fps": 60.00473107818597,
+          "p50FrameMs": 16.600000000093132,
+          "p99FrameMs": 18.100000000093132,
+          "gpuTextures": 64,
+          "gpuGeometries": 64,
+          "modelBytes": 4988792,
+          "decodeMs": 47,
+          "p95FrameMs": 17.800000000046566,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "width": 330,
+          "height": 330,
+          "dpr": 1,
+          "loadMs": 237,
+          "firstFrameMs": 355,
+          "drawCalls": 68,
+          "triangles": 355954,
+          "textureBytesEstimate": 20256085,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+        }
+      ],
+      "orbit": {
+        "framebufferProfile": {
+          "passes": 1,
+          "draws": 68
+        },
+        "drawingBuffer": [
+          330,
+          330
+        ],
+        "durationMs": 30015,
+        "frames": 1801,
+        "fps": 60.00333166749958,
+        "p50FrameMs": 16.600000000093132,
+        "p99FrameMs": 18.100000000093132,
+        "gpuTextures": 64,
+        "gpuGeometries": 64,
+        "modelBytes": 4988792,
+        "decodeMs": 47,
+        "p95FrameMs": 17.699999999953434,
+        "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 330,
+        "height": 330,
+        "dpr": 1,
+        "loadMs": 237,
+        "firstFrameMs": 355,
+        "drawCalls": 68,
+        "triangles": 355954,
+        "textureBytesEstimate": 20256085,
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      },
+      "idleRenderDelta": 0,
+      "horizontalOverflow": false,
+      "warm": {
+        "modelBytes": 4988792,
+        "geometryRequests": [
+          {
+            "path": "/spatial-flagships/A0302-light.glb",
+            "transferred": 300,
+            "compressed": 2786490,
+            "decoded": 4988792,
+            "durationMs": 80.89999999990687
+          }
+        ],
+        "parseMs": 60,
+        "firstRenderedFrameMs": 309,
+        "clickToObservedFrameMs": 365,
+        "resource": {
+          "transferBytes": 300,
+          "encodedBodyBytes": 2786490,
+          "durationMs": 80.89999999990687,
+          "deliveryType": "cache"
+        },
+        "network": {
+          "url": "/spatial-flagships/A0302-light.glb",
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "status": 200,
+          "encodedNetworkBytes": 413
+        },
+        "heap": {
+          "usedSize": 18840856,
+          "totalSize": 26877952,
+          "embedderHeapUsedSize": 3264192,
+          "backingStorageSize": 36267224
+        }
+      },
+      "recovery": {
+        "preservedSelection": "Phòng khách\n24.8 m²",
+        "firstFrameMs": 278
+      }
+    }
+  ],
+  "lifecycle": [
+    {
+      "device": "desktop",
+      "switch": 1,
+      "scene": "Stillwater",
+      "bytes": 26063208,
+      "openCanvases": 1,
+      "heap": {
+        "usedSize": 25951496,
+        "totalSize": 56762368,
+        "embedderHeapUsedSize": 3549136,
+        "backingStorageSize": 112340629
+      }
+    },
+    {
+      "device": "desktop",
+      "switch": 2,
+      "scene": "A0302",
+      "bytes": 12779140,
+      "openCanvases": 1,
+      "heap": {
+        "usedSize": 19259336,
+        "totalSize": 56762368,
+        "embedderHeapUsedSize": 4673816,
+        "backingStorageSize": 153742192
+      }
+    },
+    {
+      "device": "desktop",
+      "switch": 3,
+      "scene": "Stillwater",
+      "bytes": 26063208,
+      "openCanvases": 1,
+      "heap": {
+        "usedSize": 16530988,
+        "totalSize": 57810944,
+        "embedderHeapUsedSize": 6203352,
+        "backingStorageSize": 262115316
+      }
+    },
+    {
+      "device": "desktop",
+      "switch": 4,
+      "scene": "A0302",
+      "bytes": 12779140,
+      "openCanvases": 1,
+      "heap": {
+        "usedSize": 18128116,
+        "totalSize": 69345280,
+        "embedderHeapUsedSize": 4452152,
+        "backingStorageSize": 103076970
+      }
+    },
+    {
+      "device": "desktop",
+      "after": "All canvases unmounted, JS GC requested",
+      "openCanvases": 0,
+      "heap": {
+        "usedSize": 9663744,
+        "totalSize": 10887168,
+        "embedderHeapUsedSize": 2383824,
+        "backingStorageSize": 1554483
+      }
+    },
+    {
+      "device": "mobile-emulation",
+      "switch": 1,
+      "scene": "Stillwater",
+      "bytes": 6760280,
+      "openCanvases": 1,
+      "heap": {
+        "usedSize": 20181524,
+        "totalSize": 36315136,
+        "embedderHeapUsedSize": 5830424,
+        "backingStorageSize": 75352109
+      }
+    },
+    {
+      "device": "mobile-emulation",
+      "switch": 2,
+      "scene": "A0302",
+      "bytes": 4988792,
+      "openCanvases": 1,
+      "heap": {
+        "usedSize": 25797528,
+        "totalSize": 47849472,
+        "embedderHeapUsedSize": 7275552,
+        "backingStorageSize": 98305479
+      }
+    },
+    {
+      "device": "mobile-emulation",
+      "switch": 3,
+      "scene": "Stillwater",
+      "bytes": 6760280,
+      "openCanvases": 1,
+      "heap": {
+        "usedSize": 16288264,
+        "totalSize": 53092352,
+        "embedderHeapUsedSize": 4196032,
+        "backingStorageSize": 34578157
+      }
+    },
+    {
+      "device": "mobile-emulation",
+      "switch": 4,
+      "scene": "A0302",
+      "bytes": 4988792,
+      "openCanvases": 1,
+      "heap": {
+        "usedSize": 22219076,
+        "totalSize": 53092352,
+        "embedderHeapUsedSize": 5734920,
+        "backingStorageSize": 52747380
+      }
+    },
+    {
+      "device": "mobile-emulation",
+      "after": "All canvases unmounted, JS GC requested",
+      "openCanvases": 0,
+      "heap": {
+        "usedSize": 9579432,
+        "totalSize": 10887168,
+        "embedderHeapUsedSize": 2076528,
+        "backingStorageSize": 1494670
+      }
+    }
+  ],
+  "captures": [
+    {
+      "scene": "Stillwater",
+      "device": "desktop",
+      "workspace": "Stillwater-desktop.jpg",
+      "viewport": "Stillwater-desktop-viewport.jpg"
+    },
+    {
+      "scene": "Stillwater",
+      "baseline": "93329f9",
+      "baselineFile": "Stillwater-desktop.jpg",
+      "current": "Stillwater-desktop.jpg",
+      "comparison": "Stillwater-baseline-current.jpg"
+    },
+    {
+      "scene": "Stillwater",
+      "offline": "Stillwater-showroom.webp",
+      "matchingEyeThreeXYZ": "62.00,53.00,98.00",
+      "offlinePixels": [
+        1600,
+        1068
+      ],
+      "webPixels": [
+        801,
+        535
+      ],
+      "comparison": "Stillwater-cycles-webgl.jpg",
+      "realtime": "Stillwater-matched-webgl.jpg"
+    },
+    {
+      "scene": "A0302",
+      "device": "desktop",
+      "workspace": "A0302-desktop.jpg",
+      "viewport": "A0302-desktop-viewport.jpg"
+    },
+    {
+      "scene": "A0302",
+      "baseline": "93329f9",
+      "baselineFile": "A0302-desktop.jpg",
+      "current": "A0302-desktop.jpg",
+      "comparison": "A0302-baseline-current.jpg"
+    },
+    {
+      "scene": "A0302",
+      "offline": "A0302-dollhouse.webp",
+      "matchingEyeThreeXYZ": "14.25,22.00,16.44",
+      "offlinePixels": [
+        1600,
+        1200
+      ],
+      "webPixels": [
+        801,
+        601
+      ],
+      "comparison": "A0302-cycles-webgl.jpg",
+      "realtime": "A0302-matched-webgl.jpg"
+    },
+    {
+      "scene": "Stillwater",
+      "device": "mobile-emulation",
+      "workspace": "Stillwater-mobile-emulation.jpg",
+      "viewport": "Stillwater-mobile-emulation-viewport.jpg"
+    },
+    {
+      "scene": "A0302",
+      "device": "mobile-emulation",
+      "workspace": "A0302-mobile-emulation.jpg",
+      "viewport": "A0302-mobile-emulation-viewport.jpg"
+    },
+    {
+      "recording": "showroom-interaction.webm"
+    }
+  ],
+  "pageErrors": [],
+  "drag": {
+    "start": "56.00,34.00,93.00",
+    "end": "3.94,82.71,-81.06"
+  },
+  "fallback": {
+    "webgl": "simulated unavailable",
+    "keyboardPhoto": true,
+    "photoAlt": "Stillwater — Ánh sáng ban ngày, render từ cảnh Blender"
+  },
+  "reducedMotion": {
+    "keyboardPreset": true,
+    "retainedCanvas": true,
+    "eye": "62.00,53.00,98.00"
+  }
+}

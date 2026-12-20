@@ -1,0 +1,20 @@
+{
+  "browser": "159.0.8154.6",
+  "cameras": {
+    "perspective": "56.00,34.00,93.00",
+    "aerial": "60.00,80.00,70.00",
+    "plate": "62.00,53.00,98.00",
+    "arrival": "-18.00,7.00,49.00",
+    "courtyard": "11.00,18.00,48.00",
+    "tower": "8.25,27.00,47.80",
+    "facade": "-9.75,11.35,56.80",
+    "floor": "8.25,13.35,47.80"
+  },
+  "lighting": {
+    "morning": "8.25,13.35,47.80",
+    "midday": "8.25,13.35,47.80",
+    "golden": "8.25,13.35,47.80",
+    "evening": "8.25,13.35,47.80"
+  },
+  "room": "unit=A0302&view=tour&camera=perspective&light=evening&scene=A0302&photo=0&room=living"
+}
