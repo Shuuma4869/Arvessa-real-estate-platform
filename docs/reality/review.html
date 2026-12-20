@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARVESSA · Phòng duyệt kiến trúc</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5ef;color:#172f2a;font:16px/1.55 system-ui,sans-serif}
+main,header,footer{max-width:1370px;margin:auto;padding:32px clamp(18px,4vw,65px)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+header{border-bottom:1px solid #c7ccc3}b{font:24px "Times New Roman",serif;letter-spacing:.22em}
+small{font-size:12px;letter-spacing:.08em}h1,h2{font:normal clamp(32px,4vw,62px)/1.1 "Times New Roman",serif;margin:12px 0 18px}
+h2{font-size:clamp(26px,3vw,44px)}section{margin-top:42px;border-top:1px solid #c7ccc3;padding-top:28px}
+p{max-width:76ch}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+nav a,button{font:inherit;cursor:pointer;padding:9px 16px;border:1px solid #8f9c94;border-radius:32px;color:inherit;text-decoration:none;background:transparent}
+button[aria-pressed=true],nav a:hover,button:hover{background:#173e32;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}figure{margin:0}
+img{display:block;width:100%;height:auto;border-radius:9px;background:#ebe6dc}
+figcaption{font-size:14px;padding:9px 0}.pair img{aspect-ratio:1.6;object-fit:contain}
+.mobile img{max-height:520px;object-fit:contain}footer{background:#13382f;color:#f8f5ef}
+@media(max-width:680px){.grid{grid-template-columns:1fr}main,header{padding-block:20px}nav a,button{font-size:14px}}
+</style>
+<header><b>ARVESSA</b><small>Architecture · Vision · Experience</small></header>
+<main><small>THE STILLWATER &nbsp; / &nbsp; A0302 &nbsp; / &nbsp; BẢN DUYỆT</small>
+<h1>Hai cảnh, ba phần cần duyệt</h1>
+<p>Chọn ảnh để mở bản gốc. Các ảnh bên dưới xem được khi ngoại tuyến. Liên kết trải nghiệm trực tiếp dùng máy chủ trên máy này.</p>
+<nav><a href="#photo">01 · Ảnh thương mại</a><a href="#site">02 · Kiến trúc</a><a href="#home">03 · Nội thất</a><a href="#diff">Trước và sau</a></nav>
+<section id="photo"><h2>01 &nbsp; Ảnh thương mại</h2>
+<p>Ảnh minh họa ý tưởng giữ nguyên trong thư viện. Kiểm tra khung cắt, chữ và khả năng phân biệt từng dự án. Các căn cùng loại vẫn có thể dùng chung ảnh đại diện.</p>
+<div class="grid" data-set="commercial"></div><nav><a href="http://127.0.0.1:3098/">Mở trang chủ ↗</a><a href="http://127.0.0.1:3098/discover">Tìm căn ↗</a></nav></section>
+<section id="site"><h2>02 &nbsp; The Stillwater</h2><p>Đối chiếu mái, nhịp vòm, lan can kính và ánh sáng dưới hiên. Môi trường HDR ngoài trời minh họa bối cảnh. Cảnh quan xa và nhịp cây vẫn cần chỉnh.</p>
+<div class="grid" data-set="site"></div>
+<nav><a href="http://127.0.0.1:3098/showroom?unit=A0302&amp;camera=facade">Mặt trước A0302 ↗</a><a href="http://127.0.0.1:3098/showroom?unit=B0604&amp;camera=facade">Mặt sau B0604 ↗</a><a href="http://127.0.0.1:3098/projects/stillwater#masterplan">Tổng mặt bằng ↗</a></nav></section>
+<section id="home"><h2>03 &nbsp; Residence A0302</h2>
+<p>Hai phòng ngủ, hai phòng tắm và khoảng hiên chạy dọc phòng khách. So sánh vị trí cửa, sofa, bàn và bếp giữa mặt cắt, camera 3D và tour. Màu và độ mềm của ánh sáng còn chênh.</p>
+<div class="grid" data-set="home"></div>
+<div data-set="pano"></div>
+<div class="grid" data-set="live"></div><div class="grid mobile" data-set="mobile"></div>
+<nav><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=furnished">Mặt bằng nội thất ↗</a><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=model&amp;camera=walk&amp;room=living">Trong phòng ↗</a><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=tour&amp;room=living">Tour 360° ↗</a></nav></section>
+<section id="diff"><h2>Trước và sau</h2><p>Bản nháp Cycles có ít mẫu hơn. Hãy so hình khối, tường và phản chiếu thay vì dùng độ nét để kết luận.</p><nav id="switches"></nav><div id="pair" class="grid" aria-live="polite"></div></section>
+</main><footer>Chờ chủ dự án duyệt từng phần<a href="UAT_CHECKLIST.md">Phiếu nghiệm thu</a></footer>
+<script>
+const sets={
+commercial:[["final/landing-1440","Trang chủ · ảnh thương mại"],["final/discovery-1440","Tìm căn · ảnh đại diện"]],
+site:[["exterior","Cycles · ban ngày"],["blue","Cycles · chạng vạng"],["aerial","Cycles · góc cao"],["final/masterplan-1440","Ứng dụng · chọn tháp"],["final/showroom-1440","WebGL · tổng thể"],["facade-1440","WebGL · căn mặt sau"]],
+home:[["dollhouse","Cycles · mặt cắt"],["plan","Cycles · mặt bằng nội thất"],["living","Cycles · phòng khách"],["kitchen","Cycles · bếp"]],
+pano:[["panorama","Bản kiểm tra 2:1 từ Blender · mở tour để xem ảnh cầu đang phát hành"]],
+live:[["walk-1440","WebGL · điểm đứng phòng khách"],["tour-1440","Tour · ảnh cầu phòng khách"]],
+mobile:[["furnished-390","390 px · chọn phòng"],["room-390","390 px · nhìn gần"]]};
+function fill(el, rows){el.replaceChildren();for(const [file,caption] of rows){
+const f=document.createElement('figure'),a=document.createElement('a'),img=new Image(),c=document.createElement('figcaption');
+img.alt=c.textContent=caption;img.src=a.href='evidence/'+file+'.webp';a.append(img);f.append(a,c);el.append(f)}}
+document.querySelectorAll('[data-set]').forEach(el=>fill(el,sets[el.dataset.set]));
+const choices=[["Phản chiếu kính","panorama-before","panorama"],["Tường phía tây","dollhouse-before","dollhouse"],["Ánh sáng","blue-before","blue"],["Trang chủ","baseline/landing-1440","final/landing-1440"],["Showroom","baseline/showroom-1440","final/showroom-1440"]];
+for(const [name,l,r] of choices){const b=document.createElement('button'); b.textContent=name;
+b.onclick=()=>{document.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));fill(document.querySelector('#pair'),[[l,'Trước · '+name],[r,'Sau · '+name]])};
+document.querySelector('#switches').append(b)}
+document.querySelector('button').click();
+</script></html>

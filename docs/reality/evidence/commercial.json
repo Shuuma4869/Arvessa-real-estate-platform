@@ -1,0 +1,157 @@
+[
+  {
+    "file": "cedar-courtyard-1600.webp",
+    "sha256": "3d898e7b0e0f7e0d48befaeda5b54a9dcd48142008a11f1fb293aaa5cfb908a3",
+    "bytes": 286752
+  },
+  {
+    "file": "cedar-courtyard-480.webp",
+    "sha256": "f5fd6661d962aa036d2203fb2633c11178cc39a8af6250843cd771178afd0385",
+    "bytes": 31242
+  },
+  {
+    "file": "cedar-courtyard-800.webp",
+    "sha256": "758c7e17b57bd0d92d99f9ab56b3ebf4ea42e3e6b911a53b56aadadaba5f7483",
+    "bytes": 91524
+  },
+  {
+    "file": "duplex-study-1600.webp",
+    "sha256": "8fd9d21f9bff279d3d7b94b9249f351a611037e74f2c57d6a0a34aa6f8c38ec9",
+    "bytes": 177048
+  },
+  {
+    "file": "duplex-study-480.webp",
+    "sha256": "bf51cf06fc3cd875ee56eb356d8980b6e12eeed52b29902c61d1cd0377d32f16",
+    "bytes": 17830
+  },
+  {
+    "file": "duplex-study-800.webp",
+    "sha256": "7b08fb69aeb8d7c843f06f3244b618ddb3463516a246e68d1826f0b4d011f6d8",
+    "bytes": 52800
+  },
+  {
+    "file": "horizon-coast-1600.webp",
+    "sha256": "6aca9a763f25d7976622a48e2f9bfba94ed515f9966bf63d83f0fe2380970d4d",
+    "bytes": 160422
+  },
+  {
+    "file": "horizon-coast-480.webp",
+    "sha256": "edb8827f041c899e358d29d3c127deecccabe3dd2c6dc960a57b6c931c38d69d",
+    "bytes": 19028
+  },
+  {
+    "file": "horizon-coast-800.webp",
+    "sha256": "99815ed1b1564e3ae8de2754e11d3f49a25c9a69b81d27d60733a6e4e4329133",
+    "bytes": 53614
+  },
+  {
+    "file": "stillwater-blue-hour-1600.webp",
+    "sha256": "26f1cf7e0616118a5f7b843c4ac03a123abbc0bc6eabc2933807dd0b5af39a04",
+    "bytes": 131220
+  },
+  {
+    "file": "stillwater-blue-hour-480.webp",
+    "sha256": "cd028333b1ce5c6a2620b20932e466389ed52094a94191ec118932f4eb3f48f0",
+    "bytes": 14402
+  },
+  {
+    "file": "stillwater-blue-hour-800.webp",
+    "sha256": "bce861ec1ee4512af622e2c1608c1947c6ae701a90e38b33d4652ea2f3a9192f",
+    "bytes": 40830
+  },
+  {
+    "file": "stillwater-blue-hour-mobile.webp",
+    "sha256": "8297713756d8cd4bf6284baf544bc914891c0e6c382b4b2df1f28b11fb6c1f8d",
+    "bytes": 64242
+  },
+  {
+    "file": "stillwater-one-bedroom-1600.webp",
+    "sha256": "f268dcea605c17beb0521f845cc64cbc0f7ea9bc95efa1f62fc832d7f8dd36a5",
+    "bytes": 206600
+  },
+  {
+    "file": "stillwater-one-bedroom-480.webp",
+    "sha256": "1f43e46ab7debce248b76f27ae7dcd2c5ca6667a5323595d55dd7d1a457e00cc",
+    "bytes": 25224
+  },
+  {
+    "file": "stillwater-one-bedroom-800.webp",
+    "sha256": "b6ee94ce660781d9567dfc13523e6be9552736e7c195e83e51e2cef718176532",
+    "bytes": 66812
+  },
+  {
+    "file": "stillwater-penthouse-1600.webp",
+    "sha256": "bacc6c01f77dfe050c49c77d2c91903ff2f81063a24c54b6b05902b2238010e2",
+    "bytes": 132910
+  },
+  {
+    "file": "stillwater-penthouse-480.webp",
+    "sha256": "1f6fb36a14cb30eb659a7beb85ea1bd1ee9eb0fbca8ee3beea1dfbad242ed91d",
+    "bytes": 24908
+  },
+  {
+    "file": "stillwater-penthouse-800.webp",
+    "sha256": "662b4c5f0ac870b94149342c5d0e1c1653d3156169a375ce724eb47760e53089",
+    "bytes": 84608
+  },
+  {
+    "file": "stillwater-pool-1600.webp",
+    "sha256": "b9dccb56e05b599d49e5197fe8f29a5a2f80f864201af50f3726ae8014f81fba",
+    "bytes": 217846
+  },
+  {
+    "file": "stillwater-pool-480.webp",
+    "sha256": "d81b3d6249f423c556f7769aa01d781af48de21954a76509eda9931a34a10cb0",
+    "bytes": 21676
+  },
+  {
+    "file": "stillwater-pool-800.webp",
+    "sha256": "348ee4620d057ef798e170ae6f1cdd33746184a2e38aa83b75a260e149e46643",
+    "bytes": 66640
+  },
+  {
+    "file": "stillwater-two-bedroom-1600.webp",
+    "sha256": "79217949387113e1f7743697b3d4a1d6255f5a6fd06761047758ef4c30bc194b",
+    "bytes": 265538
+  },
+  {
+    "file": "stillwater-two-bedroom-480.webp",
+    "sha256": "c9d517933b3a53d8efa4dc5e65a65631e1cbf4a15a2a7e74f12ea1ac24ec36e1",
+    "bytes": 30488
+  },
+  {
+    "file": "stillwater-two-bedroom-800.webp",
+    "sha256": "1ac9831ca111394beeba72bb1a1cb3bca7e473e0988c88719c6242a1c4882174",
+    "bytes": 80018
+  },
+  {
+    "file": "tower-study-1600.webp",
+    "sha256": "b86ae5857256ccec58e749d1a73b5f5ba6a21ece38b7447009a52fdff18793bb",
+    "bytes": 295874
+  },
+  {
+    "file": "tower-study-480.webp",
+    "sha256": "93ac2ac1c7b9cbb20b54da7b850fbb201dc564aa43760a2a4bb47b22adead02d",
+    "bytes": 69180
+  },
+  {
+    "file": "tower-study-800.webp",
+    "sha256": "31fb039c1b180abf02ee2df3b403173924b8d406d91a0fb6539f4048245fd9ff",
+    "bytes": 196262
+  },
+  {
+    "file": "villa-study-1600.webp",
+    "sha256": "ec7e4167dd296845ff5b06f19ae4600ba880a86fbbb96559d8759f80de0b002f",
+    "bytes": 224442
+  },
+  {
+    "file": "villa-study-480.webp",
+    "sha256": "e3aaf19373b3c5ac1830e4e7671618b34a352345dc4c885e5b2fad80ad96ad0e",
+    "bytes": 25478
+  },
+  {
+    "file": "villa-study-800.webp",
+    "sha256": "7d347a8cc535f41d6872d57a19ade4c97d1ffc57860b6997dfcd8083e5a9812f",
+    "bytes": 71838
+  }
+]

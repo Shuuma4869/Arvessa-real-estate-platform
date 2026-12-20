@@ -1,0 +1,277 @@
+[
+  {
+    "id": "AUDIT",
+    "phase": 0,
+    "dependencies": [],
+    "status": "PASSED",
+    "acceptanceCriteria": "Đối chiếu repo, khung hình, ảnh thương mại và Blender",
+    "evidencePaths": [
+      "docs/reality/evidence/environment.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "AUDIT",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "RUNNER",
+    "phase": 0,
+    "dependencies": [
+      "AUDIT"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Xác minh runner bằng quota, crash, lock, resume và tiêu chí đầu ra",
+    "evidencePaths": [
+      "docs/reality/evidence/runner.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "RUNNER",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P01",
+    "phase": 1,
+    "dependencies": [
+      "RUNNER"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Kiểm tra nguồn và vật liệu đóng gói",
+    "evidencePaths": [
+      "docs/reality/evidence/sources.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P01",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P02",
+    "phase": 2,
+    "dependencies": [
+      "P01"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Render mặt đứng Stillwater và đối chiếu 48 tọa độ",
+    "evidencePaths": [
+      "docs/reality/evidence/exterior.webp"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P02",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P03",
+    "phase": 3,
+    "dependencies": [
+      "P02"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Render mô hình cắt mái A0302",
+    "evidencePaths": [
+      "docs/reality/evidence/dollhouse.webp"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P03",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P04",
+    "phase": 4,
+    "dependencies": [
+      "P03"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Kiểm tra vải, kính, gỗ và tỷ lệ đồ đạc",
+    "evidencePaths": [
+      "docs/reality/evidence/living.webp"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P04",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P05",
+    "phase": 5,
+    "dependencies": [
+      "P04"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Đối chiếu nguồn sáng theo thời điểm",
+    "evidencePaths": [
+      "docs/reality/evidence/lighting.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P05",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P06",
+    "phase": 6,
+    "dependencies": [
+      "P05"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Chọn đúng 48 căn và giữ lựa chọn khi xoay",
+    "evidencePaths": [
+      "docs/reality/evidence/inventory.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P06",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P07",
+    "phase": 7,
+    "dependencies": [
+      "P06"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Kiểm tra mặt bằng và chế độ nhìn từ trên xuống",
+    "evidencePaths": [
+      "docs/reality/evidence/furnished-1440.webp",
+      "docs/reality/evidence/furnished-390.webp"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P07",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P08",
+    "phase": 8,
+    "dependencies": [
+      "P07"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Mở panorama đúng phòng từ mô hình",
+    "evidencePaths": [
+      "docs/reality/evidence/tour-1440.webp",
+      "docs/reality/evidence/tour-390.webp",
+      "docs/reality/evidence/walk-1440.webp"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P08",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P09",
+    "phase": 9,
+    "dependencies": [
+      "P08"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Kiểm tra chuyển camera, giảm chuyển động và lịch hẹn",
+    "evidencePaths": [
+      "docs/solar-architecture/evidence/walkthrough/interaction.json",
+      "docs/solar-architecture/evidence/walkthrough/showroom.webm"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P09",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P10",
+    "phase": 10,
+    "dependencies": [
+      "P09"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Kiểm tra ảnh theo đúng dự án và loại căn",
+    "evidencePaths": [
+      "docs/reality/evidence/commercial.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P10",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P11",
+    "phase": 11,
+    "dependencies": [
+      "P10"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Đo tốc độ, bộ nhớ, so sánh hai môi trường",
+    "evidencePaths": [
+      "docs/solar-architecture/evidence/walkthrough/setting-drag.json",
+      "docs/solar-architecture/evidence/walkthrough/setting-drag-default.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P11",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P12",
+    "phase": 12,
+    "dependencies": [
+      "P11"
+    ],
+    "status": "PASSED",
+    "acceptanceCriteria": "Kiểm tra hồi quy, viewport và trợ năng",
+    "evidencePaths": [
+      "docs/reality/evidence/qa.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P12",
+    "nextAction": "Đã lưu bằng chứng kỹ thuật",
+    "retryCount": 0,
+    "blockerReason": null
+  },
+  {
+    "id": "P13",
+    "phase": 13,
+    "dependencies": [
+      "P12"
+    ],
+    "status": "OWNER_UAT_PENDING",
+    "acceptanceCriteria": "Chỉ nhân rộng sau khi có nghiệm thu trực tiếp của chủ dự án và có bằng chứng từng biến thể.",
+    "evidencePaths": [
+      "docs/reality/evidence/owner-approval.json"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": "P12",
+    "nextAction": "Chờ duyệt mỹ thuật trước khi nhân rộng",
+    "retryCount": 0,
+    "blockerReason": "Chờ chủ dự án duyệt riêng từng nhóm hình ảnh trước khi nhân rộng."
+  },
+  {
+    "id": "P14",
+    "phase": 14,
+    "dependencies": [
+      "P13"
+    ],
+    "status": "PENDING",
+    "acceptanceCriteria": "Kiểm tra bàn giao và CI",
+    "evidencePaths": [
+      "docs/reality/FINAL_IMPLEMENTATION_REPORT.md"
+    ],
+    "sessionId": null,
+    "lastSuccessfulCheckpoint": null,
+    "nextAction": "Kiểm tra bàn giao và CI",
+    "retryCount": 0,
+    "blockerReason": null
+  }
+]
