@@ -5,6 +5,8 @@
 **Architecture · Vision · Experience**  
 *Luxury Architectural Digital Brand*
 
+[Frontend Demo V3 · kết quả và giới hạn](docs/frontend-demo-v3/00-executive-summary.md) · [Checklist nghiệm thu](docs/frontend-demo-v3/19-owner-acceptance-checklist.md)
+
 [Hồ sơ nghiệm thu hình ảnh](docs/quality-closure/review.html) · [Tiến độ F0–F8](docs/quality-closure/progress.md) · [Kiểm thử nghiệp vụ](docs/quality-closure/workflows.md)
 
 Nền tảng bất động sản cao cấp kết hợp khám phá không gian, hành trình người mua và CRM doanh nghiệp. Architecture tạo nền tảng; Vision định hướng quyết định; Experience nối toàn bộ hành trình sử dụng.
