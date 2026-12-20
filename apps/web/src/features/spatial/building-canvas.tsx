@@ -88,8 +88,15 @@ export default function BuildingCanvas({
       return;
     }
     onProgress(20);
+    const gl = renderer.getContext();
+    const debug = gl.getExtension("WEBGL_debug_renderer_info");
+    const software = /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
+      String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)),
+    );
+    // Keep the same pickable geometry. CPU rasterizers cannot sustain a
+    // multi-frame camera tween over the entire district.
     renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, container.clientWidth < 600 ? 1 : 1.5),
+      software ? 0.75 : Math.min(window.devicePixelRatio, container.clientWidth < 600 ? 1 : 1.5),
     );
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -134,7 +141,7 @@ export default function BuildingCanvas({
     );
     sun.position.set(-25, 42, 25);
     sun.castShadow = true;
-    const shadowSize = container.clientWidth < 600 ? 1024 : 2048;
+    const shadowSize = software ? 512 : container.clientWidth < 600 ? 1024 : 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     Object.assign(sun.shadow.camera, {
       left: -55,
@@ -348,7 +355,7 @@ export default function BuildingCanvas({
       const deltaSeconds = Math.min((time - lastTime) / 1000, 0.5);
       const elapsed = Math.min(deltaSeconds, 0.1);
       lastTime = time;
-      const reduce = reducedQuery.matches || motionRef.current;
+      const reduce = software || reducedQuery.matches || motionRef.current;
       controls.enableDamping = !reduce;
       // A fixed fraction per frame leaves long inertia tails on slow renderers.
       controls.dampingFactor = 1 - Math.exp(-deltaSeconds * 12);

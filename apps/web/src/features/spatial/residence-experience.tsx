@@ -6,6 +6,7 @@ import type { Property } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { residenceCoverage } from "./residence-layout";
 import "./flagship-review.css";
+import "./flagship-atelier.css";
 import type { ShowroomJourney } from "./flagship-flight";
 import { ResidencePlan } from "./residence-plan";
 const ApartmentModel = dynamic(() => import("./flagship-canvas"), {
