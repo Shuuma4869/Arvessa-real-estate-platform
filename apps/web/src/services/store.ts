@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { DemoState, Role, Session } from "@/domain/types";
 import { Command, CommandResult } from "./contracts/commands";
 import { executeCommand, expireHolds } from "./mocks/engine";
+import { unitType, initialPrice } from "@/domain/inventory";
 import { createSeed } from "./mocks/seed";
 const DATA_KEY = "arvessa.demo.v1",
   SESSION_KEY = "arvessa.session.v1";
@@ -52,7 +53,16 @@ const read = (): DemoState | null => {
       }
       data[key] = { ...defaults[key], ...existing };
     }
-    return data as DemoState;
+    const restored = data as DemoState;
+    for (const unit of restored.properties) {
+      const project = restored.projects.find((p) => p.id === unit.projectId);
+      if (!project) throw new Error("unknown-project");
+      unit.type = unitType(unit.number, unit.floor, project.floors);
+      const base = initialPrice(unit.number, unit.floor);
+      if (Math.abs(unit.price - base) < 0.01) unit.price = base;
+      if (!Number.isSafeInteger(unit.price) || unit.price < 0) throw new Error("invalid-price");
+    }
+    return restored;
   } catch {
     memoryOnly = true;
     storageMessage =

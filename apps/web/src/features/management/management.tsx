@@ -99,6 +99,7 @@ export function Approvals() {
           <Timeline events={a.history} />
           {session &&
           canApprove(session.role, a.kind) &&
+          (a.requestedById ? a.requestedById !== session.id : a.requestedBy !== session.role) &&
           a.status === "PENDING" ? (
             <>
               <Field label="Ý kiến phê duyệt / từ chối">
@@ -307,7 +308,7 @@ export function Security() {
   );
 }
 export function Cms({ settings = false }: { settings?: boolean }) {
-  const { data, run } = useDemo();
+  const { data, run, session } = useDemo();
   const [headline, setHeadline] = useState(data.cms.headline),
     [subtitle, setSubtitle] = useState(data.cms.subtitle),
     [featured, setFeatured] = useState(data.cms.featuredProject),
@@ -335,6 +336,10 @@ export function Cms({ settings = false }: { settings?: boolean }) {
                   onChange={(e) => setFeatures(e.target.value)}
                 />
               </Field>
+              {session?.role === "admin" && (
+                <Action label="Đặt lại toàn bộ dữ liệu demo" confirm
+                  action={() => run({ type: "reset", confirmed: true })} />
+              )}
               <p className="fine-print">
                 Cấu hình giới thiệu khả năng; không phải công cụ bật/tắt bảo mật
                 hay tenant isolation.

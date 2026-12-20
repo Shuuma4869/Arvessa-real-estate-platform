@@ -1,3 +1,4 @@
+import { initialPrice, unitType } from "@/domain/inventory";
 import { DemoState, Project, Property, Role } from "@/domain/types";
 export function createSeed(now = Date.now()): DemoState {
   const projects: Project[] = [
@@ -72,11 +73,11 @@ export function createSeed(now = Date.now()): DemoState {
             floor,
             number,
             name: `${number === 4 ? "Sky residence" : "Garden residence"} ${id}`,
-            type: number === 4 ? "Penthouse" : "Căn hộ",
+            type: unitType(number, floor, p.floors),
             beds: number === 1 ? 1 : number === 4 ? 3 : 2,
             baths: number === 1 ? 1 : 2,
             area: 65 + number * 18 + floor * 2,
-            price: (5.5 + number * 1.1 + floor * 0.18) * 1e9,
+            price: initialPrice(number, floor),
             direction: number % 2 ? "Đông Nam" : "Tây Bắc",
             view: number % 2 ? "Sông" : "Vườn",
             availability: floor === 2 && number === 4 ? "SOLD" : "AVAILABLE",

@@ -233,6 +233,7 @@ export interface Approval {
   value: string;
   status: "PENDING" | "APPROVED" | "REJECTED";
   requestedBy: Role;
+  requestedById?: string;
   history: TimelineEvent[];
 }
 export interface Audit {

@@ -479,7 +479,9 @@ describe("Linked business workflows", () => {
   it("reset returns deterministic fixture and sound off", () => {
     hold();
     run({ type: "preferences", values: { sound: true } });
-    run({ type: "reset" });
+    expect(() => run({ type: "reset", confirmed: true })).toThrow();
+    expect(() => run({ type: "reset" }, "admin")).toThrow();
+    run({ type: "reset", confirmed: true }, "admin");
     expect(state.reservations).toHaveLength(0);
     expect(state.preferences.sound).toBe(false);
   });
@@ -620,6 +622,7 @@ describe("Financial adjustment approval", () => {
       "finance",
     );
     expect(state.payments[0].amount).toBe(original);
+    expect(() => run({ type: "approve", id: state.approvals[0].id, approve: true, reason: "Tự duyệt" }, "finance")).toThrow("không thể tự phê duyệt");
     expect(() =>
       run(
         {
@@ -638,7 +641,7 @@ describe("Financial adjustment approval", () => {
         approve: true,
         reason: "Đã rà soát",
       },
-      "finance",
+      "manager",
     );
     expect(state.payments[0].amount).toBe(150000000);
     expect(state.reservations[0].amount).toBe(150000000);
@@ -661,7 +664,7 @@ describe("Financial adjustment approval", () => {
     expect(() =>
       run(
         { type: "approve", id, approve: true, reason: "Duyệt trễ" },
-        "finance",
+        "manager",
       ),
     ).toThrow("Đã bắt đầu hợp đồng");
   });

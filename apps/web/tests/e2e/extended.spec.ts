@@ -362,6 +362,7 @@ test("finance adjustment requires approval and updates buyer amount", async ({
   await page.getByLabel("Lý do điều chỉnh").fill("Sửa số liệu nhập demo");
   await page.getByRole("button", { name: "Gửi đề nghị điều chỉnh" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await login(page, "manager");
   await approve(page, "Điều chỉnh cọc demo");
   await login(page);
   await page.goto("/buyer/payments");

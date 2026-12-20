@@ -204,7 +204,7 @@ it("khóa nội dung chiến dịch đang duyệt và mở lại khi bị trả 
       approve: false,
       reason: "Kiểm tra lại giờ đón khách",
     },
-    admin,
+    { role: "manager", id: "staff-manager" },
   );
   run(save, admin);
   expect(state.campaigns[0].status).toBe("Bản nháp");

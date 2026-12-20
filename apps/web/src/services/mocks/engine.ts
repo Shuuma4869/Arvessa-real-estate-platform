@@ -1,3 +1,4 @@
+import { initialPrice, unitType, checkedVnd } from "@/domain/inventory";
 import {
   DemoState,
   Reservation,
@@ -91,6 +92,7 @@ export function executeCommand(
       value,
       status: "PENDING",
       requestedBy: actor.role,
+      requestedById: actor.id,
       history: [event("Đã gửi yêu cầu")],
     };
     state.approvals.unshift(a);
@@ -184,7 +186,7 @@ export function executeCommand(
         Number.isInteger(floors) && floors >= p!.floors && floors <= 12,
         "Chỉ bổ sung tầng, tối đa 12; không xóa tầng đang có dữ liệu.",
       );
-      const amount = Number(v.amount ?? p!.policy.amount),
+      const amount = checkedVnd(Number(v.amount ?? p!.policy.amount)),
         minutes = Number(v.holdMinutes ?? p!.policy.holdMinutes);
       assert(
         amount >= 0 && minutes >= 1 && minutes <= 60,
@@ -227,17 +229,19 @@ export function executeCommand(
               floor: f,
               number: n,
               name: `Garden residence ${unitId}`,
-              type: n === 4 ? "Penthouse" : "Căn hộ",
+              type: unitType(n, f, floors),
               beds: n === 1 ? 1 : n === 4 ? 3 : 2,
               baths: n === 1 ? 1 : 2,
               area: 65 + n * 18 + f * 2,
-              price: (5.5 + n * 1.1 + f * 0.18) * 1e9,
+              price: initialPrice(n, f),
               direction: n % 2 ? "Đông Nam" : "Tây Bắc",
               view: n % 2 ? "Sông" : "Vườn",
               availability: "AVAILABLE",
               image: p!.image,
             });
           }
+      for (const unit of state.properties.filter((u) => u.projectId === p!.id))
+        unit.type = unitType(unit.number, unit.floor, floors);
       p!.floors = floors;
       p!.policy = {
         ...p!.policy,
@@ -497,7 +501,7 @@ export function executeCommand(
         "Chỉ điều chỉnh trước khi bắt đầu hợp đồng.",
       );
       assert(
-        Number.isFinite(c.amount) && c.amount > 0 && c.amount <= r.price,
+        Number.isSafeInteger(c.amount) && c.amount > 0 && c.amount <= r.price,
         "Số tiền điều chỉnh phải lớn hơn 0 và không vượt giá căn.",
       );
       id = approval("adjustment", p!.id, c.reason, String(c.amount));
@@ -544,7 +548,7 @@ export function executeCommand(
         campaign!.status = "Chờ duyệt";
       }
       if (c.kind === "price")
-        assert(Number(c.value) > 0, "Giá đề nghị phải lớn hơn 0.");
+        checkedVnd(Number(c.value), 1);
       id = approval(c.kind, c.id, c.reason, c.value);
       break;
     }
@@ -555,6 +559,7 @@ export function executeCommand(
         canApprove(actor.role, a!.kind),
         "Vai trò này không có quyền phê duyệt.",
       );
+      assert(a!.requestedById ? a!.requestedById !== actor.id : a!.requestedBy !== actor.role, "Người lập yêu cầu không thể tự phê duyệt.");
       required(c.reason, "ý kiến duyệt");
       if (a!.kind === "extension") {
         const r = reservation(a!.recordId);
@@ -611,7 +616,7 @@ export function executeCommand(
         );
         const amount = Number(a!.value);
         assert(
-          Number.isFinite(amount) && amount > 0 && amount <= r.price,
+          Number.isSafeInteger(amount) && amount > 0 && amount <= r.price,
           "Số tiền điều chỉnh không hợp lệ.",
         );
         const text = `Điều chỉnh cọc demo: ${p!.amount} → ${amount} VND. ${c.reason}`;
@@ -623,7 +628,7 @@ export function executeCommand(
       if (a!.kind === "price" && c.approve) {
         const p = state.properties.find((x) => x.id === a!.recordId);
         assert(p?.availability === "AVAILABLE", "Chỉ đổi giá căn còn trống.");
-        p!.price = Number(a!.value);
+        p!.price = checkedVnd(Number(a!.value), 1);
       }
       if (a!.kind === "status" && c.approve) {
         const p = state.properties.find((x) => x.id === a!.recordId);
@@ -690,7 +695,7 @@ export function executeCommand(
             priority: v.priority || "Vừa",
             assignee:
               actor.role === "sales" ? actor.id : v.assignee || "staff-sales",
-            budget: Number(v.budget) || 0,
+            budget: checkedVnd(Number(v.budget || 0)),
             notes: v.notes || "",
             propertyId: v.propertyId || "A0302",
             history: [
@@ -710,7 +715,7 @@ export function executeCommand(
             name: required(v.name, "họ tên"),
             email: v.email,
             phone: v.phone || "",
-            budget: Number(v.budget) || 0,
+            budget: checkedVnd(Number(v.budget || 0)),
             preferences: v.preferences || "",
             assignee:
               actor.role === "buyer"
@@ -802,7 +807,7 @@ export function executeCommand(
             customerId,
             propertyId: v.propertyId || "A0302",
             stage: old && "stage" in old ? old.stage : "Mới",
-            amount: Number(v.amount) || 0,
+            amount: checkedVnd(Number(v.amount || 0)),
             assignee: old && "assignee" in old ? old.assignee : actor.id,
             expectedDate: v.expectedDate || "",
             nextAction: v.nextAction || "",
@@ -860,7 +865,7 @@ export function executeCommand(
             audience: v.audience || "",
             source: v.source || "Website",
             status: "Bản nháp",
-            budget: Number(v.budget) || 0,
+            budget: checkedVnd(Number(v.budget || 0)),
             content: required(v.content, "nội dung"),
             startDate: v.startDate || "",
           };
@@ -1209,6 +1214,7 @@ export function executeCommand(
       break;
     }
     case "reset":
+      assert(actor.role === "admin" && c.confirmed === true, "Cần quản trị viên xác nhận đặt lại dữ liệu.");
       state = createSeed(now);
       message = "Đã khôi phục dữ liệu demo ban đầu.";
       break;
