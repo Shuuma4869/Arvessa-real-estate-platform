@@ -32,9 +32,7 @@ export function projectGallery(id: string, src: string) {
     : [resolveVisual(src, id)];
 }
 export function propertyVisual(property: Property) {
-  if (
-    !property.image.startsWith("/images/residence-")
-  )
+  if (property.projectId !== "stillwater" || !property.image.startsWith("/images/residence-"))
     return resolveVisual(property.image, property.projectId);
   return property.beds === 1
     ? `${library}stillwater-one-bedroom-1600.webp`
@@ -55,7 +53,7 @@ export function residenceVisualProfile(property: Property, projectImage: string)
     cardImage,
     heroImage: cardImage,
     marketingImage: cardImage,
-    interiorGallery: [cardImage],
+    interiorGallery: property.projectId === "stillwater" ? [cardImage] : [],
     exteriorGallery: [resolveVisual(projectImage, property.projectId)],
     lifestyleGallery: property.projectId === "stillwater" ? [visualAssets.pool] : [],
     renderGallery,

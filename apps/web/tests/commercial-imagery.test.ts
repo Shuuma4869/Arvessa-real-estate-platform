@@ -14,6 +14,10 @@ describe("commercial imagery coverage", () => {
       for (const src of [...profile.interiorGallery, ...profile.exteriorGallery, ...profile.renderGallery, ...profile.lifestyleGallery]) {
         expect(existsSync("public" + src)).toBe(true);
       }
+      if (unit.projectId !== "stillwater") {
+        expect(profile.cardImage).toContain(unit.projectId);
+        expect(profile.interiorGallery).toHaveLength(0);
+      }
       expect(profile.panorama).toContain("/properties/" + unit.id + "?");
       expect(profile.renderGallery.length).toBe(unit.id === "A0302" ? 8 : 0);
     }

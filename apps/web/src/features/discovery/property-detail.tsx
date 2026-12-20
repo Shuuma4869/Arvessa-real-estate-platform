@@ -34,7 +34,7 @@ export default function PropertyDetail({ id }: { id: string }) {
   const profile = residenceVisualProfile(p, project.image);
   const authored = profile.representationType === "dedicated-residence";
   const images = [...new Set([
-    ...profile.interiorGallery, ...profile.renderGallery, ...profile.exteriorGallery, ...profile.lifestyleGallery,
+    profile.heroImage, ...profile.interiorGallery, ...profile.renderGallery, ...profile.exteriorGallery, ...profile.lifestyleGallery,
   ])];
   return (
     <main id="main" className="public-page container">
