@@ -35,11 +35,15 @@ figcaption{font-size:14px;padding:9px 0}.pair img{aspect-ratio:1.6;object-fit:co
 <div class="grid" data-set="home"></div>
 <div data-set="pano"></div>
 <div class="grid" data-set="live"></div><div class="grid mobile" data-set="mobile"></div>
-<nav><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=furnished">Mặt bằng nội thất ↗</a><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=model&amp;camera=walk&amp;room=living">Trong phòng ↗</a><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=tour&amp;room=living">Tour 360° ↗</a></nav></section>
+<h3>Tám điểm đứng trong căn</h3>
+<p>Hai hàng đầu là mô hình WebGL. Hai hàng dưới là tour 360° từ cùng vị trí. Đối chiếu lần lượt hai phòng ngủ, hai phòng tắm, sảnh, phòng khách, bếp và ban công.</p>
+<div data-set="stations"></div>
+<nav><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=furnished">Mặt bằng nội thất ↗</a><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=model&amp;camera=walk&amp;room=living">Trong phòng ↗</a><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=model&amp;camera=walk&amp;room=balcony">Ban công ↗</a><a href="http://127.0.0.1:3098/showroom?scene=A0302&amp;view=tour&amp;room=living">Tour 360° ↗</a></nav></section>
 <section id="diff"><h2>Trước và sau</h2><p>Bản nháp Cycles có ít mẫu hơn. Hãy so hình khối, tường và phản chiếu thay vì dùng độ nét để kết luận.</p><nav id="switches"></nav><div id="pair" class="grid" aria-live="polite"></div></section>
 </main><footer>Chờ chủ dự án duyệt từng phần<a href="UAT_CHECKLIST.md">Phiếu nghiệm thu</a></footer>
 <script>
 const sets={
+stations:[["stations","A0302 · WebGL và tour 360°"]],
 commercial:[["final/landing-1440","Trang chủ · ảnh thương mại"],["final/discovery-1440","Tìm căn · ảnh đại diện"]],
 site:[["exterior","Cycles · ban ngày"],["blue","Cycles · chạng vạng"],["aerial","Cycles · góc cao"],["final/masterplan-1440","Ứng dụng · chọn tháp"],["final/showroom-1440","WebGL · tổng thể"],["facade-1440","WebGL · căn mặt sau"]],
 home:[["dollhouse","Cycles · mặt cắt"],["plan","Cycles · mặt bằng nội thất"],["living","Cycles · phòng khách"],["kitchen","Cycles · bếp"]],
@@ -50,7 +54,7 @@ function fill(el, rows){el.replaceChildren();for(const [file,caption] of rows){
 const f=document.createElement('figure'),a=document.createElement('a'),img=new Image(),c=document.createElement('figcaption');
 img.alt=c.textContent=caption;img.src=a.href='evidence/'+file+'.webp';a.append(img);f.append(a,c);el.append(f)}}
 document.querySelectorAll('[data-set]').forEach(el=>fill(el,sets[el.dataset.set]));
-const choices=[["Phản chiếu kính","panorama-before","panorama"],["Tường phía tây","dollhouse-before","dollhouse"],["Ánh sáng","blue-before","blue"],["Trang chủ","baseline/landing-1440","final/landing-1440"],["Showroom","baseline/showroom-1440","final/showroom-1440"]];
+const choices=[["Trong phòng","stations-before","stations"],["Phản chiếu kính","panorama-before","panorama"],["Tường phía tây","dollhouse-before","dollhouse"],["Ánh sáng","blue-before","blue"],["Trang chủ","baseline/landing-1440","final/landing-1440"],["Showroom","baseline/showroom-1440","final/showroom-1440"]];
 for(const [name,l,r] of choices){const b=document.createElement('button'); b.textContent=name;
 b.onclick=()=>{document.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));fill(document.querySelector('#pair'),[[l,'Trước · '+name],[r,'Sau · '+name]])};
 document.querySelector('#switches').append(b)}

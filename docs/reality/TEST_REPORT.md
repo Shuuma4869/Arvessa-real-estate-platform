@@ -14,3 +14,7 @@ Mã ứng dụng cb48b60. [Kết quả và thời gian từng tình huống](evi
 | Phục hồi | [10 kịch bản mô phỏng](evidence/runner.json), có mất phiên, thiếu chứng cứ, khóa trùng, giới hạn tuần và cổng duyệt. CLI ChatGPT đã thực thi một lệnh kiểm tra và nối lại phiên. |
 
 Tái kiểm tra với ứng dụng production đang chạy. Từ gốc repo, chạy npm.cmd run typecheck, npm.cmd run lint, npm.cmd test, npm.cmd run build. Đặt ARVESSA_TEST_PORT=3098 và ARVESSA_VIEWPORT_EVIDENCE=docs/reality/evidence/final/ trong môi trường. Chạy node apps/web/scripts/verify-reality.mjs, node apps/web/scripts/verify-architectural-release.mjs và npm.cmd run test:e2e. Các lệnh thu ảnh sẽ ghi lại bằng chứng, nên dùng bản sao QA nếu cần giữ mốc.
+
+## Kiểm tra bổ sung d1f3fd2
+
+Build, typecheck, lint, 81 kiểm thử Vitest và kiểm tra 48 ô chọn đã chạy lại. Thêm một kịch bản Chromium chặn GLB bao che, chuyển về toàn căn, tải lại, kiểm tra giữ vị trí ban công và không tải lặp. [Kiểm thử điểm đứng](../../apps/web/scripts/verify-walk.mjs) chặn riêng ảnh nền và kiểm tra khôi phục tại bếp. Đặt PLAYWRIGHT_BROWSERS_PATH trỏ đến .agent-work/browsers rồi chạy node apps/web/scripts/verify-walk.mjs. [16 kết quả cho tám vị trí](evidence/stations.json). CI toàn nhánh xem tại [PR 1](https://github.com/Shuuma4869/Arvessa-real-estate-platform/pull/1/checks).

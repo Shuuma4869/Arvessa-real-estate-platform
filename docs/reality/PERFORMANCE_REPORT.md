@@ -14,3 +14,5 @@ Windows, Ryzen 7 6800H, Chromium 159, localhost. [Kéo con trỏ liên tục](..
 [Mốc Solar khi xoay tự động](../solar-architecture/evidence/realtime/runtime.json) đo bằng phương pháp khác. Cùng GLB balanced, heap JS sau mở nguội 12,32 MB cho Stillwater và 32,10 MB cho A0302. Texture ước tính lần lượt 78,42 và 76,82 MB. Cấp nhẹ 22,42 và 20,26 MB texture. Mô hình A0302 12,78 MB balanced hoặc 4,99 MB light. Không đo VRAM toàn tiến trình. Chưa chuyển sang KTX2 hay bake lại toàn bộ ánh sáng.
 
 Ngân sách đề xuất cho vòng tiếp theo trên cùng máy là dưới 7 MB GLB cho cấp nhẹ, dưới 27 MB cho balanced, tối thiểu 30 khung/s khi kéo, khung đầu dưới 3 giây. Ngoại thất còn chậm ở lần mở đầu và tốc độ kéo chưa đạt mức đề xuất. Cần đo lặp với cache nguội và kiểm tra máy thật trước khi đổi texture.
+
+Mốc d1f3fd2 chỉ tải thêm [GLB bao che](../../apps/web/public/spatial-flagships/A0302-shell.glb) 84.012 byte và [ảnh nền](../../apps/web/public/spatial-flagships/A0302-garden.webp) 289.140 byte khi mở Trong phòng. Tổng tăng 373.152 byte trên đĩa. Các số đo xoay ở trên chưa tính phần này.

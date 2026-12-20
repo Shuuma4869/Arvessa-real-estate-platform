@@ -10,3 +10,9 @@ Chạy lần lượt từ gốc dự án bằng PowerShell. Hai nguồn đã đ�
 Cycles CPU, 12 luồng, AgX, 32 mẫu, khử nhiễu, tối đa 6 lần nảy. Phối cảnh 1440 × 900, mặt cắt 1440 vuông, panorama equirectangular 2048 × 1024. Ảnh thử dùng 4 mẫu. Các [thời gian render và mã kiểm tra](evidence/lighting.json) phân biệt ảnh sẵn có với tám ảnh mới. Vị trí 48 nguồn sáng kiểm tra theo mã căn. Camera panorama tại (3,8 m / −6,8 m / 1,55 m) trong hệ Blender.
 
 [Danh mục tài sản, tác giả và giấy phép](../../apps/web/public/spatial-flagships/CREDITS.md) · [Khóa nguồn](../../design/spatial/assets.lock.json) · [HDRI ngoài trời](../solar-architecture/visual-asset-audit.md) · [Nguồn Blender](evidence/sources.json). Vật liệu sofa Wayfair giữ màu nhung xanh, có chỉnh phản xạ vải khi render. Pipeline xuất web kế thừa [export-web.py](../../design/spatial/export-web.py). Không xuất lại toàn bộ GLB trong đợt này. Mặt bằng có nội thất là bản sao từ plan.webp.
+
+## Lớp hình học dùng trong căn A0302
+
+    & D:/Blender/blender.exe -b --factory-startup --python-exit-code 1 -P design/spatial/export-walk-shell.py
+
+Từ cùng bản đóng gói, chọn tám mesh bị ẩn ở mặt cắt, xoay cửa chính về tư thế đóng, xuất GLB không nhúng lại texture. Vật liệu được nối theo tên khi tải. Render nền riêng tại điểm đứng ban công với Cycles CPU, 24 mẫu, khử nhiễu, 2048 × 1024. Loại toàn bộ nội thất và lan can khỏi nền. [Script](../../design/spatial/export-walk-shell.py).

@@ -18,4 +18,8 @@ Mở [phòng duyệt](review.html). Ảnh gốc do chủ dự án cung cấp ch�
 3. Hai vệt tam giác trắng ở mép kính là hình đèn phụ xuất hiện trong tia phản xạ hoặc truyền qua. Loại nguồn phụ khỏi các tia này, giữ tác dụng chiếu sáng. [Trước](evidence/panorama-before.webp) · [Sau](evidence/panorama.webp).
 4. Camera nhìn sai phía với căn 03 và 04. Đổi dấu tọa độ theo mặt đứng và nội suy theo cung. [Kiểm tra 48 điểm](evidence/inventory.json).
 
-Ảnh panorama mới dùng để kiểm tra quang học. Ứng dụng giữ bộ tour có tám điểm và bản nét cao theo phòng. [WebGL](evidence/walk-1440.webp) còn thiếu ánh sáng gián tiếp và vách của bản cắt mái. [Ảnh cầu](evidence/tour-1440.webp) dịu hơn. Chưa chấm điểm mỹ thuật thay chủ dự án.
+Ảnh panorama mới dùng để kiểm tra quang học. Ứng dụng giữ bộ tour có tám điểm và bản nét cao theo phòng. [WebGL](evidence/walk-1440.webp) đã khôi phục trần và vách khi vào căn. Bóng tiếp xúc ở gối, gương và ánh sáng bếp còn kém tự nhiên. [Ảnh cầu](evidence/tour-1440.webp) dịu hơn. Chưa chấm điểm mỹ thuật thay chủ dự án.
+
+## Tám cặp điểm đứng
+
+[Trước](evidence/stations-before.webp) · [Sau](evidence/stations.webp) · [Tọa độ](evidence/stations.json). Hai hàng đầu là WebGL, hai hàng cuối là panorama. Tường phía tây đã che nền phòng trưng bày sau giá sách. Đóng cửa chính ở bản web để không nhìn ra khoảng trống ngoài căn. Ở ban công, nền trắng đổi thành hồ và cây của cùng cảnh. Mặt hồ và cây ở xa là ảnh cầu tĩnh. Lan can, ghế và kiến trúc gần vẫn là mô hình. Đèn bếp và phản xạ gương trong tour rõ hơn bản tương tác.
