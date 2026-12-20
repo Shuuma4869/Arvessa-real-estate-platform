@@ -1,4 +1,6 @@
 "use client";
+
+import { downloadPlan } from "./download-plan";
 import { useId, useRef, useState } from "react";
 import stationData from "./a0302-tour.json";
 import { conceptStation, type ResidenceLayout, type ResidenceRoom } from "./residence-layout";
@@ -88,6 +90,7 @@ export function ResidencePlan({
   mini = false,
   showStation = false,
   registered = false,
+  sheet,
 }: {
   layout: ResidenceLayout;
   selected: string;
@@ -95,7 +98,9 @@ export function ResidencePlan({
   mini?: boolean;
   showStation?: boolean;
   registered?: boolean;
+  sheet?: { id: string; expanded: boolean; toggleFullscreen: () => void };
 }) {
+  const drawing = useRef<SVGSVGElement>(null);
   const patternId = useId().replace(/:/g, "");
   const [furnished, setFurnished] = useState(true);
   const [dimensions, setDimensions] = useState(false);
@@ -148,11 +153,19 @@ export function ResidencePlan({
           >
             Kích thước
           </button>
+          {sheet && <>
+            <button aria-label="Tải mặt bằng SVG" title="Tải mặt bằng SVG" onClick={()=>drawing.current && downloadPlan(drawing.current, sheet.id)}>Tải SVG</button>
+            <button aria-label={sheet.expanded ? "Thu màn hình" : "Toàn màn hình"} title={sheet.expanded ? "Thu màn hình" : "Toàn màn hình"} aria-pressed={sheet.expanded} onClick={sheet.toggleFullscreen}>
+              {sheet.expanded ? "Thu màn hình" : "Toàn màn hình"}
+            </button>
+          </>}
           <span aria-label="Hướng Bắc">N ↑</span>
         </div>
       )}
       <svg
-        viewBox={`-1.3 -1.3 ${layout.width + 2.6} ${layout.depth + 2.95}`}
+        ref={drawing}
+        style={{touchAction:mini||zoom===1 ? "pan-y" : "none"}}
+        viewBox={`-1 -1 ${layout.width + 2} ${layout.depth + 2.25}`}
         aria-label={`Mặt bằng ${layout.beds} phòng ngủ, ${layout.area} mét vuông`}
         onPointerDown={(e) => {
           moved.current = false;
@@ -165,9 +178,13 @@ export function ResidencePlan({
           if (drag.current && ctm && Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)>4) {
             e.currentTarget.setPointerCapture(e.pointerId);
             moved.current=true;
+            const limit = (offset: number, length: number) => {
+              const extent = length * zoom / 2;
+              return Math.max(-extent, Math.min(extent,offset));
+            };
             setPan({
-              x: drag.current.px + (e.clientX - drag.current.x) / ctm.a,
-              y: drag.current.py + (e.clientY - drag.current.y) / ctm.d,
+              x: limit(drag.current.px + (e.clientX - drag.current.x) / ctm.a,layout.width),
+              y: limit(drag.current.py + (e.clientY - drag.current.y) / ctm.d,layout.depth),
             });
           }
         }}
@@ -183,6 +200,7 @@ export function ResidencePlan({
           </pattern>
         </defs>
         <g
+          data-paper=""
           transform={`translate(${pan.x} ${pan.y}) translate(${layout.width / 2} ${layout.depth / 2}) scale(${zoom}) translate(${-layout.width / 2} ${-layout.depth / 2})`}
         >
           {layout.rooms.map((r) => (

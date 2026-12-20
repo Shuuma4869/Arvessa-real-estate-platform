@@ -38,6 +38,7 @@ export default function Discovery() {
     [name, setName] = useState(""),
     [error, setError] = useState(false);
   const q = new URLSearchParams(params.toString());
+  const address = data.projects.find(p=>p.published && p.id===params.get("projectId"));
   const filtered = filterProperties(data.properties, q);
   const change = (key: string, value: string) => {
     const next = new URLSearchParams(params.toString());
@@ -75,14 +76,12 @@ export default function Discovery() {
         <div className="page-heading">
           <p className="eyebrow">CURATED RESIDENCES / BỘ SƯU TẬP</p>
           <h1>
-            Không gian phù hợp.
-            <br />
-            Lựa chọn có cơ sở.
+            {address?.name ?? "Bộ sưu tập căn hộ"}
           </h1>
           <p>
-            Tìm theo cách bạn muốn sống. Mọi giá và tình trạng bên dưới là dữ
-            liệu trình diễn.
+            {address?.location ?? "Chọn dự án, sau đó lọc theo diện tích, số phòng và khoảng giá."} Giá và tình trạng căn là dữ liệu demo.
           </p>
+          {address && <Link className="underlined-link" href={`/projects/${address.id}#masterplan`}>Chọn trên tổng mặt bằng ↗</Link>}
         </div>
         <nav className="discovery-addresses" aria-label="Lọc nhanh theo dự án">
           {data.projects
@@ -104,12 +103,12 @@ export default function Discovery() {
                     alt=""
                     width={148}
                     height={105}
-                    sizes="96px"
+                    sizes="(max-width:750px) 33vw, 140px"
                   />
                   <span>
                     <strong>{project.name}</strong>
                     <small>
-                      {units.length} căn · {project.towers.length} tháp
+                      {units.filter(u=>u.availability==="AVAILABLE").length}/{units.length} căn trống
                     </small>
                   </span>
                   <ArrowRight size={15} />

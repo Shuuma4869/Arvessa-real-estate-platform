@@ -7,9 +7,11 @@ import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { useDemo } from "@/services/store";
 import { Badge } from "@/components/ui";
 import { compactMoney } from "@/domain/format";
-import { residenceLayout } from "./residence-layout";
+import { registeredLayout } from "./residence-layout";
 import { ResidencePlan } from "./residence-plan";
 import "./flagship-review.css";
+import "./flagship-atelier.css";
+import type { ShowroomJourney } from "./flagship-flight";
 import { cameraLabels, solarPresets, type SolarPeriod, type CameraPreset } from "./solar-presets";
 
 const Model = dynamic(() => import("./flagship-canvas"), {
@@ -29,7 +31,7 @@ const photographs = {
     ["Stillwater-showroom", "Sa bàn"],
   ],
   A0302: [
-    ["A0302-dollhouse", "Dollhouse"],
+    ["A0302-cutaway-v3", "Dollhouse"],
     ["tour/A0302-living", "Phòng khách"],
     ["tour/A0302-kitchen", "Bếp"],
     ["tour/A0302-dining", "Bàn ăn"],
@@ -71,7 +73,9 @@ function Showroom({ customer }: { customer: boolean }) {
   const interiorCamera = cameraParam === "room" || cameraParam === "walk" || cameraParam === "plate"
     ? cameraParam : "perspective";
   const [showAreas, setShowAreas] = useState(true);
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const onlyAvailable = params.get("available") === "1";
+  const [entering, setEntering] = useState(false);
+  const [memory] = useState<ShowroomJourney["memory"]>(() => ({}));
   const setView = (camera: CameraPreset | "room" | "walk") => updateShowroom({ camera });
   const [quality, setQuality] = useState<
     "auto" | "light" | "balanced" | "high"
@@ -80,23 +84,43 @@ function Showroom({ customer }: { customer: boolean }) {
   const [error, setError] = useState("");
   const panel = useRef<HTMLDivElement>(null);
   const data = useDemo((s) => s.data);
-  const property = data.properties.find((p) => p.projectId === "stillwater" && p.id === params.get("unit"))
-    ?? data.properties.find((p) => p.id === "A0302")!;
+  const inventory = data.properties.filter(p => p.projectId === "stillwater");
+  const requested = inventory.find(p => p.id === params.get("unit"))
+    ?? inventory.find(p => p.id === "A0302")!;
+  const floorUnits = (tower: string, floor: number, vacant: boolean) =>
+    inventory.filter(p => p.tower === tower && p.floor === floor && (!vacant || p.availability === "AVAILABLE"));
+  const units = floorUnits(requested.tower, requested.floor, onlyAvailable);
+  const property = units.find(p => p.id === requested.id) ?? units[0] ?? requested;
   const { id: unit, tower, floor } = property;
-  const layout = useMemo(() => residenceLayout(2, 107), []);
+  const layout = useMemo(() => registeredLayout(), []);
   const selectedRoom = layout.rooms.find((r) => r.id === params.get("room"))
     ?? layout.rooms.find((r) => r.id === "living")!;
   const room = selectedRoom.id;
   const setRoom = useCallback((room: string) => updateShowroom({ room }), []);
-  const chooseUnit = useCallback((unit: string) => updateShowroom({ unit }), []);
+  const chooseUnit = (id: string) => {
+    const picked = inventory.find(p => p.id === id);
+    if (onlyAvailable && picked?.availability !== "AVAILABLE") return;
+    setEntering(false);
+    updateShowroom({ unit: id, ...(mode === "model" && view === "perspective" ? { camera: "floor" } : {}) });
+  };
+  const chooseFloor = (tower: string, floor: number) => {
+    setEntering(false);
+    const first = floorUnits(tower, floor, onlyAvailable)[0] ?? floorUnits(tower, floor, false)[0];
+    if (first) updateShowroom({ unit: first.id, ...(mode === "model" ? { camera: "floor" } : {}) });
+  };
+  const openTour = (room: string) => updateShowroom({ view: "tour", room }, true);
   const fallback = useCallback(() => {
     setError("Không mở được WebGL. Bạn vẫn có thể xem phối cảnh từng phòng.");
     updateShowroom({ view: "photo" });
   }, []);
-  const changeScene = (next: "Stillwater" | "A0302", nextMode = "photo") => {
-    updateShowroom({ camera: "perspective", scene: next, view: nextMode, photo: "0" }, true);
+  const changeScene = (next: "Stillwater" | "A0302", nextMode = mode === "photo" ? "photo" : "model") => {
+    setEntering(false);
+    const camera = next === "Stillwater" ? params.get("outside") ?? "perspective" : "perspective";
+    updateShowroom({ camera, scene: next, view: nextMode, photo: "0",
+      ...(scene === "Stillwater" ? { outside: view } : {}) }, true);
     setError("");
   };
+  const approach = entering && scene === "Stillwater" && unit === "A0302" && mode === "model";
   const shots = photographs[scene];
   const requestedPhoto = Number(params.get("photo"));
   const photo = Number.isInteger(requestedPhoto) && requestedPhoto >= 0 && requestedPhoto < shots.length ? requestedPhoto : 0;
@@ -115,19 +139,24 @@ function Showroom({ customer }: { customer: boolean }) {
       <nav className="flagship-scene-tabs" aria-label="Chọn cảnh flagship">
         <button
           aria-pressed={scene === "Stillwater"}
-          onClick={() => changeScene("Stillwater")}
+          onClick={() => scene !== "Stillwater" && changeScene("Stillwater")}
         >
           <small>01 / EXTERIOR</small>The Stillwater
         </button>
         <button
           aria-pressed={scene === "A0302"}
-          onClick={() => changeScene("A0302")}
+          onClick={() => scene !== "A0302" && changeScene("A0302")}
         >
           <small>02 / INTERIOR</small>Residence A0302
         </button>
       </nav>
-      <div className="flagship-workspace" data-mode={mode} data-review={review}>
-        <div className="flagship-stage" ref={panel}>
+      <div className="flagship-workspace" data-mode={mode} data-review={review} ref={panel}>
+        <div className="flagship-stage">
+          {approach && <div className="flagship-approach" role="status">
+            Tháp A · Tầng 03 · A0302
+            <button onClick={() => setEntering(false)}>Hủy</button>
+            <button onClick={() => changeScene("A0302", "model")}>Bỏ qua</button>
+          </div>}
           <div
             className="flagship-toolbar"
             role="group"
@@ -148,6 +177,7 @@ function Showroom({ customer }: { customer: boolean }) {
                 key={id}
                 aria-pressed={mode === id}
                 onClick={() => {
+                  setEntering(false);
                   updateShowroom({ view: id });
                   setError("");
                 }}
@@ -192,7 +222,13 @@ function Showroom({ customer }: { customer: boolean }) {
               landscape={customer && scene === "Stillwater" && params.get("setting") !== "atelier"}
               diagnostics={review}
               sceneName={scene}
-              selected={scene === "Stillwater" ? unit : room}
+              journey={{
+                memory,
+                entering: approach,
+                arrive: () => changeScene("A0302", "model"),
+                tour: openTour,
+              }}
+              selected={scene === "Stillwater" ? (units.length ? unit : "") : room}
               onSelect={scene === "Stillwater" ? chooseUnit : setRoom}
               reset={reset}
               period={period}
@@ -206,7 +242,7 @@ function Showroom({ customer }: { customer: boolean }) {
                 alt="Mặt bằng có nội thất A0302 nhìn thẳng từ trên xuống" unoptimized />
               {layout.rooms.map(r => {
                 // Orthographic Blender camera centred on the apartment, spanning 11.8 m.
-                const scale = Math.sqrt(107 / (layout.width * layout.depth));
+                const scale = Math.sqrt(layout.area / (layout.width * layout.depth));
                 const left = 50 + ((r.x + r.w / 2) * scale - 5.13) * 100 / 11.8;
                 const top = 50 + ((r.z + r.d / 2) * scale - 5.22) * 100 / 11.8;
                 return <button key={r.id} aria-label={r.name} aria-pressed={room === r.id}
@@ -241,6 +277,10 @@ function Showroom({ customer }: { customer: boolean }) {
           )}
           {error && <p role="alert">{error}</p>}
           <div className="flagship-view-controls">
+            {scene === "A0302" && <button className="flagship-back"
+              onClick={() => mode === "tour" ? updateShowroom({ view: "model" }) : changeScene("Stillwater", "model")}>
+              {mode === "tour" ? "← Về mô hình căn" : "← Về sa bàn"}
+            </button>}
             {customer && mode === "model" && scene === "Stillwater" && <label>Bối cảnh
               <select value={params.get("setting") === "atelier" ? "atelier" : "site"}
                 onChange={event => updateShowroom({ setting: event.target.value })}>
@@ -334,7 +374,7 @@ function Showroom({ customer }: { customer: boolean }) {
         <aside className="flagship-detail">
           <p className="eyebrow">
             {scene === "Stillwater"
-              ? "THẢO ĐIỀN / 48 RESIDENCES"
+              ? `THẢO ĐIỀN / ${inventory.length} RESIDENCES`
               : "THE STILLWATER / TOWER A"}
           </p>
           <h2>
@@ -343,7 +383,7 @@ function Showroom({ customer }: { customer: boolean }) {
           <p>
             {scene === "Stillwater"
               ? "Hai tháp, sáu tầng. Hiên sâu, đá tự nhiên và mặt nước tạo nên nhịp sống riêng."
-              : "107 m² · Hai phòng ngủ · Hai phòng tắm. Gỗ sồi, đá sáng và lớp vải ấm trong một mặt bằng thống nhất."}
+              : `${layout.area} m² · ${layout.beds} phòng ngủ · Hai phòng tắm. Gỗ sồi, đá sáng và vải dệt.`}
           </p>
           {scene === "Stillwater" ? (
             <>
@@ -353,15 +393,7 @@ function Showroom({ customer }: { customer: boolean }) {
                   <select
                     aria-label="Tháp"
                     value={tower}
-                    onChange={(e) => {
-                      const p = data.properties.find(
-                        (p) =>
-                          p.projectId === "stillwater" &&
-                          p.tower === e.target.value &&
-                          p.floor === floor,
-                      );
-                      if (p) chooseUnit(p.id);
-                    }}
+                    onChange={e => chooseFloor(e.target.value, floor)}
                   >
                     <option>A</option>
                     <option>B</option>
@@ -372,16 +404,7 @@ function Showroom({ customer }: { customer: boolean }) {
                   <select
                     aria-label="Tầng"
                     value={floor}
-                    onChange={(e) => {
-                      const f = Number(e.target.value);
-                      const p = data.properties.find(
-                        (p) =>
-                          p.projectId === "stillwater" &&
-                          p.tower === tower &&
-                          p.floor === f,
-                      );
-                      if (p) chooseUnit(p.id);
-                    }}
+                    onChange={e => chooseFloor(tower, Number(e.target.value))}
                   >
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                       <option key={n}>{n}</option>
@@ -390,21 +413,19 @@ function Showroom({ customer }: { customer: boolean }) {
                 </label>
               </div>
               <label className="inventory-availability">
-                <input type="checkbox" checked={onlyAvailable} onChange={event => setOnlyAvailable(event.target.checked)} />
+                <input type="checkbox" checked={onlyAvailable} onChange={event => {
+                  const checked = event.target.checked;
+                  const next = checked && property.availability !== "AVAILABLE"
+                    ? floorUnits(tower, floor, true)[0] : property;
+                  updateShowroom({ available: checked ? "1" : "0", unit: next?.id ?? unit });
+                }} />
                 Chỉ hiện căn còn trống trên tầng
               </label>
               <div
                 className="flagship-unit-list"
                 aria-label="Chọn căn trong inventory"
               >
-                {data.properties
-                  .filter(
-                    (p) =>
-                      p.projectId === "stillwater" &&
-                      p.tower === tower &&
-                      p.floor === floor && (!onlyAvailable || p.availability === "AVAILABLE"),
-                  )
-                  .map((p) => (
+                {units.map((p) => (
                     <button
                       key={p.id}
                       aria-pressed={unit === p.id}
@@ -417,14 +438,14 @@ function Showroom({ customer }: { customer: boolean }) {
                     </button>
                   ))}
               </div>
-              {onlyAvailable && !data.properties.some(p => p.projectId === "stillwater" && p.tower === tower && p.floor === floor && p.availability === "AVAILABLE") &&
-                <p role="status">Tầng này đã hết căn trống.</p>}
+              {!units.length ? <p role="status">Tầng này đã hết căn trống.</p> : <>
               <Badge>{property.availability}</Badge>
               <p className="flagship-selected" data-testid="flagship-selection">
                 {property.id} <span>{compactMoney(property.price)}</span>
               </p>
               {unit === "A0302" && <button className="flagship-enter" onClick={() => {
-                changeScene("A0302", "model");
+                if (mode === "model") setEntering(true);
+                else changeScene("A0302", "model");
               }}>Bước vào căn A0302 <span aria-hidden="true">↗</span></button>}
               <Link className="flagship-cta" href={`/properties/${unit}`}>
                 Khám phá căn {unit} ↗
@@ -432,9 +453,10 @@ function Showroom({ customer }: { customer: boolean }) {
               <Link
                 href={`/explorer?project=stillwater&unit=${unit}&tower=${tower}&floor=${floor}`}
               >
-                Mở inventory đầy đủ →
+                Xem tất cả căn →
               </Link>
               <Link href={`/projects/stillwater?tower=${tower}&floor=${floor}&unit=${unit}#masterplan`}>Vị trí trên tổng mặt bằng →</Link>
+              </>}
             </>
           ) : (
             <>
@@ -455,13 +477,14 @@ function Showroom({ customer }: { customer: boolean }) {
                 {selectedRoom.name}
                 <span>{selectedRoom.area} m²</span>
               </p>
-              {mode === "model" && <button className="flagship-room-preview" onClick={() => updateShowroom({ view: "tour", room }, true)}>
+              {mode === "model" && <button className="flagship-room-preview" onClick={() => openTour(room)}>
                 <Image src={`/spatial-flagships/tour/A0302-${room}.webp`} width={320} height={180} alt={`Phối cảnh ${selectedRoom.name}`} unoptimized />
                 <span>Vào {selectedRoom.name.toLowerCase()} · 360° ↗</span>
               </button>}
               <Link className="flagship-cta" href={`/properties/A0302?view=${mode === "tour" ? "tour" : mode === "model" ? "dollhouse" : "plan"}&room=${room}#residence`}>
                 Xem hồ sơ căn A0302 ↗
               </Link>
+              <Link href="/appointments?property=A0302">Đặt lịch xem căn →</Link>
               <Link href="/reserve/A0302">Đi tới quy trình giữ căn →</Link>
             </>
           )}

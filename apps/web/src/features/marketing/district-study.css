@@ -1,30 +1,215 @@
 .project-visuals .masterplan-layout {
   align-items: stretch;
   gap: 0;
-  grid-template-columns: minmax(0,1fr) minmax(265px,29%);
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 29%);
   border: 1px solid #c5c8bb;
   border-radius: 15px;
   overflow: hidden;
-  background:#eae8dd;
+  background: #eae8dd;
 }
 .project-visuals .masterplan-layout .district-stage {
-  min-height:clamp(470px,49vw,660px);
-  border-radius:0;
-  border:0;
+  min-height: clamp(470px, 49vw, 660px);
+  border-radius: 0;
+  border: 0;
 }
 .project-visuals .masterplan-copy {
-  padding:clamp(20px,2.4vw,38px);
-  background:#f9f6ef;
-  align-self:stretch;
+  padding: clamp(20px, 2.4vw, 38px);
+  background: #f9f6ef;
+  align-self: stretch;
 }
-.project-visuals .masterplan-copy h3 {font-size:clamp(27px,2.5vw,43px);line-height:1.05}
-.project-visuals .district-design-note {font-size:.86rem;line-height:1.45;color:#42584c}
-.project-visuals .district-selected {border-left:2px solid #667b65;}
-.project-visuals .district-camera {z-index:7}
-@media(max-width:780px){
- .project-visuals .masterplan-layout {grid-template-columns:minmax(0,1fr)}
- .project-visuals .masterplan-layout .district-stage {min-height:clamp(335px,75vw,460px)}
- .project-visuals .masterplan-copy {padding:18px}
- .project-visuals .district-camera {gap:3px; flex-wrap:wrap}
- .project-visuals .district-camera select,.project-visuals .district-camera button {font-size:.72rem}
+.project-visuals .masterplan-copy h3 {
+  font-size: clamp(27px, 2.5vw, 43px);
+  line-height: 1.05;
+}
+.project-visuals .district-design-note {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #42584c;
+}
+.project-visuals .district-selected {
+  border-left: 2px solid #667b65;
+}
+.project-visuals .district-camera {
+  z-index: 7;
+}
+@media (max-width: 780px) {
+  .project-visuals .masterplan-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-visuals .masterplan-layout .district-stage {
+    min-height: clamp(335px, 75vw, 460px);
+  }
+  .project-visuals .masterplan-copy {
+    padding: 18px;
+  }
+  .project-visuals .district-camera {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .project-visuals .district-camera select,
+  .project-visuals .district-camera button {
+    font-size: 0.72rem;
+  }
+}
+.project-hero.waterside {
+  min-height: clamp(490px, 78svh, 940px);
+}
+.project-hero.waterside nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 27px;
+  margin-top: 18px;
+}
+.project-hero.waterside nav a {
+  padding: 10px 0;
+  border-bottom: 1px solid #fffc;
+  font-weight: 600;
+}
+.project-visuals .masterplan-layout {
+  border-radius: 5px;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 410px);
+  background: var(--v3-dark);
+}
+.project-visuals .masterplan-copy {
+  padding: clamp(18px, 2vw, 32px);
+  background: var(--v3-ivory);
+  color: var(--v3-forest);
+  min-width: 0;
+}
+.project-visuals .masterplan-copy h3 {
+  margin: 14px 0;
+}
+.project-visuals .district-filter {
+  align-items: center;
+}
+.project-visuals .district-camera {
+  right: 64px;
+}
+.project-visuals .district-expand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 8;
+  background: #faf8ef;
+  color: var(--v3-dark);
+  border: 0;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.district-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--v3-overlay);
+  color: white;
+  pointer-events: none;
+}
+.district-loading progress {
+  accent-color: var(--v3-sand);
+}
+.district-results {
+  max-height: 176px;
+  overflow: auto;
+  margin: 12px 0 18px;
+  border-block: 1px solid #17392a30;
+  scrollbar-width: thin;
+}
+.district-results button {
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+  color: var(--v3-ink);
+  padding: 9px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--v3-rule);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.district-results small {
+  display: block;
+  font-size: 11px;
+}
+.district-results strong {
+  color: var(--v3-closed);
+  font-size: 11px;
+}
+.district-results [data-status="AVAILABLE"] strong {
+  color: var(--v3-available);
+}
+.district-results [data-status="HELD"] strong {
+  color: var(--v3-pending);
+}
+.district-results button:hover,
+.district-results button:focus-visible {
+  background: white;
+  outline-offset: -3px;
+}
+.project-visuals .masterplan-layout[data-full="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  width: 100vw;
+  height: 100dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.project-visuals .masterplan-layout[data-full="true"] .district-stage {
+  min-height: 0;
+}
+.project-visuals .masterplan-layout[data-full="true"] .masterplan-copy {
+  overflow: auto;
+}
+body:has(.masterplan-layout[data-full="true"]) {
+  overflow: hidden;
+}
+@media (max-width: 780px) {
+  .project-visuals .masterplan-layout {
+    grid-template-columns: 1fr;
+  }
+  .project-visuals .masterplan-layout[data-full="true"] {
+    grid-template-rows: 58dvh 42dvh;
+  }
+  .project-visuals .masterplan-layout[data-full="true"] .masterplan-copy h3 {
+    font-size: 20px;
+  }
+  .project-visuals .district-camera button,
+  .project-visuals .district-camera select {
+    padding: 6px 9px;
+  }
+  .project-visuals .district-stage {
+    padding: 0;
+  }
+  .project-visuals .masterplan-start {
+    left: 12px;
+    bottom: 14px;
+  }
+}
+@media (max-width: 780px) {
+  .project-visuals .district-still .garden-hotspot {
+    top: 12px;
+    right: auto;
+    left: 12px;
+    bottom: auto;
+    margin: 0;
+  }
+  .project-visuals .district-still .masterplan-towers {
+    gap: 12%;
+    left: 4%;
+    right: 4%;
+  }
 }

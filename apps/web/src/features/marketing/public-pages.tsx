@@ -1,4 +1,5 @@
 "use client";
+import { Inquiry } from "./inquiry";
 import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
@@ -285,11 +286,8 @@ export function Compare() {
   );
 }
 export function Contact() {
-  const run = useDemo((s) => s.run);
-  const [name, setName] = useState(""),
-    [email, setEmail] = useState(""),
-    [message, setMessage] = useState(""),
-    [sent, setSent] = useState(false);
+  const requested=useSearchParams().get("property");
+  const propertyId=useDemo(s=>s.data.properties.find(p=>p.id===requested)?.id) ?? "A0302";
   return (
     <main id="main" className="public-page container">
       <div className="page-heading">
@@ -308,59 +306,11 @@ export function Contact() {
           <h2>ARVESSA Demo Studio</h2>
           <p>Architecture · Vision · Experience</p>
           <p>Tư vấn trải nghiệm · Khám phá dự án · Hỗ trợ nền tảng</p>
-          <LinkButton href="/appointments" secondary>
+          <LinkButton href={`/appointments?property=${propertyId}`} secondary>
             Đặt lịch tham quan demo
           </LinkButton>
         </div>
-        <div className="panel form-stack">
-          {sent ? (
-            <>
-              <h2>Đã ghi nhận trong demo.</h2>
-              <p>Yêu cầu đã xuất hiện ở module Khách hàng tiềm năng của CRM.</p>
-              <Button className="secondary" onClick={() => setSent(false)}>
-                Tạo yêu cầu khác
-              </Button>
-            </>
-          ) : (
-            <>
-              <Field label="Tên demo">
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Người dùng demo"
-                />
-              </Field>
-              <Field label="Email demo">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="demo@example.test"
-                />
-              </Field>
-              <Field label="Bạn muốn tìm hiểu điều gì?">
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
-              </Field>
-              <Action
-                label="Lưu yêu cầu tư vấn demo"
-                className=""
-                action={async () => {
-                  await run({
-                    type: "inquiry",
-                    name,
-                    email,
-                    message,
-                    propertyId: "A0302",
-                  });
-                  setSent(true);
-                }}
-              />
-            </>
-          )}
-        </div>
+        <Inquiry key={propertyId} propertyId={propertyId}/>
       </div>
     </main>
   );
@@ -372,7 +322,7 @@ export function PublicAppointment() {
     [saved, setSaved] = useState("");
   const project = params.get("project");
   const property =
-    params.get("property") ||
+    data.properties.find(p=>p.id===params.get("property"))?.id ||
     data.properties.find((p) => p.projectId === project)?.id ||
     "A0302";
   return (

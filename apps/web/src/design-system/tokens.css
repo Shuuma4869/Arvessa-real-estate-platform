@@ -21,3 +21,19 @@
   --slow: 650ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+:root {
+  --v3-dark:#0c201a;
+  --v3-forest:#102e25;
+  --v3-ivory:#f5f0e7;
+  --v3-paper:#fcfbf8;
+  --v3-sand:#d6c6ad;
+  --v3-gold:#b69b70;
+  --v3-ink:#242725;
+  --v3-rule:#d9d6ce;
+  --v3-available:#196047;
+  --v3-pending:#865407;
+  --v3-closed:#8b3027;
+  --v3-info:#235070;
+  --v3-overlay:#081b17ba;
+  --v3-enter:950ms;
+}

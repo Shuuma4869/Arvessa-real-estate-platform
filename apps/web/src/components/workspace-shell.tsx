@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import {statusNames} from "@/domain/reservation";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -191,7 +192,7 @@ export function WorkspaceShell({
     normalize(moduleNames[m]).includes(query),
   );
   const properties = query
-    ? data.properties.filter((p) => normalize(p.id).includes(query)).slice(0, 5)
+    ? data.properties.filter((p) => normalize([p.id,p.name,data.projects.find(project=>project.id===p.projectId)?.name].join(" ")).includes(query)).slice(0, 5)
     : [];
   return (
     <div
@@ -423,7 +424,8 @@ export function WorkspaceShell({
                 href={`/properties/${p.id}`}
                 onClick={() => setSearch(false)}
               >
-                {p.name} · {p.area} m²
+                <span>{p.name} · {p.area} m²</span>
+                <small>{statusNames[p.availability]}</small>
               </Link>
             ))}
             {!properties.length && !searchResults.length && (

@@ -4,9 +4,15 @@ export type PlanFamily = "open" | "gallery" | "terrace";
 
 type ResidenceRecord = Pick<Property, "id" | "projectId" | "type" | "beds" | "baths" | "area" | "direction" | "view">;
 
+// Dimensions of the packed survey used by both the GLB and the panorama anchors.
+export const stillwaterResidence = {id:"A0302", projectId:"stillwater", beds:2, baths:2, area:107} as const;
+export function registeredLayout(){
+  const {beds,area,baths}=stillwaterResidence;
+  return residenceLayout(beds,area,"open",baths);
+}
 /** Assign a design study from the inventory brief. Surveyed plans are unavailable. */
 export function residenceCoverage(p: ResidenceRecord) {
-  const registered = p.id === "A0302" && p.projectId === "stillwater" && p.beds === 2 && p.baths === 2 && p.area === 107;
+  const registered = p.id === stillwaterResidence.id && p.projectId === stillwaterResidence.projectId && p.beds === stillwaterResidence.beds && p.baths === stillwaterResidence.baths && p.area === stillwaterResidence.area;
   const family: PlanFamily = p.type === "Penthouse" && p.beds === 3 ? "terrace"
     : p.beds === 2 && p.view === "Sông" && p.direction === "Đông Nam" ? "gallery" : "open";
   const layout = residenceLayout(p.beds, p.area, family, p.baths);

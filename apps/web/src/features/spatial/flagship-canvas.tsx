@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { sectionFlight, type ShowroomJourney } from "./flagship-flight";
 import * as THREE from "three";
 import { fetchEstuaryDetailBytes, parseEstuaryDetails } from "./estuary-model";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -16,7 +17,7 @@ import {
   studioReflections,
 } from "./model-studio";
 import stations from "./a0302-tour.json";
-import { residenceLayout } from "./residence-layout";
+import { registeredLayout } from "./residence-layout";
 
 import { solarPresets, type CameraPreset, type SolarPeriod } from "./solar-presets";
 
@@ -31,6 +32,7 @@ type Props = {
   quality?: ModelQuality;
   landscape?: boolean;
   diagnostics?: boolean;
+  journey?: ShowroomJourney;
   onFallback?: () => void;
 };
 type UnitPosition = { id: string; blender: number[]; size: number[] };
@@ -46,9 +48,15 @@ export default function FlagshipCanvas({
   quality,
   landscape = false,
   diagnostics = false,
+  journey,
   onFallback,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const inShowroom = Boolean(journey);
+  const trip = useRef(journey);
+  trip.current = journey;
+  const overlay = useRef<HTMLDivElement>(null);
+  const zoom = useRef<(factor: number) => void>(() => {});
   const selection = useRef(selected),
     callback = useRef(onSelect);
   selection.current = selected;
@@ -156,6 +164,36 @@ export default function FlagshipCanvas({
     let poseStart = -1;
     let appliedPose = "";
     const pickers: THREE.Mesh[] = [];
+    const section = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let flight: ReturnType<typeof sectionFlight> | undefined;
+    let awaitingArrival = false;
+    let firstLoadedFrame = true;
+    const anchors = Array.from(overlay.current?.querySelectorAll<HTMLElement>("[data-anchor]") ?? []);
+    const point = new THREE.Vector3();
+    const positionPins = () => {
+      for (const pin of anchors) {
+        const id = interior ? pin.dataset.anchor : hovered || selection.current;
+        const mesh = pickers.find(p => p.userData.id === id);
+        pin.hidden = true;
+        if (!mesh || flight || pose.current.view === "walk" || !el.dataset.loaded) continue;
+        point.copy(mesh.position);
+        if (interior) point.y += 0.75;
+        else {
+          if ((camera.position.z - point.z) * point.z <= 0) continue;
+          pin.textContent = id!;
+        }
+        point.project(camera);
+        const x = (point.x + 1) * el.clientWidth / 2;
+        const y = (1 - point.y) * el.clientHeight / 2;
+        if (Math.abs(point.z) > 1 || x < 15 || y < 15 ||
+            x > el.clientWidth - 15 || y > el.clientHeight - 20) continue;
+        pin.hidden = false;
+        pin.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+        pin.style.setProperty("--nudge", Math.max(86-x, Math.min(0, el.clientWidth-x-86)) + "px");
+        pin.dataset.below = String(y < 178);
+      }
+    };
     const compose = () => {
       const preset = pose.current.view;
       targetGoal.copy(target);
@@ -218,6 +256,12 @@ export default function FlagshipCanvas({
       );
       if (walk) camera.fov = aspect < 1 ? 83 : 68;
       camera.updateProjectionMatrix();
+    };
+    zoom.current = factor => {
+      if (!controls.enableZoom || !controls.enabled) return;
+      poseStart = -1;
+      camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
+      controls.update();
     };
     compose();
     camera.position.copy(cameraGoal);
@@ -286,6 +330,7 @@ export default function FlagshipCanvas({
     let shell: THREE.Group | undefined;
     let walkSky: THREE.Texture | undefined;
     let contactPlane: THREE.Mesh | undefined;
+    if (inShowroom && interior) scene.background = new THREE.Color(0xeceae4);
     const studioColor = scene.background;
     setWalkState("waiting");
     const updateShell = () => {
@@ -293,8 +338,8 @@ export default function FlagshipCanvas({
       const inside = pose.current.view === "walk";
       if (shell) shell.visible = inside;
       el.dataset.shellVisible = String(inside && Boolean(shell));
-      if (backdrop) backdrop.visible = !inside;
-      studio.visible = !inside;
+      if (backdrop) backdrop.visible = !inside && !inShowroom;
+      studio.visible = !inside && !inShowroom;
       if (contactPlane) contactPlane.visible = !inside;
       scene.background = inside && walkSky ? walkSky : studioColor;
       scene.backgroundRotation.y = Math.PI / 2;
@@ -318,6 +363,14 @@ export default function FlagshipCanvas({
           skybox.rotation.y = 1.7;
           skybox.material.color.setScalar(period.fill * 0.8);
           scene.environmentRotation.y = skybox.rotation.y;
+          if (inShowroom) {
+            // Keep the site HDR for lighting but avoid stretching it under the plinth.
+            skybox.visible = false;
+            scene.background = texture;
+            scene.backgroundRotation.y = skybox.rotation.y;
+            scene.backgroundBlurriness = 0.46;
+            scene.backgroundIntensity = period.fill * 0.52;
+          }
           scene.add(skybox);
           disposeTree(skybox);
         } else {
@@ -362,12 +415,12 @@ export default function FlagshipCanvas({
     };
     if (interior) {
       renderer.domElement.dataset.rooms = String(
-        residenceLayout(2, 107).rooms.length,
+        registeredLayout().rooms.length,
       );
     }
     if (interior) {
-      const layout = residenceLayout(2, 107),
-        scale = Math.sqrt(107 / (layout.width * layout.depth));
+      const layout = registeredLayout(),
+        scale = Math.sqrt(layout.area / (layout.width * layout.depth));
       layout.rooms.forEach((room) =>
         addPicker(
           room.id,
@@ -458,6 +511,7 @@ export default function FlagshipCanvas({
         );
         el.dataset.baseAssetBytes = String(bytes.byteLength);
         el.dataset.assetBytes = String(bytes.byteLength + enhancementBytes);
+        if (inShowroom && !interior) renderer.localClippingEnabled = true;
         gltf.scene.traverse((o) => {
           if (o instanceof THREE.Mesh) {
             o.castShadow = true;
@@ -475,6 +529,7 @@ export default function FlagshipCanvas({
               o.castShadow = false;
             }
             for (const m of surfaces) {
+              if (inShowroom && !interior) m.clippingPlanes = [section];
               if (
                 m instanceof THREE.MeshStandardMaterial &&
                 /architectural glazing|laminated glass|low iron architectural glass/i.test(
@@ -570,7 +625,13 @@ export default function FlagshipCanvas({
     const ray = new THREE.Raycaster(),
       pointer = new THREE.Vector2();
     ray.layers.set(1);
+    let hovered = "";
+    const clearHover = () => {
+      if (hovered) { hovered = ""; invalidate(); }
+    };
     const press = (event: PointerEvent) => {
+      clearHover();
+      if (flight) return;
       poseStart = -1;
       tap = event.isPrimary && event.button === 0
         ? { id: event.pointerId, x: event.clientX, y: event.clientY }
@@ -593,7 +654,10 @@ export default function FlagshipCanvas({
       ray.setFromCamera(pointer, camera);
       const id = pickVisible()?.object.userData.id;
       renderer.domElement.style.cursor = id ? "pointer" : "grab";
-      renderer.domElement.title = id && !interior ? "Căn " + id : "";
+      if (inShowroom && !interior && hovered !== (id || "")) {
+        hovered = id || "";
+        invalidate();
+      } else if (!inShowroom) renderer.domElement.title = id && !interior ? "Căn " + id : "";
     };
     const release = (event: PointerEvent) => {
       if (pose.current.view === "walk") {
@@ -622,6 +686,7 @@ export default function FlagshipCanvas({
     renderer.domElement.addEventListener("pointerup", release);
     renderer.domElement.addEventListener("pointermove", trackTap);
     renderer.domElement.addEventListener("pointermove", hover);
+      renderer.domElement.addEventListener("pointerleave", clearHover);
     renderer.domElement.addEventListener("pointercancel", cancelTap);
     renderer.domElement.addEventListener("webglcontextlost", lost);
     const resize = new ResizeObserver(() => {
@@ -705,7 +770,10 @@ export default function FlagshipCanvas({
         sky.intensity = (interior ? 0.58 : 0.28) * light.fill;
         rim.intensity = 0.78 * light.fill;
         scene.environmentIntensity = (interior ? 0.86 : 0.62) * light.fill;
-        if (skybox) skybox.material.color.setScalar(light.fill * 0.8);
+        if (skybox) {
+          skybox.material.color.setScalar(light.fill * 0.8);
+          if (inShowroom) scene.backgroundIntensity = light.fill * 0.52;
+        }
         renderer.toneMappingExposure = light.exposure;
         renderer.shadowMap.needsUpdate = true;
         updateShell();
@@ -714,7 +782,47 @@ export default function FlagshipCanvas({
       }
       const focused = ["floor", "tower", "facade", "room", "walk"].includes(pose.current.view);
       const nextPose = pose.current.view + pose.current.reset + (focused ? selection.current + pickers.length : "");
-      if (nextPose !== appliedPose) {
+      const memoryKey = pose.current.view + ":" + (focused ? selection.current : "");
+      const journey = trip.current;
+      if (journey && el.dataset.loaded && firstLoadedFrame && pickers.length) {
+        firstLoadedFrame = false;
+        const last = journey.memory[sceneName];
+        if (last?.key === memoryKey) {
+          camera.position.copy(last.eye);
+          controls.target.copy(last.aim);
+          controls.update();
+          appliedPose = nextPose;
+          poseStart = -1;
+        } else if (interior && !last && journey.memory.Stillwater && pose.current.view === "perspective") {
+          camera.position.copy(target).add(new THREE.Vector3(2.4, 18, 3.5));
+          controls.target.copy(target);
+          controls.update();
+          appliedPose = "";
+        }
+        dirty = true;
+      }
+      if (journey?.entering && !interior && !awaitingArrival && !flight) {
+        const bay = pickers.find(p => p.userData.id === "A0302");
+        if (!bay || !el.dataset.loaded || (reducedMotion.matches || el.closest('[data-motion="reduced"]') !== null)) {
+          awaitingArrival = true;
+          journey.arrive();
+        } else {
+          poseStart = -1;
+          flight = sectionFlight(camera, controls, bay.position, section, now);
+        }
+      }
+      if (!journey?.entering && flight) {
+        flight.cancel();
+        flight = undefined;
+        awaitingArrival = false;
+        dirty = true;
+      }
+      if (flight && !awaitingArrival) {
+        awaitingArrival = flight.animate(now);
+        el.dataset.section = section.constant.toFixed(2);
+        dirty = true;
+      }
+      if (!flight && nextPose !== appliedPose) {
         compose();
         initialCamera.copy(camera.position);
         initialTarget.copy(controls.target);
@@ -737,7 +845,7 @@ export default function FlagshipCanvas({
       }
       if (poseStart >= 0) {
         const duration = 420 + Math.abs(orbitDelta) * 240;
-        const fraction = matchMedia("(prefers-reduced-motion: reduce)").matches
+        const fraction = (reducedMotion.matches || el.closest('[data-motion="reduced"]') !== null)
           ? 1
           : Math.min(1, (now - poseStart) / duration);
         const t = 1 - (1 - fraction) ** 3;
@@ -861,6 +969,17 @@ export default function FlagshipCanvas({
       } else {
         renderer.render(scene, camera);
       }
+      if (journey && el.dataset.loaded) {
+        positionPins();
+        if (!flight && !firstLoadedFrame) {
+          journey.memory[sceneName] = {
+            key: memoryKey,
+            eye: camera.position.clone(),
+            aim: controls.target.clone(),
+          };
+        }
+        if (flight && awaitingArrival && journey.entering) journey.arrive();
+      }
       if (el.dataset.loaded === "true" && !el.dataset.firstFrameMs)
         el.dataset.firstFrameMs = String(Math.round(performance.now() - start));
       el.dataset.selection = previousSelection;
@@ -887,6 +1006,7 @@ export default function FlagshipCanvas({
       renderer.domElement.removeEventListener("pointerup", release);
       renderer.domElement.removeEventListener("pointermove", trackTap);
       renderer.domElement.removeEventListener("pointermove", hover);
+      renderer.domElement.removeEventListener("pointerleave", clearHover);
       renderer.domElement.removeEventListener("pointercancel", cancelTap);
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       geometries.forEach((g) => g.dispose());
@@ -907,12 +1027,30 @@ export default function FlagshipCanvas({
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [sceneName, attempt, quality, diagnostics, landscape, onFallback]);
+  }, [sceneName, attempt, quality, diagnostics, landscape, onFallback, inShowroom]);
   const walkPending = view === "walk" && walkState !== "ready";
   const walkFailed = walkPending && walkState === "failed";
   return (
     <div className="flagship-model-shell">
       <div ref={host} className="flagship-model" data-testid="flagship-model" />
+      {journey && <div className="flagship-anchors" ref={overlay}>
+        {sceneName === "A0302" ? registeredLayout().rooms.map(room =>
+          <button key={room.id} data-anchor={room.id}
+            aria-label={`${selected === room.id ? "Vào" : "Xem trước"} ${room.name} từ mô hình`}
+            aria-pressed={selected === room.id}
+            onClick={() => selected === room.id ? journey.tour(room.id) : onSelect(room.id)}>
+            <span className="flagship-pin-preview">
+              <span style={{ backgroundImage: `url("/spatial-flagships/tour/A0302-${room.id}.webp")` }} />
+              {room.name} · {room.area} m²
+              <small>{selected === room.id ? "Mở tour 360° ↗" : "Chọn phòng"}</small>
+            </span>
+          </button>
+        ) : <span data-anchor="bay" aria-hidden="true" />}
+        {!status && !journey.entering && view !== "walk" && <div className="flagship-zoom">
+          <button aria-label="Phóng to mô hình" onClick={() => zoom.current(0.83)}>+</button>
+          <button aria-label="Thu nhỏ mô hình" onClick={() => zoom.current(1.2)}>−</button>
+        </div>}
+      </div>}
       {(status || walkPending) && (
         <div className="flagship-loading" role="status">
           {status || (walkFailed

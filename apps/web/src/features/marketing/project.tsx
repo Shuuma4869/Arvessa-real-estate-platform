@@ -20,7 +20,7 @@ export default function ProjectPage({ id }: { id: string }) {
     );
   return (
     <main id="main" className="public-page">
-      <section className="project-hero">
+      <section className="project-hero waterside">
         <ArtImage
           src={project.image}
           projectId={project.id}
@@ -31,9 +31,13 @@ export default function ProjectPage({ id }: { id: string }) {
           height="1000"
         />
         <div>
-          <p className="eyebrow">ARVESSA / PROJECT CONCEPT</p>
+          <p className="eyebrow">ARVESSA / BỘ SƯU TẬP</p>
           <h1>{project.name}</h1>
-          <p>{project.location} · Dự án minh họa</p>
+          <p>{project.location} · {project.towers.length} tháp · {data.properties.filter(p=>p.projectId===id && p.availability==="AVAILABLE").length} căn trống trong demo</p>
+          <nav aria-label="Khám phá dự án">
+            <a href="#masterplan">Chọn căn trên tổng mặt bằng ↓</a>
+            {id==="stillwater" && <Link href="/showroom?view=model&unit=A0302">Sa bàn 3D ↗</Link>}
+          </nav>
         </div>
       </section>
       <div className="container project-body">
@@ -53,9 +57,7 @@ export default function ProjectPage({ id }: { id: string }) {
           <div>
             <p className="eyebrow">A PLACE TO BELONG</p>
             <h2>
-              Được thiết kế
-              <br />
-              cho cách bạn sống.
+              {id==="stillwater"?"Hai tháp bên hồ.":"Kiến trúc và cảnh quan."}
             </h2>
             <p>{project.story}</p>
             <div className="spec-grid">

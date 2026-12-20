@@ -35,6 +35,7 @@ export function PropertyCard({
             loading="lazy"
           />
         </Link>
+        <span className="card-image-note">Minh họa · {p.beds} PN</span>
         <div className="image-badge">
           <Badge>{p.availability}</Badge>
         </div>
@@ -78,6 +79,7 @@ export function PropertyCard({
           <button
             className="icon-button"
             title="So sánh"
+            aria-pressed={data.comparisons.includes(p.id)}
             aria-label={`So sánh ${p.id}`}
             onClick={() =>
               void run({ type: "compare", id: p.id }).catch((e) =>

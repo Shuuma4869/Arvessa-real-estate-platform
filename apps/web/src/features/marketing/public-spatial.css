@@ -66,8 +66,8 @@
 }
 .atelier-spatial .spatial-start {
   background:
-    linear-gradient(0deg, #13261ff5 0%, #13261f9c 42%, transparent 75%),
-    url("/spatial-flagships/Stillwater-day.webp") center / cover;
+    linear-gradient(0deg, #13261ff5 0%, #13261f9c 42%, transparent 75%);
+  position:relative; isolation:isolate; background-color:#20352a;
   align-items: flex-start;
   justify-content: flex-end;
   color: #fff;
@@ -396,4 +396,14 @@
   .hero-study-pair { display: none; }
   .site-view-picker { inset: .7rem auto auto .7rem; }
   .site-view-picker button { padding: .65rem .8rem; }
+}
+.atelier-spatial .spatial-start img{position:absolute;inset:0;z-index:-2;object-fit:cover;width:100%;height:100%}
+.atelier-spatial .spatial-start::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 12%, #081c16cf)}
+.curated-discovery .discovery-addresses button[aria-pressed=true]{background:#eee8da;box-shadow:inset 3px 0 #102e25}
+.curated-discovery .discovery-addresses button:hover{background:#ebece4}
+.property-card .card-image-note{position:absolute;left:12px;bottom:12px;background:#0c201ac9;color:white;pointer-events:none;padding:5px 10px;font-size:11px;border-radius:3px}
+.property-card [aria-pressed=true][title="So sánh"]{background:#102e25;color:white}
+@media(min-width:751px){
+  .curated-discovery .discovery-addresses button{grid-template-columns:104px 1fr auto}
+  .curated-discovery .discovery-addresses img{width:104px;height:62px}
 }

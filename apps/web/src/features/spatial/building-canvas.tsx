@@ -11,6 +11,7 @@ import {
 } from "three/addons/renderers/CSS2DRenderer.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { statusNames } from "@/domain/reservation";
 import { Property, Project } from "@/domain/types";
 export default function BuildingCanvas({
   project,
@@ -21,6 +22,7 @@ export default function BuildingCanvas({
   availableOnly,
   night,
   cameraView,
+  resetView=0,
   district = false,
   showLabels = true,
   compact,
@@ -38,6 +40,7 @@ export default function BuildingCanvas({
   availableOnly: boolean;
   night: boolean;
   cameraView: string;
+  resetView?: number;
   district?: boolean;
   showLabels?: boolean;
   compact?: boolean;
@@ -57,6 +60,8 @@ export default function BuildingCanvas({
   const labelsVisible = useRef(showLabels);
   labelsVisible.current = showLabels;
   towerPicker.current = onTowerPick;
+  const resets=useRef(resetView);
+  resets.current=resetView;
   const viewRef = useRef(cameraView),
     motionRef = useRef(reducedMotion);
   viewRef.current = cameraView;
@@ -182,7 +187,8 @@ export default function BuildingCanvas({
     tooltip.className = "unit-scene-tooltip";
     tooltip.hidden = true;
     container.appendChild(tooltip);
-    onProgress(90);
+    const awaitDistrict=district && project.id === "stillwater";
+    onProgress(awaitDistrict?50:90);
     const raycaster = new THREE.Raycaster(),
       pointer = new THREE.Vector2();
     let hover = "",
@@ -207,7 +213,7 @@ export default function BuildingCanvas({
       }, undefined, () => { /* The studio reflection and sun remain available. */ });
     }
     let scannedSite: THREE.Object3D | undefined;
-    if (district && project.id === "stillwater") {
+    if (awaitDistrict) {
       void readEstuaryDistrict(abort.signal).then(({ root, anchors, bytes }) => {
         if (disposed) { disposeEstuary(root); return; }
         const scale = 0.73;
@@ -233,8 +239,9 @@ export default function BuildingCanvas({
         }
         renderer.domElement.dataset.architecture = "estuary-court";
         renderer.domElement.dataset.modelBytes = String(bytes);
+        onProgress(100);
         invalidate();
-      }).catch(() => { if (!disposed) renderer.domElement.dataset.architecture = "district-study"; });
+      }).catch(() => { if (!disposed) onFallback(); });
     }
     const hit = (e: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -280,7 +287,7 @@ export default function BuildingCanvas({
       const p = properties.find((p) => p.id === hover);
       tooltip.hidden = !p;
       if (p)
-        tooltip.textContent = `${p.id} · ${p.beds} PN · ${p.area} m² · ${p.availability}`;
+        tooltip.textContent = `${p.id} · ${p.beds} PN · ${p.area} m² · ${statusNames[p.availability]}`;
     };
     const press = (e: PointerEvent) => {
       down = { x: e.clientX, y: e.clientY };
@@ -316,6 +323,7 @@ export default function BuildingCanvas({
       RESERVED: 0x8b8e81,
       SOLD: 0x5d6662,
     };
+    let lastReset=resets.current;
     let lastView = "",
       transitioning = false;
     const destination = camera.position.clone();
@@ -344,7 +352,8 @@ export default function BuildingCanvas({
       controls.enableDamping = !reduce;
       // A fixed fraction per frame leaves long inertia tails on slow renderers.
       controls.dampingFactor = 1 - Math.exp(-deltaSeconds * 12);
-      if (lastView !== viewRef.current) {
+      if (lastView !== viewRef.current || lastReset!==resets.current) {
+        lastReset=resets.current;
         lastView = viewRef.current;
         const h = project.floors * 1.4;
         destination.set(
@@ -429,7 +438,7 @@ export default function BuildingCanvas({
       renderer.domElement.dataset.inventory = String(unitMeshes.length);
     };
     animate();
-    onProgress(100);
+    if(!awaitDistrict) onProgress(100);
     return () => {
       disposed = true;
       abort.abort();

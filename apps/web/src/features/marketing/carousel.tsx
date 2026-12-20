@@ -32,7 +32,7 @@ export function ImmersivePropertyCarousel() {
       href: `/projects/${p.id}`,
       label: `Dự án ${i + 1}: ${p.name}`,
       spec: `${p.towers.length} tháp · ${p.floors} tầng · Bộ sưu tập dự án`,
-      price: "Khám phá địa chỉ",
+      price: `${data.properties.filter(unit=>unit.projectId===p.id && unit.availability==="AVAILABLE").length} căn trống · Giá demo`,
       cta: `Khám phá ${p.name}`,
     })),
     ...data.properties
@@ -44,7 +44,7 @@ export function ImmersivePropertyCarousel() {
       .map((p) => ({
         id: p.id,
         unit: true,
-        name: p.beds === 1 ? "The Garden Suite" : "The Lake Residence",
+        name: p.name,
         kicker: `THE STILLWATER / ${p.id}`,
         image: propertyVisual(p),
         href: `/properties/${p.id}`,

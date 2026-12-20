@@ -1,4 +1,5 @@
 "use client";
+import { ArtImage } from "@/components/art-image";
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
@@ -27,6 +28,7 @@ export function SpatialPreview() {
           project={project}
           properties={properties}
           selected={selected}
+          district
           floor={0}
           tower=""
           availableOnly={false}
@@ -39,6 +41,7 @@ export function SpatialPreview() {
         />
       ) : (
         <div className="spatial-start">
+          <ArtImage src="/spatial-flagships/Stillwater-day.webp" alt="Sa bàn The Stillwater, phối cảnh ban ngày" width={1600} height={1000} loading="lazy" />
           <span className="eyebrow">THE STILLWATER / ARCHITECTURAL MODEL</span>
           <Rotate3D size={64} strokeWidth={0.8} />
           <h3>
@@ -63,7 +66,7 @@ export function SpatialPreview() {
       {started && !fallback && (
         <div className="preview-selection">
           <span>{selected} · kéo để xoay</span>
-          <Link href={`/explorer?project=stillwater&unit=${selected}`}>
+          <Link href={`/showroom?view=model&unit=${selected}`}>
             Mở showroom <ArrowUpRight size={16} />
           </Link>
         </div>

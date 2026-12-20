@@ -61,3 +61,11 @@
 .plan-key i { display:inline-block; width:19px; border-top:3px solid #3d5144; }
 .plan-key .pane { height:5px; border:1px solid #657970; }
 .plan-key .swing { height:11px; width:11px; border:solid #657970; border-width:1px 1px 0; border-radius:0 100% 0 0; }
+@media(max-width:700px){
+ .property-folio .residence-stage .residence-view{grid-row:1;min-height:445px}
+ .property-folio .residence-stage.mode-plan .residence-view{min-height:0}
+ .property-folio .residence-experience:not([data-expanded=true]) .residence-plan:not(.mini)>svg{min-height:0;aspect-ratio:1;width:100%;height:auto;flex:none}
+ .property-folio .residence-experience .plan-tools{gap:4px}
+ .property-folio .residence-experience .plan-tools button{padding-inline:8px}
+ .property-folio .residence-stage .room-journey{grid-column:1/-1}
+}

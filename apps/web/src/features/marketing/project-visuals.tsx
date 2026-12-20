@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useDemo } from "@/services/store";
 import Link from "next/link";
@@ -8,6 +8,8 @@ import { Project } from "@/domain/types";
 import { ArtImage } from "@/components/art-image";
 import { Modal, SectionTitle } from "@/components/ui";
 import { projectGallery } from "@/lib/visual-assets";
+import { statusNames } from "@/domain/reservation";
+import { Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { compactMoney } from "@/domain/format";
 import "./public-spatial.css";
 import "./district-study.css";
@@ -24,9 +26,15 @@ export function ProjectVisuals({ project }: { project: Project }) {
   const params = useSearchParams();
   const selected = params.get("unit") || "";
   const selectedProperty = properties.find((p) => p.id === selected);
-  const spot = params.get("tower") || selectedProperty?.tower || project.towers[0];
+  const spot =
+    params.get("tower") || selectedProperty?.tower || project.towers[0];
   const requestedFloor = Number(params.get("floor"));
-  const floor = Number.isInteger(requestedFloor) && requestedFloor >= 1 && requestedFloor <= project.floors ? requestedFloor : 0;
+  const floor =
+    Number.isInteger(requestedFloor) &&
+    requestedFloor >= 1 &&
+    requestedFloor <= project.floors
+      ? requestedFloor
+      : 0;
   const available = params.get("available") === "1";
   const updateSelection = useCallback((values: Record<string, string>) => {
     const url = new URL(window.location.href);
@@ -36,9 +44,63 @@ export function ProjectVisuals({ project }: { project: Project }) {
     }
     window.history.replaceState(null, "", url);
   }, []);
-  const setSelected = useCallback((unit: string) => updateSelection({ unit }), [updateSelection]);
+  const setSelected = useCallback(
+    (unit: string) => updateSelection({ unit }),
+    [updateSelection],
+  );
   const fall = useCallback(() => setStarted(false), []);
-  const progress = useCallback(() => {}, []);
+  const [progress, setProgress] = useState(0);
+  const [reset, setReset] = useState(0);
+  const [full, setFull] = useState(false);
+  const board = useRef<HTMLDivElement>(null);
+  const fullControl = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const sync = () => setFull(document.fullscreenElement === board.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  useEffect(() => {
+    if (!full) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.fullscreenElement) setFull(false);
+      if (event.key === "Tab" && board.current) {
+        const controls = Array.from(
+          board.current.querySelectorAll<HTMLElement>(
+            "button:not(:disabled),a[href],input,select",
+          ),
+        ).filter((el) => el.getClientRects().length);
+        const first = controls[0],
+          last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        }
+        if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", close);
+    const button = fullControl.current;
+    return () => {
+      document.removeEventListener("keydown", close);
+      button?.focus({ preventScroll: true });
+    };
+  }, [full]);
+  async function expand() {
+    if (full) {
+      if (document.fullscreenElement === board.current)
+        await document.exitFullscreen();
+      setFull(false);
+    } else if (board.current) {
+      try {
+        await board.current.requestFullscreen();
+      } catch {
+        setFull(true);
+      }
+    }
+  }
   const [photo, setPhoto] = useState<number | null>(null);
   const [camera, setCamera] = useState("aerial");
   const [labels, setLabels] = useState(true);
@@ -48,17 +110,31 @@ export function ProjectVisuals({ project }: { project: Project }) {
       ? spot
       : project.towers[0];
   const districtStudy = project.id === "cedar" || project.id === "horizon";
-  const figures = projectGallery(project.id, project.image).map((src, index) => ({
-    src, label: ["Kiến trúc", "Nội thất", "Tiện ích"][index], medium: "Phối cảnh ý tưởng của dự án",
-  }));
+  const figures = projectGallery(project.id, project.image).map(
+    (src, index) => ({
+      src,
+      label: ["Kiến trúc", "Nội thất", "Tiện ích"][index],
+      medium: "Phối cảnh ý tưởng của dự án",
+    }),
+  );
   if (districtStudy) {
-    for (const [view, label] of [["aerial","Toàn khu"],["facade","Chi tiết mặt đứng"]]) {
-      figures.push({src:`/images/district-studies/${project.id}-${view}.webp`, label, medium:"Ảnh từ mô hình tương tác ARVESSA"});
+    for (const [view, label] of [
+      ["aerial", "Toàn khu"],
+      ["facade", "Chi tiết mặt đứng"],
+    ]) {
+      figures.push({
+        src: `/images/district-studies/${project.id}-${view}.webp`,
+        label,
+        medium: "Ảnh từ mô hình tương tác ARVESSA",
+      });
     }
   }
-  const siteNote = project.id === "cedar" ? "Hành lang gỗ viền sân, vườn ở giữa và mái hiên có lam che nắng."
-    : project.id === "horizon" ? "Các lớp hiên hướng ra lối dạo, mái che cong và khoảng sân bậc ven nước."
-    : "Đường nội khu nối hai tháp với sảnh, hồ bơi và lối dạo ven mặt nước.";
+  const siteNote =
+    project.id === "cedar"
+      ? "Hành lang gỗ viền sân, vườn ở giữa và mái hiên có lam che nắng."
+      : project.id === "horizon"
+        ? "Các lớp hiên hướng ra lối dạo, mái che cong và khoảng sân bậc ven nước."
+        : "Đường nội khu nối hai tháp với sảnh, hồ bơi và lối dạo ven mặt nước.";
   const candidates = properties.filter(
     (unit) =>
       (active === "garden" || unit.tower === active) &&
@@ -77,12 +153,24 @@ export function ProjectVisuals({ project }: { project: Project }) {
     <section className="project-visuals" id="masterplan">
       <SectionTitle
         eyebrow="THE SITE / INTERACTIVE STUDY"
-        title="Mỗi vị trí, một góc nhìn."
+        title="Chọn vị trí trên tổng mặt bằng."
       />
-      <div className="masterplan-layout" data-project={project.id} data-interactive={started}>
+      <div
+        ref={board}
+        data-full={full}
+        className="masterplan-layout"
+        data-project={project.id}
+        data-interactive={started}
+      >
         <div
           className={`masterplan district-stage ${!started && (project.id === "stillwater" || districtStudy) ? "district-still" : ""}`}
-          style={!started && districtStudy ? { backgroundImage:`linear-gradient(0deg,#122a2455,transparent 55%), url(/images/district-studies/${project.id}-aerial.webp)` } : undefined}
+          style={
+            !started && districtStudy
+              ? {
+                  backgroundImage: `linear-gradient(0deg,#122a2455,transparent 55%), url(/images/district-studies/${project.id}-aerial.webp)`,
+                }
+              : undefined
+          }
           aria-label="Sơ đồ tổng mặt bằng concept"
         >
           {started && (
@@ -101,14 +189,36 @@ export function ProjectVisuals({ project }: { project: Project }) {
               onPick={setSelected}
               onTowerPick={chooseSpot}
               onFallback={handleFallback}
-              onProgress={progress}
+              onProgress={setProgress}
+              resetView={reset}
             />
+          )}
+          <button
+            className="district-expand"
+            aria-label={
+              full ? "Thu nhỏ tổng mặt bằng" : "Toàn màn hình tổng mặt bằng"
+            }
+            ref={fullControl}
+            onClick={expand}
+          >
+            {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+          </button>
+          {started && progress < 100 && (
+            <div role="status" className="district-loading">
+              {progress === 0
+                ? "Đang mở trình xem"
+                : progress < 50
+                  ? "Đang dựng sa bàn"
+                  : "Đang tải mặt đứng"}
+              <progress max={100} value={progress} />
+            </div>
           )}
           {!started && (
             <button
               className="masterplan-start button"
               onClick={() => {
                 setFailed(false);
+                setProgress(0);
                 setStarted(true);
               }}
             >
@@ -128,8 +238,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 aria-pressed={active === tower}
                 aria-label={`${started ? "Chọn" : "Khám phá"} tháp ${tower} · ${project.floors} tầng`}
               >
-                <span>Tháp {tower}</span>{" "}
-                <small>· {project.floors} tầng</small>
+                <span>Tháp {tower}</span> <small>· {project.floors} tầng</small>
               </button>
             ))}
           </div>
@@ -150,10 +259,24 @@ export function ProjectVisuals({ project }: { project: Project }) {
               >
                 <option value="aerial">Phối cảnh tổng thể</option>
                 <option value="north">Hướng Bắc · nhìn từ trên</option>
-                <option value="waterfront">{project.id === "cedar" ? "Dọc hành lang vườn" : "Dọc bờ nước"}</option>
+                <option value="waterfront">
+                  {project.id === "cedar"
+                    ? "Dọc hành lang vườn"
+                    : "Dọc bờ nước"}
+                </option>
               </select>
               <button aria-pressed={labels} onClick={() => setLabels(!labels)}>
                 Nhãn tháp
+              </button>
+              <button
+                aria-label="Đặt lại camera"
+                title="Đặt lại camera"
+                onClick={() => {
+                  setCamera("aerial");
+                  setReset((v) => v + 1);
+                }}
+              >
+                <RotateCcw size={16} />
               </button>
               <button onClick={() => setStarted(false)}>Đóng 3D</button>
             </div>
@@ -166,19 +289,21 @@ export function ProjectVisuals({ project }: { project: Project }) {
               ? "Khoảng xanh kết nối."
               : `Tháp ${active}. Một góc nhìn riêng.`}
           </h3>
-          <p>
-            {active === "garden"
-              ? "Khoảng sân chung kết nối các lối tiếp cận và mặt nước. Sơ đồ này là nghiên cứu tổ chức không gian."
-              : `${project.floors} tầng · ${project.unitsPerFloor} căn mỗi tầng. Mở mô hình 3D để chọn tầng, xem vị trí và trạng thái từng căn.`}
+          <p className="district-design-note">
+            {started
+              ? "Kéo để xoay · Cuộn để thu phóng · Kéo bằng nút phải hoặc hai ngón để di chuyển."
+              : siteNote}
           </p>
-          <p className="district-design-note">{siteNote}</p>
           <div className="district-filter">
             <label>
               Tầng
               <select
                 value={floor}
                 onChange={(e) => {
-                  updateSelection({ floor: Number(e.target.value) ? e.target.value : "", unit: "" });
+                  updateSelection({
+                    floor: Number(e.target.value) ? e.target.value : "",
+                    unit: "",
+                  });
                 }}
               >
                 <option value={0}>Mọi tầng</option>
@@ -194,7 +319,10 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 type="checkbox"
                 checked={available}
                 onChange={(e) => {
-                  updateSelection({ available: e.target.checked ? "1" : "", unit: "" });
+                  updateSelection({
+                    available: e.target.checked ? "1" : "",
+                    unit: "",
+                  });
                 }}
               />{" "}
               Chỉ căn còn trống
@@ -214,9 +342,39 @@ export function ProjectVisuals({ project }: { project: Project }) {
               ))}
             </select>
           </label>
+          {!picked && (
+            <div
+              className="district-results"
+              aria-label="Danh sách căn theo bộ lọc"
+              role="group"
+            >
+              {candidates.map((unit) => (
+                <button
+                  key={unit.id}
+                  data-status={unit.availability}
+                  onClick={() => setSelected(unit.id)}
+                >
+                  <span>
+                    <b>{unit.id}</b> · {unit.area} m²
+                    <small>
+                      {unit.beds} PN · {compactMoney(unit.price)}
+                    </small>
+                  </span>
+                  <strong>{statusNames[unit.availability]}</strong>
+                </button>
+              ))}
+              {!candidates.length && (
+                <p role="status">
+                  Chưa có căn phù hợp. Hãy đổi tầng hoặc bỏ lọc trạng thái.
+                </p>
+              )}
+            </div>
+          )}
           {picked && (
             <div className="district-selected" aria-live="polite">
-              <strong>{picked.id}</strong>
+              <strong>
+                {picked.id} · {statusNames[picked.availability]}
+              </strong>
               <span>
                 {picked.area} m² · {picked.beds} phòng ngủ ·{" "}
                 {compactMoney(picked.price)}
@@ -224,7 +382,11 @@ export function ProjectVisuals({ project }: { project: Project }) {
               <Link href={`/properties/${picked.id}`}>
                 Xem căn {picked.id} ↗
               </Link>
-              {project.id === "stillwater" && <Link href={`/showroom?unit=${picked.id}`}>Xem căn trên sa bàn ↗</Link>}
+              {project.id === "stillwater" && (
+                <Link href={`/showroom?unit=${picked.id}`}>
+                  Xem căn trên sa bàn ↗
+                </Link>
+              )}
             </div>
           )}
           {failed && (
@@ -246,7 +408,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
         </div>
       </div>
       <div className={`project-gallery gallery-count-${figures.length}`}>
-        {figures.map(({src,label,medium}, i) => (
+        {figures.map(({ src, label, medium }, i) => (
           <button
             key={src}
             onClick={() => setPhoto(i)}
@@ -266,7 +428,10 @@ export function ProjectVisuals({ project }: { project: Project }) {
         ))}
       </div>
       <p className="fine-print">
-        {districtStudy ? "Ảnh sa bàn và mặt đứng trích từ mô hình ARVESSA. Ảnh kiến trúc thể hiện ý tưởng bằng AI." : "Mặt đứng, phòng khách A0302 và vườn nước được dựng từ mô hình của The Stillwater."} Mặt bằng khu đất minh họa cho dự án demo.
+        {districtStudy
+          ? "Ảnh sa bàn và mặt đứng trích từ mô hình ARVESSA. Ảnh kiến trúc thể hiện ý tưởng bằng AI."
+          : "Ảnh thương mại minh họa bằng AI. Xem sa bàn để đối chiếu vị trí căn trên mô hình."}{" "}
+        Mặt bằng khu đất minh họa cho dự án demo.
       </p>
       {photo !== null && (
         <Modal

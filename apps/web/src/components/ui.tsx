@@ -280,9 +280,10 @@ export function DataTable<T extends { id: string }>({
     [order, setOrder] = useState("asc");
   const [direction, columnKey] = order.split(":");
   const numberValue = columns.find((column) => column.key === columnKey)?.numberValue;
-  const searchTerm = q.trim().toLocaleLowerCase("vi");
+  const fold=(text:string)=>text.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("đ","d");
+  const searchTerm = fold(q.trim());
   const filtered = rows
-    .filter((row) => searchText(row).toLocaleLowerCase("vi").includes(searchTerm))
+    .filter((row) => fold(searchText(row)).includes(searchTerm))
     .sort((a, b) => {
       const comparison = numberValue
         ? numberValue(a) - numberValue(b)
@@ -320,7 +321,8 @@ export function DataTable<T extends { id: string }>({
             </optgroup>
           ))}
         </select>
-        <span>{filtered.length} hồ sơ</span>
+        <span aria-live="polite">{filtered.length} hồ sơ</span>
+        {q && <button className="table-clear" onClick={()=>{setQ("");setPage(1)}}>Xóa tìm kiếm</button>}
       </div>
       {filtered.length ? (
         <div className="table-scroll">
@@ -329,7 +331,10 @@ export function DataTable<T extends { id: string }>({
               <tr>
                 {columns.map((c) => (
                   <th key={c.key} scope="col" aria-sort={columnKey === c.key ? (direction === "asc" ? "ascending" : "descending") : undefined}>
-                    {c.label}
+                    {c.numberValue ? <button className="column-order" onClick={()=>{
+                      setPage(1);
+                      setOrder(`${columnKey===c.key && direction==="asc"?"desc":"asc"}:${c.key}`);
+                    }}>{c.label} <span aria-hidden="true">{columnKey===c.key?(direction==="asc"?"↑":"↓"):"↕"}</span></button>:c.label}
                   </th>
                 ))}
                 {onSelect && <th scope="col">Chi tiết</th>}
