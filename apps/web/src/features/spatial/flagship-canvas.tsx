@@ -521,17 +521,27 @@ export default function FlagshipCanvas({
           setStatus("Chưa tải được mô hình. Thử lại hoặc xem ảnh render.");
         }
       });
-    let down = { x: 0, y: 0 };
+    let tap: { id: number; x: number; y: number } | null = null;
     const ray = new THREE.Raycaster(),
       pointer = new THREE.Vector2();
     ray.layers.set(1);
     const press = (event: PointerEvent) => {
       poseStart = -1;
-      down = { x: event.clientX, y: event.clientY };
+      tap = event.isPrimary && event.button === 0
+        ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+        : null;
+    };
+    const trackTap = (event: PointerEvent) => {
+      if (tap?.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 7)
+        tap = null;
+    };
+    const cancelTap = () => {
+      tap = null;
     };
     const release = (event: PointerEvent) => {
-      if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > 7)
-        return;
+      trackTap(event);
+      if (tap?.id !== event.pointerId) return;
+      tap = null;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -549,6 +559,8 @@ export default function FlagshipCanvas({
     };
     renderer.domElement.addEventListener("pointerdown", press);
     renderer.domElement.addEventListener("pointerup", release);
+    renderer.domElement.addEventListener("pointermove", trackTap);
+    renderer.domElement.addEventListener("pointercancel", cancelTap);
     renderer.domElement.addEventListener("webglcontextlost", lost);
     const resize = new ResizeObserver(() => {
       if (!el.clientWidth || !el.clientHeight) return;
@@ -743,6 +755,8 @@ export default function FlagshipCanvas({
       controls.dispose();
       renderer.domElement.removeEventListener("pointerdown", press);
       renderer.domElement.removeEventListener("pointerup", release);
+      renderer.domElement.removeEventListener("pointermove", trackTap);
+      renderer.domElement.removeEventListener("pointercancel", cancelTap);
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
