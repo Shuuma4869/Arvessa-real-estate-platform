@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { fetchEstuaryDetailBytes, parseEstuaryDetails } from "./estuary-model";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GroundedSkybox } from "three/addons/objects/GroundedSkybox.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { profileFrame } from "./profile-frame";
@@ -27,6 +28,7 @@ type Props = {
   view: CameraPreset;
   period?: SolarPeriod;
   quality?: ModelQuality;
+  landscape?: boolean;
   diagnostics?: boolean;
   onFallback?: () => void;
 };
@@ -41,6 +43,7 @@ export default function FlagshipCanvas({
   view,
   period = "midday",
   quality,
+  landscape = false,
   diagnostics = false,
   onFallback,
 }: Props) {
@@ -252,30 +255,47 @@ export default function FlagshipCanvas({
             if (value instanceof THREE.Texture) textures.add(value);
         }
       });
+    const outdoors = landscape && !interior;
+    const studio = modelStudio(interior);
+    studio.visible = !outdoors;
+    scene.add(studio);
+    disposeTree(studio);
+    let skybox: GroundedSkybox | undefined;
     new HDRLoader().load(
-      "/spatial-flagships/atelier.hdr",
+      outdoors ? "/spatial-flagships/spruit-sunrise.hdr" : "/spatial-flagships/atelier.hdr",
       (texture) => {
         if (disposed) {
           texture.dispose();
           return;
         }
-        env = studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        const period = solarPresets[daylight.current];
+        if (outdoors) {
+          env = pmrem.fromEquirectangular(texture);
+          skybox = new GroundedSkybox(texture, 12, 370, 64);
+          skybox.position.y = 12 + studio.position.y - 0.03;
+          skybox.rotation.y = 1.7;
+          skybox.material.color.setScalar(period.fill * 0.8);
+          scene.environmentRotation.y = skybox.rotation.y;
+          scene.add(skybox);
+          disposeTree(skybox);
+        } else {
+          env = studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
+          const room = galleryRoom(texture, interior);
+          scene.environmentRotation.y = room.rotation.y;
+          scene.add(room);
+          disposeTree(room);
+        }
         scene.environment = env.texture;
-        scene.environmentIntensity = (interior ? 0.86 : 0.62) * solarPresets[daylight.current].fill;
-        const room = galleryRoom(texture, interior);
-        scene.environmentRotation.y = room.rotation.y;
-        scene.add(room);
-        disposeTree(room);
+        scene.environmentIntensity = (interior ? 0.86 : 0.62) * period.fill;
         invalidate();
       },
       undefined,
       () => {
-        /* Hemisphere and direct light remain usable if HDRI fails. */
+        // The model and direct lighting remain available without an HDRI.
+        invalidate();
       },
     );
-    const studio = modelStudio(interior);
-    scene.add(studio);
-    disposeTree(studio);
     let contactTarget: THREE.WebGLRenderTarget | undefined;
     const pickerMaterial = new THREE.MeshBasicMaterial({
       transparent: true,
@@ -564,6 +584,7 @@ export default function FlagshipCanvas({
         sky.intensity = (interior ? 0.58 : 0.28) * light.fill;
         rim.intensity = 0.78 * light.fill;
         scene.environmentIntensity = (interior ? 0.86 : 0.62) * light.fill;
+        if (skybox) skybox.material.color.setScalar(light.fill * 0.8);
         renderer.toneMappingExposure = light.exposure;
         renderer.shadowMap.needsUpdate = true;
         el.dataset.daylight = appliedLight;
@@ -741,7 +762,7 @@ export default function FlagshipCanvas({
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [sceneName, attempt, quality, diagnostics, onFallback]);
+  }, [sceneName, attempt, quality, diagnostics, landscape, onFallback]);
   return (
     <div className="flagship-model-shell">
       <div ref={host} className="flagship-model" data-testid="flagship-model" />

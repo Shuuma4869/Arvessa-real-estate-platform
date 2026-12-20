@@ -183,6 +183,7 @@ function Showroom({ customer }: { customer: boolean }) {
           {mode === "model" && (
             <Model
               key={`${scene}-${quality}`}
+              landscape={customer && scene === "Stillwater" && params.get("setting") !== "atelier"}
               diagnostics={review}
               sceneName={scene}
               selected={scene === "Stillwater" ? unit : room}
@@ -217,6 +218,13 @@ function Showroom({ customer }: { customer: boolean }) {
           )}
           {error && <p role="alert">{error}</p>}
           <div className="flagship-view-controls">
+            {customer && mode === "model" && scene === "Stillwater" && <label>Bối cảnh
+              <select value={params.get("setting") === "atelier" ? "atelier" : "site"}
+                onChange={event => updateShowroom({ setting: event.target.value })}>
+                <option value="site">Cảnh quan</option>
+                <option value="atelier">Sa bàn</option>
+              </select>
+            </label>}
             {mode === "model" && <label>Ánh sáng
               <select value={period} onChange={e => updateShowroom({ light: e.target.value })}>
                 {Object.entries(solarPresets).map(([id, light]) => <option key={id} value={id}>{light.label}</option>)}

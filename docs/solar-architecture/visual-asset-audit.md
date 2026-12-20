@@ -7,3 +7,7 @@ Trang chủ đã đưa ba ảnh gốc trở lại các tab ngoại thất, khôn
 Nguồn concept, prompt, bản gốc và các biến thể được lưu trong [thư viện nguồn](../../assets/visual-library/catalog.json). Tài liệu [xuất xứ ảnh](../visual-asset-library.md) phân biệt ảnh AI concept và ảnh chụp hiện trường. Các cảnh dựng dùng [danh mục nguồn archviz](../visual-rebuild/evidence/photoreal/source-manifest.json). Chủ dự án còn cần duyệt crop và độ phù hợp của ảnh đại diện trước khi dùng làm nội dung bán hàng.
 
 [Ảnh đối chiếu trước/sau](evidence/imagery/commercial-comparison.jpg) · [Bộ ảnh trên ứng dụng](review.html)
+
+## Nguồn môi trường của showroom
+
+Bối cảnh xa và phản xạ ngoài trời dùng **Spruit Sunrise**, Greg Zaal, Poly Haven, CC0. Bản HDR 1K có 1.500.948 byte, SHA-256 `38199a31e945906f6778431e989256a92d9d78b0cfc0f902accad9f5244bf50f`. Tệp được phân phối ở `apps/web/public/spatial-flagships/spruit-sunrise.hdr`. Công trình, cảnh quan gần, ô căn và phép chọn vẫn do GLB tạo ra. [Trang tài sản](https://polyhaven.com/a/spruit_sunrise) · [Giấy phép](https://polyhaven.com/license)
