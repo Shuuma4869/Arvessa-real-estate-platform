@@ -629,3 +629,23 @@
   .customer-showroom .flagship-workspace[data-mode=model] { padding: 0; gap: 0; }
   .customer-showroom .flagship-workspace[data-mode=model] .flagship-stage { border: 0; }
 }
+
+.flagship-room-preview {
+  display: grid;
+  width: 100%;
+  gap: .45rem;
+  padding: .45rem;
+  border: 1px solid currentColor;
+  border-radius: .65rem;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.flagship-room-preview img {
+  width: 100%;
+  height: auto;
+  max-height: 9rem;
+  object-fit: cover;
+  border-radius: .35rem;
+}

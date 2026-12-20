@@ -9,6 +9,7 @@ import { compactMoney } from "@/domain/format";
 import { residenceLayout } from "./residence-layout";
 import { ResidencePlan } from "./residence-plan";
 import "./flagship-review.css";
+import { cameraLabels, solarPresets, type SolarPeriod, type CameraPreset } from "./solar-presets";
 
 const Model = dynamic(() => import("./flagship-canvas"), {
   ssr: false,
@@ -62,9 +63,11 @@ function Showroom({ customer }: { customer: boolean }) {
     || (scene === "A0302" && ["plan", "tour"].includes(requestedMode)))
     ? requestedMode : customer ? "model" : "photo";
   const [reset, setReset] = useState(0);
-  const [view, setView] = useState<"perspective" | "aerial" | "plate">(
-    "perspective",
-  );
+  const cameraParam = params.get("camera") ?? "";
+  const lightParam = params.get("light") ?? "";
+  const view: CameraPreset = Object.hasOwn(cameraLabels, cameraParam) ? cameraParam as CameraPreset : "perspective";
+  const period: SolarPeriod = Object.hasOwn(solarPresets, lightParam) ? lightParam as SolarPeriod : "midday";
+  const setView = (camera: CameraPreset) => updateShowroom({ camera });
   const [quality, setQuality] = useState<
     "auto" | "light" | "balanced" | "high"
   >("auto");
@@ -86,8 +89,7 @@ function Showroom({ customer }: { customer: boolean }) {
     updateShowroom({ view: "photo" });
   }, []);
   const changeScene = (next: "Stillwater" | "A0302", nextMode = "photo") => {
-    setView("perspective");
-    updateShowroom({ scene: next, view: nextMode, photo: "0" }, true);
+    updateShowroom({ camera: "perspective", scene: next, view: nextMode, photo: "0" }, true);
     setError("");
   };
   const shots = photographs[scene];
@@ -186,6 +188,7 @@ function Showroom({ customer }: { customer: boolean }) {
               selected={scene === "Stillwater" ? unit : room}
               onSelect={scene === "Stillwater" ? chooseUnit : setRoom}
               reset={reset}
+              period={period}
               view={view}
               quality={quality === "auto" ? undefined : quality}
             />
@@ -214,6 +217,16 @@ function Showroom({ customer }: { customer: boolean }) {
           )}
           {error && <p role="alert">{error}</p>}
           <div className="flagship-view-controls">
+            {mode === "model" && <label>Ánh sáng
+              <select value={period} onChange={e => updateShowroom({ light: e.target.value })}>
+                {Object.entries(solarPresets).map(([id, light]) => <option key={id} value={id}>{light.label}</option>)}
+              </select>
+            </label>}
+            {mode === "model" && scene === "Stillwater" && <label>Điểm nhìn
+              <select value={view} onChange={e => setView(e.target.value as CameraPreset)}>
+                {Object.entries(cameraLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>}
             {mode === "model" && (
               <label>
                 Vật liệu{" "}
@@ -393,6 +406,10 @@ function Showroom({ customer }: { customer: boolean }) {
                 {selectedRoom.name}
                 <span>{selectedRoom.area} m²</span>
               </p>
+              {mode === "model" && <button className="flagship-room-preview" onClick={() => updateShowroom({ view: "tour", room }, true)}>
+                <Image src={`/spatial-flagships/tour/A0302-${room}.webp`} width={320} height={180} alt={`Phối cảnh ${selectedRoom.name}`} unoptimized />
+                <span>Vào {selectedRoom.name.toLowerCase()} · 360° ↗</span>
+              </button>}
               <Link className="flagship-cta" href={`/properties/A0302?view=${mode === "tour" ? "tour" : mode === "model" ? "dollhouse" : "plan"}&room=${room}#residence`}>
                 Xem hồ sơ căn A0302 ↗
               </Link>

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { readEstuaryDetails } from "./estuary-model";
+import { fetchEstuaryDetailBytes, parseEstuaryDetails } from "./estuary-model";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -16,13 +16,16 @@ import {
 } from "./model-studio";
 import { residenceLayout } from "./residence-layout";
 
+import { solarPresets, type CameraPreset, type SolarPeriod } from "./solar-presets";
+
 export type ModelQuality = "light" | "balanced" | "high";
 type Props = {
   sceneName: "Stillwater" | "A0302";
   selected: string;
   onSelect: (id: string) => void;
   reset: number;
-  view: "perspective" | "aerial" | "plate";
+  view: CameraPreset;
+  period?: SolarPeriod;
   quality?: ModelQuality;
   diagnostics?: boolean;
   onFallback?: () => void;
@@ -36,6 +39,7 @@ export default function FlagshipCanvas({
   onSelect,
   reset,
   view,
+  period = "midday",
   quality,
   diagnostics = false,
   onFallback,
@@ -49,6 +53,8 @@ export default function FlagshipCanvas({
   const [failure, setFailure] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [metrics, setMetrics] = useState("");
+  const daylight = useRef(period);
+  daylight.current = period;
   const pose = useRef({ view, reset });
   pose.current = { view, reset };
   const [measurementSeconds, setMeasurementSeconds] = useState(30);
@@ -142,6 +148,7 @@ export default function FlagshipCanvas({
     const initialTarget = new THREE.Vector3();
     let poseStart = -1;
     let appliedPose = "";
+    const pickers: THREE.Mesh[] = [];
     const compose = () => {
       const preset = pose.current.view;
       targetGoal.copy(target);
@@ -151,6 +158,17 @@ export default function FlagshipCanvas({
           cameraGoal.set(14.252941, 22, 16.436029);
           targetGoal.set(5.126471, 0.4, 5.218014);
         }
+      } else if (preset === "arrival") {
+        cameraGoal.set(-18, 7, 49); targetGoal.set(-16, 5, 0);
+      } else if (preset === "courtyard") {
+        cameraGoal.set(11, 18, 48); targetGoal.set(0, 3, -5);
+      } else if (preset === "tower" || preset === "floor" || preset === "facade") {
+        const bay = pickers.find(p => p.userData.id === selection.current);
+        if (bay) targetGoal.copy(bay.position);
+        if (preset === "tower") targetGoal.y = 10;
+        if (preset === "facade") cameraGoal.set(0, 3, 47);
+        else cameraGoal.set(18, preset === "floor" ? 5 : 17, 38);
+        cameraGoal.add(targetGoal);
       } else if (preset === "aerial") {
         cameraGoal.set(60, 80, 70);
       } else if (preset === "plate") {
@@ -190,9 +208,8 @@ export default function FlagshipCanvas({
       controls,
       invalidate,
     );
-    scene.add(
-      new THREE.HemisphereLight(0xe6efff, 0x745236, interior ? 0.58 : 0.28),
-    );
+    const sky = new THREE.HemisphereLight(0xe6efff, 0x745236, interior ? 0.58 : 0.28);
+    scene.add(sky);
     const sun = new THREE.DirectionalLight(0xffe3be, 2.55);
     sun.position.set(
       interior ? -2 : -32,
@@ -244,7 +261,7 @@ export default function FlagshipCanvas({
         }
         env = studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
         scene.environment = env.texture;
-        scene.environmentIntensity = interior ? 0.86 : 0.62;
+        scene.environmentIntensity = (interior ? 0.86 : 0.62) * solarPresets[daylight.current].fill;
         const room = galleryRoom(texture, interior);
         scene.environmentRotation.y = room.rotation.y;
         scene.add(room);
@@ -260,7 +277,6 @@ export default function FlagshipCanvas({
     scene.add(studio);
     disposeTree(studio);
     let contactTarget: THREE.WebGLRenderTarget | undefined;
-    const pickers: THREE.Mesh[] = [];
     const pickerMaterial = new THREE.MeshBasicMaterial({
       transparent: true,
       opacity: 0,
@@ -344,6 +360,7 @@ export default function FlagshipCanvas({
     const modelUrl = `/spatial-flagships/${sceneName}${tier === "high" ? "" : `-${tier}`}.glb`;
     const abort = new AbortController();
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const detailBytes = interior ? null : fetchEstuaryDetailBytes(tier === "light", abort.signal).catch(() => null);
     void fetch(modelUrl, { signal: abort.signal })
       .then(async (response) => {
         if (!response.ok) throw Error("GLB " + response.status);
@@ -356,7 +373,9 @@ export default function FlagshipCanvas({
         if (!interior && !disposed) {
           // A failed enhancement preserves the inventory and the base model.
           try {
-            const details = await readEstuaryDetails(tier === "light", abort.signal);
+            const buffer = await detailBytes;
+            if (!buffer) throw Error("Missing facade detail layer");
+            const details = await parseEstuaryDetails(buffer);
             gltf.scene.add(details.scene);
             enhancementBytes = details.bytes;
           } catch {
@@ -527,11 +546,31 @@ export default function FlagshipCanvas({
     let sampleDurationMs = 0;
     let frameTimes: number[] = [];
     const benchmarkOrigin = new THREE.Vector3();
+    controls.addEventListener("start", () => { poseStart = -1; });
+    let appliedLight: SolarPeriod | undefined;
     const tick = () => {
       if (disposed) return;
       frame = requestAnimationFrame(tick);
       const now = performance.now();
-      const nextPose = pose.current.view + pose.current.reset;
+      if (appliedLight !== daylight.current) {
+        appliedLight = daylight.current;
+        const light = solarPresets[appliedLight];
+        sun.position.fromArray(light.direction);
+        if (interior && appliedLight === "midday") sun.position.set(-2, 13, 8);
+        else if (interior) sun.position.multiplyScalar(0.29).add(target);
+        sun.color.setHex(light.color);
+        sun.intensity = light.strength;
+        sky.color.setHex(light.sky);
+        sky.intensity = (interior ? 0.58 : 0.28) * light.fill;
+        rim.intensity = 0.78 * light.fill;
+        scene.environmentIntensity = (interior ? 0.86 : 0.62) * light.fill;
+        renderer.toneMappingExposure = light.exposure;
+        renderer.shadowMap.needsUpdate = true;
+        el.dataset.daylight = appliedLight;
+        dirty = true;
+      }
+      const focused = ["floor", "tower", "facade"].includes(pose.current.view);
+      const nextPose = pose.current.view + pose.current.reset + (focused ? selection.current + pickers.length : "");
       if (nextPose !== appliedPose) {
         compose();
         initialCamera.copy(camera.position);

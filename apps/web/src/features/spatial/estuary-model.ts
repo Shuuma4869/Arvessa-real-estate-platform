@@ -3,13 +3,20 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 export type EstuaryAnchor = { id: string; tower: string; floor: number; blender: [number, number, number]; size: [number, number, number] };
-export async function readEstuaryDetails(light: boolean, signal: AbortSignal) {
+export async function fetchEstuaryDetailBytes(light: boolean, signal: AbortSignal) {
   const file = light ? "estuary-details-light.glb" : "estuary-details.glb";
   const res = await fetch("/spatial-flagships/" + file, { signal });
   if (!res.ok) throw Error("Estuary Court: " + res.status);
-  const bytes = await res.arrayBuffer();
+  return res.arrayBuffer();
+}
+
+export async function parseEstuaryDetails(bytes: ArrayBuffer) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   return { scene: (await loader.parseAsync(bytes, "/spatial-flagships/")).scene, bytes: bytes.byteLength };
+}
+
+export async function readEstuaryDetails(light: boolean, signal: AbortSignal) {
+  return parseEstuaryDetails(await fetchEstuaryDetailBytes(light, signal));
 }
 
 export function disposeEstuary(root: THREE.Object3D) {
