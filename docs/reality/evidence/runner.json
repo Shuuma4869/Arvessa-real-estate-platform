@@ -1,0 +1,15 @@
+{
+  "liveCalls": 0,
+  "scenarios": [
+    "crash",
+    "duplicate",
+    "resume",
+    "quota",
+    "deferred",
+    "missing proof",
+    "task completion",
+    "owner gate",
+    "missing session",
+    "weekly limit"
+  ]
+}

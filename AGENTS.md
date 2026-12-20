@@ -1,0 +1,2 @@
+# ARVESSA
+Read docs/reality/MASTER_PLAN.md, TASK_QUEUE.json and CHECKPOINT.json before resuming Reality work. Keep local working files under .agent-work. Preserve both packed sources in assets/spatial-sources. Keep the commercial library independent of WebGL captures. Run one Blender production job at a time. Respect the owner gate on expanding the prototype and on registering any persistent scheduler. Preserve user edits. Never merge the delivery PR.
