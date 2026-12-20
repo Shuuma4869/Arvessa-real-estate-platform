@@ -27,8 +27,11 @@ export default function PanoramaCanvas({
   apartmentTour = false,
   tourAsset,
   onHeading,
+  onReady,
   zoomSignal = 0,
   reducedMotion = false,
+  glide = false,
+  editorial = false,
 }: {
   layout: ResidenceLayout;
   room: string;
@@ -37,14 +40,19 @@ export default function PanoramaCanvas({
   reset: number;
   apartmentTour?: boolean;
   tourAsset?: string;
+  onReady?: () => void;
   onHeading?: (degrees: number) => void;
   zoomSignal?: number;
   reducedMotion?: boolean;
+  glide?: boolean;
+  editorial?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null),
     select = useRef(onRoom);
   const zoomAction = useRef<((step: number) => void) | null>(null);
   const lastZoom = useRef(zoomSignal);
+  const drift = useRef(glide);
+  drift.current = glide;
   const motion = useRef(reducedMotion);
   motion.current = reducedMotion;
   const heading = useRef(onHeading);
@@ -135,8 +143,9 @@ export default function PanoramaCanvas({
         texture = incoming;
         previousYaw = yaw;
         if (initial) {
-          yaw = nextYaw;
-          pitch = 0;
+          const framing: Record<string, number> = { living: -1.44, kitchen: -0.39, "bedroom-1": -0.16, balcony: -1.46 };
+          yaw = editorial ? (framing[room] ?? nextYaw) : nextYaw;
+          pitch = editorial ? -0.14 : 0;
           camera.fov = 72;
           camera.updateProjectionMatrix();
         }
@@ -155,6 +164,7 @@ export default function PanoramaCanvas({
           (incoming.image as HTMLImageElement).naturalWidth,
         );
         setLoading(false);
+        if (initial) onReady?.();
         ready = true;
         invalidate();
         if (
@@ -348,9 +358,16 @@ export default function PanoramaCanvas({
     });
     resize.observe(el);
     let renderCount = 0;
+    let lastPan = 0;
     function animate() {
       frame = 0;
       if (!el || disposed) return;
+      if (texture && drift.current && !motion.current && !document.hidden) {
+        const time = performance.now();
+        if (!pointers.size && lastPan) yaw -= Math.min(time - lastPan, 50) * 0.00033;
+        lastPan = time;
+        invalidate();
+      }
       camera.lookAt(
         Math.sin(yaw) * Math.cos(pitch),
         Math.sin(pitch),
@@ -408,7 +425,7 @@ export default function PanoramaCanvas({
       canvas.remove();
       dots.forEach((d) => d.button.remove());
     };
-  }, [layout, onFallback, apartmentTour, tourAsset]);
+  }, [layout, onFallback, apartmentTour, tourAsset, editorial, onReady]);
   useEffect(() => {
     navigate.current?.(room);
   }, [room, reset, layout, onFallback, apartmentTour, tourAsset]);

@@ -69,3 +69,20 @@
  .property-folio .residence-experience .plan-tools button{padding-inline:8px}
  .property-folio .residence-stage .room-journey{grid-column:1/-1}
 }
+.property-folio .mode-plan .residence-info{
+ background:radial-gradient(ellipse at 100% -16%,#b1ab42,transparent 42%),radial-gradient(ellipse at 10% -10%,#417867,transparent 44%),linear-gradient(155deg,#102d24 35%,#143f30);
+ color:#f7ecd5
+}
+.mode-plan .plan-offer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font:500 22px "Cormorant Garamond Variable",serif}
+.mode-plan .plan-offer a{color:inherit;font:500 12px var(--font-body,sans-serif);border-bottom:1px solid #fff7;padding-block:6px}
+@media(min-width:1024px){
+.property-folio .residence-experience:not([data-expanded=true]) .mode-plan{grid-template-columns:clamp(300px,28vw,452px) minmax(0,1fr);border-radius:3px}
+.mode-plan .residence-info{padding:clamp(25px,2.8vw,50px)}
+.mode-plan .residence-info .residence-number{font-size:clamp(68px,6.2vw,108px);letter-spacing:-.055em;line-height:1}
+.mode-plan .residence-info>p{font-size:14px;line-height:1.6;margin:12px 0 18px}
+.mode-plan .residence-info .eyebrow{color:inherit;margin:0 0 5px;font-size:11px}
+.mode-plan .room-navigation{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mode-plan .room-navigation button{padding:10px 8px;gap:4px;border-radius:24px;border-color:#ffffff38}
+.mode-plan .room-navigation button[aria-pressed=true]{background:#f6ecd6;color:#103226}
+}
+@media(max-width:1023px){.mode-plan .plan-offer{grid-column:1/-1}}

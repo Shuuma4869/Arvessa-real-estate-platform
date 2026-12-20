@@ -79,8 +79,8 @@ export function CinematicHero() {
           <Link href="/projects/stillwater">
             Khám phá dự án <ArrowUpRight size={18} />
           </Link>
-          <Link href="/showroom?view=model&unit=A0302">
-            <Box size={18} /> Sa bàn 3D
+          <Link href="/showroom?view=cinema">
+            <Box size={18} /> Trình diễn 3D
           </Link>
         </div>
       </div>

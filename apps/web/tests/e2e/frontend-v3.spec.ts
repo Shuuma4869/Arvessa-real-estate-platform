@@ -148,3 +148,35 @@ test("quay về từ tour giữ mô hình trong khung nhìn và gỡ ảnh chờ
   );
   await expect(model).toBeInViewport({ ratio: 0.7 });
 });
+
+test("Trình diễn A0302 · mở từ tháp, đổi sáng, xem phòng và trở lại", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/showroom?view=cinema");
+  const cinema = page.locator("main.cinema");
+  await expect(cinema).toHaveAttribute("data-motion", "reduced");
+  await expect(cinema.getByText("Tự trình diễn")).toHaveCount(0);
+  const visit = cinema.getByRole("button", { name: "Vào A0302" });
+  await visit.click({ timeout: 30000 });
+  await expect(cinema).toHaveAttribute("data-inside", "true", {
+    timeout: 30000,
+  });
+  await cinema.getByRole("button", { name: "Ban ngày" }).click();
+  await expect(cinema.locator(".apartment .flagship-model")).toHaveAttribute(
+    "data-daylight",
+    "midday",
+  );
+  await cinema.getByLabel("Chọn phòng để tham quan").selectOption("kitchen");
+  await expect(cinema.locator("dialog canvas")).toHaveAttribute(
+    "data-room",
+    "kitchen",
+    { timeout: 15000 },
+  );
+  await page.keyboard.press("Escape");
+  await expect(cinema.getByRole("dialog")).toHaveCount(0);
+  await cinema.getByText("Về tháp").click();
+  await expect(visit).toBeEnabled();
+  await expect(cinema.locator(".apartment")).toHaveCount(0);
+});

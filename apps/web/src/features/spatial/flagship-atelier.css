@@ -346,3 +346,4 @@
   font-size: 0.85rem;
   text-align: center;
 }
+.cinema-launch { display:inline-flex; background:#15392f; color:#fff7e7; border-radius:32px; padding:13px 23px; font-size:14px; text-decoration:none; align-self:center; }

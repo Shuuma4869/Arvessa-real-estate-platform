@@ -1,4 +1,6 @@
 "use client";
+import { compactMoney } from "@/domain/format";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -175,6 +177,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
             <br />
             Tháp {p.tower} · Tầng {p.floor} · {p.view}
           </p>
+          {mode==="plan" && <div className="plan-offer"><span>{compactMoney(p.price)}</span>{apartmentTour&&<Link href="/showroom?view=cinema">Trình diễn 3D ↗</Link>}</div>}
           <div className="residence-room-info" aria-live="polite">
             <small>ĐANG KHÁM PHÁ</small>
             <h3>{selected.name}</h3>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { stillwaterGarden } from "./stillwater-garden";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { graphicsAdapter, interactionResolution } from "./interaction-resolution";
@@ -216,12 +217,16 @@ export default function BuildingCanvas({
       }, undefined, () => { /* The studio reflection and sun remain available. */ });
     }
     let scannedSite: THREE.Object3D | undefined;
+    let garden: ReturnType<typeof stillwaterGarden> | undefined;
     if (awaitDistrict) {
       void readEstuaryDistrict(abort.signal).then(({ root, anchors, bytes }) => {
         if (disposed) { disposeEstuary(root); return; }
         const scale = 0.73;
         root.scale.setScalar(scale);
         scene.add(root);
+        garden = stillwaterGarden(invalidate);
+        garden.mesh.scale.setScalar(scale);
+        scene.add(garden.mesh);
         scannedSite = root;
         model.site.visible = false;
         const byId = new Map(anchors.map(a => [a.id, a]));
@@ -316,6 +321,11 @@ export default function BuildingCanvas({
         renderer.setSize(w, h);
         labels.setSize(w, h);
         camera.aspect = w / h;
+        // Move the optical centre clear of the floating inventory while keeping
+        // projection, pointer raycasts and CSS2D labels on the same camera.
+        if (district && w >= 1000 && container.closest('[data-full="true"][data-project="stillwater"]'))
+          camera.setViewOffset(w,h,-Math.max(w * .123, 158),0,w,h);
+        else camera.clearViewOffset();
         camera.updateProjectionMatrix();
       }
     });
@@ -447,6 +457,7 @@ export default function BuildingCanvas({
       abort.abort();
       if (scannedSite) disposeEstuary(scannedSite);
       cancelAnimationFrame(frame);
+      garden?.dispose();
       resize.disconnect();
       releaseResolution();
       controls.dispose();

@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { useDemo } from "@/services/store";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Project } from "@/domain/types";
+import { residenceCoverage } from "../spatial/residence-layout";
+import { Project, Property } from "@/domain/types";
 import { ArtImage } from "@/components/art-image";
 import { Modal, SectionTitle } from "@/components/ui";
 import { projectGallery } from "@/lib/visual-assets";
@@ -16,14 +17,72 @@ import "./district-study.css";
 const BuildingCanvas = dynamic(() => import("../spatial/building-canvas"), {
   ssr: false,
 });
+function Miniature({ unit }: { unit: Property }) {
+  const { layout } = residenceCoverage(unit);
+  return (
+    <svg
+      viewBox={`-0.25 -0.25 ${layout.width + 0.5} ${layout.depth + 0.5}`}
+      className="district-plate"
+      aria-hidden="true"
+    >
+      <rect
+        width={layout.width}
+        height={layout.depth}
+        strokeWidth=".35"
+        stroke="#fff9ec"
+        fill="#f4ebdb"
+      />
+      {layout.rooms.map(({ id, kind, x, z, w, d }) => (
+        <g
+          key={id}
+          transform={`translate(${x} ${z})`}
+          stroke="#46493d"
+          strokeWidth=".08"
+        >
+          <rect
+            width={w}
+            height={d}
+            fill={
+              kind === "bath"
+                ? "#d8dcda"
+                : kind === "balcony"
+                  ? "#acbd9e"
+                  : "#e0c7aa"
+            }
+          />
+          {kind === "bedroom" && (
+            <g fill="#f9f5e9">
+              <rect x=".35" y=".2" width="1.65" height="2.1" />
+              <path d="M.35 .8H2" />
+            </g>
+          )}
+          {kind === "living" && (
+            <g fill="#fbf5e8">
+              <rect x=".5" y="1" width="2.7" height=".9" rx=".17" />
+              <circle cx="1.85" cy="2.65" r=".48" />
+            </g>
+          )}
+          {kind === "kitchen" && (
+            <g fill="#f9f5e9">
+              <rect x=".15" y=".1" height=".65" width={w - 0.3} />
+              <rect x={w / 2 - 0.55} y="2" width="1.1" height="1.65" rx=".2" />
+            </g>
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
 export function ProjectVisuals({ project }: { project: Project }) {
   const data = useDemo((s) => s.data);
   const properties = useMemo(
     () => data.properties.filter((p) => p.projectId === project.id),
     [data.properties, project.id],
   );
-  const [started, setStarted] = useState(false);
   const params = useSearchParams();
+  const immersion =
+    project.id === "stillwater" && params.get("view") === "district";
+  const [started, setStarted] = useState(immersion);
   const selected = params.get("unit") || "";
   const selectedProperty = properties.find((p) => p.id === selected);
   const spot =
@@ -51,7 +110,11 @@ export function ProjectVisuals({ project }: { project: Project }) {
   const fall = useCallback(() => setStarted(false), []);
   const [progress, setProgress] = useState(0);
   const [reset, setReset] = useState(0);
-  const [full, setFull] = useState(false);
+  const [full, setFull] = useState(immersion);
+  const shrink = useCallback(() => {
+    setFull(false);
+    if (immersion) updateSelection({ view: "" });
+  }, [immersion, updateSelection]);
   const board = useRef<HTMLDivElement>(null);
   const fullControl = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -62,7 +125,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
   useEffect(() => {
     if (!full) return;
     const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !document.fullscreenElement) setFull(false);
+      if (event.key === "Escape" && !document.fullscreenElement) shrink();
       if (event.key === "Tab" && board.current) {
         const controls = Array.from(
           board.current.querySelectorAll<HTMLElement>(
@@ -87,12 +150,12 @@ export function ProjectVisuals({ project }: { project: Project }) {
       document.removeEventListener("keydown", close);
       button?.focus({ preventScroll: true });
     };
-  }, [full]);
+  }, [full, shrink]);
   async function expand() {
     if (full) {
       if (document.fullscreenElement === board.current)
         await document.exitFullscreen();
-      setFull(false);
+      shrink();
     } else if (board.current) {
       try {
         await board.current.requestFullscreen();
@@ -354,6 +417,9 @@ export function ProjectVisuals({ project }: { project: Project }) {
                   data-status={unit.availability}
                   onClick={() => setSelected(unit.id)}
                 >
+                  {full && project.id === "stillwater" && (
+                    <Miniature unit={unit} />
+                  )}
                   <span>
                     <b>{unit.id}</b> · {unit.area} m²
                     <small>
@@ -379,6 +445,9 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 {picked.area} m² · {picked.beds} phòng ngủ ·{" "}
                 {compactMoney(picked.price)}
               </span>
+              {picked.id === "A0302" && (
+                <Link href="/showroom?view=cinema">Trình diễn 3D ↗</Link>
+              )}
               <Link href={`/properties/${picked.id}`}>
                 Xem căn {picked.id} ↗
               </Link>

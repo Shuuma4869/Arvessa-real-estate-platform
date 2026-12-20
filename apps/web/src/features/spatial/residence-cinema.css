@@ -1,0 +1,435 @@
+body:has(.cinema) {
+  overflow: hidden;
+}
+.cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  isolation: isolate;
+  background: #19251f;
+  color: #fffaf0;
+  font: 500 14px var(--font-body, "Manrope Variable", sans-serif);
+  height: 100dvh;
+  overflow: hidden;
+}
+.cinema h1,
+.cinema small,
+.cinema a,
+.cinema button,
+.cinema select,
+.cinema strong {
+  color: inherit;
+}
+.cinema a,
+.cinema button,
+.cinema header > div,
+.cinema footer,
+.cinema-times,
+.cinema-rooms,
+.cinema-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.cinema a,
+.cinema button,
+.cinema select {
+  background: none;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  min-height: 42px;
+}
+.cinema button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.cinema button:focus-visible,
+.cinema a:focus-visible,
+.cinema select:focus-visible {
+  outline: 3px solid #f8cc80;
+  outline-offset: 2px;
+}
+.cinema > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(#111a1cc9, transparent);
+  height: 132px;
+  padding: 0 3.4vw 42px;
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+.cinema > header > * {
+  pointer-events: auto;
+}
+.cinema .cinema-brand {
+  font:
+    500 26px "Cormorant Garamond Variable",
+    Georgia,
+    serif;
+  letter-spacing: 0.19em;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cinema-frame,
+.cinema-layer,
+.cinema-frame .flagship-model-shell {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  height: 100%;
+  width: 100%;
+}
+.cinema-frame::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 60%, #0a15191c 68%, #081013e3 100%);
+  z-index: 1;
+}
+.cinema .flagship-model-caption,
+.cinema .flagship-zoom {
+  display: none;
+}
+.cinema-layer[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.cinema[data-motion="full"] .cinema-layer {
+  transition: opacity 0.32s ease;
+}
+.cinema[data-motion="full"] .tower[aria-hidden="true"] {
+  transition-delay: 0.32s;
+}
+.cinema[data-motion="full"] .apartment[aria-hidden="false"] {
+  transition-duration: 0.45s;
+}
+.cinema .flagship-anchors > span {
+  font-size: 13px;
+  background: #161d1cc9;
+  color: #fffaeb;
+  backdrop-filter: blur(18px);
+  padding: 9px 20px;
+  border-radius: 24px;
+  margin-top: -42px;
+}
+.cinema .flagship-anchors > button::before {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #f9f6ed;
+  background: #20322e;
+  box-shadow:
+    0 0 0 6px #1a251f59,
+    0 3px 10px #0006;
+}
+.cinema-caption {
+  position: absolute;
+  bottom: 5vh;
+  left: 3.5vw;
+  z-index: 2;
+  pointer-events: none;
+  text-shadow: 0 2px 18px #0007;
+}
+.cinema small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+.cinema h1 {
+  font:
+    400 clamp(42px, 5vw, 96px)/1.06 "Cormorant Garamond Variable",
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 0.15em 0;
+}
+.cinema footer,
+.cinema-times,
+.cinema-rooms {
+  position: absolute;
+  z-index: 2;
+  right: 3.5vw;
+  border-radius: 40px;
+  border: 1px solid #f7eed44d;
+  background: #14201d9c;
+  backdrop-filter: blur(18px);
+  padding: 5px;
+  gap: 2px;
+}
+.cinema footer {
+  bottom: 5vh;
+}
+.cinema footer > *,
+.cinema-times button,
+.cinema-rooms > * {
+  border-radius: 36px;
+  padding: 0 18px;
+  transition: background 0.22s;
+}
+.cinema .cinema-primary,
+.cinema button[aria-pressed="true"],
+.cinema footer > a:hover {
+  color: #172c24;
+  background: #fcf5e6;
+}
+.cinema-times {
+  top: 102px;
+}
+.cinema-times button {
+  width: 42px;
+  padding: 0;
+}
+.cinema-rooms {
+  top: 102px;
+  right: auto;
+  left: 3.5vw;
+}
+.cinema-rooms select {
+  max-width: 190px;
+  padding-right: 4px;
+}
+.cinema-rooms option {
+  color: #132a23;
+  background: #fcf5e6;
+}
+.cinema dialog {
+  width: min(78vw, 1230px);
+  max-width: none;
+  max-height: 95dvh;
+  box-shadow: 0 38px 140px #05080980;
+  background: #1b1c19;
+  color: #fff9ed;
+  border: 1px solid #fff4;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 0;
+  margin: auto;
+}
+.cinema dialog::backdrop {
+  background: #0f15176b;
+  backdrop-filter: blur(16px) saturate(0.72);
+}
+.cinema .cinema-close {
+  position: absolute;
+  z-index: 5;
+  right: 20px;
+  top: 20px;
+  border-radius: 50%;
+  background: #16221db8;
+  width: 42px;
+}
+.cinema-view,
+.cinema-view .panorama-canvas {
+  position: relative;
+  width: 100%;
+  height: min(66dvh, 46vw);
+  min-height: 0;
+  overflow: hidden;
+}
+.cinema-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.cinema-band {
+  padding: 18px 28px;
+  gap: 14px;
+}
+.cinema-band span {
+  margin-right: auto;
+  display: grid;
+  gap: 3px;
+}
+.cinema-band strong {
+  font:
+    500 30px/1.06 "Cormorant Garamond Variable",
+    Georgia,
+    serif;
+}
+.cinema-band button,
+.cinema-band a {
+  border: 1px solid #fff4;
+  border-radius: 32px;
+  min-width: 42px;
+}
+.cinema-band a,
+.cinema-band button:last-child {
+  background: #fff9ed;
+  color: #162821;
+  padding: 0 18px;
+}
+.cinema-failure {
+  text-align: center;
+  margin-top: 25vh;
+}
+@keyframes cinema-open {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cinema-light {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.cinema[data-motion="full"] dialog[open] {
+  animation: cinema-open 0.46s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cinema[data-motion="full"] dialog[open]::backdrop {
+  animation: cinema-light 0.36s ease;
+}
+.cinema[data-motion="full"][data-inside="true"] .flagship-anchors {
+  animation: cinema-light 0.6s 0.26s both;
+}
+@media (max-width: 940px) {
+  .cinema {
+    font-size: 12px;
+  }
+  .cinema > header {
+    height: 92px;
+    padding-bottom: 22px;
+  }
+  .cinema > header > a:first-child span {
+    display: none;
+  }
+  .cinema .cinema-brand {
+    font-size: 19px;
+  }
+  .cinema > header > div {
+    gap: 2px;
+  }
+  .cinema > header > div a {
+    font-size: 10px;
+  }
+  .cinema footer {
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    width: max-content;
+    max-width: 98%;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    white-space: nowrap;
+  }
+  .cinema footer > * {
+    padding: 0 clamp(7px, 2.5vw, 19px);
+    gap: 6px;
+    font-size: clamp(10px, 3vw, 13px);
+  }
+  .cinema-caption {
+    left: 6vw;
+    bottom: 94px;
+  }
+  .cinema h1 {
+    font-size: 46px;
+  }
+  .cinema-rooms,
+  .cinema-times {
+    top: 76px;
+  }
+  .cinema-rooms select {
+    max-width: 104px;
+    padding-left: 7px;
+  }
+  .cinema-rooms button {
+    padding: 0 6px;
+  }
+  .cinema-times button {
+    width: 33px;
+    min-height: 36px;
+  }
+  .cinema dialog {
+    width: 94vw;
+    border-radius: 19px;
+  }
+  .cinema-view,
+  .cinema-view .panorama-canvas {
+    height: 54dvh;
+  }
+  .cinema-band {
+    padding: 14px 10px;
+    gap: 5px;
+  }
+  .cinema-band button,
+  .cinema-band a {
+    min-width: 34px;
+    min-height: 38px;
+  }
+  .cinema .cinema-band button:last-child,
+  .cinema-band a {
+    padding: 0 10px;
+  }
+  .cinema-band strong {
+    font-size: 21px;
+  }
+  .cinema-band small {
+    font-size: 9px;
+  }
+}
+@media (max-height: 520px) {
+  .cinema-caption {
+    display: none;
+  }
+  .cinema-times,
+  .cinema-rooms {
+    top: 62px;
+  }
+  .cinema footer {
+    bottom: 8px;
+  }
+  .cinema-view,
+  .cinema-view .panorama-canvas {
+    height: 61dvh;
+  }
+}
+
+.cinema .cinema-guide {
+  display: none;
+}
+@media (min-width: 1120px) and (min-height: 630px) {
+  .cinema .cinema-guide {
+    display: flex;
+    position: absolute;
+    z-index: 2;
+    right: 3.5vw;
+    top: 174px;
+    flex-direction: column;
+    width: 138px;
+    padding: 14px 11px;
+    letter-spacing: 0.04em;
+    font-size: 12px;
+    background: #1927228c;
+    border: 1px solid #faf5e34a;
+    backdrop-filter: blur(14px);
+    border-radius: 18px;
+  }
+  .cinema .cinema-guide:hover {
+    background: #1b2d29db;
+  }
+  .cinema .cinema-guide svg {
+    width: 100%;
+    display: block;
+  }
+  .cinema .cinema-guide .plan-cut path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.095;
+  }
+  .cinema .cinema-guide .plan-cut .door-swing {
+    stroke-width: 0.045;
+  }
+}

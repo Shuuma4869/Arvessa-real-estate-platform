@@ -14,6 +14,8 @@ import "./flagship-atelier.css";
 import type { ShowroomJourney } from "./flagship-flight";
 import { cameraLabels, solarPresets, type SolarPeriod, type CameraPreset } from "./solar-presets";
 
+const Cinema = dynamic(() => import("./residence-cinema"), { ssr: false,
+  loading: () => <p role="status">Đang mở The Stillwater…</p> });
 const Model = dynamic(() => import("./flagship-canvas"), {
   ssr: false,
   loading: () => <p className="flagship-loading">Đang mở trình xem 3D…</p>,
@@ -54,8 +56,13 @@ function updateShowroom(values: Record<string, string>, push = false) {
 
 export default function FlagshipReview({ customer = false }: { customer?: boolean }) {
   return <Suspense fallback={<p role="status">Đang mở phòng trưng bày…</p>}>
-    <Showroom customer={customer} />
+    <ChooseView customer={customer} />
   </Suspense>;
+}
+
+function ChooseView({ customer }: { customer: boolean }) {
+  const params = useSearchParams();
+  return customer && params.get("view") === "cinema" ? <Cinema /> : <Showroom customer={customer} />;
 }
 
 function Showroom({ customer }: { customer: boolean }) {
@@ -158,6 +165,7 @@ function Showroom({ customer }: { customer: boolean }) {
         {review && <p className="flagship-review-status">
           Bản thử nghiệm mỹ thuật <span>Chờ nghiệm thu hai cảnh flagship</span>
         </p>}
+        {customer && <Link className="cinema-launch" href="/showroom?view=cinema">Trình diễn A0302 ↗</Link>}
       </header>
       <nav className="flagship-scene-tabs" aria-label="Chọn cảnh flagship">
         <button

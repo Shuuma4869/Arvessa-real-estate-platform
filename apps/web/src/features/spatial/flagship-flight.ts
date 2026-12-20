@@ -9,6 +9,12 @@ export type SavedOrbit = {
 
 export type ShowroomJourney = {
   entering: boolean;
+  cinema?: boolean;
+  bridge?: { model?: THREE.Group };
+  onReady?: () => void;
+  tracking?: boolean;
+  returning?: boolean;
+  returned?: () => void;
   arrive: () => void;
   tour: (room: string) => void;
   memory: Partial<Record<"Stillwater" | "A0302", SavedOrbit>>;
@@ -22,7 +28,20 @@ export function sectionFlight(
   bay: THREE.Vector3,
   plane: THREE.Plane,
   now: number,
+  upper?: THREE.Group,
 ) {
+  // Unit metadata is centred on the glazing. Half a storey down is the slab.
+  const cut = bay.y - 1.54;
+  const reveal = upper
+    ? new THREE.Vector3(bay.x, cut + 0.42, bay.z - 5.22)
+    : null;
+  const eye = new THREE.Vector3(8.2, 13.5, 10.4);
+  const aim = new THREE.Spherical().setFromVector3(eye);
+  const startFov = camera.fov;
+  if (upper) {
+    upper.visible = true;
+    plane.constant = cut;
+  }
   const origin = camera.position.clone();
   const focus = controls.target.clone();
   const orbit = new THREE.Spherical().setFromVector3(origin.clone().sub(focus));
@@ -35,7 +54,37 @@ export function sectionFlight(
   return {
     origin,
     focus,
+    start: now,
+    duration: upper ? 2170 : 1470,
     animate(time: number) {
+      if (upper && reveal) {
+        const t = time - now;
+        const push = ease(t, 0, 1150);
+        const rise = ease(t, 830, 2170);
+        upper.position.y = ease(t, 400, 1450) * 32;
+        const cap = upper.userData.cap as THREE.Plane;
+        cap.constant = -cut - upper.position.y;
+        controls.target.lerpVectors(focus, bay, push).lerp(reveal, rise);
+        const near = THREE.MathUtils.lerp(orbit.radius, 29, push);
+        camera.position
+          .setFromSphericalCoords(
+            THREE.MathUtils.lerp(near, aim.radius, rise),
+            THREE.MathUtils.lerp(
+              THREE.MathUtils.lerp(orbit.phi, 1.35, push),
+              aim.phi,
+              rise,
+            ),
+            orbit.theta + delta * push + aim.theta * rise,
+          )
+          .add(controls.target);
+        const fov = THREE.MathUtils.radToDeg(
+          2 * Math.atan(0.48 / Math.min(camera.aspect, 1.18)),
+        );
+        camera.fov = THREE.MathUtils.lerp(startFov, fov, rise);
+        camera.updateProjectionMatrix();
+        controls.update();
+        return rise === 1;
+      }
       const approach = ease(time - now, 0, 790);
       const lift = ease(time - now, 680, 1470);
       plane.constant = THREE.MathUtils.lerp(
@@ -56,7 +105,10 @@ export function sectionFlight(
       return lift === 1;
     },
     cancel() {
+      if (upper) upper.visible = false;
       plane.constant = 1000;
+      camera.fov = startFov;
+      camera.updateProjectionMatrix();
       camera.position.copy(origin);
       controls.target.copy(focus);
       controls.minDistance = min;
