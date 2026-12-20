@@ -78,6 +78,8 @@ try {
         const eye = document.querySelector(".flagship-model")?.dataset.camera?.split(",").map(Number);
         return eye && (expected === "walk" ? Math.abs(eye[1]-1.55) < .02 : Math.abs(eye[1]-7.38) < .02);
       }, preset);
+      if (preset === "walk")
+        await page.locator('.flagship-model[data-shell-bytes][data-walk-sky="ready"]').waitFor();
       await capture(preset);
     }
     await page.locator(".flagship-room-preview").click();

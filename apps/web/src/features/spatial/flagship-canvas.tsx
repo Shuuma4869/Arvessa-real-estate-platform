@@ -54,6 +54,7 @@ export default function FlagshipCanvas({
   selection.current = selected;
   callback.current = onSelect;
   const [status, setStatus] = useState("Đang tải mô hình và vật liệu…");
+  const [walkState, setWalkState] = useState<"waiting" | "ready" | "failed">("waiting");
   const [failure, setFailure] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [metrics, setMetrics] = useState("");
@@ -281,6 +282,26 @@ export default function FlagshipCanvas({
     scene.add(studio);
     disposeTree(studio);
     let skybox: GroundedSkybox | undefined;
+    let backdrop: GroundedSkybox | undefined;
+    let shell: THREE.Group | undefined;
+    let walkSky: THREE.Texture | undefined;
+    let contactPlane: THREE.Mesh | undefined;
+    const studioColor = scene.background;
+    setWalkState("waiting");
+    const updateShell = () => {
+      if (!interior) return;
+      const inside = pose.current.view === "walk";
+      if (shell) shell.visible = inside;
+      el.dataset.shellVisible = String(inside && Boolean(shell));
+      if (backdrop) backdrop.visible = !inside;
+      studio.visible = !inside;
+      if (contactPlane) contactPlane.visible = !inside;
+      scene.background = inside && walkSky ? walkSky : studioColor;
+      scene.backgroundRotation.y = Math.PI / 2;
+      scene.backgroundIntensity = solarPresets[daylight.current].fill;
+      renderer.shadowMap.needsUpdate = true;
+      invalidate();
+    };
     new HDRLoader().load(
       outdoors ? "/spatial-flagships/spruit-sunrise.hdr" : "/spatial-flagships/atelier.hdr",
       (texture) => {
@@ -303,7 +324,9 @@ export default function FlagshipCanvas({
           env = studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
           const room = galleryRoom(texture, interior);
           scene.environmentRotation.y = room.rotation.y;
+          backdrop = room;
           scene.add(room);
+          updateShell();
           disposeTree(room);
         }
         scene.environment = env.texture;
@@ -516,7 +539,9 @@ export default function FlagshipCanvas({
           interior,
         );
         contactTarget = footprint.target;
+        contactPlane = footprint.plane;
         scene.add(footprint.plane);
+        updateShell();
         disposeTree(footprint.plane);
         let estimatedTextureBytes = 0;
         textures.forEach((texture) => {
@@ -608,6 +633,51 @@ export default function FlagshipCanvas({
       invalidate();
     });
     resize.observe(el);
+    let requestedShell = false;
+    const loadShell = async () => {
+      requestedShell = true;
+      try {
+        const [bytes, texture] = await Promise.all([
+          fetch("/spatial-flagships/A0302-shell.glb", {signal: abort.signal}).then(response => {
+            if (!response.ok) throw Error("Missing A0302 shell");
+            return response.arrayBuffer();
+          }),
+          new THREE.TextureLoader().loadAsync("/spatial-flagships/A0302-garden.webp").then(image => {
+            if (disposed) image.dispose();
+            else textures.add(image);
+            return image;
+          }),
+        ]);
+        if (disposed) return;
+        const result = await loader.parseAsync(bytes, "");
+        // Reuse the oak, lime plaster and metal already decoded for this tier.
+        const shared = new Map([...materials].map(material => [material.name, material]));
+        result.scene.traverse(node => {
+          if (!(node instanceof THREE.Mesh)) return;
+          if (disposed) node.geometry.dispose();
+          const original = node.material as THREE.Material;
+          const surface = shared.get(original.name);
+          if (surface) node.material = surface;
+          if (surface || disposed) original.dispose();
+          node.receiveShadow = node.castShadow = true;
+        });
+        if (disposed) return;
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        walkSky = texture;
+        el.dataset.walkSky = "ready";
+        shell = result.scene;
+        disposeTree(shell);
+        scene.add(shell);
+        el.dataset.shellBytes = String(bytes.byteLength);
+        updateShell();
+        setWalkState("ready");
+      } catch {
+        if (!disposed) setWalkState("failed");
+      }
+    };
+    delete el.dataset.shellBytes;
+    delete el.dataset.walkSky;
     let previousSelection = "";
     let benchmarkStart = 0,
       benchmarkLast = 0;
@@ -621,6 +691,8 @@ export default function FlagshipCanvas({
       if (disposed) return;
       frame = requestAnimationFrame(tick);
       const now = performance.now();
+      if (interior && pose.current.view === "walk" && !requestedShell && el.dataset.loaded === "true")
+        void loadShell();
       if (appliedLight !== daylight.current) {
         appliedLight = daylight.current;
         const light = solarPresets[appliedLight];
@@ -636,6 +708,7 @@ export default function FlagshipCanvas({
         if (skybox) skybox.material.color.setScalar(light.fill * 0.8);
         renderer.toneMappingExposure = light.exposure;
         renderer.shadowMap.needsUpdate = true;
+        updateShell();
         el.dataset.daylight = appliedLight;
         dirty = true;
       }
@@ -659,6 +732,7 @@ export default function FlagshipCanvas({
         } else {
           poseStart = now;
         }
+        updateShell();
         appliedPose = nextPose;
       }
       if (poseStart >= 0) {
@@ -834,13 +908,17 @@ export default function FlagshipCanvas({
       renderer.domElement.remove();
     };
   }, [sceneName, attempt, quality, diagnostics, landscape, onFallback]);
+  const walkPending = view === "walk" && walkState !== "ready";
+  const walkFailed = walkPending && walkState === "failed";
   return (
     <div className="flagship-model-shell">
       <div ref={host} className="flagship-model" data-testid="flagship-model" />
-      {status && (
+      {(status || walkPending) && (
         <div className="flagship-loading" role="status">
-          {status}
-          {failure && (
+          {status || (walkFailed
+            ? "Chưa tải được không gian trong phòng. Bạn có thể thử lại hoặc chuyển sang Toàn căn."
+            : "Đang mở không gian trong phòng…")}
+          {(failure || walkFailed) && (
             <button
               onClick={() => {
                 setFailure(false);

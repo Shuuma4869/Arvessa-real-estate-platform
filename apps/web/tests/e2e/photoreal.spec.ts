@@ -162,3 +162,33 @@ test("room deep link opens the matching residence drawing and survives refresh",
   await page.reload();
   await expect(experience.getByRole("heading", { name: "Phòng ngủ 1" })).toBeVisible();
 });
+
+test("A0302 walk mode loads its enclosure on demand and recovers in the same room", async ({ page }) => {
+  test.setTimeout(120_000);
+  const requests: string[] = [];
+  await page.route("**/A0302-shell.glb", async route => {
+    requests.push(route.request().url());
+    if (requests.length === 1) await route.abort();
+    else await route.continue();
+  });
+  await page.goto("/showroom?scene=A0302&room=balcony&view=model");
+  const model = page.getByTestId("flagship-model");
+  const camera = page.getByLabel("Điểm nhìn");
+  await expect(model).toHaveAttribute("data-loaded", "true", {timeout: 30000});
+  expect(requests).toHaveLength(0);
+  await camera.selectOption("walk");
+  const retry = page.getByRole("button", { name: "Thử lại", exact: true });
+  await expect(retry).toBeVisible();
+  await camera.selectOption("perspective");
+  await expect(retry).toBeHidden();
+  await camera.selectOption("walk");
+  await retry.click();
+  await expect(model).toHaveAttribute("data-shell-visible", "true", {timeout: 30000});
+  await expect(model).toHaveAttribute("data-walk-sky", "ready");
+  await expect(model).toHaveAttribute("data-selection", "balcony");
+  await camera.selectOption("room");
+  await expect(model).toHaveAttribute("data-shell-visible", "false");
+  await camera.selectOption("walk");
+  await expect(model).toHaveAttribute("data-shell-visible", "true");
+  expect(requests).toHaveLength(2);
+});
