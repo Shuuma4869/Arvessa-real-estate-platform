@@ -1,0 +1,27 @@
+{
+  "shot": "dollhouse",
+  "sha256": "006ba7a060f74b8315d5ea9a6002c654988449e7f3f64ca4ac9d783a7a0ae4d2",
+  "version": "5.3.0",
+  "engine": "CYCLES",
+  "device": "CPU",
+  "seconds": 33.68,
+  "samples": 32,
+  "view": "AgX",
+  "denoise": true,
+  "camera": [
+    [
+      14,
+      -17,
+      19
+    ],
+    [
+      5.13,
+      -5.22,
+      0.6
+    ],
+    48
+  ],
+  "type": "ORTHO",
+  "scale": 15.800000190734863,
+  "exposure": 0.0
+}
