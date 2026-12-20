@@ -9,7 +9,7 @@ import { GroundedSkybox } from "three/addons/objects/GroundedSkybox.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { profileFrame } from "./profile-frame";
-import { interactionResolution } from "./interaction-resolution";
+import { graphicsAdapter, interactionResolution } from "./interaction-resolution";
 import {
   galleryRoom,
   modelStudio,
@@ -98,16 +98,8 @@ export default function FlagshipCanvas({
       );
       return;
     }
-    const gl = renderer.getContext();
-    const adapterInfo = gl.getExtension("WEBGL_debug_renderer_info");
-    const adapter = String(
-      gl.getParameter(adapterInfo?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
-    );
-    const softwareAuto =
-      !quality &&
-      /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
-        adapter,
-      );
+    const { device: adapter, software } = graphicsAdapter(renderer);
+    const softwareAuto = !quality && software;
     const tier =
       quality ??
       (softwareAuto || connection?.saveData || window.innerWidth < 650
@@ -1052,10 +1044,11 @@ export default function FlagshipCanvas({
         </div>}
       </div>}
       {(status || walkPending) && (
-        <div className="flagship-loading" role="status">
-          {status || (walkFailed
+        <div className="flagship-loading" role="status"
+          data-preview={journey && status && !failure && !walkPending ? sceneName : undefined}>
+          <span>{status || (walkFailed
             ? "Chưa tải được không gian trong phòng. Bạn có thể thử lại hoặc chuyển sang Toàn căn."
-            : "Đang mở không gian trong phòng…")}
+            : "Đang mở không gian trong phòng…")}</span>
           {(failure || walkFailed) && (
             <button
               onClick={() => {

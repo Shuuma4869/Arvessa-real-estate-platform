@@ -324,3 +324,25 @@
     font-size: 9px;
   }
 }
+
+/* Static, labelled loading state only. Remove it when the GLB is ready. */
+.flagship-loading[data-preview] {
+  justify-content: flex-end;
+  padding-bottom: 3.75rem;
+  background: #e9e8df center / contain no-repeat;
+}
+.flagship-loading[data-preview="A0302"] {
+  background-image: url("/spatial-flagships/A0302-cutaway-v3.webp");
+}
+.flagship-loading[data-preview="Stillwater"] {
+  background-image: url("/spatial-flagships/Stillwater-landscape-mobile.webp");
+  background-size: cover;
+}
+.flagship-loading[data-preview] > span {
+  border-radius: 1.5rem;
+  padding: 0.75rem 1.2rem;
+  background: #0d291ff2;
+  color: #fffbf0;
+  font-size: 0.85rem;
+  text-align: center;
+}

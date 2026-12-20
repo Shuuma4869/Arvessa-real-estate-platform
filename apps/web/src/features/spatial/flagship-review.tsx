@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDemo } from "@/services/store";
 import { Badge } from "@/components/ui";
 import { compactMoney } from "@/domain/format";
@@ -83,6 +83,29 @@ function Showroom({ customer }: { customer: boolean }) {
   const review = !customer && params.get("review") === "1";
   const [error, setError] = useState("");
   const panel = useRef<HTMLDivElement>(null);
+  // Returning from controls below a tall panorama can leave only the
+  // bottom edge of the new model visible. Don't move unrelated deep links.
+  const returning = useRef(false);
+  useLayoutEffect(() => {
+    if (!returning.current) return;
+    returning.current = false;
+    const root = panel.current;
+    if (!root) return;
+    const reveal = () => {
+      const stage = root.querySelector(".flagship-model-shell");
+      if (!stage) return false;
+      if (stage.getBoundingClientRect().top < -12)
+        stage.scrollIntoView({ block: "center", behavior: "instant" });
+      return true;
+    };
+    // The canvas module may still be downloading on a direct tour link.
+    if (reveal()) return;
+    const observer = new MutationObserver(() => {
+      if (reveal()) observer.disconnect();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [mode, scene]);
   const data = useDemo((s) => s.data);
   const inventory = data.properties.filter(p => p.projectId === "stillwater");
   const requested = inventory.find(p => p.id === params.get("unit"))
@@ -278,7 +301,11 @@ function Showroom({ customer }: { customer: boolean }) {
           {error && <p role="alert">{error}</p>}
           <div className="flagship-view-controls">
             {scene === "A0302" && <button className="flagship-back"
-              onClick={() => mode === "tour" ? updateShowroom({ view: "model" }) : changeScene("Stillwater", "model")}>
+              onClick={() => {
+                returning.current = true;
+                if (mode === "tour") updateShowroom({ view: "model" });
+                else changeScene("Stillwater", "model");
+              }}>
               {mode === "tour" ? "← Về mô hình căn" : "← Về sa bàn"}
             </button>}
             {customer && mode === "model" && scene === "Stillwater" && <label>Bối cảnh

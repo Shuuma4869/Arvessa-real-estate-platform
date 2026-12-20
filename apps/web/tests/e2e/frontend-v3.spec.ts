@@ -101,3 +101,50 @@ test("Bản vẽ xuất độc lập và đăng ký tư vấn đúng căn", asyn
   await page.getByLabel("Tìm trong bảng").fill("pham dang khoa");
   await expect(page.getByRole("table")).toContainText("Phạm Đăng Khoa");
 });
+
+test("quay về từ tour giữ mô hình trong khung nhìn và gỡ ảnh chờ sau khi tải GLB", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/showroom?scene=A0302&view=tour&room=living&unit=A0302");
+  await expect(page.locator(".flagship-tour canvas")).toHaveAttribute(
+    "data-room",
+    "living",
+  );
+  const back = page.getByRole("button", { name: /Về mô hình căn/ });
+  await back.evaluate((e) =>
+    e.scrollIntoView({ block: "start", behavior: "instant" }),
+  );
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/A0302(-balanced|-light)?\.glb$/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await back.click();
+    await expect(
+      page.locator('.flagship-loading[data-preview="A0302"]'),
+    ).toBeVisible();
+    await expect(page.getByTestId("flagship-model")).toBeInViewport({
+      ratio: 0.7,
+    });
+  } finally {
+    release();
+  }
+  const model = page.getByTestId("flagship-model");
+  await expect(model).toHaveAttribute("data-loaded", "true", {
+    timeout: 30000,
+  });
+  await expect(page.locator(".flagship-loading")).toHaveCount(0);
+  await page.getByRole("button", { name: /Về sa bàn/ }).click();
+  await expect(model.locator("canvas")).toHaveAttribute(
+    "aria-label",
+    /Stillwater/,
+    { timeout: 30000 },
+  );
+  await expect(model).toBeInViewport({ ratio: 0.7 });
+});

@@ -1,20 +1,23 @@
 import type { WebGLRenderer } from "three";
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+export function graphicsAdapter(renderer: WebGLRenderer) {
+  const gl = renderer.getContext();
+  const debug = gl.getExtension("WEBGL_debug_renderer_info");
+  const device = String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+  const software = /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
+    device,
+  );
+  return { device, software };
+}
+
 /** Keep the idle image intact; bound raster work during software-rendered gestures. */
 export function interactionResolution(
   renderer: WebGLRenderer,
   controls: OrbitControls,
   invalidate: () => void,
 ) {
-  const gl = renderer.getContext();
-  const debug = gl.getExtension("WEBGL_debug_renderer_info");
-  const device = debug
-    ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
-    : "unknown";
-  const software = /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(
-    device,
-  );
+  const { device, software } = graphicsAdapter(renderer);
   const fullRatio = renderer.getPixelRatio();
   let active = false;
   let restore: ReturnType<typeof setTimeout> | undefined;
