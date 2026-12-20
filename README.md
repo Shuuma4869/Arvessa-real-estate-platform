@@ -5,7 +5,7 @@
 **Architecture · Vision · Experience**  
 *Luxury Architectural Digital Brand*
 
-[Frontend Demo V3 · kết quả và giới hạn](docs/frontend-demo-v3/00-executive-summary.md) · [Checklist nghiệm thu](docs/frontend-demo-v3/19-owner-acceptance-checklist.md)
+[Xem video, hình ảnh và mã nguồn để đánh giá](docs/frontend-demo-v3/REVIEW.md) · [Frontend Demo V3 · kết quả và giới hạn](docs/frontend-demo-v3/00-executive-summary.md) · [Checklist nghiệm thu](docs/frontend-demo-v3/19-owner-acceptance-checklist.md)
 
 [Hồ sơ nghiệm thu hình ảnh](docs/quality-closure/review.html) · [Tiến độ F0–F8](docs/quality-closure/progress.md) · [Kiểm thử nghiệp vụ](docs/quality-closure/workflows.md)
 

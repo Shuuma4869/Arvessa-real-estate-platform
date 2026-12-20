@@ -1,5 +1,7 @@
 # ARVESSA · Flagship Frontend Demo V3
 
+> **Cập nhật sau bàn giao** · Chủ dự án đã cho phép push mỗi đợt hoàn thành lên nhánh riêng `nguyen-trong-tuan/frontend-demo`. Các ghi chú về việc chưa push bên dưới mô tả thời điểm bàn giao 64e2fbb. PR #1 và main được giữ nguyên. Xem [bản đánh giá trên GitHub](REVIEW.md).
+
 **Architecture · Vision · Experience**
 
 **PARTIALLY IMPLEMENTED · Sẵn sàng xem thử trên máy. Chờ duyệt mỹ thuật The Stillwater và A0302.** Chưa xác nhận đạt chất lượng video tham chiếu hay độ chân thực của hình nội thất ngày 19/12.

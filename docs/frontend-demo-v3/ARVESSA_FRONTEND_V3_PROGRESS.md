@@ -1,5 +1,7 @@
 # ARVESSA · Tiến độ V3
 
+> **Cập nhật sau bàn giao** · Chủ dự án đã cho phép push mỗi đợt hoàn thành lên nhánh riêng `nguyen-trong-tuan/frontend-demo`. Các ghi chú về việc chưa push bên dưới mô tả thời điểm bàn giao 64e2fbb. PR #1 và main được giữ nguyên. Xem [bản đánh giá trên GitHub](REVIEW.md).
+
 Mốc gốc b6b6a4c. Mã ứng dụng mới nhất 01f60af trên nguyen-trong-tuan/frontend-demo. [Bàn giao](20-final-handover.md).
 
 - P0 VERIFIED · Repo, nhánh local, tài nguyên và ảnh trước. Remote giữ nguyên vì PR #1.

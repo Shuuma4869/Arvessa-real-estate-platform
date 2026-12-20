@@ -16,7 +16,7 @@ Bản chạy local ngày 21/12/2026 theo giờ máy. Tên thư mục bằng ch�
 - compare.html có 91 cặp ảnh của 13 màn hình trên 360, 390, 768, 1024, 1366, 1440 và 1920 px. Ảnh trước từ b6b6a4c, ảnh sau thuộc vòng V3 trước khi bổ sung trình diễn. Không thay bộ gốc bằng ảnh mới.
 - panels/ chụp tổng thể, căn được chọn và bản vẽ trên production 5. metrics/ chụp trực tiếp tổng mặt bằng, trạng thái A0302 và góc trên đã sửa trên production 6. wide/ và portrait/ có các mốc chuyển cảnh trên production 6.
 - review.html đọc file tham chiếu trực tiếp trên ổ D, không chép vào public. Đã giải mã 14 ảnh và thử phát hai kích thước cùng bản gốc trong Chrome. Xem review-proof.jpg.
-- File QA do suite ghi trong docs/qa-evidence được giữ bản mới tại lab5 và trả bản lịch sử về đúng nội dung ban đầu. Bằng chứng V3 nằm ngoài Git theo yêu cầu.
+- File QA do suite ghi trong docs/qa-evidence được giữ bản mới tại lab5 và trả bản lịch sử về đúng nội dung ban đầu. Bản ghi thô nằm ngoài Git. Sau khi chủ dự án cho phép push, 12 ảnh chọn lọc và một bản dựng nén được cung cấp trong [trang đánh giá](REVIEW.md).
 
 ## Giới hạn
 

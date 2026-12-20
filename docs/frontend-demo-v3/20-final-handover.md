@@ -1,5 +1,7 @@
 # 20 · Bàn giao kiểm tra V3
 
+> **Cập nhật sau bàn giao** · Chủ dự án đã cho phép push mỗi đợt hoàn thành lên nhánh riêng `nguyen-trong-tuan/frontend-demo`. Các ghi chú về việc chưa push bên dưới mô tả thời điểm bàn giao 64e2fbb. PR #1 và main được giữ nguyên. Xem [bản đánh giá trên GitHub](REVIEW.md).
+
 Mở [tổng quan](00-executive-summary.md) và [bảng kiểm của chủ dự án](19-owner-acceptance-checklist.md). Workspace duy nhất là `D:/ARVESSA`.
 
 ## Mã nguồn
