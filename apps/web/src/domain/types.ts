@@ -93,6 +93,9 @@ export interface Reservation {
   history: TimelineEvent[];
 }
 export interface Payment {
+  refundOrder?: {approvalId: string; amount: number};
+  refundLedger?: {approvalId: string; amount: number; at: number; actorId: string;
+    reference: string; failure?: string}[];
   reportedAmount?: number;
   id: string;
   reservationId: string;

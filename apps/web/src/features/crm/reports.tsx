@@ -1,4 +1,6 @@
 "use client";
+import { balance, confirmed } from "@/domain/payment-balance";
+import { council } from "@/lib/council";
 import { useNow } from "@/lib/use-now";
 import { useState } from "react";
 import { useDemo } from "@/services/store";
@@ -35,8 +37,8 @@ export function Reports() {
       "Cọc đã xác nhận demo",
       money(
         payments
-          .filter((p) => p.status === "CONFIRMED")
-          .reduce((n, p) => n + p.amount, 0),
+          .filter((p) => (council ? confirmed(p) : p.status === "CONFIRMED"))
+          .reduce((n, p) => n + balance(p), 0),
       ),
     ],
   ];

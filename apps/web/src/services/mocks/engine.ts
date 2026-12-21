@@ -15,6 +15,7 @@ import {
 } from "@/domain/reservation";
 import { canApprove, canWrite, isPrivileged } from "@/domain/permissions";
 import { createSeed } from "./seed";
+import { balance } from "@/domain/payment-balance";
 import { checkDeposit, quoteState } from "@/domain/council";
 import { council } from "@/lib/council";
 import { z } from "zod";
@@ -38,7 +39,9 @@ export function expireHolds(state: DemoState, now: number) {
         actor: "Hệ thống demo",
       });
       const p = state.properties.find((p) => p.id === r.propertyId);
-      if (p) p.availability = "AVAILABLE";
+      if (p && (!council || (p.availability === "HELD" && !state.reservations.some(other =>
+          other.id !== r.id && other.propertyId === r.propertyId && activeStatuses.includes(other.status)))))
+        p.availability = "AVAILABLE";
     }
 }
 export function executeCommand(
@@ -89,8 +92,10 @@ export function executeCommand(
         );
       }
     }
-    state.properties.find((p) => p.id === r.propertyId)!.availability =
-      "AVAILABLE";
+    const unit = state.properties.find(p => p.id === r.propertyId)!;
+    if (!council || (unit.availability === "RESERVED" && !state.reservations.some(other =>
+        other.id !== r.id && other.propertyId === r.propertyId && activeStatuses.includes(other.status))))
+      unit.availability = "AVAILABLE";
   }
   const owned = (r: Reservation) =>
     assert(
@@ -270,9 +275,28 @@ export function executeCommand(
       const r = reservation(p.reservationId);
       if (r.status === "CONTRACT_COMPLETED")
         throw Error("409 · Chuyển pháp chế xử lý.");
-      p.status = "REFUNDED";
-      p.history.push(event("Đã hoàn tiền mô phỏng"));
-      releaseRefund(r);
+      const order = p.refundOrder;
+      if (!order || (c.approvalId !== undefined && c.approvalId !== order.approvalId) ||
+          (!c.approvalId && (p.refundLedger?.length || order.amount !== p.amount)) ||
+          !state.approvals.some(a => a.id === order.approvalId && a.kind === "refund" &&
+            a.recordId === p.id && a.status === "APPROVED" && Number(a.value) === order.amount))
+        throw Error("409 · Kiểm tra lại mã duyệt hoàn.");
+      if (order.amount < balance(p) && r.status !== "DEPOSIT_CONFIRMED") throw Error("409 · Hồ sơ đã thay đổi.");
+      if (order.amount > balance(p) || order.amount <= 0 || !Number.isSafeInteger(order.amount))
+        throw Error("422 · Khoản hoàn vượt số còn lại.");
+      const failure = c.failure === undefined ? undefined : required(c.failure,"lý do hoàn thất bại");
+      const reference = required(c.key, "mã giao dịch");
+      if (state.payments.some(other => other.refundLedger?.some(row => row.reference === reference)))
+        throw Error("409 · Mã giao dịch đã ghi nhận.");
+      (p.refundLedger ??= []).push({...order, reference, at: now, actorId: actor.id, failure});
+      delete p.refundOrder;
+      p.status = balance(p) === 0 ? "REFUNDED" : "CONFIRMED";
+      const text = failure ? "Hoàn thất bại · " + failure :
+        "Đã hoàn mô phỏng " + order.amount + " VND · Còn " + balance(p) + " VND";
+      p.history.push(event(text + " · " + reference));
+      r.history.push(event(text + " · " + p.id));
+      if (p.status === "REFUNDED") releaseRefund(r);
+      else if (!failure) r.amount = balance(p);
       id = p.id;
       break;
     }
@@ -683,6 +707,8 @@ export function executeCommand(
         const project = state.projects.find((p) => p.id === unit.projectId)!;
         if (
           r.expiresAt <= now ||
+          state.reservations.some(other => other.id !== r.id &&
+            other.propertyId === r.propertyId && activeStatuses.includes(other.status)) ||
           unit.availability !== "HELD" ||
           r.price !== unit.price ||
           !project.published ||
@@ -719,6 +745,8 @@ export function executeCommand(
         p?.status === "CONFIRMED",
         "Chỉ điều chỉnh khoản cọc đã xác nhận.",
       );
+      if (council && balance(p!) !== p!.amount)
+        throw Error("409 · Không điều chỉnh sau khi hoàn một phần.");
       const r = reservation(p!.reservationId);
       assert(
         r.status === "DEPOSIT_CONFIRMED",
@@ -761,9 +789,22 @@ export function executeCommand(
         ),
         "Không có quyền yêu cầu hoàn.",
       );
+      const amount = c.amount ?? balance(p!);
+      if (council) {
+        if (!["buyer","finance"].includes(actor.role)) throw Error("403 · Chỉ khách hoặc tài chính đề nghị hoàn.");
+        if (c.expectedBalance !== undefined && c.expectedBalance !== balance(p!))
+          throw Error("409 · Số còn lại đã thay đổi.");
+        if (!Number.isSafeInteger(amount) || amount <= 0 || amount > balance(p!))
+          throw Error("422 · Khoản hoàn không hợp lệ.");
+        if (amount < balance(p!) && r.status !== "DEPOSIT_CONFIRMED")
+          throw Error("409 · Chỉ hoàn một phần trước khi lập hợp đồng.");
+        if (state.approvals.some(a => a.recordId === p!.id && a.kind === "adjustment" && a.status === "PENDING"))
+          throw Error("409 · Cần xử lý điều chỉnh đang chờ.");
+      }
       p!.status = "REFUND_REQUESTED";
       p!.history.push(event("Gửi yêu cầu hoàn mô phỏng"));
-      id = approval("refund", p!.id, c.reason);
+      id = approval("refund", p!.id, c.reason, council ? String(amount) : "");
+      if (council) p!.refundOrder = {approvalId: id, amount};
       break;
     }
     case "request": {
@@ -817,6 +858,11 @@ export function executeCommand(
       if (a!.kind === "refund") {
         const p = state.payments.find((x) => x.id === a!.recordId)!;
         const r = reservation(p.reservationId);
+        if (council && c.approve && (p.status !== "REFUND_REQUESTED" ||
+            p.refundOrder?.approvalId !== a!.id || p.refundOrder.amount !== Number(a!.value) ||
+            balance(p) < p.refundOrder.amount))
+          throw Error("409 · Yêu cầu hoàn đã thay đổi.");
+        if (council && !c.approve) delete p.refundOrder;
         p.status = c.approve ? "REFUNDED" : "CONFIRMED";
         p.history.push(
           event(

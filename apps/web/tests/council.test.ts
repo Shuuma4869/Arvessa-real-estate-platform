@@ -179,3 +179,44 @@ it("nạp mẫu cần Admin xác nhận, khoản thiếu không được cộng 
   expect(state.rehearsal).toBeUndefined();
   expect(state.payments).toHaveLength(0);
 });
+
+it("hoàn từng phần, lặp kết quả, thất bại và hoàn nốt", () => {
+  const id = pay(hold());
+  const original = state.payments[0].amount;
+  const ask = (amount:number) => run({type:"refund",id,amount,reason:"Đối chiếu"});
+  const approve = (order:string) => run({type:"approve",id:order,approve:true,reason:"Đồng ý"},"finance");
+  const settle = (approvalId:string,failure?:string) => run({type:"settle",id,approvalId,
+    key:"ref-"+approvalId,failure},"finance");
+  expect(()=>ask(-1)).toThrow("422");
+  expect(()=>ask(0.5)).toThrow("422");
+  expect(()=>ask(original+1)).toThrow("422");
+  const first = ask(500000);
+  approve(first);
+  settle(first);
+  settle(first);
+  expect(state.payments[0].amount).toBe(original);
+  expect(state.payments[0].refundLedger).toHaveLength(1);
+  expect(state.reservations[0].amount).toBe(original-500000);
+  expect(state.properties.find(p=>p.id==="A0302")?.availability).toBe("RESERVED");
+  expect(()=>ask(original-499999)).toThrow("422");
+  const second = ask(original-500000);
+  approve(second);
+  expect(()=>settle("obsolete")).toThrow("409");
+  settle(second,"Bị trả lại");
+  expect(state.reservations[0].amount).toBe(original-500000);
+  const final = ask(original-500000);
+  approve(final);
+  settle(final);
+  expect(state.payments[0].status).toBe("REFUNDED");
+  expect(state.properties.find(p=>p.id==="A0302")?.availability).toBe("AVAILABLE");
+});
+
+it("đối soát thất bại không mở lại căn đã bán cho người khác", () => {
+  const reservation = hold();
+  const id = run({type:"pay",id:reservation,key:"pending",result:"pending",method:"Thẻ mô phỏng",accepted:true});
+  const after = state.reservations[0].expiresAt + 100;
+  state.properties.find(p=>p.id==="A0302")!.availability = "SOLD";
+  expect(()=>run({type:"reconcile",id,confirmed:true},"finance","staff-finance",after)).toThrow("409");
+  run({type:"reconcile",id,confirmed:false},"finance","staff-finance",after);
+  expect(state.properties.find(p=>p.id==="A0302")?.availability).toBe("SOLD");
+});

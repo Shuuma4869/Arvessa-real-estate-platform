@@ -139,3 +139,66 @@ test("V5 · A0302 đi trong mesh, trở lại và đổi phòng bằng sơ đồ
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("V5 · hoàn một phần sau đối soát giữ nguyên căn, Buyer thấy số còn lại", async ({page}) => {
+  test.setTimeout(100000);
+  await login(page, "buyer");
+  await page.goto("/reserve/A0302");
+  await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
+  await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
+  await page.getByLabel("Tôi đã đọc điều khoản demo").check();
+  await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
+  await page.getByLabel("Tôi xác nhận hồ sơ demo").check();
+  await page.getByRole("button", { name: "Gửi yêu cầu giữ căn demo" }).click();
+  await page.getByRole("button", { name: "Tiếp tục thanh toán demo" }).click();
+  await page
+    .getByLabel("Tôi hiểu và đồng ý điều khoản thanh toán mô phỏng.")
+    .check();
+  await page.getByRole("button", { name: "Gửi thanh toán demo" }).click();
+  await expect(
+    page.locator(".badge").filter({ hasText: "Đã xác nhận cọc demo" }).first(),
+  ).toBeVisible();
+  await page.goto("/buyer/payments");
+  await page.getByText("Yêu cầu hoàn demo", {exact:true}).first().click();
+  await page.getByLabel("Số tiền đề nghị hoàn (VND)").first().fill("500000");
+  await page.getByLabel("Lý do hoàn", {exact:true}).first().fill("Điều chỉnh khoản đã thu");
+  await page.getByRole("button",{name:"Gửi đề nghị hoàn"}).click();
+  await page.getByRole("button",{name:"Xác nhận",exact:true}).click();
+  await expect(page.getByText("Chờ duyệt hoàn", {exact:true}).first()).toBeVisible();
+  await login(page, "finance");
+  const kind = "Hoàn tiền demo";
+  await page.goto("/management/approvals");
+  await page
+    .getByRole("row")
+    .filter({ hasText: kind })
+    .getByRole("button", { name: /Mở hồ sơ/ })
+    .click();
+  await page
+    .getByLabel("Ý kiến phê duyệt / từ chối")
+    .fill("Đã kiểm tra hồ sơ trình diễn");
+  await page
+    .getByRole("button", {
+      name: "Phê duyệt yêu cầu",
+    })
+    .click();
+  await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "Chi tiết phê duyệt" })
+      .locator(".badge")
+      .first(),
+  ).toContainText("Đã duyệt");
+  await page.goto("/crm/payments");
+  await page.getByText("Ghi nhận kết quả hoàn demo",{exact:true}).click();
+  await page.getByRole("button",{name:"Xác nhận đã hoàn mô phỏng"}).click();
+  await page.getByRole("button",{name:"Xác nhận",exact:true}).click();
+  await expect(page.getByText(/Đã hoàn 500.000.*Còn lại/).first()).toBeVisible();
+  await login(page, "buyer");
+  await page.goto("/buyer/payments");
+  await page.reload();
+  await expect(page.getByText(/Đã hoàn 500.000.*Còn lại/).first()).toBeVisible();
+  await page.goto("/properties/A0302");
+  await expect(page.locator(".folio-identity h1")).toContainText("A0302");
+  await expect(page.locator(".folio-identity .badge")).toHaveText("Đã đặt cọc");
+  await expect(page.locator('a[href="/reserve/A0302"]')).toHaveCount(0);
+});

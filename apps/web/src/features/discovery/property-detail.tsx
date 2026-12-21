@@ -1,4 +1,5 @@
 "use client";
+import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
 import { ResidenceExperience } from "../spatial/residence-experience";
 import { residenceVisualProfile } from "@/lib/visual-assets";
@@ -205,9 +206,15 @@ export default function PropertyDetail({ id }: { id: string }) {
         <Link href={`/finance?price=${p.price}`}>
           Dự tính phương án tài chính <ArrowUpRight size={16} />
         </Link>
-        <Link href={`/reserve/${id}`}>
-          Yêu cầu giữ căn demo <ArrowUpRight size={16} />
-        </Link>
+        {council && p.availability !== "AVAILABLE" ? (
+          <Link href={`/projects/${project.id}?view=district#masterplan`}>
+            Xem các căn khác <ArrowUpRight size={16} />
+          </Link>
+        ) : (
+          <Link href={`/reserve/${id}`}>
+            Yêu cầu giữ căn demo <ArrowUpRight size={16} />
+          </Link>
+        )}
       </nav>
       <ResidenceExperience key={p.id} property={p} />
       <section className="folio-story">

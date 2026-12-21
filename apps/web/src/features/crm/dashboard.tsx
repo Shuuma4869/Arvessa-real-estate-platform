@@ -1,4 +1,6 @@
 "use client";
+import { balance, confirmed } from "@/domain/payment-balance";
+import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
 import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
@@ -54,7 +56,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
   const payments = data.payments.filter(
     (p) =>
       reservations.some((r) => r.id === p.reservationId) &&
-      p.status === "CONFIRMED",
+      (council ? confirmed(p) : p.status === "CONFIRMED"),
   );
   const metrics = buyer
     ? [
@@ -81,7 +83,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
         ],
         [
           "Đặt cọc demo",
-          compactMoney(payments.reduce((n, p) => n + p.amount, 0)),
+          compactMoney(payments.reduce((n, p) => n + balance(p), 0)),
           "Chỉ gồm đã xác nhận",
           Wallet,
           "payments",
@@ -91,7 +93,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
       ? [
           [
             "Cọc đã xác nhận demo",
-            compactMoney(payments.reduce((sum, p) => sum + p.amount, 0)),
+            compactMoney(payments.reduce((sum, p) => sum + balance(p), 0)),
             "Số liệu mô phỏng",
             Wallet,
             "payments",

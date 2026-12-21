@@ -8,7 +8,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { useDemo } from "@/services/store";
-import { Scenario, Reservation } from "@/domain/types";
+import { useNow } from "@/lib/use-now";
+import { balance, refunded } from "@/domain/payment-balance";
+import { Scenario, Reservation, Payment } from "@/domain/types";
 import { money, dateTime } from "@/domain/format";
 import { remainingSeconds, expirableStatuses } from "@/domain/reservation";
 import {
@@ -530,8 +532,50 @@ export function ReservationList() {
     </>
   );
 }
+function RefundPanel({payment: p}: {payment: Payment}) {
+  const {data, session, run} = useDemo();
+  const [reason, setReason] = useState("");
+  const [amount, setAmount] = useState(String(balance(p)));
+  const order = p.refundOrder;
+  const r = data.reservations.find(row => row.id === p.reservationId);
+  const request = p.status === "CONFIRMED" && r && r.status !== "CONTRACT_COMPLETED" &&
+    (session?.role === "buyer" || session?.role === "finance");
+  const settle = p.status === "REFUND_APPROVED" && session?.role === "finance";
+  const valid = Number.isSafeInteger(Number(amount)) && Number(amount)>0 && Number(amount)<=balance(p);
+  if (!order && !request && !settle && !p.refundLedger?.length) return null;
+  return <div style={{marginBlock:16}}>
+    <p>Đã hoàn {money(refunded(p))} · Còn lại {money(balance(p))}</p>
+    {order && <p>Đề nghị hoàn {money(order.amount)} · {order.approvalId}</p>}
+    {(request || (settle && order)) && <details>
+      <summary>{request ? "Yêu cầu hoàn demo" : "Ghi nhận kết quả hoàn demo"}</summary>
+      {request && r.status === "DEPOSIT_CONFIRMED" && (
+        <Field label="Số tiền đề nghị hoàn (VND)">
+          <input type="number" min={1} max={balance(p)} step={1} value={amount}
+            onChange={event => setAmount(event.target.value)}/>
+        </Field>
+      )}
+      <Field label={request ? "Lý do hoàn" : "Lý do nếu hoàn thất bại"}>
+        <input value={reason} onChange={event => setReason(event.target.value)}/>
+      </Field>
+      <div className="actions">
+      {request && <Action label="Gửi đề nghị hoàn" confirm disabled={!valid || !reason.trim()}
+        action={()=>run({type:"refund",id:p.id,reason,amount:Number(amount),expectedBalance:balance(p)})}/>}
+      {settle && order && <>
+        <Action confirm label="Xác nhận đã hoàn mô phỏng"
+          action={()=>run({type:"settle",id:p.id,approvalId:order.approvalId,key:"settled-"+order.approvalId})}/>
+        <Action confirm label="Ghi nhận hoàn thất bại" disabled={!reason.trim()}
+          action={()=>run({type:"settle",id:p.id,approvalId:order.approvalId,key:"failed-"+order.approvalId,failure:reason})}/>
+      </>}
+      </div>
+    </details>}
+    {settle && !order && <p>Thiếu mã duyệt hoàn. Cần kiểm tra lại hồ sơ cũ.</p>}
+  </div>;
+}
+
 export function PaymentList() {
   const { data, session, run } = useDemo();
+  const now = useNow();
+  const late = (p: Payment) => data.reservations.some(r => r.id === p.reservationId && r.expiresAt <= now);
   const [receipt, setReceipt] = useState(""),
     [reason, setReason] = useState("Tôi muốn thay đổi lựa chọn."),
     [adjustment, setAdjustment] = useState(""),
@@ -565,7 +609,7 @@ export function PaymentList() {
               <Button className="secondary" onClick={() => setReceipt(p.id)}>
                 Xem biên nhận demo
               </Button>
-              {p.status === "CONFIRMED" &&
+              {p.status === "CONFIRMED" && !refunded(p) &&
                 (council?["finance"]:["finance", "manager", "admin", "platform"]).includes(
                   session?.role || "",
                 ) &&
@@ -582,17 +626,17 @@ export function PaymentList() {
                     Đề nghị điều chỉnh cọc
                   </Button>
                 )}
-              {council&&p.status==="REFUND_APPROVED"&&session?.role==="finance"&&<Action confirm label="Xác nhận đã hoàn mô phỏng" action={()=>run({type:"settle",id:p.id,key:"settled-"+p.id})}/>}
               {p.status === "VERIFICATION" &&
                 (council?["finance"]:["finance", "manager", "admin", "platform"]).includes(
                   session?.role || "",
                 ) && (
                   <>
+                    {council && late(p) && <p role="status">Ngoại lệ · Đã quá hạn giữ căn. Kiểm tra giao dịch với người phụ trách trước khi xử lý.</p>}
                     {council && p.reportedAmount !== undefined && (
                       <p role="status">Báo về {money(p.reportedAmount)} · Chênh lệch {money(Math.abs(p.amount - p.reportedAmount))}. Kiểm tra trước khi ghi nhận.</p>
                     )}
                     <Action
-                      disabled={council && p.reportedAmount !== undefined && p.reportedAmount !== p.amount}
+                      disabled={council && (late(p) || (p.reportedAmount !== undefined && p.reportedAmount !== p.amount))}
                       label="Đối soát: xác nhận"
                       confirm
                       action={() =>
@@ -608,7 +652,7 @@ export function PaymentList() {
                     />
                   </>
                 )}
-              {p.status === "CONFIRMED" && (
+              {!council && p.status === "CONFIRMED" && (
                 <Action
                   label="Yêu cầu hoàn demo"
                   confirm
@@ -616,6 +660,7 @@ export function PaymentList() {
                 />
               )}
             </div>
+            {council && <RefundPanel key={p.id+p.status+balance(p)} payment={p}/>}
             <details style={{ marginTop: 20 }}>
               <summary className="fine-print">Lịch sử giao dịch</summary>
               <Timeline events={p.history} />
@@ -676,6 +721,7 @@ export function PaymentList() {
             <h2>Biên nhận DEMO</h2>
             <p>{selected.id}</p>
             <p>Số tiền: {money(selected.amount)}</p>
+            {council && refunded(selected)>0 && <p>Đã hoàn {money(refunded(selected))} · Còn lại {money(balance(selected))}</p>}
             <p>Phương thức: {selected.method}</p>
             <Badge>{selected.status}</Badge>
             <p>
@@ -683,9 +729,9 @@ export function PaymentList() {
               “Đã gửi” và “đã xác nhận” là hai trạng thái khác nhau.
             </p>
           </div>
-          <Field label="Lý do hoàn (nếu cần)">
+          {!council && <Field label="Lý do hoàn (nếu cần)">
             <input value={reason} onChange={(e) => setReason(e.target.value)} />
-          </Field>
+          </Field>}
         </Modal>
       )}
     </>

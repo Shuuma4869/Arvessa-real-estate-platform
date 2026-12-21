@@ -10,7 +10,7 @@ export type Command =
   | { type: "quote"; visit: string; price: number; key: string }
   | { type: "answer"; id: string; decision: "yes" | "no" }
   | { type: "file"; project: string; complete: boolean }
-  | { type: "settle"; id: string; key: string }
+  | { type: "settle"; id: string; key: string; approvalId?: string; failure?: string }
   | {
       type: "inquiry";
       name: string;
@@ -45,7 +45,7 @@ export type Command =
       result: "success" | "failed" | "pending";
     }
   | { type: "reconcile"; id: string; confirmed: boolean }
-  | { type: "refund"; id: string; reason: string }
+  | { type: "refund"; id: string; reason: string; amount?: number; expectedBalance?: number }
   | { type: "adjustment"; id: string; reason: string; amount: number }
   | { type: "approve"; id: string; approve: boolean; reason: string }
   | {
