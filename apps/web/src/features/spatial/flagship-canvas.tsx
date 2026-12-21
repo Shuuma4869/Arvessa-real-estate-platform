@@ -190,6 +190,7 @@ export default function FlagshipCanvas({
     let upper: THREE.Group | undefined;
     let inset: THREE.Group | undefined;
     const bridge = trip.current?.bridge;
+    const warmed = new WeakSet<THREE.Group>();
     let lastMove = 0;
     let notified = false;
     const anchors = Array.from(overlay.current?.querySelectorAll<HTMLElement>("[data-anchor]") ?? []);
@@ -984,6 +985,17 @@ export default function FlagshipCanvas({
           appliedPose = "";
         }
         dirty = true;
+      }
+      // Compile the apartment materials against the tower lights only after
+      // selection. Keep the actual model on its own scene graph until entry.
+      const pendingModel = bridge?.model;
+      if (council && !interior && upper && pendingModel && !journey?.entering &&
+          !flight && !document.hidden && !warmed.has(pendingModel) &&
+          selection.current === "A0302" && !reducedMotion.matches && !gl.isContextLost()) {
+        warmed.add(pendingModel);
+        void renderer.compileAsync(pendingModel, camera, scene).catch(() => {
+          // The first real draw still compiles on demand.
+        });
       }
       if (journey?.entering && !journey.returning && !interior && !awaitingArrival && !flight) {
         const bay = pickers.find(p => p.userData.id === "A0302");

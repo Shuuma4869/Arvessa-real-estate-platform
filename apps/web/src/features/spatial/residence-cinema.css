@@ -627,3 +627,10 @@
 .cinema:has(.room-card) .flagship-anchors button .flagship-pin-preview {
   display: none;
 }
+
+.cinema.council[data-motion="full"] .apartment[aria-hidden="false"] {
+  transition-duration: .22s;
+}
+.cinema.council[data-motion="full"] .tower[aria-hidden="true"] {
+  transition-delay: .16s;
+}

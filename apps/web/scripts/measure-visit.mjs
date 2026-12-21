@@ -92,8 +92,20 @@ try {
                 )
               ) {
                 observer.disconnect();
-                requestAnimationFrame(() => {
+                stats.pinsDom = stamp();
+                requestAnimationFrame(function hitTest() {
+                  const layer = flat.closest(".apartment");
+                  const target = [...layer.querySelectorAll("button[data-anchor]:not([hidden]):enabled")].find(pin => {
+                    const r = pin.getBoundingClientRect();
+                    const hit = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
+                    return r.width > 0 && r.height > 0 && hit && pin.contains(hit);
+                  });
+                  if (!target || Number(getComputedStyle(layer).opacity) < 0.9 || layer.closest("[inert]")) {
+                    requestAnimationFrame(hitTest);
+                    return;
+                  }
                   window.measured = {
+                    anchor: target.dataset.anchor,
                     ...stats,
                     pins: stamp(),
                     outside: { ...tower.dataset },
@@ -124,7 +136,7 @@ try {
         );
       });
       await p.getByRole("button", { name: "Vào A0302" }).click();
-      await p.waitForFunction(() => window.measured);
+      await p.waitForFunction(() => window.measured, undefined, {timeout:60000});
       const data = await p.evaluate(() => window.measured);
       console.log(
         JSON.stringify({
@@ -133,7 +145,7 @@ try {
           viewport,
           browser: browser.version(),
           ...data,
-          projectionErrorPx: alignment(data.outside, data.inside),
+          projectionErrorPx: data.outside.inset ? alignment(data.outside, data.inside) : null,
         }),
       );
     }
