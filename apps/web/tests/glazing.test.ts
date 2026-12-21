@@ -2,6 +2,7 @@ import { test, expect } from "vitest";
 import { Vector3, PerspectiveCamera } from "three";
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { glazingApproach, arrivalSeat } from "@/features/spatial/glazing-approach";
+import { roomTrack } from "@/features/spatial/walk-route";
 import { canStand } from "@/features/spatial/walk-clearance";
 
 test("Đi qua kính giữ trục, khớp tầm mắt, có thể hủy về đúng tư thế",()=>{
@@ -30,4 +31,18 @@ test("Đi qua kính giữ trục, khớp tầm mắt, có thể hủy về đún
   expect(camera.position.equals(start)).toBe(true);
   expect(camera.fov).toBe(42);
   expect(controls.target.equals(bay)).toBe(true);
+});
+
+test("Đổi góc đi vòng qua ghế, không băng qua cửa đóng",()=>{
+  const origin = new Vector3(4.65,1.55,5.90), kitchen = new Vector3(5.42,1.55,8.15);
+  const aim = new Vector3(), p = new Vector3();
+  const route = roomTrack(origin,kitchen,origin.clone().sub(new Vector3(0,0,.05)),kitchen.clone().add(new Vector3(.05,-.011,0)))!;
+  for(let i=0;i<=300;i++){
+    route.sample(i/300,p,aim);
+    expect(canStand(p.x,p.z)).toBe(true);
+    expect(p.y).toBeCloseTo(1.55);
+    expect(aim.distanceTo(p)).toBeLessThan(.055);
+  }
+  expect(p.equals(kitchen)).toBe(true);
+  expect(roomTrack(origin,new Vector3(5.3,1.55,9.51),aim,aim)).toBeUndefined();
 });

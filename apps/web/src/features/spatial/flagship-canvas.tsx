@@ -1296,11 +1296,16 @@ export default function FlagshipCanvas({
         toOrbit.setFromVector3(cameraGoal.clone().sub(targetGoal));
         const delta = toOrbit.theta - fromOrbit.theta;
         orbitDelta = Math.atan2(Math.sin(delta), Math.cos(delta));
-        // Keep station changes inside the selected room rather than crossing walls.
+        // Keep an instantaneous station switch for disconnected rooms and reduced motion.
         if (pose.current.view === "walk" || appliedPose.startsWith("walk")) {
           pedestrian.cancel();
-          camera.position.copy(cameraGoal);
-          controls.target.copy(targetGoal);
+          const tracking = appliedPose.startsWith("walk") && pose.current.view === "walk" &&
+            !reducedMotion.matches && !el.closest('[data-motion="reduced"]') &&
+            pedestrian.moveTo(cameraGoal,targetGoal);
+          if (!tracking) {
+            camera.position.copy(cameraGoal);
+            controls.target.copy(targetGoal);
+          }
           if (study && pose.current.view === "walk" && !layer?.inert) {
             renderer.domElement.focus({preventScroll:true});
           }

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { roomTrack } from "./walk-route";
 import { clearSegment } from "./walk-clearance";
 
 export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCamera,
@@ -6,10 +7,14 @@ export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCame
   const keys = new Set<string>();
   let destination:T.Vector3 | null=null;
   let previous=0;
+  let travel: ReturnType<typeof roomTrack>;
+  let elapsed=0;
   const forward=new T.Vector3(), motion=new T.Vector3(), hit=new T.Vector3();
   const ground=new T.Plane(new T.Vector3(0,1,0),-.04);
   function cancel() {
     destination=null;
+    travel=undefined;
+    delete canvas.dataset.transfer;
     keys.clear();
     previous=0;
   }
@@ -17,6 +22,7 @@ export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCame
     if (!enabled() || event.metaKey || event.ctrlKey || event.altKey ||
         !["KeyW","KeyA","KeyS","KeyD"].includes(event.code)) return;
     event.preventDefault();
+    if (travel) cancel();
     destination=null;
     keys.add(event.code);
   }
@@ -28,6 +34,13 @@ export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCame
   document.addEventListener("visibilitychange",cancel);
   return {
     cancel,
+    moveTo(end:T.Vector3, target:T.Vector3) {
+      if (!enabled()) return false;
+      cancel();
+      travel = roomTrack(camera.position.clone(),end.clone(),aim.clone(),target.clone());
+      elapsed = 0;
+      return !!travel;
+    },
     step(sign: number) {
       if (!enabled()) return;
       cancel();
@@ -45,6 +58,17 @@ export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCame
     tick(now:number) {
       if (!enabled() || document.hidden) {cancel();return;}
       const p=camera.position;
+      if (travel) {
+        if (previous) elapsed += Math.min(55,now-previous);
+        previous=now;
+        const t=elapsed/travel.duration;
+        travel.sample(t,p,aim);
+        camera.lookAt(aim);
+        canvas.dataset.transfer = t.toFixed(3);
+        invalidate();
+        if (t>=1) cancel();
+        return;
+      }
       const stride=previous ? Math.min(0.065,(now-previous)*.00145) : 0;
       previous=now;
       if (destination) {
