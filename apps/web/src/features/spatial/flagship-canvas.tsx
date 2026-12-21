@@ -1233,7 +1233,10 @@ export default function FlagshipCanvas({
       }
       if (journey?.entering && !journey.returning && !interior && !awaitingArrival && !flight) {
         const bay = pickers.find(p => p.userData.id === "A0302");
-        if (!bay || !el.dataset.loaded || (reducedMotion.matches || el.closest('[data-motion="reduced"]') !== null)) {
+        // SwiftShader cannot draw the separated upper floors. Its fallback
+        // orbit submits the complete tower repeatedly without revealing the bay.
+        // Present the already-rendered interactive GLB as soon as it is ready.
+        if (!bay || (study && softwareAuto) || !el.dataset.loaded || (reducedMotion.matches || el.closest('[data-motion="reduced"]') !== null)) {
           awaitingArrival = true;
           journey.arrive();
         } else {
@@ -1380,7 +1383,7 @@ export default function FlagshipCanvas({
       }
       if (poseStart >= 0) {
         const duration = 420 + Math.abs(orbitDelta) * 240;
-        const fraction = (reducedMotion.matches || el.closest('[data-motion="reduced"]') !== null)
+        const fraction = ((study && softwareAuto && !notified) || reducedMotion.matches || el.closest('[data-motion="reduced"]') !== null)
           ? 1
           : Math.min(1, (now - poseStart) / duration);
         const t = 1 - (1 - fraction) ** 3;
