@@ -34,4 +34,3 @@ export function clearSegment(x:number,z:number,dx:number,dz:number) {
   }
   return true;
 }
-

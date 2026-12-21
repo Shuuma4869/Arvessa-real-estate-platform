@@ -43,4 +43,3 @@ for model, dims, lo, hi, radius in [
     payload = gzip.compress(out.tobytes(),compresslevel=6,mtime=0)
     (target/(model+"-visibility.bin")).write_bytes(payload)
     print(model, len(triangles), samples*nx*ny*nz, len(payload), perf_counter()-start,flush=True)
-

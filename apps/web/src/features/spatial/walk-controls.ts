@@ -77,4 +77,3 @@ export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCame
     }
   };
 }
-

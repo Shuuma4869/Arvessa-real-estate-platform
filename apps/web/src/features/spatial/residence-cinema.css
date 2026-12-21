@@ -629,7 +629,12 @@
 }
 
 .cinema.council[data-motion="full"] .apartment[aria-hidden="false"] {
-  transition-duration: .22s;
+  transition-duration: .17s;
+}
+/* Let the layer fade bring in the pins at the same time. A second animation
+   left invisible buttons intercepting input well after the camera arrived. */
+.cinema.council[data-motion="full"][data-inside="true"] .flagship-anchors {
+  animation: none;
 }
 .cinema.council[data-motion="full"] .tower[aria-hidden="true"] {
   transition-delay: .16s;

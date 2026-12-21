@@ -59,4 +59,3 @@ for(const [name,{blender:[x,y]}] of Object.entries(stations))console.log(name,x,
 console.log(free.length,"cells");
 if(!grid.has(clamp(6.8)*side+clamp(3.8))) throw Error("Living room entry obstructed");
 fs.writeFileSync("apps/web/src/features/spatial/a0302-clearance.json", JSON.stringify({cell,side,rows})+"\n");
-

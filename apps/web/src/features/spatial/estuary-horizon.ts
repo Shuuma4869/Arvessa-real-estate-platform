@@ -112,6 +112,7 @@ vec2 uvSky = vec2(fract(atan(rd.z,rd.x)*.15915494+.5+probeAngle),asin(clamp(rd.y
 vec3 radianceSky = min(texture2D(probeSky, uvSky).rgb * probeExposure,vec3(5.));
 float k = smoothstep(-.09,.1,rd.y)*step(.001,probeExposure);
 outgoingLight = mix(outgoingLight, radianceSky,k * mix(${water ? ".095" : ".14"},.84,grazing));
+${water ? "" : "diffuseColor.a *= mix(.65,1.,smoothstep(.12,.6,probeExposure));"}
 diffuseColor.a = mix(diffuseColor.a,.94,grazing);
 #include <opaque_fragment>`);
     };

@@ -98,7 +98,10 @@ try {
                   const target = [...layer.querySelectorAll("button[data-anchor]:not([hidden]):enabled")].find(pin => {
                     const r = pin.getBoundingClientRect();
                     const hit = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
-                    return r.width > 0 && r.height > 0 && hit && pin.contains(hit);
+                    let opacity = 1;
+                    for (let node = pin; node; node = node.parentElement)
+                      opacity *= Number(getComputedStyle(node).opacity);
+                    return opacity >= .9 && r.width > 0 && r.height > 0 && hit && pin.contains(hit);
                   });
                   if (!target || Number(getComputedStyle(layer).opacity) < 0.9 || layer.closest("[inert]")) {
                     requestAnimationFrame(hitTest);

@@ -614,10 +614,12 @@ export default function FlagshipCanvas({
     }
     const modelUrl = `/spatial-flagships/${sceneName}${tier === "high" ? "" : `-${tier}`}.glb`;
     const abort = new AbortController();
+    const lampPower = { value: 0 };
+    const diffusers = new Set<THREE.MeshStandardMaterial>();
     const fieldAbort = new AbortController();
     const fieldTimeout = window.setTimeout(() => fieldAbort.abort(), 4500);
     const field = study && !softwareAuto && !connection?.saveData && typeof DecompressionStream !== "undefined"
-      ? visibilityProbe(interior, fieldAbort.signal).then(result => {
+      ? visibilityProbe(interior, fieldAbort.signal, lampPower).then(result => {
           if (disposed) {
             result.texture.dispose();
             return null;
@@ -692,6 +694,11 @@ export default function FlagshipCanvas({
                 // Keep bevel geometry but avoid interpolating the vertical
                 // edge normals across broad horizontal paving surfaces.
                 m.flatShading = true;
+              }
+              if (horizon && m instanceof THREE.MeshStandardMaterial && /2700K architectural diffuser|Warm opaline glass/i.test(m.name)) {
+                diffusers.add(m);
+                m.emissive.setHex(0xffc17b);
+                m.emissiveIntensity = lampPower.value * 5;
               }
               if (probe && m instanceof THREE.MeshStandardMaterial &&
                   !(m instanceof THREE.MeshPhysicalMaterial && m.transmission > 0)) {
@@ -1015,6 +1022,8 @@ export default function FlagshipCanvas({
           scene.environmentIntensity+=.16;
         }
         if(horizon){
+          lampPower.value = appliedLight === "evening" ? 1 : appliedLight === "golden" ? .22 : 0;
+          for (const diffuser of diffusers) diffuser.emissiveIntensity = lampPower.value * 5;
           horizon.set(appliedLight);
           delete el.dataset.skyProbe;
           void loadHorizon(appliedLight);
@@ -1109,7 +1118,7 @@ export default function FlagshipCanvas({
             renderer.shadowMap.needsUpdate = true;
           }
           elapsedFlight = 0;
-          flight = sectionFlight(camera, controls, bay.position, section, now, inset ? upper : undefined, horizon ? 960 : 1480);
+          flight = sectionFlight(camera, controls, bay.position, section, now, inset ? upper : undefined, horizon ? 850 : 1480);
           if (inset && upper && !gl.isContextLost()) {
             flight.animate(flight.start);
             renderer.render(scene, camera);

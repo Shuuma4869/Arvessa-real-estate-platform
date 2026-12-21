@@ -13,9 +13,8 @@ for(const name of ['Stillwater-balanced','A0302-balanced']){
  if(!node.isMesh)return;const mat=node.material; if(mat.transparent||mat.transmission>0||mat.alphaTest||/leaves|grass|tree|water|glass|glazing|shrub|canopy/i.test(mat.name))return;
  let geo=node.geometry,attr=geo.attributes.position,array=new Float32Array(attr.count*3),v=new T.Vector3();
  for(let i=0;i<attr.count;i++){v.fromBufferAttribute(attr,i).applyMatrix4(node.matrixWorld);v.toArray(array,i*3)}
- 
+
  data.push(Buffer.from(array.buffer));let indices=new Uint32Array(geo.index?.count||attr.count);for(let i=0;i<indices.length;i++)indices[i]=start+(geo.index?geo.index.getX(i):i);index.push(Buffer.from(indices.buffer));start+=attr.count;
  });
  for(let [key,val] of [['v',data],['i',index]])fs.writeFileSync('.agent-work/v5/'+name+'.'+key,Buffer.concat(val))
 }
-
