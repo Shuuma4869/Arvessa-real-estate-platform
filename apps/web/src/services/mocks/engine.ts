@@ -53,7 +53,7 @@ export function executeCommand(
 ): { state: DemoState; result: CommandResult } {
   if (
     !council &&
-    ["triage", "file", "choice", "quote", "answer", "support-access", "settle"].includes(
+    ["cms-restore", "triage", "file", "choice", "quote", "answer", "support-access", "settle"].includes(
       c.type,
     )
   )
@@ -1529,19 +1529,42 @@ export function executeCommand(
       state.preferences = { ...state.preferences, ...c.values };
       if (c.values.recent === false) state.recentlyViewed = [];
       break;
-    case "cms":
+    case "cms-restore":
+    case "cms": {
       assert(
         isPrivileged(actor.role),
         "Chỉ quản trị hoặc quản lý được thay đổi nội dung.",
       );
-      state.cms = {
-        ...state.cms,
-        ...c.values,
-        features: c.values.features
-          ? c.values.features.split(",")
-          : state.cms.features,
-      };
+      if (!council && c.type === "cms") {
+        state.cms = {...state.cms, ...c.values,
+          features: c.values.features ? c.values.features.split(",") : state.cms.features};
+        break;
+      }
+      const history = state.cmsHistory ??= [{content:state.cms,actor:"Bản gốc",at:0}];
+      if ((c.revision ?? 1) !== history.length)
+        throw Error("409 · Nội dung đã thay đổi. Tải lại trước khi xuất bản.");
+      const next = {...state.cms};
+      if (c.type === "cms-restore") {
+        if (!Number.isInteger(c.version) || c.version < 1 || c.version >= history.length)
+          throw Error("422 · Phiên bản khôi phục không hợp lệ.");
+        // Revert only the public copy. Keep the organisation and feature list.
+        const source = history[c.version-1].content;
+        next.headline = source.headline;
+        next.subtitle = source.subtitle;
+        next.policy = source.policy;
+        next.featuredProject = source.featuredProject;
+      } else {
+        for (const field of ["headline","subtitle","policy","featuredProject","company"] as const)
+          if (Object.hasOwn(c.values,field)) next[field] = required(c.values[field],field);
+        if (c.values.features) next.features = c.values.features.split(",").map(s=>s.trim()).filter(Boolean);
+      }
+      if (!state.projects.some(p=>p.id === next.featuredProject)) throw Error("422 · Dự án không tồn tại.");
+      state.cms = next;
+      history.push({content:next, actor:actor.id, at:now,
+        restoredFrom:c.type === "cms-restore" ? c.version : undefined});
+      id = "cms-v" + history.length;
       break;
+    }
     case "transfer": {
       assert(
         isPrivileged(actor.role) || actor.role === "leader",

@@ -242,3 +242,17 @@ it("quá hạn đúng mốc, ghi chú riêng, chuyển cấp một lần, mở l
   expect(state.ticketNotes?.[id]).toHaveLength(1);
   expect(state.tickets[0].escalatedAt).toBeUndefined();
 });
+
+it("phục hồi nội dung thành bản mới, giữ tổ chức, từ chối bản cũ và vai không được phép",()=>{
+  const old = state.cms.headline;
+  run({type:"cms",values:{headline:"Căn hộ bên sông",company:"Văn phòng A"},revision:1},"admin");
+  const restore = {type:"cms-restore",version:1,key:"r",revision:2} as const;
+  expect(()=>run(restore,"sales")).toThrow();
+  expect(()=>run({...restore,version:8},"admin")).toThrow(/422/);
+  expect(()=>run({type:"cms",values:{headline:"Cũ"},revision:1},"admin")).toThrow(/409/);
+  run(restore,"admin");
+  run(restore,"admin");
+  expect(state.cmsHistory).toHaveLength(3);
+  expect(state.cms).toMatchObject({company:"Văn phòng A",headline:old});
+  expect(state.cmsHistory?.[1].content.headline).toBe("Căn hộ bên sông");
+});

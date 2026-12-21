@@ -294,6 +294,12 @@ export interface DemoState {
   savedSearches: { name: string; query: string }[];
   recentlyViewed: string[];
   preferences: Preferences;
+  cmsHistory?: {
+    content: DemoState["cms"];
+    actor: string;
+    at: number;
+    restoredFrom?: number;
+  }[];
   cms: {
     headline: string;
     subtitle: string;

@@ -70,7 +70,8 @@ export type Command =
   | { type: "favorite" | "compare" | "view"; id: string }
   | { type: "search"; name: string; query: string }
   | { type: "preferences"; values: Partial<Preferences> }
-  | { type: "cms"; values: Record<string, string> }
+  | { type: "cms"; values: Record<string, string>; revision?: number }
+  | { type: "cms-restore"; version: number; revision: number; key: string }
   | { type: "transfer"; from: string; to: string }
   | { type: "reset"; confirmed?: boolean; sample?: "missing" | "difference" | "refund" | "support" };
 export interface Actor {

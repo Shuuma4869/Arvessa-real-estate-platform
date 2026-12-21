@@ -234,3 +234,20 @@ test("V5 · chuyển cấp phiếu A0302, khách chỉ đọc được phản h�
   await expect(page.locator("body")).not.toContainText("KT77");
   await expect(note).toHaveCount(0);
 });
+
+test("V5 · xuất bản rồi phục hồi nội dung thành phiên bản mới",async({page})=>{
+  await login(page,"admin");
+  await page.goto("/management/cms");
+  const headline=page.getByLabel("Tiêu đề landing");
+  const original=await headline.inputValue();
+  await headline.fill("Bên bờ sông");
+  await page.getByRole("button",{name:"Lưu cấu hình demo"}).click();
+  await page.getByText("Đang hiển thị · Bản 2").waitFor();
+  await page.getByText("Bản 1 · Bản gốc").click();
+  await page.getByRole("button",{name:"Khôi phục nội dung bản 1"}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Xác nhận",exact:true}).click();
+  await expect(headline).toHaveValue(original);
+  await page.reload();
+  await expect(page.getByText("Đang hiển thị · Bản 3")).toBeVisible();
+  await expect(headline).toHaveValue(original);
+});

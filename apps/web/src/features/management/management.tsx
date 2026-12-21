@@ -1,4 +1,5 @@
 "use client";
+import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
 import { useDemo } from "@/services/store";
@@ -310,6 +311,7 @@ export function Security() {
 }
 export function Cms({ settings = false }: { settings?: boolean }) {
   const { data, run, session } = useDemo();
+  const [revision, setRevision] = useState(data.cmsHistory?.length ?? 1);
   const [headline, setHeadline] = useState(data.cms.headline),
     [subtitle, setSubtitle] = useState(data.cms.subtitle),
     [featured, setFeatured] = useState(data.cms.featuredProject),
@@ -380,23 +382,44 @@ export function Cms({ settings = false }: { settings?: boolean }) {
               onChange={(e) => setPolicy(e.target.value)}
             />
           </Field>
+          {council && !settings && <details>
+            <summary>Xem trước nội dung</summary>
+            <h2 style={{whiteSpace:"pre-line", overflowWrap:"anywhere"}}>{headline}</h2>
+            <p>{subtitle}</p>
+            <small>{data.projects.find(p=>p.id===featured)?.name} · {policy}</small>
+          </details>}
           <Action
             label="Lưu cấu hình demo"
             className=""
-            action={() =>
-              run({
-                type: "cms",
-                values: {
-                  headline,
-                  subtitle,
-                  featuredProject: featured,
-                  company,
-                  policy,
-                  features,
-                },
-              })
-            }
+            action={async () => {
+              await run({
+                type: "cms", revision,
+                values: settings ? { company, policy, features }
+                  : { headline, subtitle, featuredProject: featured, policy },
+              });
+              if (council) setRevision(revision+1);
+            }}
           />
+          {council && !settings && <section aria-label="Lịch sử xuất bản">
+            <h3>Đang hiển thị · Bản {data.cmsHistory?.length ?? 1}</h3>
+            {data.cmsHistory?.map(({content,actor,at,restoredFrom},i)=>
+              <details key={i}>
+                <summary>Bản {i+1} · {actor}{at ? " · "+dateTime(at) : ""}</summary>
+                {restoredFrom && <p>Khôi phục từ bản {restoredFrom}</p>}
+                <strong>{content.headline}</strong>
+                <p>{content.subtitle}</p>
+                <p>{data.projects.find(p=>p.id===content.featuredProject)?.name} · {content.policy}</p>
+                {i+1 < revision && <Action confirm label={"Khôi phục nội dung bản "+(i+1)}
+                  action={async ()=>{
+                    await run({type:"cms-restore",revision,version:i+1,key:"restore/"+revision+"/"+(i+1)});
+                    setRevision(revision+1);
+                    setHeadline(content.headline);
+                    setSubtitle(content.subtitle);
+                    setFeatured(content.featuredProject);
+                    setPolicy(content.policy);
+                  }}/>}
+              </details>).reverse()}
+          </section>}
         </div>
       </section>
       <section>
