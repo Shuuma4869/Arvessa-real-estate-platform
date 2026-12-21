@@ -57,3 +57,31 @@ test("Hủy trong khi chờ vỏ căn không tự đưa khách vào sau khi tả
   await expect(page.locator(".tower [data-progress]")).toHaveCount(0);
 });
 
+
+test("A0302 · đổi hai phòng tắm, xoay tại chỗ và trở lại phòng khách", async ({page}) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route(/\.(mp4|webm)/, route => route.abort());
+  await page.goto(selected + "&level=home&walk=bath-1&light=golden");
+  const model = page.locator(".apartment .flagship-model");
+  await expect(model).toHaveAttribute("data-shell-visible", "true", {timeout:60000});
+  const station = page.getByLabel("Điểm bắt đầu đi bộ");
+  for (const [id, eye] of [["bath-1","9.17,1.48,1.20"],["bath-2","9.18,1.48,3.16"]]) {
+    await station.selectOption(id);
+    await expect(model).toHaveAttribute("data-camera", eye);
+    const before = await model.getAttribute("data-target");
+    const canvas = model.locator("canvas");
+    const rect = (await canvas.boundingBox())!;
+    const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 64, y, {steps: 8});
+    await page.mouse.up();
+    await expect(model).not.toHaveAttribute("data-target", before!);
+    await expect(model).toHaveAttribute("data-camera", eye);
+    expect(await canvas.evaluate((c: HTMLCanvasElement) => c.getContext("webgl2")?.isContextLost())).toBe(false);
+  }
+  await station.selectOption("living");
+  await expect(model).toHaveAttribute("data-camera", "4.65,1.55,5.90");
+  expect(errors).toEqual([]);
+});

@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { fetchEstuaryDetailBytes, parseEstuaryDetails } from "./estuary-model";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
 import { GroundedSkybox } from "three/addons/objects/GroundedSkybox.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -290,6 +291,8 @@ export default function FlagshipCanvas({
       if (study && interior) renderer.domElement.setAttribute("aria-label",walk
         ? "Đi trong A0302. Kéo để xoay, nhấn W A S D để đi, Escape trở về mô hình."
         : "Mô hình GLB căn A0302, kéo để xoay");
+      // In first person the whole viewport spans a fraction of a turn.
+      controls.rotateSpeed = walk && study ? .38 : 1;
       controls.enablePan = !walk;
       controls.enableZoom = !walk;
       if (interior) {
@@ -491,6 +494,31 @@ export default function FlagshipCanvas({
     let skybox: GroundedSkybox | undefined;
     let backdrop: GroundedSkybox | undefined;
     let shell: THREE.Group | undefined;
+    // The two oval faces share one reflection pass. Their front surfaces come
+    // from atelier-apartment.py in GLB coordinates, just clear of quantization.
+    let vanity: Reflector | undefined;
+    function updateVanity() {
+      if (!study || !interior || software || connection?.saveData) return;
+      const { x, z } = camera.position;
+      const ensuite = z < 1.831;
+      const active = walking() && x > 8.05 && z < 3.66 && z > (ensuite ? .14 : 2.01);
+      if (!active) {
+        if (vanity) vanity.visible = false;
+        return;
+      }
+      if (!vanity) {
+        // Leave the source silver finish intact on devices without float targets.
+        if (!renderer.extensions.has("EXT_color_buffer_float")) return;
+        const size = tier === "light" ? 384 : 768;
+        vanity = new Reflector(new THREE.CircleGeometry(1, 80), {
+          textureWidth: size, textureHeight: size, multisample: 0, color: 0x777775,
+        });
+        scene.add(vanity);
+      }
+      vanity.visible = true;
+      vanity.position.set(8.536, ensuite ? 1.66 : 1.69, ensuite ? .14 : 2.01);
+      vanity.scale.set(ensuite ? .379 : .402, ensuite ? .398 : .307, 1);
+    }
     // Reuse the closed GLB side wall behind the TV and shelves in cutaway mode.
     // Suppress the wall from outside its face to keep the interior readable.
     const westWall = new THREE.Group();
@@ -1059,7 +1087,21 @@ export default function FlagshipCanvas({
     let sampleDurationMs = 0;
     let frameTimes: number[] = [];
     const benchmarkOrigin = new THREE.Vector3();
-    controls.addEventListener("start", () => { poseStart = -1; });
+    // OrbitControls rotates around the point in front of us. For a walk
+    // preserve the viewing direction but put the pivot at the visitor's eyes.
+    const eye = new THREE.Vector3();
+    let turning = false;
+    controls.addEventListener("start", () => {
+      poseStart = -1;
+      turning = walking();
+      eye.copy(camera.position);
+    });
+    controls.addEventListener("change", () => {
+      if (!turning || !walking()) return;
+      controls.target.sub(camera.position).add(eye);
+      camera.position.copy(eye);
+    });
+    controls.addEventListener("end", () => { turning = false; });
     // Sample the current result, including any unfinished fade, when switching
     // presets. The field and physical lights fade together in linear space.
     const lighting = () => ({
@@ -1506,6 +1548,7 @@ export default function FlagshipCanvas({
         }
       }
       pedestrian.tick(now);
+      if (turning) eye.copy(camera.position);
       if (!dirty || document.hidden) return;
       if (council&&trip.current?.cinema&&!quality&&el.dataset.loaded){
         const gap=now-renderedAt;
@@ -1521,6 +1564,7 @@ export default function FlagshipCanvas({
         marker.visible = false;
         if (facadeLocator) facadeLocator.visible = false;
       }
+      updateVanity();
       dirty = false;
       if (
         el.dataset.loaded === "true" &&
@@ -1585,6 +1629,8 @@ export default function FlagshipCanvas({
       releaseResolution();
       request?.abort();
       stride.current = () => {};
+      vanity?.geometry.dispose();
+      vanity?.dispose();
       pedestrian.dispose();
       garden?.dispose();
       controls.dispose();
