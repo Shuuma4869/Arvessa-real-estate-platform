@@ -100,6 +100,12 @@ export default function ResidenceCinema() {
   const presenting = !!room && !opening;
   const [expanded, setExpanded] = useState(false);
   const [quality, setQuality] = useState<ModelQuality>();
+  useEffect(()=>{
+    if(!council)return;
+    const behind=Array.from(document.querySelectorAll<HTMLElement>(".public-header:not([inert]),.public-footer:not([inert])"));
+    for(const node of behind)node.inert=true;
+    return ()=>{for(const node of behind)node.inert=false};
+  },[]);
   const [sheet, setSheet] = useState(false);
   const [prepared, setPrepared] = useState(false);
   const bearing = useRef<HTMLSpanElement>(null);
@@ -135,6 +141,10 @@ export default function ResidenceCinema() {
   if (floor) district.set("floor", floor);
   if (unit) district.set("unit", unit.id);
   if (params.get("available") === "1") district.set("available", "1");
+  for (const key of ["facing", "ceiling"]) {
+    const value = params.get(key);
+    if (value && (!unit || (key === "facing" ? value === unit.direction : unit.price <= Number(value) * 1e9))) district.set(key, value);
+  }
   const parent = "/projects/stillwater?" + district + "#masterplan";
   // The URL is the destination. Renderer readiness cannot change the destination.
   if (!interior && stage !== "outside" && !returning) setStage("outside");

@@ -179,7 +179,7 @@ export default function FlagshipCanvas({
       color: THREE.Color; env: number; emission: number;
     }>();
     const revealApartment = (ms: number) => {
-      const dim = 1 - 0.987 * THREE.MathUtils.smootherstep(ms, 180, 800);
+      const dim = 1 - (council ? 0.74 : 0.987) * THREE.MathUtils.smootherstep(ms, 180, 800);
       for (const [surface, original] of lowerMaterials) {
         surface.color.copy(original.color).multiplyScalar(dim);
         surface.envMapIntensity = original.env * dim;
@@ -702,6 +702,8 @@ export default function FlagshipCanvas({
               material.onBeforeCompile = base.onBeforeCompile;
               base.clippingPlanes = [section, keepEast];
               base.clipIntersection = true;
+              // Remove the shadow of the open upper floors from the cutaway.
+              if (council) base.clipShadows = true;
               material.clippingPlanes = [above, west];
               material.clipIntersection = false;
               materials.add(material);

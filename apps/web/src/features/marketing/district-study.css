@@ -361,3 +361,9 @@ body:has(.masterplan-layout[data-full="true"]) {
  .project-visuals .masterplan-layout[data-full=true] .masterplan-copy{padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
  .project-visuals .district-camera :is(button,select){min-height:44px;min-width:44px}
 }
+
+.district-budget{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;margin-block:10px}
+.district-budget label{font-size:12px}
+.district-budget select{display:block;width:100%;margin-top:4px;min-height:44px;color:inherit;background:#1a322e;border:1px solid #ffffff52;border-radius:10px;padding-inline:6px;font-size:14px}
+.district-budget option{color:#fff;background:#1a322e}
+.district-results p[role=status] button{display:inline;width:auto;text-decoration:underline;color:inherit}

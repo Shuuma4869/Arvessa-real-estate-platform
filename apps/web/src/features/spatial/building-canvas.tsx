@@ -20,6 +20,7 @@ export default function BuildingCanvas({
   selected,
   floor,
   tower,
+  eligible,
   availableOnly,
   night,
   cameraView,
@@ -39,6 +40,7 @@ export default function BuildingCanvas({
   selected: string;
   floor: number;
   tower: string;
+  eligible?: ReadonlySet<string>;
   availableOnly: boolean;
   night: boolean;
   cameraView: string;
@@ -59,6 +61,8 @@ export default function BuildingCanvas({
     towerRef = useRef(tower),
     filter = useRef(availableOnly),
     picker = useRef(onPick);
+  const allowed = useRef(eligible);
+  allowed.current = eligible;
   const preview=useRef(onPreview);
   preview.current=onPreview;
   const towerPicker = useRef(onTowerPick);
@@ -274,6 +278,7 @@ export default function BuildingCanvas({
       const unitHit = raycaster.intersectObjects(
         unitMeshes.filter(
           (m) =>
+            (!allowed.current || allowed.current.has(m.userData.propertyId)) &&
             (!floorRef.current || m.userData.floor === floorRef.current) &&
             (!towerRef.current || m.userData.tower === towerRef.current) &&
             (!filter.current || m.userData.availability === "AVAILABLE"),
@@ -426,6 +431,7 @@ export default function BuildingCanvas({
           selected = id === selection.current,
           highlight = id === hover||m.userData.tower===highlightTower;
         const dim =
+          (allowed.current && !allowed.current.has(id)) ||
           (floorRef.current > 0 && m.userData.floor !== floorRef.current) ||
           (towerRef.current !== "" && m.userData.tower !== towerRef.current) ||
           (filter.current && m.userData.availability !== "AVAILABLE");
@@ -437,7 +443,7 @@ export default function BuildingCanvas({
               : colors[m.userData.availability] || 0x5c8171,
         );
         m.material.transparent = true;
-        m.material.opacity = selected || highlight ? 0.86 : scannedSite ? (dim ? 0.015 : 0.10) : dim ? 0.13 : 0.65;
+        m.material.opacity = selected || (!dim && highlight) ? 0.86 : scannedSite ? (dim ? 0.015 : 0.10) : dim ? 0.13 : 0.65;
         m.material.emissive.setHex(
           selected ? 0x59401b : night ? 0x122b35 : 0x000000,
         );
@@ -448,6 +454,7 @@ export default function BuildingCanvas({
         floorRef.current,
         towerRef.current,
         filter.current,
+        allowed.current && Array.from(allowed.current).join(","),
         hover,highlightTower,
         labelsVisible.current,
         camera.aspect,
@@ -466,7 +473,7 @@ export default function BuildingCanvas({
       resolutionDirty = false;
       previousState = state;
       for(const [name,button] of labelsByTower){
-        const floorUnits=properties.filter(p=>p.tower===name&&(!floorRef.current||p.floor===floorRef.current));
+        const floorUnits=properties.filter(p=>(!allowed.current || allowed.current.has(p.id))&&p.tower===name&&(!floorRef.current||p.floor===floorRef.current));
         const vacant=floorUnits.filter(p=>p.availability==="AVAILABLE").length;
         const caption=container.clientWidth<620?`${name} · ${vacant} trống`:`Tháp ${name} · ${filter.current?vacant:floorUnits.length} phù hợp · ${vacant} trống`;
         if(button.textContent!==caption)button.textContent=caption;

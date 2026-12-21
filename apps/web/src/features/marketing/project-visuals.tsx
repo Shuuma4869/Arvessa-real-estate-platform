@@ -202,9 +202,19 @@ export function ProjectVisuals({ project }: { project: Project }) {
       : project.id === "horizon"
         ? "Các lớp hiên hướng ra lối dạo, mái che cong và khoảng sân bậc ven nước."
         : "Đường nội khu nối hai tháp với sảnh, hồ bơi và lối dạo ven mặt nước.";
+  const directions = [...new Set(properties.map(p => p.direction))];
+  const facing = directions.find(value => value === params.get("facing")) ?? "";
+  const limits = [8, 10, 12, 15];
+  const ceiling = limits.find(value => String(value) === params.get("ceiling"));
+  const eligible = useMemo(() => new Set(properties.filter(unit =>
+    (!facing || facing === unit.direction) && (!ceiling || unit.price <= ceiling * 1e9)
+  ).map(unit => unit.id)), [properties, facing, ceiling]);
+  const extra = new URLSearchParams();
+  if (facing) extra.set("facing", facing);
+  if (ceiling) extra.set("ceiling", String(ceiling));
   const candidates = properties.filter(
     (unit) =>
-      (active === "garden" || unit.tower === active) &&
+      eligible.has(unit.id) && (active === "garden" || unit.tower === active) &&
       (!floor || unit.floor === floor) &&
       (!available || unit.availability === "AVAILABLE"),
   );
@@ -246,6 +256,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
             <BuildingCanvas
               project={project}
               properties={properties}
+              eligible={eligible}
               selected={picked?.id || ""}
               floor={floor}
               tower={active === "garden" ? "" : active}
@@ -404,6 +415,20 @@ export function ProjectVisuals({ project }: { project: Project }) {
               Chỉ căn còn trống
             </label>
           </div>
+          <div className="district-budget">
+            <label>Hướng căn
+              <select value={facing} onChange={e=>updateSelection({facing:e.target.value,unit:""})}>
+                <option value="">Mọi hướng</option>
+                {directions.map(value=><option key={value}>{value}</option>)}
+              </select>
+            </label>
+            <label>Giá tối đa
+              <select value={ceiling ?? ""} onChange={e=>updateSelection({ceiling:e.target.value,unit:""})}>
+                <option value="">Không giới hạn</option>
+                {limits.map(n=><option key={n} value={n}>{n} tỷ đồng</option>)}
+              </select>
+            </label>
+          </div>
           <label className="district-unit">
             {candidates.length} căn phù hợp · {candidates.filter(p=>p.availability==="AVAILABLE").length} còn trống
             <select
@@ -436,7 +461,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
                   <span>
                     <b>{unit.id}</b> · {unit.area} m²
                     <small>
-                      {unit.beds} PN · {compactMoney(unit.price)}
+                      {unit.beds} PN · {compactMoney(unit.price)} · {unit.direction}
                     </small>
                   </span>
                   <strong>{statusNames[unit.availability]}</strong>
@@ -444,7 +469,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
               ))}
               {!candidates.length && (
                 <p role="status">
-                  Chưa có căn phù hợp. Hãy đổi tầng hoặc bỏ lọc trạng thái.
+                  Chưa có căn phù hợp. Hãy thử <button type="button" onClick={()=>updateSelection({floor:"",available:"",facing:"",ceiling:"",unit:""})}>xóa bộ lọc</button>.
                 </p>
               )}
             </div>
@@ -459,7 +484,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 {compactMoney(picked.price)}
               </span>
               {project.id==="stillwater" && (
-                <Link href={`/showroom?view=cinema&unit=${picked.id}&angle=${camera}&available=${available?"1":"0"}`}>Mặt đứng {picked.id} ↗</Link>
+                <Link href={`/showroom?view=cinema&unit=${picked.id}&angle=${camera}&available=${available?"1":"0"}${extra.size ? "&" + extra : ""}`}>Mặt đứng {picked.id} ↗</Link>
               )}
               <Link href={`/properties/${picked.id}`}>
                 Xem căn {picked.id} ↗

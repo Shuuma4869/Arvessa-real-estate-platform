@@ -138,3 +138,21 @@ it("hỗ trợ kỹ thuật không cấp quyền giao dịch", () => {
     run({ type: "refund", id: "missing", reason: "test" }, "platform"),
   ).toThrow("403");
 });
+
+it("chặn hợp đồng khi chờ hoàn và mở lại sau từ chối", () => {
+  const id = hold();
+  const payment = pay(id);
+  run({type:"refund", id:payment, reason:"Xem xét lại"});
+  const draft = {type:"contract" as const, action:"draft" as const, id};
+  expect(() => run(draft, "legal")).toThrow("409");
+  run({type:"approve", id:state.approvals[0].id, approve:false, reason:"Khách tiếp tục"}, "finance");
+  expect(run(draft,"legal")).toBeTruthy();
+});
+it("hồ sơ bị rút sau khi yêu cầu điều chỉnh phải được kiểm lại lúc duyệt", () => {
+  const id = pay(hold());
+  run({type:"adjustment",id,amount:110000000,reason:"Kiểm tra"}, "finance");
+  run({type:"file",project:"stillwater",complete:false},"legal");
+  expect(()=>run({type:"approve",id:state.approvals[0].id,approve:true,reason:"Duyệt"},
+    "finance","staff-finance-2")).toThrow("422");
+  expect(state.approvals[0].status).toBe("PENDING");
+});

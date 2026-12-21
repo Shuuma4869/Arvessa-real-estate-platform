@@ -103,6 +103,12 @@ export function executeCommand(
     owned(r!);
     return r!;
   };
+  function checkRefundLock(reservationId: string) {
+    if (council && state.payments.some(p => p.reservationId === reservationId &&
+      (p.status === "REFUND_REQUESTED" || p.status === "REFUND_APPROVED"))) {
+      throw Error("409 · Tạm dừng hợp đồng trong khi xử lý hoàn cọc.");
+    }
+  }
   const campaignPending = (id: string) =>
     state.approvals.some(
       (a) =>
@@ -840,6 +846,15 @@ export function executeCommand(
           Number.isSafeInteger(amount) && amount > 0 && amount <= r.price,
           "Số tiền điều chỉnh không hợp lệ.",
         );
+        if (council) {
+          const scope = state.properties.find(u => u.id === r.propertyId)!.projectId;
+          const paid = state.payments.filter(other =>
+            other.reservationId === r.id && other.id !== p!.id &&
+            other.status !== "FAILED" && other.status !== "REFUNDED"
+          ).reduce((sum, other) => sum + other.amount, 0);
+          checkDeposit(state.projects.find(project => project.id === scope)?.file,
+            scope, r.price, paid, amount, now);
+        }
         const text = `Điều chỉnh cọc demo: ${p!.amount} → ${amount} VND. ${c.reason}`;
         p!.history.push(event(text));
         r.history.push(event(text));
@@ -865,6 +880,7 @@ export function executeCommand(
       }
       if (a!.kind === "contract") {
         const ct = state.contracts.find((x) => x.id === a!.recordId);
+        if (ct && c.approve) checkRefundLock(ct.reservationId);
         assert(ct?.status === "Chờ duyệt", "Hợp đồng không còn chờ duyệt.");
         ct!.status = c.approve ? "Chờ ký" : "Cần chỉnh sửa";
       }
@@ -1311,6 +1327,7 @@ export function executeCommand(
       if (c.action === "draft") {
         const r = reservation(c.id);
         assert(r.status === "DEPOSIT_CONFIRMED", "Cần đặt cọc đã xác nhận.");
+        checkRefundLock(r.id);
         r.status = transition(r.status, "CONTRACT_PENDING");
         r.history.push(event("Bắt đầu hợp đồng demo"));
         id = newId("contract");
@@ -1332,6 +1349,7 @@ export function executeCommand(
           reservation(ct!.reservationId).status === "CONTRACT_PENDING",
           "Giao dịch không còn trong quy trình hợp đồng.",
         );
+        checkRefundLock(ct!.reservationId);
         id = ct!.id;
         if (c.action === "review") {
           assert(

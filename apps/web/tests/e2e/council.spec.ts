@@ -1,0 +1,97 @@
+import { expect, test, type Page } from "@playwright/test";
+async function login(p: Page, role: string) {
+  await p.goto("/sign-in");
+  await p.getByLabel("Vai trò trình diễn").selectOption(role);
+  await p.getByRole("button", { name: "Vào không gian demo" }).click();
+  await expect(p.getByLabel("Chuyển vai trò demo")).toBeVisible();
+}
+test("V5 · nguồn phòng, xác nhận qua Sales và tra cứu đúng phiên bản sau đổi vai", async ({
+  page: p,
+}) => {
+  test.setTimeout(100000);
+  await login(p, "buyer");
+  await p.goto("/appointments?property=A0302&room=kitchen&light=golden");
+  await p.getByRole("button", { name: "Chọn lịch tham quan" }).click();
+  await p
+    .getByLabel("Ngày giờ tham quan")
+    .fill(
+      new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10) + "T13:15",
+    );
+  await p.getByRole("button", { name: "Lưu hồ sơ demo" }).dblclick();
+  await p.getByRole("link", { name: "Xem lịch hẹn của tôi" }).click();
+  await p.waitForURL(/appointments\?visit=/);
+  const id = new URL(p.url()).searchParams.get("visit");
+  expect(id).toBeTruthy();
+  await expect(p.locator(".casebook")).toContainText("kitchen");
+  await login(p, "sales");
+  await p.goto("/crm/appointments?visit=" + id);
+  await p.getByRole("row").filter({ hasText: id! }).getByRole("button").click();
+  await p
+    .getByRole("dialog")
+    .getByLabel("Trạng thái")
+    .selectOption("Đã xác nhận");
+  await p.getByRole("button", { name: "Lưu hồ sơ demo" }).click();
+  await expect(p.locator(".casebook")).toContainText("v2");
+  for (const role of ["buyer", "manager"]) {
+    await login(p, role);
+    await p.goto(
+      (role === "buyer" ? "/buyer" : "/crm") + "/appointments?visit=" + id,
+    );
+    await p.reload();
+    await expect(p.locator(".casebook")).toContainText("v2");
+    await expect(p.getByRole("row").filter({ hasText: id! })).toContainText(
+      "Đã xác nhận",
+    );
+  }
+});
+test("V5 · tắt âm và mở lại mười lần, không chồng nguồn", async ({
+  page: p,
+}) => {
+  test.setTimeout(90000);
+  await p.addInitScript(() => {
+    const contexts: AudioContext[] = [];
+    const Native = window.AudioContext;
+    window.AudioContext = class extends Native {
+      constructor() {
+        super();
+        contexts.push(this);
+      }
+    };
+    Object.defineProperty(window, "openSounds", {
+      get: () => contexts.filter((c) => c.state !== "closed").length,
+    });
+  });
+  await p.goto("/showroom?view=cinema");
+  const count = () => p.evaluate(() => Reflect.get(window, "openSounds"));
+  await expect(p.locator(".shore")).toBeVisible();
+  expect(await count()).toBe(0);
+  for (let i = 0; i < 10; i++) {
+    await p.locator(".shore").getByLabel("Bật âm thanh", { exact: true }).click();
+    await expect.poll(count).toBe(1);
+    await p.locator(".shore").getByLabel("Tắt âm thanh", { exact: true }).click();
+    await expect.poll(count).toBe(0);
+  }
+});
+test("V5 · từ chối AudioContext giữ lựa chọn căn", async ({ page: p }) => {
+  await p.addInitScript(() => {
+    Object.defineProperty(window, "AudioContext", { value: undefined });
+  });
+  await p.goto("/showroom?view=cinema&unit=A0302");
+  await p.locator(".shore").getByLabel("Bật âm thanh", { exact: true }).click();
+  await expect(p.locator(".shore")).toContainText("Không mở được");
+  await expect(p.locator("main.cinema")).toHaveAttribute("data-unit", "A0302");
+});
+
+test("V5 · lọc hướng, giá và tầng cùng chọn đúng A0302", async ({page}) => {
+  await page.goto("/projects/stillwater?tower=A&floor=3");
+  await page.getByLabel("Hướng căn",{exact:true}).selectOption("Tây Bắc");
+  await page.getByLabel("Giá tối đa",{exact:true}).selectOption("8");
+  await expect(page.locator(".district-results [data-status]")).toHaveCount(0);
+  await page.getByLabel("Giá tối đa",{exact:true}).selectOption("10");
+  await expect(page.locator(".district-results [data-status]")).toHaveCount(1);
+  await page.locator(".district-results [data-status]").click();
+  const link = page.getByRole("link",{name:/Mặt đứng A0302/});
+  await expect(link).toHaveAttribute("href",/ceiling=10/);
+  await page.reload();
+  await expect(link).toBeVisible();
+});

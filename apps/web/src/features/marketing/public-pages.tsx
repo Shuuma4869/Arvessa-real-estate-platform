@@ -472,7 +472,7 @@ export function PublicAppointment() {
           {saved && (
             <p>
               <Link
-                href={`/${session?.role === "buyer" ? "buyer" : "crm"}/appointments`}
+                href={`/${session?.role === "buyer" ? "buyer" : "crm"}/appointments${process.env.NEXT_PUBLIC_ARVESSA_V5==="0"?"":"?visit="+encodeURIComponent(saved)}`}
                 className="underlined-link"
               >
                 Xem lịch hẹn của tôi
