@@ -170,6 +170,7 @@ export default function FlagshipCanvas({
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let flight: ReturnType<typeof sectionFlight> | ReturnType<typeof glazingApproach> | undefined;
     let throughGlass = false;
+    let bayShell: THREE.Group | undefined;
     const openBay = { value:false };
     let awaitingArrival = false;
     let reverseStart = 0;
@@ -1059,6 +1060,16 @@ export default function FlagshipCanvas({
     let frameTimes: number[] = [];
     const benchmarkOrigin = new THREE.Vector3();
     controls.addEventListener("start", () => { poseStart = -1; });
+    // Sample the current result, including any unfinished fade, when switching
+    // presets. The field and physical lights fade together in linear space.
+    const lighting = () => ({
+      source: sun.position.clone(), tint: sun.color.clone(), sky: sky.color.clone(),
+      sun: sun.intensity, rim: rim.intensity, fill: sky.intensity, env: scene.environmentIntensity,
+      exposure: renderer.toneMappingExposure, power: lampPower.value,
+      bulb: practicals[0]?.intensity ?? 0, backdrop: scene.backgroundIntensity,
+      studio: studioColor instanceof THREE.Color ? studioColor.clone() : null,
+    });
+    let fade: {start:number; from:ReturnType<typeof lighting>; to:ReturnType<typeof lighting>} | undefined;
     let appliedLight: SolarPeriod | undefined;
     let renderedAt=0,slowFrames=0;
     const tick = () => {
@@ -1068,6 +1079,8 @@ export default function FlagshipCanvas({
       if (interior && (pose.current.view === "walk" || (study && !layer?.inert)) && !requestedShell && el.dataset.loaded === "true")
         void loadShell();
       if (appliedLight !== daylight.current) {
+        const from = study && interior && appliedLight && !layer?.inert &&
+          !reducedMotion.matches && !el.closest('[data-motion="reduced"]') ? lighting() : null;
         appliedLight = daylight.current;
         const light = solarPresets[appliedLight];
         sun.position.fromArray(light.direction);
@@ -1116,7 +1129,38 @@ export default function FlagshipCanvas({
           studioColor.set(appliedLight === "midday" ? 0xe8e6e1 : appliedLight === "golden" ? 0x282840 : 0x151831);
         }
         updateShell();
+        fade = from ? {start:now,from,to:lighting()} : undefined;
         el.dataset.daylight = appliedLight;
+        dirty = true;
+      }
+      if (fade) {
+        const {from, to, start} = fade;
+        const t = reducedMotion.matches || layer?.inert || el.closest('[data-motion="reduced"]')
+          ? 1 : THREE.MathUtils.smootherstep(now - start,0,580);
+        const mix = (a:number,b:number)=>THREE.MathUtils.lerp(a,b,t);
+        // Fade out direct sunlight before changing hemispheres at dusk.
+        if (from.source.z*to.source.z < 0) {
+          sun.position.copy(t < .5 ? from.source : to.source);
+          sun.intensity = t < .5 ? from.sun*(1-2*t) : to.sun*(2*t-1);
+        } else {
+          sun.position.lerpVectors(from.source,to.source,t);
+          sun.intensity = mix(from.sun,to.sun);
+        }
+        sun.color.lerpColors(from.tint,to.tint,t);
+        rim.intensity = mix(from.rim,to.rim);
+        sky.color.lerpColors(from.sky,to.sky,t);
+        sky.intensity = mix(from.fill,to.fill);
+        scene.environmentIntensity = mix(from.env,to.env);
+        renderer.toneMappingExposure = mix(from.exposure,to.exposure);
+        lampPower.value = mix(from.power,to.power);
+        for (const bulb of practicals) bulb.intensity = mix(from.bulb,to.bulb);
+        for (const diffuser of roomDiffusers) diffuser.emissiveIntensity = 3.8*lampPower.value;
+        if (studioColor instanceof THREE.Color && from.studio && to.studio)
+          studioColor.lerpColors(from.studio,to.studio,t);
+        scene.backgroundIntensity = mix(from.backdrop,to.backdrop);
+        renderer.shadowMap.needsUpdate = true;
+        el.dataset.sunBlend = String(t);
+        if (t===1) fade=undefined;
         dirty = true;
       }
       if(!interior&&trip.current?.cinema){
@@ -1208,6 +1252,7 @@ export default function FlagshipCanvas({
             if (throughGlass && bridge.shell) {
               const enclosure = bridge.shell.clone();
               enclosure.visible = true;
+              bayShell = enclosure;
               inset.add(enclosure);
               openBay.value = true;
             }
@@ -1230,6 +1275,18 @@ export default function FlagshipCanvas({
       if (journey?.returning && !interior && !reverseStart) {
         // Rewind the same world-space path. Keep the apartment resident until
         // the original tower has closed, so the balcony never flashes empty.
+        // A walk can finish in any room. Rejoin at the cutaway pose instead
+        // of replaying a path backwards through the sofa and closed doors.
+        if (throughGlass && flight && inset && upper && bayShell && !reducedMotion.matches) {
+          flight.cancel();
+          inset.remove(bayShell);
+          bayShell = undefined;
+          openBay.value = false;
+          throughGlass = false;
+          const bay = inset.position.clone().add(new THREE.Vector3(5.12, 1.42, 10.44));
+          flight = sectionFlight(camera, controls, bay, section, now, upper, 1160);
+          renderer.shadowMap.needsUpdate = true;
+        }
         if (flight && !throughGlass && !reducedMotion.matches) reverseStart = now;
         else {
           awaitingArrival = false;
@@ -1238,6 +1295,7 @@ export default function FlagshipCanvas({
       }
       if (flight && reverseStart) {
         const progress = Math.min(1, (now - reverseStart) / 1160);
+        el.dataset.returnProgress = String(progress);
         const t = (1 - progress) * flight.duration;
         flight.animate(flight.start + t);
         if (inset) revealApartment(t*1480/flight.duration);
@@ -1254,7 +1312,9 @@ export default function FlagshipCanvas({
         revealApartment(0);
         if (inset) { scene.remove(inset); renderer.shadowMap.needsUpdate = true; }
         inset = undefined;
+        bayShell = undefined;
         reverseStart = 0;
+        delete el.dataset.returnProgress;
         delete el.dataset.inset;
         delete el.dataset.section;
         delete el.dataset.lift;delete el.dataset.progress;

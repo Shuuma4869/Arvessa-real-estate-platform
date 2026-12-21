@@ -28,6 +28,13 @@ test("A0302 · qua ban công, đi bộ, đổi điểm và giữ phòng khi đ�
   await expect(room.locator("canvas")).toHaveAttribute("data-transfer", /0\.[0-9]+/);
   await expect(room).toHaveAttribute("data-camera",/^5\.42,1\.55,8\.15/);
   await expect(page.locator("main.cinema header a[href*='appointments']")).toHaveAttribute("href",/property=A0302.*room=kitchen/);
+  await page.getByRole("button",{name:"Chạng vạng",exact:true}).click();
+  await expect(room).toHaveAttribute("data-sun-blend","1");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"Về tháp",exact:true}).click();
+  await expect(main).toHaveAttribute("data-stage","outside");
+  await expect(main).toHaveAttribute("data-unit","A0302");
+  await expect(page.locator(".tower [data-inset]")).toHaveCount(0);
 });
 
 test("Hủy trong khi chờ vỏ căn không tự đưa khách vào sau khi tải xong",async ({page})=>{

@@ -322,7 +322,13 @@ export default function ResidenceCinema() {
             </Link>
             <button
               aria-pressed={!interior}
-              onClick={() => (walk ? update(clearRoom, true) : interior ? back() : setReframe((v) => v + 1))}
+              onClick={() => {
+                if (walk) {
+                  if (!reduced && !failed) setStage("returning");
+                  update(clearRoom, true);
+                } else if (interior) back();
+                else setReframe(v=>v+1);
+              }}
             >
               Tòa nhà
             </button>
