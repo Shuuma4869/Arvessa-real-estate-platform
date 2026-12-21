@@ -1,5 +1,29 @@
 import * as T from "three";
 
+// Optional on older devices. One filtered sample for the two diffuse sources
+// and their first bounces. See design/spatial/bake-apartment-light.py.
+async function roomLight(signal: AbortSignal) {
+  const response = await fetch("/spatial-flagships/A0302-light-field.bin", {signal});
+  if (!response.ok || !response.body) throw Error("Missing apartment light field");
+  const bytes = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  if (bytes.byteLength !== 96*32*96*4) throw Error("Invalid light field");
+  const texture = new T.Data3DTexture(new Uint8Array(bytes),96,32,96);
+  texture.magFilter = texture.minFilter = T.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+async function contactMap(signal: AbortSignal) {
+  const response = await fetch("/spatial-flagships/A0302-contact.bin", {signal});
+  if (!response.ok || !response.body) throw Error("Missing floor contact field");
+  const bytes = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  if (bytes.byteLength !== 768*768) throw Error("Invalid contact extent");
+  const texture = new T.DataTexture(new Uint8Array(bytes),768,768,T.RedFormat);
+  texture.magFilter = texture.minFilter = T.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 // Same metre-space bounds and byte order as design/spatial/bake-visibility.py.
 // Data is linear. The asset is a field, independent of the active camera or sun.
 export async function visibilityProbe(interior: boolean, signal: AbortSignal, lampPower: { value: number }, sceneScale = 1) {
@@ -11,6 +35,9 @@ export async function visibilityProbe(interior: boolean, signal: AbortSignal, la
   const height = interior ? 40 : 48;
   const depth = interior ? 128 : 112;
   if (data.length !== 128 * height * depth * 4) throw Error("Invalid visibility extent");
+  const [bounce, contact] = interior ? await Promise.all([
+    roomLight(signal).catch(()=>null), contactMap(signal).catch(()=>null)
+  ]) : [null,null];
   const texture = new T.Data3DTexture(data, 128, height, depth);
   texture.magFilter = texture.minFilter = T.LinearFilter;
   texture.needsUpdate = true;
@@ -22,20 +49,33 @@ export async function visibilityProbe(interior: boolean, signal: AbortSignal, la
   function attach(surface: T.MeshStandardMaterial) {
     if (attached.has(surface) || surface.transparent || surface.alphaTest > 0) return;
     attached.add(surface);
-    surface.onBeforeCompile = (shader) => {
+    const floor = contact && /oak_veneer|sisal-jacquard|marble_01|fabric_pattern/i.test(surface.name);
+    const pile = /GlamVelvetSofa_fabric|sisal-jacquard|Cotton bedding/i.test(surface.name);
+    surface.customProgramCacheKey = () => "transfer-" + name + "-" + !!bounce + "-" + pile + "-" + !!floor;
+    surface.onBeforeCompile = (shader,renderer) => {
+      if (floor) shader.uniforms.floorMask = {value:contact};
+      if (bounce) shader.uniforms.diffuseTransfer = {value:bounce};
+      // The apartment geometry is instanced in the selected bay during approach.
+      // Both renderers share materials, but each has its own shader uniforms.
+      const inserted = interior && renderer.domElement.closest(".tower");
+      shader.uniforms.insertOrigin = {value: inserted
+        ? new T.Vector3(-9.75-5.12,8.35-1.42,9.8-10.44) : new T.Vector3()};
       shader.uniforms.lampPower = lampPower;
       shader.uniforms.localVisibility = {value:texture};
       shader.uniforms.probeMin = {value:low};
       shader.uniforms.probeSpan = {value:span};
       shader.fragmentShader = `uniform highp sampler3D localVisibility;
 uniform float lampPower;
+uniform vec3 insertOrigin;
+${floor ? "uniform sampler2D floorMask;" : ""}
+${bounce ? "uniform highp sampler3D diffuseTransfer;" : ""}
 uniform vec3 probeMin, probeSpan;
 ` + shader.fragmentShader.replace("#include <aomap_fragment>", `
 #include <aomap_fragment>
 vec3 wn = normalize((vec4(normal,0.) * viewMatrix).xyz);
 vec3 p = cameraPosition - (vec4(vViewPosition,0.) * viewMatrix).xyz;
 vec3 cell = probeSpan / vec3(textureSize(localVisibility,0));
-vec3 coord = (p - probeMin + .84 * wn * cell) / probeSpan;
+vec3 coord = (p - insertOrigin - probeMin + .84 * wn * cell) / probeSpan;
 if(all(greaterThanEqual(coord,vec3(0.))) && all(lessThanEqual(coord,vec3(1.)))) {
   vec4 f = texture(localVisibility,coord);
   // First-order cosine lobe. Rays behind the receiving plane should
@@ -43,6 +83,34 @@ if(all(greaterThanEqual(coord,vec3(0.))) && all(lessThanEqual(coord,vec3(1.)))) 
   float block = clamp(f.a + 2.*dot((f.rgb-.5)/1.85,wn),0.,.90);
   reflectedLight.indirectDiffuse *= 1. - block*.93;
   reflectedLight.indirectSpecular *= 1. - block*.65;
+  ${bounce ? `
+  vec4 energy = texture(diffuseTransfer,coord);
+  energy = energy*energy*vec4(.65,4.,.24,1.);
+  float skyAccess = clamp(.26 + 2.5*energy.r + 2.1*energy.b, .28, 1.16);
+  reflectedLight.indirectDiffuse *= skyAccess;
+  reflectedLight.indirectSpecular *= .55 + .45*skyAccess;
+  vec3 albedo = diffuseColor.rgb*(1.-metalnessFactor);
+  float up = clamp(.5 + .5*wn.y,0.,1.);
+  // Warm light reflected from timber, and local pendants and cabinet strips.
+  vec3 windowBounce = vec3(1.,.76,.53)*energy.b*(1.15-.84*lampPower);
+  vec3 localBulbs = vec3(1.,.505,.205) * lampPower *
+    (.92*energy.a + 1.45*energy.g*(.16+.84*up));
+  reflectedLight.indirectDiffuse += albedo*(windowBounce+localBulbs)*(1.-block*.8);
+  ${pile ? `
+  float grazing = pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+  reflectedLight.indirectSpecular += vec3(.095,.086,.08)*grazing*skyAccess*(1.-block);
+  ` : ""}
+  ` : ""}
+  ${floor ? `
+  vec3 finished = p-insertOrigin;
+  if (finished.y < .056 && wn.y > .6) {
+    float occlusion = texture(floorMask,finished.xz/10.6).r;
+    float visibility = max(.12, 1.-1.27*occlusion);
+    reflectedLight.indirectDiffuse *= visibility;
+    reflectedLight.indirectSpecular *= visibility;
+    reflectedLight.directDiffuse *= mix(1.,visibility,.72);
+  }
+  ` : ""}
   ${interior ? "" : `
   // Closest point on the GLB ceiling strips. Tower B is set back 1.5 m.
   // One local lobe per bay, attenuated within its storey, plus the lobby.
@@ -68,5 +136,5 @@ if(all(greaterThanEqual(coord,vec3(0.))) && all(lessThanEqual(coord,vec3(1.)))) 
 `);
     };
   }
-  return {texture, attach};
+  return {texture, bounce, contact, attach};
 }

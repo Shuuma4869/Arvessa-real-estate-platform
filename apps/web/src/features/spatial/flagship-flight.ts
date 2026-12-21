@@ -11,7 +11,13 @@ export type ShowroomJourney = {
   entering: boolean;
   cinema?: boolean;
   describe?:(id:string)=>string;
-  bridge?: { model?: THREE.Group };
+  portal?: boolean;
+  onShell?: (ready: boolean) => void;
+  bridge?: {
+    model?: THREE.Group;
+    shell?: THREE.Group;
+    project?: (pose?: import("./glazing-approach").WindowPose) => void;
+  };
   onReady?: () => void;
   tower?: string;
   floor?: string;
@@ -175,6 +181,7 @@ export function sectionalBay(
   anchor: THREE.Vector3,
   displacement: THREE.Vector3,
   moving: boolean,
+  openBay: { value: boolean },
 ) {
   const modify = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
@@ -185,21 +192,28 @@ export function sectionalBay(
       anchor.x - 5.12, anchor.y - 1.54, anchor.z - 10.44,
     ) };
     shader.uniforms.floorTranslation = { value: displacement };
+    shader.uniforms.openBay = openBay;
     shader.uniforms.movingSlice = { value: moving };
     shader.fragmentShader = `
 uniform vec3 bayOrigin, floorTranslation;
-uniform bool movingSlice;
+uniform bool movingSlice, openBay;
 ` + shader.fragmentShader.replace("#include <clipping_planes_fragment>", `
   if (movingSlice && floorTranslation.y <= 0.) discard;
-  if (floorTranslation.y > 0.) {
+  if (openBay || floorTranslation.y > 0.) {
     vec3 rest = cameraPosition - (vec4(vViewPosition,0.) * viewMatrix).xyz;
     if (movingSlice) rest -= floorTranslation;
     vec3 bayLocal = rest - bayOrigin;
     bool inBay = bayLocal.x > -.16 && bayLocal.x < 10.40 &&
                  bayLocal.z > -.15 && bayLocal.z < 10.60;
+    // Remove only the coarse display suite from the original tower GLB.
+    // Keep the slab and the architectural frame around the furnished insert.
+    if (openBay) {
+      if (inBay && bayLocal.y > .08 && bayLocal.y < 3.12) discard;
+    } else {
     // Leave the lower walls, balcony rails and original furniture in place.
     bool aboveCut = rest.x < 0. && bayLocal.y > (inBay ? 0. : 1.63);
     if (aboveCut != movingSlice) discard;
+    }
   }
 `);
   };

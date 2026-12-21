@@ -363,3 +363,10 @@
     display: none;
   }
 }
+
+/* Both GLBs use a shared lens at the balcony. The viewer drives opacity by depth. */
+.cinema.council[data-entry="glass"] .cinema-layer { transition: none; }
+.cinema.council[data-entry="glass"][data-stage="ready"] :is(.cinema-times,.cinema-caption,.inventory-bar) {
+  opacity: 0;
+  pointer-events: none;
+}

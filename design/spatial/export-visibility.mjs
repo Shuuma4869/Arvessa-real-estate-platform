@@ -5,7 +5,7 @@ import * as T from '../../apps/web/node_modules/three/build/three.module.js';
 // Geometry-only extraction. Skip decoding embedded maps in this Node process.
 fs.mkdirSync(".agent-work/v5", {recursive:true});
 globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}});
-for(const name of ['Stillwater-balanced','A0302-balanced']){
+for(const name of ['Stillwater-balanced','A0302-balanced','A0302-shell']){
  const file=fs.readFileSync('apps/web/public/spatial-flagships/'+name+'.glb');
  const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),'');
  scene.updateMatrixWorld(); const data=[],index=[];let start=0;

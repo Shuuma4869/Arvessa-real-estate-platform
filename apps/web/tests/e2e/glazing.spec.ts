@@ -1,0 +1,51 @@
+import { expect, test } from "@playwright/test";
+
+const selected = "/showroom?view=cinema&unit=A0302";
+test.setTimeout(110000);
+
+test("A0302 · qua ban công, đi bộ, đổi điểm và giữ phòng khi đặt lịch", async ({page}) => {
+  await page.route("**/*.mp4*", route => route.abort());
+  await page.goto(selected);
+  const main = page.locator("main.cinema");
+  const room = page.locator(".apartment .flagship-model");
+  await page.getByRole("button",{name:"Vào phòng khách",exact:true}).click();
+  await expect(main).toHaveAttribute("data-inside","true",{timeout:60000});
+  await expect(room).toHaveAttribute("data-shell-visible","true");
+  await expect(room).toHaveAttribute("data-camera",/^3\.62,1\.55,8\.18/);
+  await expect(room.locator("canvas")).toBeFocused();
+  if (process.env.ARVESSA_BROWSER === "chrome" &&
+      !(await room.locator("canvas").getAttribute("data-renderer"))?.includes("SwiftShader")) {
+    await expect(room).toHaveAttribute("data-approach","1.000");
+    await expect(room).toHaveAttribute("data-contact","baked");
+  }
+  await page.getByRole("button",{name:"Tiến một bước"}).click();
+  await expect(room).not.toHaveAttribute("data-camera",/^3\.62,1\.55,8\.18/);
+  await page.getByRole("button",{name:"Xem 360° tại điểm"}).click();
+  await expect(page.locator('canvas[data-room="living"]')).toBeVisible({timeout:30000});
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByLabel("Điểm bắt đầu đi bộ").selectOption("kitchen");
+  await expect(room).toHaveAttribute("data-camera",/^5\.42,1\.55,8\.15/);
+  await expect(page.locator("main.cinema header a[href*='appointments']")).toHaveAttribute("href",/property=A0302.*room=kitchen/);
+});
+
+test("Hủy trong khi chờ vỏ căn không tự đưa khách vào sau khi tải xong",async ({page})=>{
+  let resume!: () => void;
+  const barrier = new Promise<void>(resolve=>{resume=resolve});
+  await page.route("**/A0302-shell.glb",async route=>{await barrier;await route.continue()});
+  await page.goto(selected);
+  const quick=page.getByRole("button",{name:"Vào phòng khách",exact:true});
+  const shell=page.waitForRequest("**/A0302-shell.glb",{timeout:60000});
+  await quick.click();
+  try {
+    await shell;
+    await page.getByRole("button",{name:"Hủy",exact:true}).click();
+    await expect(quick).toBeVisible();
+  } finally { resume(); }
+  await expect(page.locator("main.cinema")).toHaveAttribute("data-stage","outside");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await quick.click();
+  await expect(page.locator("main.cinema")).toHaveAttribute("data-inside","true",{timeout:60000});
+  await expect(page.locator(".tower [data-progress]")).toHaveCount(0);
+});
+

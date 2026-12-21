@@ -63,6 +63,7 @@ const clearRoom = {
   scene: undefined,
   plate: undefined,
   walk: undefined,
+  entry: undefined,
 };
 const homes = layout.rooms;
 
@@ -96,11 +97,20 @@ export default function ResidenceCinema() {
   const pending = interior && !inside && !failed;
   const flat = params.get("plate") === "1";
   const tour = room?.id ?? "";
-  const walk = council && inside && !tour && !failed &&
+  const portal = council && interior && unit === sample && !!sample &&
+    params.get("entry") === "glass" && params.get("walk") === "living" && (!tour || inside) && !failed;
+  const [shellReady, setShellReady] = useState(false);
+  const receiveShell = useCallback((ready: boolean) => {
+    setShellReady(ready);
+    if (!ready && new URLSearchParams(location.search).get("entry") === "glass")
+      update({ entry: undefined, walk: undefined, room: "living" }, true);
+  }, []);
+  const station = council && inside && !failed &&
     homes.find(r => r.id === params.get("walk"))?.id || "";
+  const walk = tour ? "" : station;
   function changeWalk(id?: string) {
     setPreview("");
-    update({walk:id, plate:undefined},true);
+    update({walk:id, entry:undefined, plate:undefined},true);
   }
   const opening =
     !!tour && inside && moving && focused !== tour && !reduced && !failed;
@@ -201,7 +211,7 @@ export default function ResidenceCinema() {
     if (!tour && !preview)
       focusReturn.current = document.activeElement as HTMLElement;
     setPreview("");
-    setMoving(!tour && inside);
+    setMoving(!tour && inside && !walk);
     setTourError(false);
     update({ level: "home", room: id }, !!tour);
   }
@@ -267,7 +277,7 @@ export default function ResidenceCinema() {
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   });
-  const crossing = stage === "ready" && towerReady;
+  const crossing = stage === "ready" && towerReady && (!portal || shellReady);
   const primary = unit && unit !== sample;
   const allowed = matches.filter(
     (p) => params.get("available") !== "1" || p.availability === "AVAILABLE",
@@ -295,6 +305,7 @@ export default function ResidenceCinema() {
       data-sheet={sheet}
       id="main"
       data-motion={reduced ? "reduced" : "full"}
+      data-entry={portal ? "glass" : undefined}
       data-walk={!!walk}
       data-inside={inside}
       data-stage={stage}
@@ -311,7 +322,7 @@ export default function ResidenceCinema() {
             </Link>
             <button
               aria-pressed={!interior}
-              onClick={() => (interior ? back() : setReframe((v) => v + 1))}
+              onClick={() => (walk ? update(clearRoom, true) : interior ? back() : setReframe((v) => v + 1))}
             >
               Tòa nhà
             </button>
@@ -333,7 +344,7 @@ export default function ResidenceCinema() {
           {unit ? (
             <Link
               className="cinema-primary"
-              href={"/appointments?property=" + unit.id + "&light=" + period}
+              href={"/appointments?property=" + unit.id + "&light=" + period + (walk ? "&room=" + walk : "")}
             >
               Đặt lịch xem ↗
             </Link>
@@ -406,6 +417,7 @@ export default function ResidenceCinema() {
                 journey={{
                   cinema: true,
                   bridge,
+                  portal,
                   entering: crossing || inside || returning,
                   returning,
                   returned: () => setStage("outside"),
@@ -444,9 +456,9 @@ export default function ResidenceCinema() {
                   sceneName="A0302"
                   quality={quality}
                   reset={reframe}
-                  selected={walk || tour || preview}
+                  selected={portal ? "living" : station || tour || preview}
                   view={
-                    walk ? "walk" : opening || (focused && tour)
+                    portal || station ? "walk" : opening || (focused && tour)
                       ? "room"
                       : flat
                         ? "plate"
@@ -458,13 +470,15 @@ export default function ResidenceCinema() {
                   journey={{
                     cinema: true,
                     bridge,
+                    portal,
+                    onShell: receiveShell,
                     entering: false,
                     memory,
                     arrive: () => {},
                     tour: inspect,
                     onReady: () => {
                       if (stage === "loading") setStage("ready");
-                      else if (warm) setPrepared(true);
+                      if (warm) setPrepared(true);
                     },
                     onFocus: () => {
                       if (opening) setFocused(tour);
@@ -692,13 +706,16 @@ export default function ResidenceCinema() {
               {opening
                 ? "Đang đến phòng"
                 : crossing
-                  ? "Đang tách tầng"
+                  ? portal ? "Đang vào phòng khách" : "Đang tách tầng"
                   : "Đang mở căn"}
             </span>
             <button onClick={back}>Hủy</button>
           </>
         ) : walk ? (
-          <button className="cinema-primary" onClick={() => changeWalk()}>Về mô hình</button>
+          <>
+            <button onClick={() => open(walk)}>Xem 360° tại điểm</button>
+            <button className="cinema-primary" onClick={() => changeWalk()}>Về mô hình</button>
+          </>
         ) : inside ? (
           <>
             <button onClick={back}>
@@ -721,7 +738,10 @@ export default function ResidenceCinema() {
               <button
                 onClick={() => {
                   focusReturn.current = inventory.current;
-                  open("living");
+                  setSheet(false);
+                  setMoving(false);
+                  setShellReady(!!bridge.shell);
+                  update({level:"home", entry:"glass", walk:"living", plate:undefined});
                 }}
               >
                 Vào phòng khách

@@ -37,6 +37,10 @@ export function readVisit(params: Query, properties: Property[]) {
     (params.has("unit") && !unit) ||
     !!(selected && !matches.includes(selected)) ||
     (params.has("room") && !room) ||
+    (params.has("entry") && (params.getAll("entry").length !== 1 || params.get("entry") !== "glass" ||
+      params.get("walk") !== "living" || !interior)) ||
+    (params.has("walk") && (!interior || params.getAll("walk").length !== 1 ||
+      !layout.rooms.some((spot) => spot.id === params.get("walk")))) ||
     (interior && (!sample || selected !== sample));
   return {
     units,

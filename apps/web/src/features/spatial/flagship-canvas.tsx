@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { sectionalBay, liftGeometry, apartmentTarget,apartmentEye,apartmentFov,sectionFlight, type ShowroomJourney } from "./flagship-flight";
+import { arrivalSeat, glazingApproach } from "./glazing-approach";
 import { walkControls } from "./walk-controls";
 import { visibilityProbe } from "./directional-visibility";
 import { estuaryHorizon } from "./estuary-horizon";
@@ -85,6 +86,9 @@ export default function FlagshipCanvas({
     const el = host.current;
     if (!el) return;
     delete el.dataset.loaded;
+    delete el.dataset.entered;
+    delete el.dataset.lightField;
+    delete el.dataset.contact;
     delete el.dataset.frameProfile;
     delete el.dataset.firstFrameMs;
     delete el.dataset.benchmark;
@@ -164,7 +168,9 @@ export default function FlagshipCanvas({
     const pickers: THREE.Mesh[] = [];
     const section = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    let flight: ReturnType<typeof sectionFlight> | undefined;
+    let flight: ReturnType<typeof sectionFlight> | ReturnType<typeof glazingApproach> | undefined;
+    let throughGlass = false;
+    const openBay = { value:false };
     let awaitingArrival = false;
     let reverseStart = 0;
     let elapsedFlight = 0;
@@ -193,6 +199,28 @@ export default function FlagshipCanvas({
     let upper: THREE.Group | undefined;
     let inset: THREE.Group | undefined;
     const bridge = trip.current?.bridge;
+    const layer = el.closest<HTMLElement>(".cinema-layer");
+    if (interior && bridge && layer) {
+      // The shell is rendered with the apartment's own lights and local shadow map.
+      // Share eye, aim and lens with the tower until control passes to the viewer.
+      bridge.project = (pose) => {
+        if (!pose) {
+          layer.style.removeProperty("opacity");
+          delete el.dataset.approach;
+          return;
+        }
+        if (!pose.mix || !shell?.visible) return;
+        el.dataset.approach = pose.mix.toFixed(3);
+        camera.position.copy(pose.eye);
+        controls.target.copy(pose.aim);
+        camera.fov=pose.fov;
+        camera.updateProjectionMatrix();
+        camera.lookAt(controls.target);
+        renderer.render(scene,camera);
+        layer.style.opacity = String(pose.mix);
+        if (pose.mix === 1) dirty = true;
+      };
+    }
     const warmed = new WeakSet<THREE.Group>();
     let lastMove = 0;
     let notified = false;
@@ -274,7 +302,7 @@ export default function FlagshipCanvas({
           if (picker) targetGoal.copy(picker.position);
           cameraGoal.copy(targetGoal).add(new THREE.Vector3(1.4, 7.3, 2.4));
         } else if (walk) {
-          const station = walkStation(selection.current ?? "", !!study);
+          const station = trip.current?.portal ? arrivalSeat : walkStation(selection.current ?? "", !!study);
           const [x, y, z] = station.blender;
           cameraGoal.set(x, z, -y);
           targetGoal.set(x + 0.05 * Math.sin(station.yaw), z - (study ? 0.011 : 0.006), -y - 0.05 * Math.cos(station.yaw));
@@ -387,6 +415,7 @@ export default function FlagshipCanvas({
     rim.position.set(30, 22, -35);
     scene.add(rim);
     const practicals: THREE.PointLight[] = [];
+    const roomDiffusers = new Set<THREE.MeshStandardMaterial>();
     if (interior && trip.current?.cinema && !software) {
       for (const [x,z] of [[2.7,6.6],[7.9,6.8],[2.1,1.25],[6.05,1.55]]) {
         const bulb = new THREE.PointLight(0xffc48e, 3.8, 3.3, 2);
@@ -461,6 +490,10 @@ export default function FlagshipCanvas({
     let skybox: GroundedSkybox | undefined;
     let backdrop: GroundedSkybox | undefined;
     let shell: THREE.Group | undefined;
+    // Reuse the closed GLB side wall behind the TV and shelves in cutaway mode.
+    // Suppress the wall from outside its face to keep the interior readable.
+    const westWall = new THREE.Group();
+    scene.add(westWall);
     let walkSky: THREE.Texture | undefined;
     let contactPlane: THREE.Mesh | undefined;
     if (inShowroom && interior) scene.background = new THREE.Color(0xeceae4);
@@ -622,9 +655,19 @@ export default function FlagshipCanvas({
       ? visibilityProbe(interior, fieldAbort.signal, lampPower).then(result => {
           if (disposed) {
             result.texture.dispose();
+            result.bounce?.dispose();
+            result.contact?.dispose();
             return null;
           }
           textures.add(result.texture);
+          if (result.contact) {
+            textures.add(result.contact);
+            el.dataset.contact = "baked";
+          }
+          if (result.bounce) {
+            textures.add(result.bounce);
+            el.dataset.lightField = String(result.bounce.image.data?.byteLength ?? 0);
+          }
           return result;
         }).catch(() => null).finally(() => window.clearTimeout(fieldTimeout))
       : null;
@@ -694,6 +737,12 @@ export default function FlagshipCanvas({
                 // Keep bevel geometry but avoid interpolating the vertical
                 // edge normals across broad horizontal paving surfaces.
                 m.flatShading = true;
+              }
+              if (study && interior && m instanceof THREE.MeshStandardMaterial &&
+                  /undercabinet diffuser|Satin opal diffuser|desk_lamp_arm_01_light/i.test(m.name)) {
+                roomDiffusers.add(m);
+                m.emissive.setHex(0xffd499);
+                m.emissiveIntensity = 3.8*lampPower.value;
               }
               if (horizon && m instanceof THREE.MeshStandardMaterial && /2700K architectural diffuser|Warm opaline glass/i.test(m.name)) {
                 diffusers.add(m);
@@ -793,8 +842,8 @@ export default function FlagshipCanvas({
                   base instanceof THREE.MeshStandardMaterial &&
                   material instanceof THREE.MeshStandardMaterial) {
                 material.clipIntersection = true;
-                sectionalBay(base, anchor.position, upper.position, false);
-                sectionalBay(material, anchor.position, upper.position, true);
+                sectionalBay(base, anchor.position, upper.position, false, openBay);
+                sectionalBay(material, anchor.position, upper.position, true, openBay);
               }
               if (material instanceof THREE.MeshStandardMaterial &&
                   base instanceof THREE.MeshStandardMaterial && diffusers.has(base)) diffusers.add(material);
@@ -867,7 +916,7 @@ export default function FlagshipCanvas({
     const clearHover = () => {
       if (hovered) { hovered = ""; invalidate(); }
     };
-    const walking = () => !!(study && interior && shell?.visible && pose.current.view === "walk");
+    const walking = () => !!(study && !layer?.inert && interior && shell?.visible && pose.current.view === "walk");
     const pedestrian = walkControls(renderer.domElement, camera, controls.target, walking, invalidate);
     stride.current = pedestrian.step;
     const press = (event: PointerEvent) => {
@@ -877,7 +926,7 @@ export default function FlagshipCanvas({
       }
       clearHover();
       if (flight) {
-        if(!awaitingArrival&&inset)elapsedFlight=flight.duration;
+        if(!awaitingArrival&&(inset||throughGlass))elapsedFlight=flight.duration;
         return;
       }
       if(pose.current.view==="room"&&poseStart>=0)trip.current?.onFocus?.();
@@ -965,6 +1014,7 @@ export default function FlagshipCanvas({
         if (disposed) return;
         const result = await loader.parseAsync(bytes, "");
         // Reuse the oak, lime plaster and metal already decoded for this tier.
+        result.scene.updateMatrixWorld();
         const shared = new Map([...materials].map(material => [material.name, material]));
         result.scene.traverse(node => {
           if (!(node instanceof THREE.Mesh)) return;
@@ -974,6 +1024,13 @@ export default function FlagshipCanvas({
           if (surface) node.material = surface;
           if (surface || disposed) original.dispose();
           node.receiveShadow = node.castShadow = true;
+          const box = new THREE.Box3().setFromObject(node);
+          if (study && box.max.x < .12 && !box.isEmpty()) {
+            const facing = node.clone();
+            facing.matrix.copy(node.matrixWorld);
+            facing.matrixAutoUpdate = false;
+            westWall.add(facing);
+          }
         });
         if (disposed) return;
         texture.mapping = THREE.EquirectangularReflectionMapping;
@@ -981,13 +1038,15 @@ export default function FlagshipCanvas({
         walkSky = texture;
         el.dataset.walkSky = "ready";
         shell = result.scene;
+        if (bridge) bridge.shell = shell;
         disposeTree(shell);
         scene.add(shell);
         el.dataset.shellBytes = String(bytes.byteLength);
         updateShell();
         setWalkState("ready");
+        trip.current?.onShell?.(true);
       } catch {
-        if (!disposed) setWalkState("failed");
+        if (!disposed) { setWalkState("failed"); trip.current?.onShell?.(false); }
       }
     };
     delete el.dataset.shellBytes;
@@ -1006,7 +1065,7 @@ export default function FlagshipCanvas({
       if (disposed) return;
       frame = requestAnimationFrame(tick);
       const now = performance.now();
-      if (interior && pose.current.view === "walk" && !requestedShell && el.dataset.loaded === "true")
+      if (interior && (pose.current.view === "walk" || (study && !layer?.inert)) && !requestedShell && el.dataset.loaded === "true")
         void loadShell();
       if (appliedLight !== daylight.current) {
         appliedLight = daylight.current;
@@ -1029,6 +1088,18 @@ export default function FlagshipCanvas({
           // Bounce from the balcony and cool fill into the deep bedrooms.
           sky.intensity+=.22;rim.intensity+=.18;
           scene.environmentIntensity+=.16;
+        }
+        if (study && interior) {
+          lampPower.value = appliedLight==="evening" ? 1 : appliedLight==="golden" ? .42 : .035;
+          for (const diffuser of roomDiffusers) diffuser.emissiveIntensity = 3.8*lampPower.value;
+          // Let the balcony cast oblique sunlight onto the oak and sofa.
+          if (appliedLight === "golden") {
+            sun.position.set(-6.4,4.2,13.8).add(target);
+            sun.intensity=3.5;
+          }
+          if (appliedLight === "midday") sun.position.set(4,9,12).add(target);
+          rim.intensity*=.45;
+          for (const lamp of practicals) lamp.intensity *= .45;
         }
         if(horizon){
           lampPower.value = appliedLight === "evening" ? 1 : appliedLight === "golden" ? .22 : 0;
@@ -1075,7 +1146,7 @@ export default function FlagshipCanvas({
       if (journey && el.dataset.loaded && firstLoadedFrame && pickers.length) {
         firstLoadedFrame = false;
         const last = journey.memory[sceneName];
-        if (last?.key === memoryKey) {
+        if (last?.key === memoryKey && !journey.portal) {
           camera.position.copy(last.eye);
           controls.target.copy(last.aim);
           controls.update();
@@ -1123,16 +1194,30 @@ export default function FlagshipCanvas({
           journey.arrive();
         } else {
           poseStart = -1;
+          throughGlass = !!(journey.portal && bridge?.project && !software);
+          if (journey.portal && !throughGlass) {
+            awaitingArrival=true;
+            journey.arrive();
+            return;
+          }
           if (upper && bridge?.model) {
             // The apartment keeps its native metres, axes, UVs and material maps.
             // Place the balcony at the selected bay, flush with its glazing.
             inset = bridge.model.clone();
             inset.position.set(bay.position.x - 5.12, bay.position.y - 1.42, bay.position.z - 10.44);
+            if (throughGlass && bridge.shell) {
+              const enclosure = bridge.shell.clone();
+              enclosure.visible = true;
+              inset.add(enclosure);
+              openBay.value = true;
+            }
             scene.add(inset);
             renderer.shadowMap.needsUpdate = true;
           }
           elapsedFlight = 0;
-          flight = sectionFlight(camera, controls, bay.position, section, now, inset ? upper : undefined, horizon ? 850 : 1480);
+          lastMove = now;
+          flight = throughGlass ? glazingApproach(camera, controls, bay.position, now, bridge!.project!)
+            : sectionFlight(camera, controls, bay.position, section, now, inset ? upper : undefined, horizon ? 850 : 1480);
           if (inset && upper && !gl.isContextLost()) {
             flight.animate(flight.start);
             renderer.render(scene, camera);
@@ -1145,7 +1230,7 @@ export default function FlagshipCanvas({
       if (journey?.returning && !interior && !reverseStart) {
         // Rewind the same world-space path. Keep the apartment resident until
         // the original tower has closed, so the balcony never flashes empty.
-        if (flight && !reducedMotion.matches) reverseStart = now;
+        if (flight && !throughGlass && !reducedMotion.matches) reverseStart = now;
         else {
           awaitingArrival = false;
           journey.returned?.();
@@ -1164,6 +1249,8 @@ export default function FlagshipCanvas({
       if (!journey?.entering && flight) {
         finishPreparation();
         flight.cancel();
+        throughGlass = false;
+        openBay.value = false;
         revealApartment(0);
         if (inset) { scene.remove(inset); renderer.shadowMap.needsUpdate = true; }
         inset = undefined;
@@ -1181,12 +1268,12 @@ export default function FlagshipCanvas({
         lastMove=now;
       }
       if (flight && !awaitingArrival && !reverseStart) {
-        if (inset) {
+        if (inset || throughGlass) {
           if (!document.hidden) elapsedFlight += Math.min(42, now - (lastMove || now));
-          revealApartment(elapsedFlight*1480/flight.duration);
+          if (inset && !throughGlass) revealApartment(elapsedFlight*1480/flight.duration);
           el.dataset.progress=String(Math.min(1,elapsedFlight/flight.duration));
         }
-        awaitingArrival = flight.animate(inset ? flight.start + elapsedFlight : now);
+        awaitingArrival = flight.animate(inset || throughGlass ? flight.start + elapsedFlight : now);
         el.dataset.section = section.constant.toFixed(2);
         if (upper && inset) {
           el.dataset.lift = upper.position.y.toFixed(2);
@@ -1214,7 +1301,7 @@ export default function FlagshipCanvas({
           pedestrian.cancel();
           camera.position.copy(cameraGoal);
           controls.target.copy(targetGoal);
-          if (study && pose.current.view === "walk") {
+          if (study && pose.current.view === "walk" && !layer?.inert) {
             renderer.domElement.focus({preventScroll:true});
           }
           controls.update();
@@ -1337,6 +1424,19 @@ export default function FlagshipCanvas({
         }
         dirty = true;
       }
+      if (interior && layer && !layer.inert && (layer.style.opacity || (trip.current?.portal && !el.dataset.entered))) {
+        el.dataset.entered = "true";
+        layer.style.removeProperty("opacity");
+        if (walking()) renderer.domElement.focus({ preventScroll:true });
+      }
+      if (interior && westWall.children.length) {
+        const visible = pose.current.view !== "walk" && camera.position.x > .1;
+        if (westWall.visible !== visible) {
+          westWall.visible = visible;
+          renderer.shadowMap.needsUpdate = true;
+          dirty = true;
+        }
+      }
       pedestrian.tick(now);
       if (!dirty || document.hidden) return;
       if (council&&trip.current?.cinema&&!quality&&el.dataset.loaded){
@@ -1349,7 +1449,7 @@ export default function FlagshipCanvas({
           slowFrames=0;
         }
       }
-      if (inset) {
+      if (inset || throughGlass) {
         marker.visible = false;
         if (facadeLocator) facadeLocator.visible = false;
       }
@@ -1404,7 +1504,11 @@ export default function FlagshipCanvas({
     return () => {
       disposed = true;
       finishPreparation();
-      if (interior && bridge) delete bridge.model;
+      if (interior && bridge) {
+        delete bridge.model;
+        delete bridge.project;
+        delete bridge.shell;
+      }
       abort.abort();
       fieldAbort.abort();
       window.clearTimeout(fieldTimeout);
