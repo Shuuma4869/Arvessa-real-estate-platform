@@ -109,3 +109,33 @@ test("V5 · mẫu lệch tiền qua tải lại và đổi vai không cho xác n
   await expect(page.getByRole("button",{name:"Đối soát: xác nhận"})).toBeDisabled();
   await expect(page.getByRole("button",{name:"Đối soát: thất bại"})).toBeEnabled();
 });
+test("V5 · A0302 đi trong mesh, trở lại và đổi phòng bằng sơ đồ", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto("/showroom?view=cinema&unit=A0302");
+  await page.getByRole("button", {name:"Vào A0302"}).click();
+  await page.getByRole("button", {name:"Đi bộ",exact:true}).click({timeout:60000});
+  const model = page.locator(".apartment .flagship-model");
+  await expect(model).toHaveAttribute("data-shell-visible","true",{timeout:30000});
+  await expect(model.locator("canvas")).toBeFocused();
+  const start = await model.getAttribute("data-camera");
+  await page.keyboard.down("w");
+  try {
+    await expect.poll(()=>model.getAttribute("data-camera")).not.toBe(start);
+  } finally {
+    await page.keyboard.up("w");
+  }
+  await page.getByLabel("Điểm bắt đầu đi bộ").selectOption("kitchen");
+  await expect(model).toHaveAttribute("data-camera",/^5\.42,1\.55,8\.15/);
+  await page.setViewportSize({width:360,height:800});
+  await page.getByRole("button",{name:"Tiến một bước"}).click();
+  await expect(model).not.toHaveAttribute("data-camera",/^5\.42,1\.55,8\.15/);
+  await page.keyboard.press("Escape");
+  await expect(model).toHaveAttribute("data-shell-visible","false");
+  await page.getByLabel("Chọn phòng để tham quan").selectOption("living");
+  await expect(page.locator("canvas[data-room=living]")).toBeVisible({timeout:30000});
+  await page.locator(".room-index summary").click();
+  await page.getByRole("button", {name:"Tới Bếp & phòng ăn",exact:true}).click();
+  await expect(page.locator("canvas[data-room=kitchen]")).toBeVisible({timeout:30000});
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

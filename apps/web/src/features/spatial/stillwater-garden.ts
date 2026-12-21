@@ -2,7 +2,7 @@ import { createScannedCanopies, type CanopySite } from "./scanned-canopies";
 
 // Coordinates in the Stillwater GLB's native metres. The scanned jacarandas
 // in the foreground stay in 3D. Batch the perimeter in the distant canopy LOD.
-export function stillwaterGarden(invalidate: () => void) {
+export function stillwaterGarden(invalidate: () => void, layered = false) {
   const sites: CanopySite[] = [];
   const plant = (x: number, z: number, size: number) => {
     const seed = sites.length;
@@ -27,6 +27,16 @@ export function stillwaterGarden(invalidate: () => void) {
   for (const x of [-30, -25, -19, -13, -8, -3, 3, 8, 13, 19, 24, 30]) {
     plant(x, 28.55, 0.65);
     plant(x + 0.85, 29.05, 0.39);
+  }
+  if (layered) {
+    // Offset the two rows so their crowns read separately between the towers.
+    for (let i = 0; i < 26; i++) {
+      const x = -34 + i * 2.73;
+      plant(x, -26.6 + Math.sin(i * 1.41), 1.07 + .74 * Math.sin(i * 2.7) ** 2);
+    }
+    for (let i = 0; i < 48; i++) {
+      plant(-30 + i * 1.27, 28.8 + Math.sin(i) * .38, .24 + .12 * Math.cos(i * .71));
+    }
   }
   const garden = createScannedCanopies(sites, invalidate);
   garden.mesh.material.emissiveMap = garden.mesh.material.map;

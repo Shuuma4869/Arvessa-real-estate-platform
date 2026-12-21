@@ -62,6 +62,7 @@ const clearRoom = {
   level: undefined,
   scene: undefined,
   plate: undefined,
+  walk: undefined,
 };
 const homes = layout.rooms;
 
@@ -95,6 +96,12 @@ export default function ResidenceCinema() {
   const pending = interior && !inside && !failed;
   const flat = params.get("plate") === "1";
   const tour = room?.id ?? "";
+  const walk = council && inside && !tour && !failed &&
+    homes.find(r => r.id === params.get("walk"))?.id || "";
+  function changeWalk(id?: string) {
+    setPreview("");
+    update({walk:id, plate:undefined},true);
+  }
   const opening =
     !!tour && inside && moving && focused !== tour && !reduced && !failed;
   const presenting = !!room && !opening;
@@ -190,6 +197,10 @@ export default function ResidenceCinema() {
     update({ level: "home", room: id }, !!tour);
   }
   function back() {
+    if (walk) {
+      changeWalk();
+      return;
+    }
     if (preview) {
       setPreview("");
       const origin = focusReturn.current;
@@ -275,6 +286,7 @@ export default function ResidenceCinema() {
       data-sheet={sheet}
       id="main"
       data-motion={reduced ? "reduced" : "full"}
+      data-walk={!!walk}
       data-inside={inside}
       data-stage={stage}
       data-unit={unit?.id ?? ""}
@@ -423,9 +435,9 @@ export default function ResidenceCinema() {
                   sceneName="A0302"
                   quality={quality}
                   reset={reframe}
-                  selected={tour || preview}
+                  selected={walk || tour || preview}
                   view={
-                    opening || (focused && tour)
+                    walk ? "walk" : opening || (focused && tour)
                       ? "room"
                       : flat
                         ? "plate"
@@ -573,11 +585,11 @@ export default function ResidenceCinema() {
         <div className="cinema-rooms">
           <select
             ref={selector}
-            aria-label="Chọn phòng để tham quan"
-            value={tour}
-            onChange={(e) => open(e.target.value)}
+            aria-label={walk ? "Điểm bắt đầu đi bộ" : "Chọn phòng để tham quan"}
+            value={walk || tour}
+            onChange={(e) => walk ? changeWalk(e.target.value) : open(e.target.value)}
           >
-            <option value="">Chọn phòng</option>
+            {!walk && <option value="">Chọn phòng</option>}
             {homes.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
@@ -586,7 +598,7 @@ export default function ResidenceCinema() {
           </select>
         </div>
       )}
-      {inside && (
+      {inside && !walk && (
         <Link
           className="cinema-locator"
           href={plan}
@@ -630,6 +642,7 @@ export default function ResidenceCinema() {
           <button onClick={() => open(card.id)}>Vào phòng ↗</button>
         </section>
       )}
+      {walk && <div className="walk-note" role="status">Kéo để xoay · Chạm sàn hoặc dùng WASD</div>}
       <div className="cinema-caption" aria-live="polite">
         <small>
           {unit
@@ -675,6 +688,8 @@ export default function ResidenceCinema() {
             </span>
             <button onClick={back}>Hủy</button>
           </>
+        ) : walk ? (
+          <button className="cinema-primary" onClick={() => changeWalk()}>Về mô hình</button>
         ) : inside ? (
           <>
             <button onClick={back}>
@@ -682,6 +697,7 @@ export default function ResidenceCinema() {
               Về tháp
             </button>
             <Link href={plan}>2D</Link>
+            {council && !failed && <button onClick={()=>changeWalk("living")}>Đi bộ</button>}
             <button
               className="cinema-primary"
               onClick={() => update({ plate: flat ? undefined : "1" }, true)}
@@ -763,6 +779,20 @@ export default function ResidenceCinema() {
                   {expanded ? <Minimize size={18} /> : <Maximize size={18} />}
                 </button>
                 {sound}
+                <details className="room-index">
+                  <summary>Sơ đồ</summary>
+                  <div>
+                    {homes.map((r,i)=><button key={r.id} aria-current={tour===r.id}
+                      aria-label={"Tới "+r.name}
+                      data-place={r.id}
+                      onClick={event=>{
+                        event.currentTarget.closest("details")!.open=false;
+                        event.currentTarget.closest("details")!.querySelector("summary")?.focus();
+                        open(r.id);
+                      }}>{String(i+1).padStart(2,"0")}</button>)}
+                  </div>
+                  <span>{room.name}</span>
+                </details>
               </>
             )}
             <button

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { liftGeometry, apartmentTarget,apartmentEye,apartmentFov,sectionFlight, type ShowroomJourney } from "./flagship-flight";
+import { walkControls } from "./walk-controls";
+import { visibilityProbe } from "./directional-visibility";
 import { estuaryHorizon } from "./estuary-horizon";
 import { council } from "@/lib/council";
 import { stillwaterGarden } from "./stillwater-garden";
@@ -19,7 +21,7 @@ import {
   contactFootprint,
   studioReflections,
 } from "./model-studio";
-import stations from "./a0302-tour.json";
+import { walkStation } from "./walk-clearance";
 import { registeredLayout } from "./residence-layout";
 
 import { solarPresets, type CameraPreset, type SolarPeriod } from "./solar-presets";
@@ -59,6 +61,7 @@ export default function FlagshipCanvas({
   const trip = useRef(journey);
   trip.current = journey;
   const overlay = useRef<HTMLDivElement>(null);
+  const stride = useRef<(sign: number) => void>(() => {});
   const zoom = useRef<(factor: number) => void>(() => {});
   const selection = useRef(selected),
     callback = useRef(onSelect);
@@ -247,6 +250,7 @@ export default function FlagshipCanvas({
         pin.dataset.below = String(y < 178);
       }
     };
+    const study = council && trip.current?.cinema;
     const compose = () => {
       const preset = pose.current.view;
       targetGoal.copy(target);
@@ -254,6 +258,9 @@ export default function FlagshipCanvas({
       controls.minDistance = walk ? 0.05 : interior ? 6 : 35;
       controls.maxDistance = walk ? 0.05 : interior ? 30 : 170;
       controls.maxPolarAngle = walk ? Math.PI * 0.92 : Math.PI * 0.49;
+      if (study && interior) renderer.domElement.setAttribute("aria-label",walk
+        ? "Đi trong A0302. Kéo để xoay, nhấn W A S D để đi, Escape trở về mô hình."
+        : "Mô hình GLB căn A0302, kéo để xoay");
       controls.enablePan = !walk;
       controls.enableZoom = !walk;
       if (interior) {
@@ -267,10 +274,10 @@ export default function FlagshipCanvas({
           if (picker) targetGoal.copy(picker.position);
           cameraGoal.copy(targetGoal).add(new THREE.Vector3(1.4, 7.3, 2.4));
         } else if (walk) {
-          const station = stations[selection.current as keyof typeof stations] ?? stations.living;
+          const station = walkStation(selection.current ?? "", !!study);
           const [x, y, z] = station.blender;
           cameraGoal.set(x, z, -y);
-          targetGoal.set(x + 0.05 * Math.sin(station.yaw), z - 0.006, -y - 0.05 * Math.cos(station.yaw));
+          targetGoal.set(x + 0.05 * Math.sin(station.yaw), z - (study ? 0.011 : 0.006), -y - 0.05 * Math.cos(station.yaw));
         } else if (preset === "plate" && !trip.current?.cinema) {
           cameraGoal.set(14.252941, 22, 16.436029);
           targetGoal.set(5.126471, 0.4, 5.218014);
@@ -287,7 +294,10 @@ export default function FlagshipCanvas({
         if (preset === "tower" && !floor) targetGoal.y = 10;
         const side = targetGoal.z < 0 ? -1 : 1;
         if (preset === "facade") cameraGoal.set(0, 3, side * 47);
-        else cameraGoal.set(side * 18, preset === "floor" ? 5 : 17, side * 38);
+        else if (council && trip.current?.cinema && preset === "floor") {
+          cameraGoal.set(side * 18, 5, side * 45);
+          targetGoal.y = THREE.MathUtils.clamp(targetGoal.y, 9.8, 13.5);
+        } else cameraGoal.set(side * 18, preset === "floor" ? 5 : 17, side * 38);
         cameraGoal.add(targetGoal);
       } else if (preset === "aerial") {
         cameraGoal.set(60, 80, 70);
@@ -297,7 +307,7 @@ export default function FlagshipCanvas({
       } else {
         cameraGoal.set(56, 34, 93);
         if (trip.current?.cinema) {
-          if(council)cameraGoal.set(18,14,79);else cameraGoal.set(24,20,85);
+          if(council)cameraGoal.set(22,12.5,74);else cameraGoal.set(24,20,85);
           targetGoal.y = 9;
         }
       }
@@ -357,9 +367,10 @@ export default function FlagshipCanvas({
       interior ? 8 : -12,
     );
     sun.castShadow = true;
-    const shadowSize = softwareAuto ? 256 : tier === "light" ? 512 : 1024;
+    const shadowSize = softwareAuto ? 256 : tier === "light" ? 512 : study ? 2048 : 1024;
+    if (study) sun.shadow.radius = interior ? 2.4 : 2;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
-    const radius = interior ? 13 : 52;
+    const radius = interior ? (study ? 9 : 13) : 52;
     Object.assign(sun.shadow.camera, {
       left: -radius,
       right: radius,
@@ -368,7 +379,7 @@ export default function FlagshipCanvas({
       near: 1,
       far: 140,
     });
-    sun.shadow.normalBias = interior ? 0.04 : 0.12;
+    sun.shadow.normalBias = study && shadowSize === 2048 ? (interior ? 0.012 : 0.054) : interior ? 0.04 : 0.12;
     sun.shadow.bias = -0.0003;
     sun.target.position.copy(target);
     scene.add(sun, sun.target);
@@ -404,11 +415,45 @@ export default function FlagshipCanvas({
     const outdoors = landscape && !interior;
     const horizon = outdoors && council && trip.current?.cinema ? estuaryHorizon() : null;
     if(horizon){scene.add(horizon.mesh);disposeTree(horizon.mesh);}
+    const probes = new Map<string, THREE.Texture>();
+    let request: AbortController | undefined;
+    const loadHorizon = async (period: SolarPeriod) => {
+      if (!horizon || softwareAuto || connection?.saveData) return;
+      request?.abort();
+      const day = period === "midday" || period === "morning";
+      const name = tier === "light" ? (day ? "daylight" : "belfast_sunset_puresky-512")
+        : day ? "kloofendal_48d_partly_cloudy_puresky-1024" : "belfast_sunset_puresky-1024";
+      const cached = probes.get(name);
+      horizon.bind(cached ?? null, period);
+      if (cached) { el.dataset.skyProbe = name; return; }
+      const controller = new AbortController();
+      request = controller;
+      try {
+        const response = await fetch("/spatial-flagships/" + name + ".hdr", {signal:controller.signal});
+        if (!response.ok) return;
+        const bytes = await response.arrayBuffer();
+        if (disposed || controller.signal.aborted) return;
+        const decoded = new HDRLoader().parse(bytes);
+        const map = new THREE.DataTexture(decoded.data, decoded.width, decoded.height, THREE.RGBAFormat, THREE.HalfFloatType);
+        map.colorSpace = THREE.LinearSRGBColorSpace;
+        map.flipY = true;
+        map.magFilter = map.minFilter = THREE.LinearFilter;
+        map.wrapS = THREE.RepeatWrapping;
+        map.needsUpdate = true;
+        probes.set(name,map);
+        textures.add(map);
+        horizon.bind(map, period);
+        el.dataset.skyProbe = name;
+        invalidate();
+      } catch {
+        // Keep the procedural horizon if the probe is offline or superseded.
+      }
+    };
     const studio = modelStudio(interior);
     const garden = outdoors && trip.current?.cinema ? stillwaterGarden(() => {
       renderer.shadowMap.needsUpdate = true;
       invalidate();
-    }) : null;
+    }, !!horizon) : null;
     if (garden) scene.add(garden.mesh);
     studio.visible = !outdoors;
     scene.add(studio);
@@ -460,7 +505,7 @@ export default function FlagshipCanvas({
             scene.backgroundBlurriness = 0.46;
             scene.backgroundIntensity = period.fill * 0.52;
           }
-          if(horizon)skybox.visible=false;
+          if (horizon) skybox.visible = false;
           scene.add(skybox);
           disposeTree(skybox);
         } else {
@@ -473,7 +518,9 @@ export default function FlagshipCanvas({
           disposeTree(room);
         }
         scene.environment = env.texture;
-        scene.environmentIntensity = (interior ? 0.86 : 0.62) * period.fill;
+        // The asynchronous HDR upload must not reset the selected lighting.
+        scene.environmentIntensity = (interior ? 0.86 : horizon ? 1.04 : 0.62) * period.fill
+          + (interior && trip.current?.cinema ? .16 : 0);
         invalidate();
       },
       undefined,
@@ -567,6 +614,18 @@ export default function FlagshipCanvas({
     }
     const modelUrl = `/spatial-flagships/${sceneName}${tier === "high" ? "" : `-${tier}`}.glb`;
     const abort = new AbortController();
+    const fieldAbort = new AbortController();
+    const fieldTimeout = window.setTimeout(() => fieldAbort.abort(), 4500);
+    const field = study && !softwareAuto && !connection?.saveData && typeof DecompressionStream !== "undefined"
+      ? visibilityProbe(interior, fieldAbort.signal).then(result => {
+          if (disposed) {
+            result.texture.dispose();
+            return null;
+          }
+          textures.add(result.texture);
+          return result;
+        }).catch(() => null).finally(() => window.clearTimeout(fieldTimeout))
+      : null;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const detailBytes = interior ? null : fetchEstuaryDetailBytes(tier === "light", abort.signal).catch(() => null);
     void fetch(modelUrl, { signal: abort.signal })
@@ -578,6 +637,10 @@ export default function FlagshipCanvas({
         el.dataset.networkMs=String(Math.round(decodeStart-start));
         const gltf = await loader.parseAsync(bytes, "/spatial-flagships/");
 
+        const probe = await field;
+        if (probe) {
+          el.dataset.visibilityBytes = String(probe.texture.image.data?.byteLength ?? 0);
+        }
         let enhancementBytes = 0;
         if (!interior && !disposed) {
           // A failed enhancement preserves the inventory and the base model.
@@ -624,6 +687,16 @@ export default function FlagshipCanvas({
             if(interior&&trip.current?.cinema&&surfaces.some(m=>/plaster|partition/i.test(m.name)))walls.push(o);
             for (const m of surfaces) {
               if (inShowroom && !interior) m.clippingPlanes = [section];
+              if (horizon && m instanceof THREE.MeshStandardMaterial &&
+                  /Sandblasted ivory limestone|Honed limestone aggregate|marble_01/i.test(m.name)) {
+                // Keep bevel geometry but avoid interpolating the vertical
+                // edge normals across broad horizontal paving surfaces.
+                m.flatShading = true;
+              }
+              if (probe && m instanceof THREE.MeshStandardMaterial &&
+                  !(m instanceof THREE.MeshPhysicalMaterial && m.transmission > 0)) {
+                probe.attach(m);
+              }
               if (
                 m instanceof THREE.MeshStandardMaterial &&
                 /architectural glazing|laminated glass|low iron architectural glass/i.test(
@@ -664,7 +737,8 @@ export default function FlagshipCanvas({
                   m.metalness = water ? 0.58 : 0.68;
                   m.roughness = water ? 0.1 : 0.14;
                 }
-                m.opacity = water ? 0.68 : facade ? 0.56 : 0.18;
+                if (horizon && (water || facade)) horizon.reflect(m, water);
+                m.opacity = water ? 0.68 : facade ? (horizon ? 0.70 : 0.56) : 0.18;
                 m.depthWrite = false;
               }
               if (
@@ -701,6 +775,7 @@ export default function FlagshipCanvas({
               }
               material = base.clone();
               material.onBeforeCompile = base.onBeforeCompile;
+              material.customProgramCacheKey = base.customProgramCacheKey;
               base.clippingPlanes = [section, keepEast];
               base.clipIntersection = true;
               // Remove the shadow of the open upper floors from the cutaway.
@@ -746,6 +821,7 @@ export default function FlagshipCanvas({
         disposeTree(footprint.plane);
         let estimatedTextureBytes = 0;
         textures.forEach((texture) => {
+          if (texture instanceof THREE.Data3DTexture) return;
           const image = texture.image as
             { width?: number; height?: number } | undefined;
           estimatedTextureBytes +=
@@ -775,7 +851,14 @@ export default function FlagshipCanvas({
     const clearHover = () => {
       if (hovered) { hovered = ""; invalidate(); }
     };
+    const walking = () => !!(study && interior && shell?.visible && pose.current.view === "walk");
+    const pedestrian = walkControls(renderer.domElement, camera, controls.target, walking, invalidate);
+    stride.current = pedestrian.step;
     const press = (event: PointerEvent) => {
+      if (walking()) {
+        pedestrian.cancel();
+        renderer.domElement.focus({preventScroll:true});
+      }
       clearHover();
       if (flight) {
         if(!awaitingArrival&&inset)elapsedFlight=flight.duration;
@@ -810,10 +893,6 @@ export default function FlagshipCanvas({
       } else if (!inShowroom) renderer.domElement.title = id && !interior ? "Căn " + id : "";
     };
     const release = (event: PointerEvent) => {
-      if (pose.current.view === "walk") {
-        cancelTap();
-        return;
-      }
       trackTap(event);
       if (tap?.id !== event.pointerId) return;
       tap = null;
@@ -823,6 +902,10 @@ export default function FlagshipCanvas({
         (-(event.clientY - rect.top) / rect.height) * 2 + 1,
       );
       ray.setFromCamera(pointer, camera);
+      if (pose.current.view === "walk") {
+        pedestrian.point(ray.ray);
+        return;
+      }
       const hit = pickVisible();
       if (hit) callback.current(hit.object.userData.id);
     };
@@ -933,6 +1016,8 @@ export default function FlagshipCanvas({
         }
         if(horizon){
           horizon.set(appliedLight);
+          delete el.dataset.skyProbe;
+          void loadHorizon(appliedLight);
           sky.intensity+=.42*light.fill;scene.environmentIntensity+=.42*light.fill;
           rim.intensity+=.32;
         }
@@ -993,6 +1078,17 @@ export default function FlagshipCanvas({
           !flight && !document.hidden && !warmed.has(pendingModel) &&
           selection.current === "A0302" && !reducedMotion.matches && !gl.isContextLost()) {
         warmed.add(pendingModel);
+        // The two renderers have distinct texture storage. Queue the maps
+        // while studying the selected bay, without drawing a hidden flight.
+        pendingModel.traverse(object => {
+          if (!(object instanceof THREE.Mesh)) return;
+          const list = Array.isArray(object.material) ? object.material : [object.material];
+          for (const mat of list) {
+            for (const asset of Object.values(mat)) {
+              if (asset instanceof THREE.Texture) renderer.initTexture(asset);
+            }
+          }
+        });
         void renderer.compileAsync(pendingModel, camera, scene).catch(() => {
           // The first real draw still compiles on demand.
         });
@@ -1013,7 +1109,7 @@ export default function FlagshipCanvas({
             renderer.shadowMap.needsUpdate = true;
           }
           elapsedFlight = 0;
-          flight = sectionFlight(camera, controls, bay.position, section, now, inset ? upper : undefined, horizon?1160:1480);
+          flight = sectionFlight(camera, controls, bay.position, section, now, inset ? upper : undefined, horizon ? 960 : 1480);
           if (inset && upper && !gl.isContextLost()) {
             flight.animate(flight.start);
             renderer.render(scene, camera);
@@ -1079,8 +1175,8 @@ export default function FlagshipCanvas({
       if (!flight && nextPose !== appliedPose) {
         compose();
         if(interior && journey?.cinema){
-          if(pose.current.view==="room"&&!savedOverview) savedOverview={key:appliedPose,eye:camera.position.clone(),aim:controls.target.clone()};
-          else if(pose.current.view!=="room"&&savedOverview){
+          if((pose.current.view==="room" || pose.current.view==="walk")&&!savedOverview) savedOverview={key:appliedPose,eye:camera.position.clone(),aim:controls.target.clone()};
+          else if(pose.current.view!=="room"&&pose.current.view!=="walk"&&savedOverview){
             cameraGoal.copy(savedOverview.eye);targetGoal.copy(savedOverview.aim);savedOverview=undefined;
           }
         }
@@ -1092,8 +1188,12 @@ export default function FlagshipCanvas({
         orbitDelta = Math.atan2(Math.sin(delta), Math.cos(delta));
         // Keep station changes inside the selected room rather than crossing walls.
         if (pose.current.view === "walk" || appliedPose.startsWith("walk")) {
+          pedestrian.cancel();
           camera.position.copy(cameraGoal);
           controls.target.copy(targetGoal);
+          if (study && pose.current.view === "walk") {
+            renderer.domElement.focus({preventScroll:true});
+          }
           controls.update();
           poseStart = -1;
           dirty = true;
@@ -1214,6 +1314,7 @@ export default function FlagshipCanvas({
         }
         dirty = true;
       }
+      pedestrian.tick(now);
       if (!dirty || document.hidden) return;
       if (council&&trip.current?.cinema&&!quality&&el.dataset.loaded){
         const gap=now-renderedAt;
@@ -1282,9 +1383,14 @@ export default function FlagshipCanvas({
       finishPreparation();
       if (interior && bridge) delete bridge.model;
       abort.abort();
+      fieldAbort.abort();
+      window.clearTimeout(fieldTimeout);
       cancelAnimationFrame(frame);
       resize.disconnect();
       releaseResolution();
+      request?.abort();
+      stride.current = () => {};
+      pedestrian.dispose();
       garden?.dispose();
       controls.dispose();
       renderer.domElement.removeEventListener("pointerdown", press);
@@ -1336,6 +1442,12 @@ export default function FlagshipCanvas({
           <button aria-label="Thu nhỏ mô hình" onClick={() => zoom.current(1.2)}>−</button>
         </div>}
       </div>}
+      {council && journey?.cinema && view === "walk" && !walkPending && !status && (
+        <div className="walk-pad">
+          <button aria-label="Lùi một bước" onClick={() => stride.current(-1)}>↓</button>
+          <button aria-label="Tiến một bước" onClick={() => stride.current(1)}>↑</button>
+        </div>
+      )}
       {(status || walkPending) && (
         <div className="flagship-loading" role="status"
           data-preview={journey && status && !failure && !walkPending ? sceneName : undefined}>
