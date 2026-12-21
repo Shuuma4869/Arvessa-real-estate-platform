@@ -61,6 +61,14 @@ test("Stillwater → A0302 → phòng khách → lịch Buyer và CRM", async ({
   await page.getByRole("button", { name: "Lưu hồ sơ demo" }).click();
   await page.getByRole("link", { name: "Xem lịch hẹn của tôi" }).click();
   const visits = page.getByRole("row").filter({ hasText: "A0302" });
+  if (process.env.NEXT_PUBLIC_ARVESSA_V5 !== "0") {
+    await page.waitForURL("**/buyer/appointments?visit=*");
+    const saved = new URL(page.url()).searchParams.get("visit")!;
+    expect(saved).toBeTruthy();
+    await expect(visits).toHaveCount(1);
+    await expect(visits).toContainText(saved);
+    await page.getByRole("button", { name: "Xem tất cả lịch" }).click();
+  }
   await expect(visits).toHaveCount(2);
   await page.goto("/sign-in");
   await page.getByLabel("Vai trò trình diễn").selectOption("admin");
