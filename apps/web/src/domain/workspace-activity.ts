@@ -29,6 +29,7 @@ export function workspaceActivity(
   data: DemoState,
   viewer: Pick<Session, "id" | "role">,
 ): TimelineEvent[] {
+  if(viewer.role==="platform")return [];
   const records = new Map<string, string>();
   const buyer = viewer.role === "buyer";
   const reservations = data.reservations.filter((r) => r.buyerId === viewer.id);

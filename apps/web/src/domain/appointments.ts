@@ -4,7 +4,7 @@ export function appointmentInScope(
   appointment: Appointment,
   session: { role: Role; id: string } | null,
 ) {
-  if (!session) return false;
+  if (!session||session.role==="platform") return false;
   if (session.role === "buyer") return appointment.customerId === session.id;
   if (session.role === "sales") return appointment.staff === session.id;
   return true;
@@ -25,7 +25,7 @@ export function appointmentStatuses(role: Role, current?: string): string[] {
   if (current === confirmed)
     return role === "buyer"
       ? [confirmed, cancelled]
-      : [confirmed, checkedIn, cancelled];
+      : [confirmed, checkedIn, "Không đến", cancelled];
   if (current === checkedIn && role !== "buyer") return [checkedIn, complete];
   return [current];
 }

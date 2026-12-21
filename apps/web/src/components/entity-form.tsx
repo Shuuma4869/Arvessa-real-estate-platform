@@ -58,7 +58,7 @@ const fields: Record<Entity, FormField[]> = {
     {
       key: "consent",
       label: "Cho phép chia sẻ sở thích demo",
-      options: ["true", "false"],
+      options: ["false", "true"],
     },
   ],
   appointments: [
@@ -145,7 +145,7 @@ const fields: Record<Entity, FormField[]> = {
       ],
     },
     { key: "team", label: "Phòng ban" },
-    { key: "active", label: "Đang hoạt động", options: ["true", "false"] },
+    { key: "active", label: "Đang hoạt động", options: ["false", "true"] },
   ],
   opportunities: [
     shared.name,
@@ -186,6 +186,7 @@ export function EntityForm({
   const { data, session, run } = useDemo();
   const [values, setValues] = useState<Record<string, string>>(() => ({
     ...defaults,
+    ...(entity==="appointments"&&record?{revision:"1"}:{}),
     ...Object.fromEntries(
       Object.entries(record || {}).map(([k, v]) => [
         k,

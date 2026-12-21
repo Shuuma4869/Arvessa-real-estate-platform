@@ -1,0 +1,318 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { useDemo } from "@/services/store";
+import { dateTime, money } from "@/domain/format";
+import { mayEmail, quoteState } from "@/domain/council";
+
+import { appointmentInScope } from "@/domain/appointments";
+import { useNow } from "@/lib/use-now";
+import type { Command } from "@/services/contracts/commands";
+import "./council-board.css";
+
+export function CouncilBoard({ module }: { module: string }) {
+  const { session, data, run, login } = useDemo();
+  const now = useNow();
+  const [busy, setBusy] = useState(false),
+    [message, setMessage] = useState("");
+  if (!session) return null;
+  const { role, id } = session;
+  const tech = data.technical;
+  const access = tech?.state === "granted" && (tech.until ?? 0) > now;
+  const buyer = role === "buyer";
+  const active = data.choices?.find((item) => item.buyer === id);
+  const units = data.properties;
+  const appointments = data.appointments
+    .filter((a) => appointmentInScope(a, session))
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+  const deals =
+    data.quotes?.filter((q) =>
+      buyer ? q.buyer === id : q.by === id || role === "manager",
+    ) ?? [];
+  const cases = data.payments.filter(
+    (p) => p.status === "VERIFICATION" || p.status === "REFUND_APPROVED",
+  );
+  const title = {
+    buyer: "Lịch xem & báo giá",
+    sales: "Lịch phụ trách",
+    support: "Tiếp nhận & đổi lịch",
+    manager: "Nguồn lịch xem",
+    legal: "Hồ sơ trước khi thu cọc",
+    finance: "Đối soát & hoàn tiền",
+    leader: "Phân bổ lịch xem",
+    admin: "Quyền hỗ trợ kỹ thuật",
+    platform: "Tổ chức & dịch vụ",
+  }[role];
+  async function send(c: Command) {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const r = await run(c);
+      setMessage(r.message);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Chưa lưu được. Thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const action = (label: string, c: Command) => (
+    <button type="button" disabled={busy} onClick={() => send(c)}>
+      {label}
+    </button>
+  );
+  const day = (n: number) =>
+    new Date(n + 7 * 3600000).toISOString().slice(0, 10);
+  const pending = appointments.filter((a) =>
+    ["Chờ xác nhận", "Đã xác nhận"].includes(a.status),
+  );
+  const approvals = data.approvals.filter(
+    (a) =>
+      a.status === "PENDING" &&
+      (role === "finance"
+        ? ["adjustment", "refund"].includes(a.kind)
+        : a.kind === "contract"),
+  );
+  return (
+    <section className="casebook">
+      <header>
+        <div>
+          <small>ARVESSA　/　MÔ PHỎNG</small>
+          <h2>{module === "profile" ? "Quyền riêng tư" : title}</h2>
+        </div>
+        {["finance", "legal", "sales"].includes(role) && (
+          <button onClick={() => login(role, !id.endsWith("-2"))}>
+            {session.name} · Đổi nhân viên
+          </button>
+        )}
+      </header>
+      {buyer && module === "profile" ? (
+        <>
+          <p>
+            Email giới thiệu dự án · Thông báo v5.1 ·{" "}
+            {active
+              ? mayEmail(data, id)
+                ? "Đã đồng ý"
+                : "Đã rút"
+              : "Chưa ghi nhận"}
+            . Lựa chọn không ảnh hưởng đến lịch xem và chăm sóc.
+          </p>
+          {action(
+            mayEmail(data, id) ? "Rút đồng ý tiếp thị" : "Đồng ý nhận email",
+            { type: "choice", allow: !mayEmail(data, id) },
+          )}
+          {data.choices
+            ?.filter((e) => e.buyer === id)
+            .map((e, i) => (
+              <p key={i}>
+                {dateTime(e.at)} · {e.allow ? "Đồng ý" : "Rút lại"} · Email ·{" "}
+                {e.notice}
+              </p>
+            ))}
+        </>
+      ) : role === "platform" || role === "admin" ? (
+        <>
+          <p>01 tổ chức · ARVESSA Demo · Dữ liệu cục bộ</p>
+          <p>
+            {tech
+              ? tech.reason +
+                " · " +
+                {
+                  pending: "Chờ quản trị viên",
+                  granted: access
+                    ? "Có hiệu lực tới " + dateTime(tech.until!)
+                    : "Đã hết hạn",
+                  rejected: "Đã từ chối",
+                  revoked: "Đã thu hồi",
+                }[tech.state]
+              : "Chưa có yêu cầu hỗ trợ."}
+          </p>
+          {role === "platform" &&
+            tech?.state !== "pending" &&
+            !access &&
+            action("Yêu cầu hỗ trợ 15 phút", {
+              type: "support-access",
+              action: "request",
+              reason: "Kiểm tra khả năng lưu và cấu hình hiển thị",
+            })}
+          {role === "admin" && tech?.state === "pending" && (
+            <>
+              {action("Cấp 15 phút", {
+                type: "support-access",
+                action: "grant",
+                id: tech.id,
+              })}
+              {action("Từ chối", {
+                type: "support-access",
+                action: "reject",
+                id: tech.id,
+              })}
+            </>
+          )}
+          {role === "admin" &&
+            access &&
+            action("Thu hồi", {
+              type: "support-access",
+              action: "revoke",
+              id: tech?.id,
+            })}
+          {access && (
+            <p>
+              Giao diện {data.preferences.theme} ·{" "}
+              {data.preferences.reducedMotion
+                ? "Giảm chuyển động"
+                : "Chuyển động chuẩn"}{" "}
+              ·{" "}
+              {useDemo.getState().storageWarning
+                ? "Có cảnh báo lưu"
+                : "Không có cảnh báo lưu"}
+            </p>
+          )}
+        </>
+      ) : role === "legal" || role === "finance" ? (
+        <>
+          {role === "legal" ? (
+            data.projects.map((p) => (
+              <div className="case-row" key={p.id}>
+                <strong>{p.name}</strong>
+                <span>
+                  {p.file
+                    ? "Bản " +
+                      p.file.revision +
+                      " · " +
+                      (p.file.eligibility === "sample"
+                        ? "Đủ dữ liệu giả lập"
+                        : "Thiếu hồ sơ")
+                    : "Chưa xác định loại tài sản"}
+                </span>
+                {p.file &&
+                  action(
+                    p.file.eligibility === "sample"
+                      ? "Đánh dấu thiếu"
+                      : "Khôi phục mẫu",
+                    {
+                      type: "file",
+                      project: p.id,
+                      complete: p.file.eligibility !== "sample",
+                    },
+                  )}
+              </div>
+            ))
+          ) : (
+            <Link href="/crm/payments">
+              {cases.length} khoản chờ xử lý · Xem giao dịch{" "}
+              <ArrowUpRight size={15} />
+            </Link>
+          )}
+          <Link href="/management/approvals">
+            {approvals.length} yêu cầu đang chờ · Mở phê duyệt{" "}
+            <ArrowUpRight size={15} />
+          </Link>
+        </>
+      ) : (
+        <>
+          <p>
+            {pending.filter((a) => day(Date.parse(a.date)) === day(now)).length}{" "}
+            lịch hôm nay · {pending.length} lịch đang mở · Giờ Việt Nam
+          </p>
+          {role === "leader" &&
+            data.employees
+              .filter((e) => e.role === "sales")
+              .map((e) => (
+                <div key={e.id} className="case-row">
+                  {e.name}
+                  <meter
+                    min="0"
+                    max={pending.length || 1}
+                    value={pending.filter((a) => a.staff === e.id).length}
+                  />
+                  {pending.filter((a) => a.staff === e.id).length} lịch
+                </div>
+              ))}
+          <details open={role === "manager" || role === "sales"}>
+            <summary>
+              <ChevronDown size={16} /> Tra cứu {appointments.length} lịch theo
+              giờ
+            </summary>
+            {appointments.map((a) => {
+              const unit = units.find((u) => u.id === a.propertyId);
+              return (
+                <div key={a.id} className="case-row">
+                  <time>{dateTime(a.date)}</time>
+                  <span>
+                    {a.propertyId} ·{" "}
+                    {data.visitSources?.[a.id]
+                      ? "360° / " + data.visitSources[a.id]
+                      : "Lịch xem"}{" "}
+                    · {a.status}
+                  </span>
+                  <Link
+                    href={
+                      "/" +
+                      (buyer ? "buyer" : "crm") +
+                      "/appointments?visit=" +
+                      encodeURIComponent(a.id)
+                    }
+                  >
+                    Mở lịch <ArrowUpRight size={14} />
+                  </Link>
+                  {role === "sales" &&
+                    a.status === "Đã hoàn thành" &&
+                    unit?.availability === "AVAILABLE" &&
+                    action("Báo giá 24 giờ · " + money(unit.price), {
+                      type: "quote",
+                      visit: a.id,
+                      price: unit.price,
+                      key: "quote-" + a.id + "-" + deals.length,
+                    })}
+                </div>
+              );
+            })}
+            {!appointments.length && (
+              <Link href={buyer ? "/discover" : "/crm/appointments"}>
+                {buyer ? "Tìm căn" : "Mở sổ lịch"}
+              </Link>
+            )}
+          </details>
+          {deals.map((q, i) => {
+            const unit = units.find((u) => u.id === q.unit);
+            const status = deals
+              .slice(0, i)
+              .some((v) => v.unit === q.unit && v.buyer === q.buyer)
+              ? "Bản cũ"
+              : quoteState(q, unit?.price ?? 0, now);
+            return (
+              <div key={q.id} className="case-row">
+                <strong>
+                  {q.unit} · Bản {q.version} · {money(q.price)}
+                </strong>
+                <span>
+                  {status} · Hạn {dateTime(q.expires)}
+                </span>
+                {buyer && status === "Chờ phản hồi" && (
+                  <>
+                    {action("Chấp thuận", {
+                      type: "answer",
+                      id: q.id,
+                      decision: "yes",
+                    })}
+                    {action("Từ chối", {
+                      type: "answer",
+                      id: q.id,
+                      decision: "no",
+                    })}
+                  </>
+                )}
+                {buyer && status === "Đã chấp thuận" && (
+                  <Link href={"/properties/" + q.unit}>Mở căn</Link>
+                )}
+              </div>
+            );
+          })}
+        </>
+      )}
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
+}

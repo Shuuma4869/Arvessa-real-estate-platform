@@ -15,6 +15,8 @@ import {
 } from "@/domain/reservation";
 import { canApprove, canWrite, isPrivileged } from "@/domain/permissions";
 import { createSeed } from "./seed";
+import { checkDeposit, quoteState } from "@/domain/council";
+import { council } from "@/lib/council";
 import { z } from "zod";
 import { appointmentStatus } from "@/domain/appointments";
 
@@ -45,6 +47,19 @@ export function executeCommand(
   actor: Actor,
   now = Date.now(),
 ): { state: DemoState; result: CommandResult } {
+  if (
+    !council &&
+    ["file", "choice", "quote", "answer", "support-access", "settle"].includes(
+      c.type,
+    )
+  )
+    throw Error("Cần chế độ V5.");
+  if (
+    council &&
+    actor.role === "platform" &&
+    !["support-access", "preferences", "view"].includes(c.type)
+  )
+    throw Error("403 · Ngoài phạm vi hỗ trợ kỹ thuật.");
   let state = structuredClone(input);
   expireHolds(state, now);
   const newId = (prefix: string) => `${prefix}-${now}-${state.audit.length}`;
@@ -55,6 +70,28 @@ export function executeCommand(
     text,
     actor: actor.role,
   });
+  function releaseRefund(r: Reservation) {
+    r.status = transition(r.status, "HOLD_CANCELLED");
+    r.history.push(event("Hủy sau hoàn cọc demo"));
+    for (const contract of state.contracts.filter(
+      (ct) => ct.reservationId === r.id,
+    )) {
+      contract.status = "Đã hủy sau hoàn cọc";
+      for (const pending of state.approvals.filter(
+        (a) =>
+          a.kind === "contract" &&
+          a.recordId === contract.id &&
+          a.status === "PENDING",
+      )) {
+        pending.status = "REJECTED";
+        pending.history.push(
+          event("Dừng phê duyệt: giao dịch đã hoàn cọc demo."),
+        );
+      }
+    }
+    state.properties.find((p) => p.id === r.propertyId)!.availability =
+      "AVAILABLE";
+  }
   const owned = (r: Reservation) =>
     assert(
       actor.role !== "buyer" || r.buyerId === actor.id,
@@ -107,6 +144,132 @@ export function executeCommand(
       },
     };
   switch (c.type) {
+    case "choice": {
+      if (actor.role !== "buyer" || typeof c.allow !== "boolean")
+        throw Error("403 · Chỉ khách hàng được chọn.");
+      (state.choices ??= []).unshift({
+        buyer: actor.id,
+        at: now,
+        purpose: "marketing",
+        channel: "email",
+        notice: "v5.1",
+        method: "profile",
+        allow: c.allow,
+      });
+      id = actor.id;
+      break;
+    }
+    case "support-access": {
+      const a = state.technical;
+      if (c.action === "request" && actor.role === "platform") {
+        if (
+          a &&
+          (a.state === "pending" ||
+            (a.state === "granted" && now < (a.until ?? 0)))
+        )
+          throw Error("409 · Đã có yêu cầu đang mở.");
+        id = newId("tech");
+        state.technical = {
+          id,
+          requester: actor.id,
+          reason: required(c.reason, "mục đích"),
+          state: "pending",
+        };
+      } else {
+        if (!a || actor.role !== "admin" || a.requester === actor.id)
+          throw Error("403 · Cần quản trị viên độc lập.");
+        if (
+          a.id !== c.id ||
+          !(
+            (a.state === "pending" && ["grant", "reject"].includes(c.action)) ||
+            (a.state === "granted" && c.action === "revoke")
+          )
+        )
+          throw Error("409 · Yêu cầu đã đổi.");
+        a.state =
+          c.action === "grant"
+            ? "granted"
+            : c.action === "reject"
+              ? "rejected"
+              : "revoked";
+        a.reviewer = actor.id;
+        a.until = a.state === "granted" ? now + 900000 : now;
+        id = a.id;
+      }
+      break;
+    }
+    case "file": {
+      if (actor.role !== "legal") throw Error("403 · Cần pháp chế.");
+      const project = state.projects.find((p) => p.id === c.project);
+      if (!project?.file) throw Error("404 · Thiếu hồ sơ gốc.");
+      project.file.eligibility = c.complete ? "sample" : "missing";
+      project.file.reviewer = actor.id;
+      project.file.revision++;
+      id = c.project;
+      break;
+    }
+    case "quote": {
+      const visit = state.appointments.find((a) => a.id === c.visit);
+      if (actor.role !== "sales" || !visit || visit.staff !== actor.id)
+        throw Error("403 · Ngoài phạm vi.");
+      if (visit.status !== "Đã hoàn thành")
+        throw Error("422 · Cần hoàn thành buổi xem.");
+      const unit = state.properties.find((p) => p.id === visit.propertyId);
+      if (!unit || unit.price !== c.price || unit.availability !== "AVAILABLE")
+        throw Error("409 · Kiểm tra lại giá và tình trạng căn.");
+      const quotes = (state.quotes ??= []);
+      const version =
+        1 +
+        quotes.filter((q) => q.buyer === visit.customerId && q.unit === unit.id)
+          .length;
+      id = newId("quote");
+      quotes.unshift({
+        id,
+        version,
+        visit: visit.id,
+        unit: unit.id,
+        buyer: visit.customerId,
+        price: checkedVnd(unit.price, 1),
+        issued: now,
+        expires: now + 86400000,
+        by: actor.id,
+      });
+      break;
+    }
+    case "answer": {
+      const q = state.quotes?.find((q) => q.id === c.id);
+      if (!q || actor.role !== "buyer" || q.buyer !== actor.id)
+        throw Error("403 · Ngoài phạm vi.");
+      const unit = state.properties.find((p) => p.id === q.unit);
+      if (
+        !unit ||
+        unit.availability !== "AVAILABLE" ||
+        state.quotes?.find((x) => x.buyer === actor.id && x.unit === q.unit) !==
+          q ||
+        quoteState(q, unit.price, now) !== "Chờ phản hồi"
+      )
+        throw Error("409 · Cần báo giá mới.");
+      if (c.decision !== "yes" && c.decision !== "no")
+        throw Error("422 · Phản hồi không hợp lệ.");
+      q.decision = c.decision;
+      id = q.id;
+      break;
+    }
+    case "settle": {
+      if (actor.role !== "finance")
+        throw Error("403 · Cần nhân viên tài chính.");
+      const p = state.payments.find((p) => p.id === c.id);
+      if (!p || p.status !== "REFUND_APPROVED")
+        throw Error("409 · Không có khoản chờ hoàn.");
+      const r = reservation(p.reservationId);
+      if (r.status === "CONTRACT_COMPLETED")
+        throw Error("409 · Chuyển pháp chế xử lý.");
+      p.status = "REFUNDED";
+      p.history.push(event("Đã hoàn tiền mô phỏng"));
+      releaseRefund(r);
+      id = p.id;
+      break;
+    }
     case "waitlist": {
       assert(
         ["buyer", "sales", "leader", "manager", "admin", "platform"].includes(
@@ -315,6 +478,15 @@ export function executeCommand(
         c.scenario !== "price-change" && c.price === p!.price,
         "Giá đã thay đổi trong kịch bản demo. Quay lại kiểm tra giá trước khi xác nhận.",
       );
+      const quote = state.quotes?.find(
+        (q) => q.buyer === c.buyerId && q.unit === p!.id,
+      );
+      if (
+        council &&
+        quote &&
+        quoteState(quote, p!.price, now) !== "Đã chấp thuận"
+      )
+        throw Error("409 · Cần chấp thuận báo giá hiện hành.");
       const conflict =
         p!.availability !== "AVAILABLE" ||
         state.reservations.some(
@@ -411,6 +583,33 @@ export function executeCommand(
         ["Chuyển khoản mô phỏng", "Thẻ mô phỏng"].includes(c.method),
         "Phương thức không hợp lệ.",
       );
+      if (council) {
+        const unit = state.properties.find((p) => p.id === r.propertyId)!;
+        const project = state.projects.find((p) => p.id === unit.projectId)!;
+        if (
+          !project.published ||
+          !project.policy.eligible ||
+          r.price !== unit.price ||
+          project.policy.amount !== r.amount
+        )
+          throw Error("409 · Kiểm tra lại chính sách và giá căn.");
+        const received = state.payments
+          .filter(
+            (p) =>
+              p.reservationId === r.id &&
+              p.status !== "FAILED" &&
+              p.status !== "REFUNDED",
+          )
+          .reduce((sum, p) => sum + p.amount, 0);
+        checkDeposit(
+          project.file,
+          unit.projectId,
+          r.price,
+          received,
+          r.amount,
+          now,
+        );
+      }
       r.status = transition(r.status, "PAYMENT_PENDING");
       r.history.push(event("Payment Submitted — đã gửi yêu cầu demo"));
       id = newId("payment");
@@ -460,7 +659,9 @@ export function executeCommand(
     }
     case "reconcile": {
       assert(
-        ["finance", "manager", "admin", "platform"].includes(actor.role),
+        council
+          ? actor.role === "finance"
+          : ["finance", "manager", "admin", "platform"].includes(actor.role),
         "Chỉ tài chính hoặc quản lý được đối soát.",
       );
       const p = state.payments.find((x) => x.id === c.id);
@@ -469,6 +670,19 @@ export function executeCommand(
         "Giao dịch không ở trạng thái chờ đối soát.",
       );
       const r = reservation(p!.reservationId);
+      if (council && c.confirmed) {
+        const unit = state.properties.find((p) => p.id === r.propertyId)!;
+        const project = state.projects.find((p) => p.id === unit.projectId)!;
+        if (
+          r.expiresAt <= now ||
+          unit.availability !== "HELD" ||
+          r.price !== unit.price ||
+          !project.published ||
+          !project.policy.eligible
+        )
+          throw Error("409 · Ngoại lệ đối soát. Kiểm tra thời hạn và chủ thể.");
+        checkDeposit(project.file, unit.projectId, r.price, 0, p!.amount, now);
+      }
       p!.status = c.confirmed ? "CONFIRMED" : "FAILED";
       p!.history.push(
         event(c.confirmed ? "Đã đối soát demo" : "Đối soát không thành công"),
@@ -487,7 +701,9 @@ export function executeCommand(
     }
     case "adjustment": {
       assert(
-        ["finance", "manager", "admin", "platform"].includes(actor.role),
+        council
+          ? actor.role === "finance"
+          : ["finance", "manager", "admin", "platform"].includes(actor.role),
         "Chỉ tài chính hoặc quản lý được đề nghị điều chỉnh.",
       );
       const p = state.payments.find((p) => p.id === c.id);
@@ -504,6 +720,19 @@ export function executeCommand(
         Number.isSafeInteger(c.amount) && c.amount > 0 && c.amount <= r.price,
         "Số tiền điều chỉnh phải lớn hơn 0 và không vượt giá căn.",
       );
+      if (council) {
+        const scope = state.properties.find(
+          (u) => u.id === r.propertyId,
+        )!.projectId;
+        checkDeposit(
+          state.projects.find((p) => p.id === scope)?.file,
+          scope,
+          r.price,
+          0,
+          c.amount,
+          now,
+        );
+      }
       id = approval("adjustment", p!.id, c.reason, String(c.amount));
       break;
     }
@@ -547,8 +776,7 @@ export function executeCommand(
         );
         campaign!.status = "Chờ duyệt";
       }
-      if (c.kind === "price")
-        checkedVnd(Number(c.value), 1);
+      if (c.kind === "price") checkedVnd(Number(c.value), 1);
       id = approval(c.kind, c.id, c.reason, c.value);
       break;
     }
@@ -559,7 +787,12 @@ export function executeCommand(
         canApprove(actor.role, a!.kind),
         "Vai trò này không có quyền phê duyệt.",
       );
-      assert(a!.requestedById ? a!.requestedById !== actor.id : a!.requestedBy !== actor.role, "Người lập yêu cầu không thể tự phê duyệt.");
+      assert(
+        a!.requestedById
+          ? a!.requestedById !== actor.id
+          : a!.requestedBy !== actor.role,
+        "Người lập yêu cầu không thể tự phê duyệt.",
+      );
       required(c.reason, "ý kiến duyệt");
       if (a!.kind === "extension") {
         const r = reservation(a!.recordId);
@@ -578,29 +811,17 @@ export function executeCommand(
         const r = reservation(p.reservationId);
         p.status = c.approve ? "REFUNDED" : "CONFIRMED";
         p.history.push(
-          event(c.approve ? "Đã hoàn tiền mô phỏng" : "Từ chối yêu cầu hoàn"),
+          event(
+            c.approve
+              ? council
+                ? "Duyệt hoàn · chờ thực hiện"
+                : "Đã hoàn tiền mô phỏng"
+              : "Từ chối yêu cầu hoàn",
+          ),
         );
         if (c.approve) {
-          r.status = transition(r.status, "HOLD_CANCELLED");
-          r.history.push(event("Hủy sau hoàn cọc demo"));
-          for (const contract of state.contracts.filter(
-            (ct) => ct.reservationId === r.id,
-          )) {
-            contract.status = "Đã hủy sau hoàn cọc";
-            for (const pending of state.approvals.filter(
-              (a) =>
-                a.kind === "contract" &&
-                a.recordId === contract.id &&
-                a.status === "PENDING",
-            )) {
-              pending.status = "REJECTED";
-              pending.history.push(
-                event("Dừng phê duyệt: giao dịch đã hoàn cọc demo."),
-              );
-            }
-          }
-          state.properties.find((p) => p.id === r.propertyId)!.availability =
-            "AVAILABLE";
+          if (council) p.status = "REFUND_APPROVED";
+          else releaseRefund(r);
         }
       }
       if (a!.kind === "adjustment" && c.approve) {
@@ -726,8 +947,8 @@ export function executeCommand(
             notes: actor.role === "buyer" ? previous!.notes : v.notes || "",
             consent:
               v.consent === undefined
-                ? (previous?.consent ?? true)
-                : v.consent !== "false",
+                ? (previous?.consent ?? false)
+                : v.consent === "true",
           };
           break;
         }
@@ -744,6 +965,13 @@ export function executeCommand(
             "Căn không hợp lệ.",
           );
           const previous = old && "date" in old ? old : undefined;
+          if (
+            previous &&
+            council &&
+            v.revision !== (previous.revision ?? "1") &&
+            (v.revision !== undefined || previous.revision !== undefined)
+          )
+            throw Error("409 · Lịch đã đổi. Mở lại để xem phiên bản mới.");
           if (actor.role === "sales" && previous)
             assert(
               previous.staff === actor.id,
@@ -789,8 +1017,38 @@ export function executeCommand(
               ),
             "Trùng lịch hẹn của khách hàng hoặc nhân viên. Chọn giờ khác.",
           );
+          const version = previous ? Number(previous.revision ?? 1) + 1 : 1;
+          if (council) {
+            const entries = (state.visits ??= {});
+            const trail = (entries[id] ??= []);
+            trail.push({
+              version,
+              by: actor.role,
+              at: now,
+              staff,
+              date: v.date,
+              status,
+              propertyId: v.propertyId,
+            });
+            if (
+              !previous &&
+              v.propertyId === "A0302" &&
+              [
+                "living",
+                "kitchen",
+                "bedroom-1",
+                "bedroom-2",
+                "bath-1",
+                "bath-2",
+                "hall",
+                "balcony",
+              ].includes(v.sourceRoom)
+            )
+              (state.visitSources ??= {})[id] = v.sourceRoom;
+          }
           record = {
             id,
+            ...(council ? { revision: String(version) } : {}),
             customerId,
             propertyId: v.propertyId,
             date: v.date,
@@ -1209,12 +1467,31 @@ export function executeCommand(
       ] as Entity[])
         for (const r of state[entity])
           if ("assignee" in r && r.assignee === c.from) r.assignee = c.to;
-      for (const a of upcoming) if (a.staff === c.from) a.staff = c.to;
+      for (const a of upcoming)
+        if (a.staff === c.from) {
+          a.staff = c.to;
+          if (council) {
+            const version = Number(a.revision ?? 1) + 1;
+            a.revision = String(version);
+            ((state.visits ??= {})[a.id] ??= []).push({
+              version,
+              by: actor.role,
+              staff: a.staff,
+              at: now,
+              status: a.status,
+              date: a.date,
+              propertyId: a.propertyId,
+            });
+          }
+        }
       id = c.to;
       break;
     }
     case "reset":
-      assert(actor.role === "admin" && c.confirmed === true, "Cần quản trị viên xác nhận đặt lại dữ liệu.");
+      assert(
+        actor.role === "admin" && c.confirmed === true,
+        "Cần quản trị viên xác nhận đặt lại dữ liệu.",
+      );
       state = createSeed(now);
       message = "Đã khôi phục dữ liệu demo ban đầu.";
       break;

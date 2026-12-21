@@ -1,0 +1,70 @@
+.casebook {
+  background: transparent;
+  border: 1px solid #8884;
+  padding: 22px clamp(16px, 2vw, 32px);
+  border-radius: 20px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.casebook header,
+.case-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.casebook small {
+  letter-spacing: 0.13em;
+  font-size: 10px;
+}
+.casebook h2 {
+  font:
+    500 26px Georgia,
+    serif;
+  margin: 6px 0;
+}
+.casebook p {
+  margin: 10px 0;
+  line-height: 1.65;
+}
+.casebook summary,
+.casebook a,
+.casebook button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+.casebook button,
+.casebook a {
+  border: 1px solid #8886;
+  padding: 8px 15px;
+  border-radius: 30px;
+  margin: 3px;
+  background: transparent;
+  color: inherit;
+}
+.casebook :is(button, a):hover {
+  background: #123e34;
+  color: #fff;
+}
+.case-row {
+  border-top: 1px solid #8884;
+  padding: 6px 0;
+}
+.casebook details {
+  max-height: 300px;
+  overflow: auto;
+}
+.casebook time {
+  font-weight: 600;
+}
+@media (prefers-color-scheme: dark) {
+  .casebook {
+    background: transparent;
+  }
+}

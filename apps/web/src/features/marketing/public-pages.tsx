@@ -488,6 +488,7 @@ export function PublicAppointment() {
           title="Đặt lịch tham quan"
           defaults={{
             propertyId: property,
+            sourceRoom:room?.id??"",
             staff: "staff-sales",
             customerId: "buyer-demo",
           }}

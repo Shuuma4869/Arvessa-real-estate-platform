@@ -29,6 +29,7 @@ export interface Session {
   expiresAt: number;
 }
 export interface Project {
+  file?:import("./council").SaleFile;
   id: string;
   name: string;
   location: string;
@@ -101,6 +102,7 @@ export interface Payment {
     | "VERIFICATION"
     | "CONFIRMED"
     | "REFUND_REQUESTED"
+    | "REFUND_APPROVED"
     | "REFUNDED";
   method: string;
   createdAt: number;
@@ -151,6 +153,7 @@ export interface Appointment {
   date: string;
   staff: string;
   status: string;
+  revision?:string;
   feedback: string;
 }
 export interface Contract {
@@ -255,6 +258,12 @@ export interface Preferences {
   widgets: string[];
 }
 export interface DemoState {
+  councilVersion?:1;
+  visits?:Record<string,import("./council").VisitStep[]>;
+  visitSources?:Record<string,string>;
+  choices?:import("./council").PreferenceEvent[];
+  technical?:import("./council").TechAccess;
+  quotes?:import("./council").Quote[];
   version: 1;
   projects: Project[];
   properties: Property[];

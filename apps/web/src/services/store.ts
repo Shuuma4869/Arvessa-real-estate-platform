@@ -4,6 +4,7 @@ import { DemoState, Role, Session } from "@/domain/types";
 import { Command, CommandResult } from "./contracts/commands";
 import { executeCommand, expireHolds } from "./mocks/engine";
 import { unitType, initialPrice } from "@/domain/inventory";
+import { council } from "@/lib/council";
 import { createSeed } from "./mocks/seed";
 const DATA_KEY = "arvessa.demo.v1",
   SESSION_KEY = "arvessa.session.v1";
@@ -14,7 +15,7 @@ interface Store {
   notice: string;
   storageWarning: string;
   initialize: () => () => void;
-  login: (role: Role) => void;
+  login: (role: Role, second?: boolean) => void;
   logout: () => void;
   run: (command: Command) => Promise<CommandResult>;
   notify: (message: string) => void;
@@ -54,13 +55,20 @@ const read = (): DemoState | null => {
       data[key] = { ...defaults[key], ...existing };
     }
     const restored = data as DemoState;
+    if (council && !restored.councilVersion) {
+      restored.councilVersion = 1;
+      for (const staff of defaults.employees.filter((e) => e.id.endsWith("-2")))
+        if (!restored.employees.some((e) => e.id === staff.id))
+          restored.employees.push({ ...staff });
+    }
     for (const unit of restored.properties) {
       const project = restored.projects.find((p) => p.id === unit.projectId);
       if (!project) throw new Error("unknown-project");
       unit.type = unitType(unit.number, unit.floor, project.floors);
       const base = initialPrice(unit.number, unit.floor);
       if (Math.abs(unit.price - base) < 0.01) unit.price = base;
-      if (!Number.isSafeInteger(unit.price) || unit.price < 0) throw new Error("invalid-price");
+      if (!Number.isSafeInteger(unit.price) || unit.price < 0)
+        throw new Error("invalid-price");
     }
     return restored;
   } catch {
@@ -139,16 +147,21 @@ export const useDemo = create<Store>((set, get) => ({
       window.removeEventListener("storage", onStorage);
     };
   },
-  login: (role) => {
+  login: (role, second = false) => {
+    const staffId = `staff-${role}${second ? "-2" : ""}`;
+    const employee = get().data.employees.find((e) => e.id === staffId);
+    if (council && role !== "buyer" && !employee?.active) {
+      set({ notice: "Tài khoản chưa hoạt động." });
+      return;
+    }
     const session = {
       role,
-      id: role === "buyer" ? "buyer-demo" : `staff-${role}`,
+      id: role === "buyer" ? "buyer-demo" : staffId,
       name:
         role === "buyer"
           ? get().data.customers.find((c) => c.id === "buyer-demo")?.name ||
             "Minh Anh"
-          : get().data.employees.find((e) => e.role === role)?.name ||
-            "ARVESSA Demo",
+          : employee?.name || "ARVESSA Demo",
       expiresAt: Date.now() + 3600000,
     };
     try {

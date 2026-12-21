@@ -1,5 +1,16 @@
 import { Entity, Preferences, Role, Scenario } from "@/domain/types";
 export type Command =
+  | { type: "choice"; allow: boolean }
+  | {
+      type: "support-access";
+      action: "request" | "grant" | "reject" | "revoke";
+      reason?: string;
+      id?: string;
+    }
+  | { type: "quote"; visit: string; price: number; key: string }
+  | { type: "answer"; id: string; decision: "yes" | "no" }
+  | { type: "file"; project: string; complete: boolean }
+  | { type: "settle"; id: string; key: string }
   | {
       type: "inquiry";
       name: string;

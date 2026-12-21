@@ -1,4 +1,6 @@
 "use client";
+import {council} from "@/lib/council";
+import {mayEmail} from "@/domain/council";
 import { ArtImage } from "@/components/art-image";
 import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
@@ -66,6 +68,10 @@ export function Appointments() {
           })}
         </div>
       )}
+      {council&&visitId&&rows.length>0&&<section className="casebook"><small>NHẬT KÝ LỊCH · {visitId}</small>
+      <p>{data.visitSources?.[visitId]?"Nguồn 360° · "+data.visitSources[visitId]:"Lịch trực tiếp hoặc dữ liệu cũ"}</p>
+      {data.visits?.[visitId]?.map(v=><p key={v.version}>v{v.version} · {dateTime(v.at)} · {v.propertyId} · {v.status} · {dateTime(v.date)} · {data.employees.find(e=>e.id===v.staff)?.name}</p>)}
+      </section>}
       <DataTable
         rows={rows}
         searchText={(a) =>
@@ -366,6 +372,7 @@ export function Marketing() {
           <Button onClick={() => setEdit(null)}>Tạo chiến dịch</Button>
         )}
       </div>
+      {council&&<p className="fine-print">Xem trước email · {data.customers.filter(c=>mayEmail(data,c.id)).length} khách đồng ý theo thông báo v5.1 · Không gửi thật</p>}
       <DataTable
         rows={data.campaigns}
         searchText={(c) => `${c.title} ${c.source}`}

@@ -1,9 +1,11 @@
 import { initialPrice, unitType } from "@/domain/inventory";
 import { DemoState, Project, Property, Role } from "@/domain/types";
+import { demoFile } from "@/domain/council";
 export function createSeed(now = Date.now()): DemoState {
   const projects: Project[] = [
     {
       id: "stillwater",
+      file: demoFile("stillwater"),
       name: "The Stillwater",
       location: "Thảo Điền · TP. Hồ Chí Minh",
       story:
@@ -88,6 +90,7 @@ export function createSeed(now = Date.now()): DemoState {
     new Date(now + d * 86400000).toISOString().slice(0, 10);
   return {
     version: 1,
+    councilVersion: 1,
     projects,
     properties,
     customers: [
@@ -222,24 +225,47 @@ export function createSeed(now = Date.now()): DemoState {
         startDate: date(3),
       },
     ],
-    employees: (
-      [
-        ["sales", "Linh Trần", "Kinh doanh"],
-        ["leader", "Quang Phạm", "Kinh doanh"],
-        ["support", "An Nguyễn", "Chăm sóc"],
-        ["legal", "Vy Lê", "Pháp chế"],
-        ["finance", "Hà Đỗ", "Tài chính"],
-        ["manager", "Minh Vũ", "Điều hành"],
-        ["admin", "Huy Bùi", "Vận hành"],
-        ["platform", "ARVESSA Demo", "Nền tảng"],
-      ] as [Role, string, string][]
-    ).map(([role, name, team]) => ({
-      id: `staff-${role}`,
-      name,
-      role,
-      team,
-      active: true,
-    })),
+    employees: [
+      {
+        id: "staff-sales-2",
+        role: "sales",
+        team: "Kinh doanh",
+        active: true,
+        name: "Hà Mai",
+      },
+      {
+        id: "staff-finance-2",
+        role: "finance",
+        team: "Tài chính",
+        active: true,
+        name: "Duy An",
+      },
+      {
+        id: "staff-legal-2",
+        role: "legal",
+        team: "Pháp chế",
+        active: true,
+        name: "Lâm Ngọc",
+      },
+      ...(
+        [
+          ["sales", "Linh Trần", "Kinh doanh"],
+          ["leader", "Quang Phạm", "Kinh doanh"],
+          ["support", "An Nguyễn", "Chăm sóc"],
+          ["legal", "Vy Lê", "Pháp chế"],
+          ["finance", "Hà Đỗ", "Tài chính"],
+          ["manager", "Minh Vũ", "Điều hành"],
+          ["admin", "Huy Bùi", "Vận hành"],
+          ["platform", "ARVESSA Demo", "Nền tảng"],
+        ] as [Role, string, string][]
+      ).map(([role, name, team]) => ({
+        id: `staff-${role}`,
+        name,
+        role,
+        team,
+        active: true,
+      })),
+    ],
     approvals: [],
     audit: [],
     favorites: ["A0302"],

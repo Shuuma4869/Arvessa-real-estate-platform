@@ -1,4 +1,5 @@
 "use client";
+import {council} from "@/lib/council";
 import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { PropertyPreview } from "@/components/property-preview";
@@ -565,7 +566,7 @@ export function PaymentList() {
                 Xem biên nhận demo
               </Button>
               {p.status === "CONFIRMED" &&
-                ["finance", "manager", "admin", "platform"].includes(
+                (council?["finance"]:["finance", "manager", "admin", "platform"]).includes(
                   session?.role || "",
                 ) &&
                 data.reservations.find((r) => r.id === p.reservationId)
@@ -581,8 +582,9 @@ export function PaymentList() {
                     Đề nghị điều chỉnh cọc
                   </Button>
                 )}
+              {council&&p.status==="REFUND_APPROVED"&&session?.role==="finance"&&<Action confirm label="Xác nhận đã hoàn mô phỏng" action={()=>run({type:"settle",id:p.id,key:"settled-"+p.id})}/>}
               {p.status === "VERIFICATION" &&
-                ["finance", "manager", "admin", "platform"].includes(
+                (council?["finance"]:["finance", "manager", "admin", "platform"]).includes(
                   session?.role || "",
                 ) && (
                   <>

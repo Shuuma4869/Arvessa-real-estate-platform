@@ -1,4 +1,6 @@
 "use client";
+import {council} from "@/lib/council";
+import {CouncilBoard} from "@/features/council-board";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {statusNames} from "@/domain/reservation";
 import Link from "next/link";
@@ -191,7 +193,7 @@ export function WorkspaceShell({
   const searchResults = modules.filter((m) =>
     normalize(moduleNames[m]).includes(query),
   );
-  const properties = query
+  const properties = query && (!council||session.role!=="platform")
     ? data.properties.filter((p) => normalize([p.id,p.name,data.projects.find(project=>project.id===p.projectId)?.name].join(" ")).includes(query)).slice(0, 5)
     : [];
   return (
@@ -333,7 +335,7 @@ export function WorkspaceShell({
               value={session.role}
               onChange={(e) => {
                 const role = e.target.value as Role;
-                login(role);
+                setNotifications(false);setSearch(false);setQ("");login(role);
                 router.push(
                   `/${role === "buyer" ? "buyer" : scope === "management" && canEnter(role, "management") ? "management" : "crm"}/dashboard`,
                 );
@@ -393,7 +395,8 @@ export function WorkspaceShell({
               CHẾ ĐỘ TRÌNH DIỄN · FRONTEND ONLY
             </span>
           </div>
-          {children}
+          {council&&(moduleKey==="dashboard"||moduleKey==="profile"||session.role==="platform")&&<CouncilBoard module={moduleKey} key={session.id+moduleKey}/>}
+          {(!council||session.role!=="platform")&&<div key={session.id} style={{display:"contents"}}>{children}</div>}
         </main>
       </div>
       {search && (

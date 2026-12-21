@@ -1,0 +1,140 @@
+import { it, expect, beforeEach } from "vitest";
+import { createSeed } from "@/services/mocks/seed";
+import { executeCommand } from "@/services/mocks/engine";
+import type { Command } from "@/services/contracts/commands";
+import type { Role } from "@/domain/types";
+import { checkDeposit, cutover, demoFile, mayEmail } from "@/domain/council";
+import { canModule, canApprove, canWrite } from "@/domain/permissions";
+const now = Date.parse("2026-12-21T10:00:00+07:00");
+let state = createSeed(now);
+beforeEach(() => {
+  state = createSeed(now);
+});
+function run(
+  c: Command,
+  role: Role = "buyer",
+  id = role === "buyer" ? "buyer-demo" : "staff-" + role,
+  at = now,
+) {
+  const result = executeCommand(state, c, { role, id }, at);
+  state = result.state;
+  return result.result.id;
+}
+const price = () => state.properties.find((p) => p.id === "A0302")!.price;
+const hold = () =>
+  run({
+    type: "hold",
+    propertyId: "A0302",
+    buyerId: "buyer-demo",
+    price: price(),
+    key: "hold1",
+    scenario: "normal",
+    accepted: true,
+  });
+const pay = (id: string) =>
+  run({
+    type: "pay",
+    id,
+    key: "payment1",
+    result: "success",
+    accepted: true,
+    method: "Thẻ mô phỏng",
+  });
+it("không suy đồng ý từ cờ V4, tách yêu cầu tiếp thị", () => {
+  expect(mayEmail(state, "buyer-demo")).toBe(false);
+  run({ type: "choice", allow: true });
+  expect(mayEmail(state, "buyer-demo")).toBe(true);
+  run({ type: "choice", allow: false });
+  expect(mayEmail(state, "buyer-demo")).toBe(false);
+  expect(() => run({ type: "choice", allow: true }, "sales")).toThrow("403");
+  expect(hold()).toBeTruthy();
+});
+it("tách kịch bản đã đủ dữ liệu, đúng ngưỡng, vượt 1 đồng và nhiều lần nộp", () => {
+  const file = demoFile("stillwater");
+  const check = (a: number, b: number, t = now, p = 100000) =>
+    checkDeposit(file, file.scope, p, a, b, t);
+  expect(() => check(4000, 1000)).not.toThrow();
+  expect(() => check(0, 5001)).toThrow("5%");
+  expect(() => check(4000, 1001)).toThrow("5%");
+  expect(() => check(0, 1, now, 0)).toThrow();
+  expect(() => check(0, 1, cutover - 1)).not.toThrow();
+  expect(() => check(0, 1, cutover)).toThrow("chuyển tiếp");
+  file.effective = cutover;
+  expect(() => check(0, 1, cutover + 1)).toThrow("hồ sơ mới");
+});
+it("pháp chế báo thiếu thì chặn cọc dù vẫn được tư vấn", () => {
+  const id = hold();
+  run({ type: "file", project: "stillwater", complete: false }, "legal");
+  expect(() => pay(id)).toThrow("422");
+  expect(state.payments).toHaveLength(0);
+  run({ type: "file", project: "stillwater", complete: true }, "legal");
+  pay(id);
+  expect(state.payments).toHaveLength(1);
+});
+it("đã duyệt hoàn vẫn khóa căn cho đến khi tài chính ghi nhận kết quả", () => {
+  const p = pay(hold());
+  run({ type: "refund", id: p, reason: "Thay đổi kế hoạch" });
+  const command = {
+    type: "approve" as const,
+    id: state.approvals[0].id,
+    approve: true,
+    reason: "Đã kiểm",
+  };
+  expect(() => run(command, "manager")).toThrow();
+  run(command, "finance");
+  expect(state.payments[0].status).toBe("REFUND_APPROVED");
+  const u = () => state.properties.find((p) => p.id === "A0302")!;
+  expect(u().availability).toBe("RESERVED");
+  const settle = { type: "settle" as const, id: p, key: "end1" };
+  run(settle, "finance");
+  run(settle, "finance");
+  expect(u().availability).toBe("AVAILABLE");
+  expect(state.payments[0].status).toBe("REFUNDED");
+});
+it("phân công hai người tài chính độc lập", () => {
+  const id = pay(hold());
+  run(
+    { type: "adjustment", id, amount: 110000000, reason: "Sai số" },
+    "finance",
+  );
+  const command = {
+    type: "approve" as const,
+    id: state.approvals[0].id,
+    approve: true,
+    reason: "Đã kiểm",
+  };
+  expect(() => run(command, "finance")).toThrow();
+  run(command, "finance", "staff-finance-2");
+  expect(state.payments[0].amount).toBe(110000000);
+});
+it("Support cập nhật phiên bản cũ nhận 409, báo giá mới khóa giữ đến khi chấp nhận", () => {
+  const update = (status: string, revision: string) => ({
+    type: "save" as const,
+    entity: "appointments" as const,
+    values: { ...state.appointments[0], revision, status },
+  });
+  run(update("Đã check-in", "1"), "sales");
+  expect(() => run(update("Đã xác nhận", "1"), "support")).toThrow("409");
+  run(update("Đã hoàn thành", "2"), "sales");
+  const id = run(
+    { type: "quote", visit: "visit-1", price: price(), key: "quote1" },
+    "sales",
+  );
+  expect(() => hold()).toThrow("báo giá");
+  run({ type: "answer", id, decision: "yes" });
+  expect(hold()).toBeTruthy();
+});
+it("hỗ trợ kỹ thuật không cấp quyền giao dịch", () => {
+  const id = run(
+    { type: "support-access", action: "request", reason: "Kiểm tra lưu" },
+    "platform",
+  );
+  run({ type: "support-access", action: "grant", id }, "admin");
+  expect(state.technical?.until).toBe(now + 900000);
+  expect(canModule("platform", "crm", "customers")).toBe(false);
+  expect(canWrite("leader", "campaigns")).toBe(false);
+  expect(canApprove("admin", "contract")).toBe(false);
+  expect(() =>
+    run({ type: "refund", id: "missing", reason: "test" }, "platform"),
+  ).toThrow("403");
+});
