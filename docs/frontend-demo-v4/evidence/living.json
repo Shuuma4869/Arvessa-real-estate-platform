@@ -1,0 +1,20 @@
+{
+  "source": {
+    "scene": "A0302",
+    "bytes": 331349066,
+    "sha256": "006ba7a060f74b8315d5ea9a6002c654988449e7f3f64ca4ac9d783a7a0ae4d2",
+    "file": "A0302-006ba7a060f7.blend"
+  },
+  "position": [
+    5.460000038146973,
+    -7.059999942779541,
+    1.4199999570846558
+  ],
+  "version": "5.3.0",
+  "seconds": 353.0743156999961,
+  "width": 4096,
+  "samples": 32,
+  "exposure": 0.550000011920929,
+  "engine": "CYCLES",
+  "device": "CPU"
+}

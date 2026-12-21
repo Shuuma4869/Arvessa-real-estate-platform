@@ -1,0 +1,72 @@
+{
+  "rooms": [
+    {
+      "room": "bedroom-1",
+      "yaw": "-0.16",
+      "width": "2048",
+      "resources": [
+        "/spatial-flagships/tour/A0302-bedroom-1-360.webp"
+      ]
+    },
+    {
+      "room": "bedroom-2",
+      "yaw": "-0.75",
+      "width": "2048",
+      "resources": [
+        "/spatial-flagships/tour/A0302-bedroom-2-360.webp"
+      ]
+    },
+    {
+      "room": "bath-1",
+      "yaw": "-0.5",
+      "width": "2048",
+      "resources": [
+        "/spatial-flagships/tour/A0302-bath-1-360.webp"
+      ]
+    },
+    {
+      "room": "bath-2",
+      "yaw": "-0.55",
+      "width": "2048",
+      "resources": [
+        "/spatial-flagships/tour/A0302-bath-2-360.webp"
+      ]
+    },
+    {
+      "room": "hall",
+      "yaw": "-1.57",
+      "width": "2048",
+      "resources": [
+        "/spatial-flagships/tour/A0302-hall-360.webp"
+      ]
+    },
+    {
+      "room": "living",
+      "yaw": "-1.59",
+      "width": "4096",
+      "resources": [
+        "/spatial-flagships/tour/A0302-living-v4.webp",
+        "/spatial-flagships/tour/A0302-living-v4.webp"
+      ]
+    },
+    {
+      "room": "kitchen",
+      "yaw": "-0.39",
+      "width": "2048",
+      "resources": [
+        "/spatial-flagships/tour/A0302-kitchen-360.webp"
+      ]
+    },
+    {
+      "room": "balcony",
+      "yaw": "-1.46",
+      "width": "2048",
+      "resources": [
+        "/spatial-flagships/tour/A0302-balcony-360.webp"
+      ]
+    }
+  ],
+  "returnViaEscape": true,
+  "masterplan": "?view=district&tower=B&angle=north&floor=4&available=1",
+  "errors": []
+}
