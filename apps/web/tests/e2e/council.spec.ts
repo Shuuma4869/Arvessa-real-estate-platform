@@ -202,3 +202,35 @@ test("V5 · hoàn một phần sau đối soát giữ nguyên căn, Buyer thấy
   await expect(page.locator(".folio-identity .badge")).toHaveText("Đã đặt cọc");
   await expect(page.locator('a[href="/reserve/A0302"]')).toHaveCount(0);
 });
+
+test("V5 · chuyển cấp phiếu A0302, khách chỉ đọc được phản hồi công khai", async({page})=>{
+  await login(page,"admin");
+  await page.locator(".rehearse summary").click();
+  await page.getByRole("button",{name:"Nạp mẫu · Phiếu hỗ trợ A0302"}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Xác nhận",exact:true}).click();
+  await expect(page.locator(".rehearse summary")).toContainText("Phiếu hỗ trợ mẫu");
+  await login(page,"support");
+  await page.getByRole("link",{name:/Phiếu hỗ trợ quá hạn · 1/}).click();
+  const open = () => page.getByRole("row").filter({hasText:"Tay nắm cửa"}).getByRole("button",{name:/Mở hồ sơ/}).click();
+  await open();
+  const note = page.getByLabel("Ghi chú hoặc lý do chuyển cấp");
+  await page.getByText(/Trao đổi nội bộ/).click();
+  await note.fill("Mã kỹ thuật KT77");
+  await page.getByRole("button",{name:"Lưu ghi chú nội bộ"}).click();
+  await expect(note).toHaveValue("");
+  await note.fill("Cần đội sửa khóa KT77");
+  await page.getByRole("button",{name:"Chuyển cho quản lý"}).click();
+  await expect(page.getByRole("dialog")).toContainText("Đã chuyển yêu cầu đến quản lý");
+  await login(page,"manager");
+  await page.goto("/crm/support");
+  await open();
+  await page.getByText(/Trao đổi nội bộ/).click();
+  await expect(page.getByRole("dialog")).toContainText("Mã kỹ thuật KT77");
+  await login(page,"buyer");
+  await page.goto("/buyer/support");
+  await page.reload();
+  await open();
+  await expect(page.getByRole("dialog")).toContainText("Đã chuyển yêu cầu đến quản lý");
+  await expect(page.locator("body")).not.toContainText("KT77");
+  await expect(note).toHaveCount(0);
+});

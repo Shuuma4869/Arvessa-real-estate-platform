@@ -1,3 +1,4 @@
+import { advance, checkTicketRevision, deadline, overdue, serviceWindow } from "@/domain/support";
 import { initialPrice, unitType, checkedVnd } from "@/domain/inventory";
 import {
   DemoState,
@@ -52,7 +53,7 @@ export function executeCommand(
 ): { state: DemoState; result: CommandResult } {
   if (
     !council &&
-    ["file", "choice", "quote", "answer", "support-access", "settle"].includes(
+    ["triage", "file", "choice", "quote", "answer", "support-access", "settle"].includes(
       c.type,
     )
   )
@@ -146,6 +147,13 @@ export function executeCommand(
     state.approvals.unshift(a);
     return a.id;
   };
+  if (c.type === "triage") {
+    if (!["support", "manager"].includes(actor.role) ||
+        !state.employees.some(e => e.id === actor.id && e.role === actor.role && e.active))
+      throw Error("403 · Không có quyền xử lý nội bộ.");
+    if (!c.key?.trim() || !["note", "escalate"].includes(c.action) || !c.reason?.trim())
+      throw Error("422 · Cần thao tác, mã yêu cầu và lý do.");
+  }
   if ("key" in c && state.processed[`${actor.id}:${c.key}`])
     return {
       state,
@@ -1152,6 +1160,10 @@ export function executeCommand(
         case "tickets": {
           const ticket = old && "messages" in old ? old : undefined;
           const isBuyer = actor.role === "buyer";
+          if (council && ticket && (v.revision !== undefined || ticket.escalatedAt != null || state.ticketNotes?.[id]))
+            checkTicketRevision(ticket, v.revision ?? "1");
+          if (council && !isBuyer && v.status === "Chuyển cấp" && ticket?.status !== "Chuyển cấp")
+            throw Error("422 · Hãy chuyển cấp từ phiếu quá hạn và ghi rõ lý do.");
           const reopened =
             ticket?.status === "Đã giải quyết" && v.status === "Mở lại";
           record = {
@@ -1174,6 +1186,13 @@ export function executeCommand(
             rating: Number(v.rating) || 0,
             createdAt: ticket?.createdAt ?? now,
           };
+          if (council) {
+            record.customerId = ticket?.customerId ?? customerId;
+            record.revision = ticket ? String(Number(ticket.revision ?? 1) + 1) : "1";
+            record.slaAt = !ticket || reopened ? now + serviceWindow : deadline(ticket);
+            if (!reopened && ticket?.escalatedAt != null) record.escalatedAt = ticket.escalatedAt;
+            if (ticket && ticket.status !== record.status) record.messages.push(event("Trạng thái · " + record.status));
+          }
           break;
         }
         case "campaigns":
@@ -1431,6 +1450,29 @@ export function executeCommand(
       }
       break;
     }
+    case "triage": {
+      const t = state.tickets.find(x => x.id === c.id);
+      if (!t) throw Error("404 · Không tìm thấy phiếu.");
+      checkTicketRevision(t, c.revision);
+      if (t.status === "Đã giải quyết") throw Error("409 · Phiếu đã đóng.");
+      const escalation = c.action === "escalate";
+      if (escalation) {
+        if (t.escalatedAt != null || !overdue(t, now)) throw Error("409 · Phiếu chưa đến hạn hoặc đã chuyển cấp.");
+        const recipient = state.employees.find(e => e.active && e.role === "manager" && e.id !== actor.id);
+        if (!recipient) throw Error("409 · Chưa có quản lý khác để nhận phiếu.");
+        t.assignee = recipient.id;
+        t.status = "Chuyển cấp";
+        t.escalatedAt = now;
+        t.messages.push(event("Đã chuyển yêu cầu đến quản lý để tiếp tục xử lý."));
+      }
+      state.ticketNotes ??= {};
+      (state.ticketNotes[t.id] ??= []).push({
+        at: now, actor: actor.id, text: (escalation ? "Chuyển cấp · " : "") + c.reason.trim(),
+      });
+      advance(t);
+      id = t.id;
+      break;
+    }
     case "ticket-message": {
       const t = state.tickets.find((x) => x.id === c.id);
       assert(t, "Yêu cầu không tồn tại.");
@@ -1440,6 +1482,10 @@ export function executeCommand(
           : ["support", "manager", "admin", "platform"].includes(actor.role),
         "Không có quyền trả lời.",
       );
+      if (council) {
+        checkTicketRevision(t!, c.revision ?? "1");
+        advance(t!);
+      }
       t!.messages.push(event(required(c.text, "nội dung")));
       id = t!.id;
       break;
@@ -1578,7 +1624,9 @@ export function executeCommand(
         } else if (c.sample === "support") {
           const issue = state.tickets[0];
           issue.title = "A0302 · Tay nắm cửa ban công bị lỏng";
-          issue.messages = [{actor:buyer.id,at:now,text:"Xin hẹn kiểm tra tay nắm cửa ban công căn A0302."}];
+          issue.createdAt = now - serviceWindow - 3600000;
+          issue.slaAt = issue.createdAt + serviceWindow;
+          issue.messages = [{actor:buyer.id,at:issue.createdAt,text:"Xin hẹn kiểm tra tay nắm cửa ban công căn A0302."}];
           state.rehearsal = "A0302 · Phiếu hỗ trợ mẫu";
         } else {
           const unit = state.properties.find(p => p.id === "A0302")!;

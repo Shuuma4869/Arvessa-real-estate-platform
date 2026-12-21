@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { council } from "@/lib/council";
 import { appointmentStatuses } from "@/domain/appointments";
 import { Entity, EntityRecord } from "@/domain/types";
 import { useDemo } from "@/services/store";
@@ -186,9 +187,9 @@ export function EntityForm({
   const { data, session, run } = useDemo();
   const [values, setValues] = useState<Record<string, string>>(() => ({
     ...defaults,
-    ...(entity==="appointments"&&record?{revision:"1"}:{}),
+    ...((entity==="appointments" || (council && entity==="tickets"))&&record?{revision:"1"}:{}),
     ...Object.fromEntries(
-      Object.entries(record || {}).map(([k, v]) => [
+      Object.entries(record || {}).filter(([k]) => entity !== "tickets" || k !== "messages").map(([k, v]) => [
         k,
         k==="date"&&entity==="appointments"?String(v).slice(0,16):Array.isArray(v) ? v.join(",") : String(v),
       ]),
@@ -221,7 +222,7 @@ export function EntityForm({
   const canReopen = ticketStatus === "Đã giải quyết";
   const displayed = fields[entity].filter(
     (f) =>
-      !(entity === "tickets" && record && f.key === "message") &&
+      !(entity === "tickets" && record && (f.key === "message" || (council && f.key === "customerId"))) &&
       !(
         entity === "tickets" &&
         session?.role === "buyer" &&
@@ -252,7 +253,9 @@ export function EntityForm({
                     session?.role === "buyer" &&
                     canReopen
                   ? ["Đã giải quyết", "Mở lại"]
-                  : f.options;
+                  : council && entity === "tickets" && f.key === "status"
+                    ? f.options?.filter(option => option === ticketStatus || !["Chuyển cấp", "Mở lại"].includes(option))
+                    : f.options;
             const options =
               f.type === "staff"
                 ? data.employees

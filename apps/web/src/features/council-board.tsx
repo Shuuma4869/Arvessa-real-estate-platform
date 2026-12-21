@@ -7,6 +7,7 @@ import { useDemo } from "@/services/store";
 import { dateTime, money } from "@/domain/format";
 import { mayEmail, quoteState } from "@/domain/council";
 
+import { overdue, visibleTickets } from "@/domain/support";
 import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
 import type { Command } from "@/services/contracts/commands";
@@ -31,6 +32,7 @@ export function CouncilBoard({ module }: { module: string }) {
     data.quotes?.filter((q) =>
       buyer ? q.buyer === id : q.by === id || role === "manager",
     ) ?? [];
+  const late = visibleTickets(data.tickets, session).filter(t => overdue(t, now));
   const cases = data.payments.filter(
     (p) => p.status === "VERIFICATION" || p.status === "REFUND_APPROVED",
   );
@@ -99,6 +101,12 @@ export function CouncilBoard({ module }: { module: string }) {
             <Action confirm label="Trở về dữ liệu ban đầu" action={()=>run({type:"reset",confirmed:true})}/>
           </div>
         </details>
+      )}
+      {(role === "manager" || role === "support") && (
+        <div className="case-row">
+          <Link href="/crm/support">Phiếu hỗ trợ quá hạn · {late.length} <ArrowUpRight size={16}/></Link>
+          {late.length > 0 && <small>Ưu tiên xử lý · {late[0].title}</small>}
+        </div>
       )}
       {buyer && module === "profile" ? (
         <>

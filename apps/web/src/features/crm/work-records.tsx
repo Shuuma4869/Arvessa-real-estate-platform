@@ -2,6 +2,7 @@
 import {council} from "@/lib/council";
 import {mayEmail} from "@/domain/council";
 import { ArtImage } from "@/components/art-image";
+import { deadline, overdue, visibleTickets } from "@/domain/support";
 import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
 import {useSearchParams} from "next/navigation";
@@ -253,10 +254,18 @@ export function Support() {
   const [edit, setEdit] = useState<Ticket | null | undefined>(),
     [selected, setSelected] = useState(""),
     [reply, setReply] = useState("");
-  const rows = data.tickets.filter(
+  const [reason, setReason] = useState("");
+  const rows = council ? visibleTickets(data.tickets, session) : data.tickets.filter(
     (t) => session?.role !== "buyer" || t.customerId === session.id,
   );
   const t = rows.find((t) => t.id === selected);
+  const internal = council && (session?.role === "support" || session?.role === "manager");
+  async function triage(action: "note" | "escalate") {
+    if (!t || !internal) return;
+    const revision = t.revision ?? "1";
+    await run({type:"triage", action, id:t.id, revision, reason, key:["triage",t.id,revision,action].join("/")});
+    setReason("");
+  }
   return (
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
@@ -265,7 +274,7 @@ export function Support() {
       <DataTable
         rows={rows}
         searchText={(t) => `${t.title} ${t.status}`}
-        onSelect={(t) => setSelected(t.id)}
+        onSelect={(t) => { setReason(""); setReply(""); setSelected(t.id); }}
         columns={[
           {
             key: "title",
@@ -295,6 +304,7 @@ export function Support() {
               <span>
                 {t.status === "Đã giải quyết"
                   ? "Đã xử lý"
+                  : council ? (overdue(t, now) ? "Quá hạn · " : "Đến hạn · ") + dateTime(deadline(t))
                   : now - t.createdAt > 86400000
                     ? "Cần chú ý"
                     : "Trong 24 giờ"}
@@ -310,6 +320,21 @@ export function Support() {
             Phụ trách: {data.employees.find((e) => e.id === t.assignee)?.name} ·
             Tệp demo: {t.attachment || "Chưa có"}
           </p>
+          {council && <p className="fine-print">{t.id} · Bản {t.revision ?? "1"} · Hạn xử lý {dateTime(deadline(t))}</p>}
+          {internal && <details className="panel">
+            <summary>Trao đổi nội bộ{overdue(t,now) && !t.escalatedAt ? " · Quá hạn" : ""}</summary>
+            <Timeline events={data.ticketNotes?.[t.id] ?? []}/>
+            {t.status !== "Đã giải quyết" && <>
+              <Field label="Ghi chú hoặc lý do chuyển cấp">
+                <textarea value={reason} onChange={e => setReason(e.target.value)}/>
+              </Field>
+              <div className="form-actions">
+                <Action label="Lưu ghi chú nội bộ" disabled={!reason.trim()} action={()=>triage("note")}/>
+                {session?.role === "support" && overdue(t,now) && !t.escalatedAt &&
+                  <Action label="Chuyển cho quản lý" disabled={!reason.trim()} action={()=>triage("escalate")}/>}
+              </div>
+            </>}
+          </details>}
           {t.messages.map((m, i) => (
             <div className="chat-bubble" key={i}>
               {m.text}
@@ -332,13 +357,13 @@ export function Support() {
                 setSelected("");
               }}
             >
-              Cập nhật / chuyển cấp / đánh giá
+              {council ? "Cập nhật / đánh giá" : "Cập nhật / chuyển cấp / đánh giá"}
             </Button>
             <Action
               label="Gửi vào hội thoại demo"
               className=""
               action={async () => {
-                await run({ type: "ticket-message", id: t.id, text: reply });
+                await run({ type: "ticket-message", id: t.id, text: reply, revision: t.revision ?? "1" });
                 setReply("");
               }}
             />

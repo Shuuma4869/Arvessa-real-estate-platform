@@ -65,7 +65,8 @@ export type Command =
       action: "draft" | "review" | "sign" | "comment";
       text?: string;
     }
-  | { type: "ticket-message"; id: string; text: string }
+  | { type: "ticket-message"; id: string; text: string; revision?: string }
+  | { type: "triage"; action: "note" | "escalate"; id: string; revision: string; key: string; reason: string }
   | { type: "favorite" | "compare" | "view"; id: string }
   | { type: "search"; name: string; query: string }
   | { type: "preferences"; values: Partial<Preferences> }

@@ -220,3 +220,25 @@ it("đối soát thất bại không mở lại căn đã bán cho người khá
   run({type:"reconcile",id,confirmed:false},"finance","staff-finance",after);
   expect(state.properties.find(p=>p.id==="A0302")?.availability).toBe("SOLD");
 });
+
+it("quá hạn đúng mốc, ghi chú riêng, chuyển cấp một lần, mở lại giữ vết", () => {
+  const id = "ticket-1", due = state.tickets[0].createdAt + 86400000;
+  const command = {type:"triage", action:"escalate", id, revision:"1", key:"late", reason:"Tra tổ bảo trì"} as const;
+  expect(()=>run(command,"buyer")).toThrow(/403/);
+  expect(()=>run(command,"support",undefined,due-1)).toThrow(/409/);
+  expect(()=>run({...command,reason:" "},"support",undefined,due)).toThrow(/422/);
+  run(command,"support",undefined,due);
+  run(command,"support",undefined,due);
+  expect(state.ticketNotes?.[id]).toHaveLength(1);
+  expect(state.tickets[0]).toMatchObject({status:"Chuyển cấp",assignee:"staff-manager",revision:"2"});
+  expect(JSON.stringify(state.tickets)).not.toContain(command.reason);
+  expect(()=>run({...command,key:"other"},"support",undefined,due)).toThrow(/409/);
+  expect(()=>run({...command,revision:"2",key:"other"},"support",undefined,due)).toThrow(/409/);
+  expect(()=>run({type:"ticket-message",id,revision:"1",text:"Cũ"})).toThrow(/409/);
+  const values = {id, title:"Bàn giao", status:"Đã giải quyết", revision:"2", assignee:"staff-manager"};
+  run({type:"save",entity:"tickets",values},"manager",undefined,due+1);
+  run({type:"save",entity:"tickets",values:{...values,revision:"3",status:"Mở lại"}},"buyer",undefined,due+2);
+  expect(state.tickets[0]).toMatchObject({revision:"4",status:"Mở lại",slaAt:due+2+86400000});
+  expect(state.ticketNotes?.[id]).toHaveLength(1);
+  expect(state.tickets[0].escalatedAt).toBeUndefined();
+});

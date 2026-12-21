@@ -197,6 +197,9 @@ export interface Task {
   status: string;
 }
 export interface Ticket {
+  revision?: string;
+  slaAt?: number;
+  escalatedAt?: number;
   id: string;
   customerId: string;
   title: string;
@@ -281,6 +284,7 @@ export interface DemoState {
   contracts: Contract[];
   tasks: Task[];
   tickets: Ticket[];
+  ticketNotes?: Record<string, TimelineEvent[]>;
   campaigns: Campaign[];
   employees: Employee[];
   approvals: Approval[];
