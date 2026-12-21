@@ -16,10 +16,14 @@ import type { ShowroomJourney } from "./flagship-flight";
 import { cameraLabels, solarPresets, type SolarPeriod, type CameraPreset } from "./solar-presets";
 
 const Cinema = dynamic(() => import("./residence-cinema"), { ssr: false,
-  loading: () => <p role="status">Đang mở The Stillwater…</p> });
+  loading: () => <div role="status">Đang mở The Stillwater…</div> });
 const Model = dynamic(() => import("./flagship-canvas"), {
   ssr: false,
-  loading: () => <p className="flagship-loading">Đang mở trình xem 3D…</p>,
+  loading: () => (
+    <div className="flagship-model-shell">
+      <p role="status" className="flagship-loading">Đang mở trình xem 3D…</p>
+    </div>
+  ),
 });
 const Panorama = dynamic(() => import("./panorama-canvas"), { ssr: false });
 const photographs = {
@@ -57,7 +61,7 @@ function updateShowroom(values: Record<string, string>, push = false) {
 }
 
 export default function FlagshipReview({ customer = false }: { customer?: boolean }) {
-  return <Suspense fallback={<p role="status">Đang mở phòng trưng bày…</p>}>
+  return <Suspense fallback={<div style={{ minHeight: "100svh" }} role="status">Đang mở phòng trưng bày…</div>}>
     <ChooseView customer={customer} />
   </Suspense>;
 }
@@ -68,7 +72,10 @@ function ChooseView({ customer }: { customer: boolean }) {
   const visit=readVisit(params,properties);
   if(customer && interactive){
     if(visit.invalid) return <main id="main" className="public-page container"><h1>Không thể mở lựa chọn này</h1><p>Hãy kiểm tra lại tháp, tầng, căn và phòng trong liên kết.</p><Link href={showroom}>Chọn lại trên sa bàn →</Link></main>;
-    if(params.get("view")==="cinema" || !visit.unit) return <Cinema/>;
+    // Cinema is fixed over the page. Keep its space in the document
+    // so the public footer never flashes underneath during hydration.
+    if (params.get("view") === "cinema" || !visit.unit)
+      return <div style={{ minHeight: "100svh" }}><Cinema /></div>;
   }
   return <Showroom customer={customer} />;
 }
