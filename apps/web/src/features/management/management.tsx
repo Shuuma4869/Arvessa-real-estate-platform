@@ -1,4 +1,5 @@
 "use client";
+import { ContractChanges } from "../crm/contract-changes";
 import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
@@ -30,6 +31,8 @@ export function Approvals() {
     [reason, setReason] = useState("");
   const rows = data.approvals.filter((a) => !filter || a.status === filter);
   const a = data.approvals.find((a) => a.id === selected);
+  const contract = council && a?.kind === "contract" && session?.role === "legal"
+    ? data.contracts.find(ct=>ct.id===a.recordId && String(ct.version)===a.value) : null;
   return (
     <>
       <div className="results-toolbar">
@@ -98,6 +101,7 @@ export function Approvals() {
             Giá trị đề nghị: {["price","adjustment","refund"].includes(a.kind)&&/^\d+$/.test(a.value)?money(Number(a.value)):a.value || "Theo chính sách demo"}
             <br/>Mã yêu cầu {a.id} · {roleNames[a.requestedBy]}
           </p>
+          {contract && <ContractChanges contract={contract}/>}
           <Timeline events={a.history} />
           {session &&
           canApprove(session.role, a.kind) &&

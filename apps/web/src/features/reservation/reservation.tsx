@@ -413,7 +413,7 @@ export function ReservationCard({
           </LinkButton>
         )}
         {r.status === "DEPOSIT_CONFIRMED" &&
-          ["legal", "manager", "admin", "platform"].includes(
+          (council ? ["legal"] : ["legal", "manager", "admin", "platform"]).includes(
             session?.role || "",
           ) && (
             <Action

@@ -74,6 +74,18 @@ export function executeCommand(
     text,
     actor: actor.role,
   });
+  function nextDraft(previous: DemoState["contracts"][number]) {
+    return {
+      ...previous,
+      ...(council ? {status:"Bản nháp", editedBy:actor.id, approvedVersion:undefined} : {}),
+      version:previous.version + 1,
+      versions:[...(previous.versions ?? []), {
+        version:previous.version, at:now, comment:previous.comment,
+        attachment:previous.attachment, checklist:previous.checklist,
+        dueDate:previous.dueDate, editedBy:previous.editedBy, status:previous.status,
+      }],
+    };
+  }
   function releaseRefund(r: Reservation) {
     r.status = transition(r.status, "HOLD_CANCELLED");
     r.history.push(event("Hủy sau hoàn cọc demo"));
@@ -816,6 +828,7 @@ export function executeCommand(
       break;
     }
     case "request": {
+      if (council && c.kind === "contract") throw Error("422 · Gửi duyệt từ phiên bản hợp đồng.");
       const allowed =
         c.kind === "contract"
           ? ["legal", "manager", "admin", "platform"]
@@ -938,6 +951,11 @@ export function executeCommand(
         const ct = state.contracts.find((x) => x.id === a!.recordId);
         if (ct && c.approve) checkRefundLock(ct.reservationId);
         assert(ct?.status === "Chờ duyệt", "Hợp đồng không còn chờ duyệt.");
+        if (council) {
+          if (String(ct!.version) !== a!.value) throw Error("409 · Phiên bản gửi duyệt không còn khớp.");
+          if (ct!.editedBy === actor.id) throw Error("403 · Người sửa không được duyệt.");
+          ct!.approvedVersion = c.approve ? ct!.version : undefined;
+        }
         ct!.status = c.approve ? "Chờ ký" : "Cần chỉnh sửa";
       }
       if (a!.kind === "campaign") {
@@ -1248,23 +1266,17 @@ export function executeCommand(
             ["Bản nháp", "Cần chỉnh sửa"].includes(previous.status),
             "Chỉ sửa bản nháp hoặc hồ sơ cần chỉnh sửa; phiên bản đang duyệt đã được khóa.",
           );
+          if (council) {
+            checkRefundLock(previous.reservationId);
+            if (Number(v.version ?? 1) !== previous.version) throw Error("409 · Bản nháp đã đổi. Mở lại trước khi lưu.");
+          }
+          const list = (v.checklist || "").split(",");
           record = {
-            ...(old as DemoState["contracts"][number]),
+            ...nextDraft(previous),
             comment: v.comment || "",
             attachment: v.attachment || "",
-            dueDate: v.dueDate || "",
-            checklist: (v.checklist || "").split(",").filter(Boolean),
-            version: previous.version + 1,
-            versions: [
-              ...(previous.versions || []),
-              {
-                version: previous.version,
-                at: now,
-                comment: previous.comment,
-                attachment: previous.attachment,
-                checklist: previous.checklist,
-              },
-            ],
+            dueDate: v.dueDate ?? previous.dueDate,
+            checklist: council ? [...new Set(list.map(s=>s.trim()).filter(Boolean))] : list.filter(Boolean),
           };
           break;
         }
@@ -1387,6 +1399,8 @@ export function executeCommand(
       break;
     }
     case "contract": {
+      if (council && !canWrite(actor.role,"contracts")) throw Error("403 · Chỉ pháp chế xử lý phiên bản.");
+      if (!council && c.action === "revise") throw Error("Cần chế độ V5.");
       assert(
         ["legal", "manager", "admin", "platform"].includes(actor.role),
         "Chỉ pháp chế hoặc quản lý được xử lý hợp đồng.",
@@ -1402,6 +1416,7 @@ export function executeCommand(
           id,
           reservationId: r.id,
           customerId: r.buyerId,
+          ...(council ? {editedBy:actor.id} : {}),
           status: "Bản nháp",
           version: 1,
           checklist: [],
@@ -1418,7 +1433,18 @@ export function executeCommand(
         );
         checkRefundLock(ct!.reservationId);
         id = ct!.id;
+        if (council && c.version !== undefined && c.version !== ct!.version)
+          throw Error("409 · Phiên bản hợp đồng đã thay đổi.");
+        if (c.action === "revise") {
+          if (ct!.status !== "Chờ ký" || c.version !== ct!.version)
+            throw Error("409 · Chỉ lập bản thay thế từ bản chờ ký hiện tại.");
+          const reason = required(c.text,"lý do lập bản thay thế");
+          Object.assign(ct!, nextDraft(ct!));
+          reservation(ct!.reservationId).history.push(event("Lập bản thay thế " + ct!.version + " · " + reason));
+        }
         if (c.action === "review") {
+          if (council && ct!.editedBy && ct!.editedBy !== actor.id)
+            throw Error("403 · Người sửa cuối phải gửi duyệt.");
           assert(
             ["Bản nháp", "Cần chỉnh sửa"].includes(ct!.status),
             "Hợp đồng đã được gửi duyệt.",
@@ -1432,10 +1458,15 @@ export function executeCommand(
             "contract",
             id,
             "Đề nghị kiểm tra hồ sơ và duyệt hợp đồng demo.",
+            council ? String(ct!.version) : "",
           );
         }
         if (c.action === "sign") {
           assert(ct!.status === "Chờ ký", "Hợp đồng chưa được phê duyệt.");
+          if (council && (ct!.approvedVersion !== ct!.version ||
+              !state.approvals.some(a => a.recordId === id && a.kind === "contract" && a.status === "APPROVED" &&
+                a.value === String(ct!.version))))
+            throw Error("409 · Chưa có phê duyệt khớp phiên bản.");
           ct!.status = "Đã ký demo";
           const r = reservation(ct!.reservationId);
           r.status = transition(r.status, "CONTRACT_COMPLETED");
@@ -1444,8 +1475,12 @@ export function executeCommand(
             "SOLD";
         }
         if (c.action === "comment") {
+          if (council) {
+            if (!["Bản nháp","Cần chỉnh sửa"].includes(ct!.status) || c.version !== ct!.version)
+              throw Error("409 · Không thể đổi nhận xét trên phiên bản đã khóa hoặc đã thay đổi.");
+            Object.assign(ct!, nextDraft(ct!));
+          } else ct!.version++;
           ct!.comment = required(c.text, "nhận xét");
-          ct!.version++;
         }
       }
       break;

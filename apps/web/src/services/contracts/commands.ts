@@ -62,7 +62,8 @@ export type Command =
   | {
       type: "contract";
       id: string;
-      action: "draft" | "review" | "sign" | "comment";
+      action: "draft" | "review" | "sign" | "comment" | "revise";
+      version?: number;
       text?: string;
     }
   | { type: "ticket-message"; id: string; text: string; revision?: string }

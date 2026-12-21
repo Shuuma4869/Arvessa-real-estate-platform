@@ -256,3 +256,33 @@ it("phục hồi nội dung thành bản mới, giữ tổ chức, từ chối b
   expect(state.cms).toMatchObject({company:"Văn phòng A",headline:old});
   expect(state.cmsHistory?.[1].content.headline).toBe("Căn hộ bên sông");
 });
+
+it("khóa mọi đường sửa khi chờ duyệt và bắt duyệt lại bản thay thế",()=>{
+  const reservation = hold();
+  pay(reservation);
+  expect(()=>run({type:"contract",action:"draft",id:reservation},"manager")).toThrow(/403/);
+  const id = run({type:"contract",action:"draft",id:reservation},"legal");
+  const save = {type:"save",entity:"contracts",values:{id,version:"1",checklist:"Căn, Hồ sơ, Hồ sơ"}} as const;
+  run(save,"legal");
+  expect(state.contracts[0].checklist).toEqual(["Căn","Hồ sơ"]);
+  expect(()=>run(save,"legal")).toThrow(/409/);
+  const review = {type:"contract",action:"review",version:2,id} as const;
+  expect(()=>run(review,"legal","staff-legal-2")).toThrow(/403/);
+  run(review,"legal");
+  const change = {type:"contract",action:"comment",version:2,id,text:"Đổi bản"} as const;
+  expect(()=>run(change,"legal")).toThrow(/409/);
+  expect(()=>run({type:"request",kind:"contract",id,value:"2",reason:"Trùng"},"legal")).toThrow(/422/);
+  const decision = {type:"approve",id:state.approvals[0].id,approve:true,reason:"Đã kiểm"} as const;
+  expect(()=>run(decision,"legal")).toThrow(/tự phê duyệt/);
+  run(decision,"legal","staff-legal-2");
+  expect(()=>run(change,"legal")).toThrow(/409/);
+  run({...change,action:"revise"},"legal",undefined,now+100);
+  expect(state.contracts[0].approvedVersion).toBeUndefined();
+  expect(state.contracts[0].versions?.at(-1)).toMatchObject({status:"Chờ ký",version:2});
+  expect(()=>run({...review,action:"sign"},"legal")).toThrow(/409/);
+  expect(()=>run({...review,action:"sign",version:3},"legal")).toThrow(/chưa được/);
+  run({...review,version:3},"legal",undefined,now+200);
+  run({...decision,id:state.approvals[0].id},"legal","staff-legal-2",now+300);
+  run({...review,action:"sign",version:3},"legal",undefined,now+400);
+  expect(state.contracts[0].status).toBe("Đã ký demo");
+});

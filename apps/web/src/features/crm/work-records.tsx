@@ -20,6 +20,7 @@ import {
   Field,
   Timeline,
 } from "@/components/ui";
+import { ContractChanges } from "./contract-changes";
 import { EntityForm } from "@/components/entity-form";
 export function Appointments() {
   const now = useNow();
@@ -507,7 +508,8 @@ export function Contracts() {
     (c) => session?.role !== "buyer" || c.customerId === session.id,
   );
   const c = rows.find((c) => c.id === selected);
-  const writable = ["legal", "manager", "admin", "platform"].includes(
+  const [replacement, setReplacement] = useState("");
+  const writable = council ? session?.role === "legal" : ["legal", "manager", "admin", "platform"].includes(
     session?.role || "",
   );
   const eligible = data.reservations.filter(
@@ -566,7 +568,7 @@ export function Contracts() {
         </p>
       )}
       {c && (
-        <Modal wide title={`Hợp đồng ${c.id}`} onClose={() => setSelected("")}>
+        <Modal wide title={`Hợp đồng ${c.id}`} onClose={() => {setReplacement(""); setSelected("");}}>
           <div className="detail-grid">
             <div className="document-preview">
               <ArtImage
@@ -598,6 +600,7 @@ export function Contracts() {
             </div>
             <section>
               <h3>Lịch sử phiên bản</h3>
+              {council && writable && !!c.versions?.length && <ContractChanges contract={c}/>}
               {(c.versions || []).map((v) => (
                 <details key={v.version}>
                   <summary>
@@ -633,23 +636,37 @@ export function Contracts() {
                         setEdit(c);
                         setSelected("");
                       }}
+                      disabled={council && !["Bản nháp","Cần chỉnh sửa"].includes(c.status)}
                     >
                       Cập nhật checklist / phiên bản
                     </Button>
                     <Action
                       label="Gửi rà soát và phê duyệt"
+                      disabled={council && (!["Bản nháp","Cần chỉnh sửa"].includes(c.status) ||
+                        (!!c.editedBy && session?.id !== c.editedBy))}
                       action={() =>
-                        run({ type: "contract", id: c.id, action: "review" })
+                        run({ type: "contract", id: c.id, version:c.version, action: "review" })
                       }
                     />
                     <Action
                       label="Ký hợp đồng mô phỏng"
                       confirm
-                      disabled={c.status !== "Chờ ký"}
+                      disabled={c.status !== "Chờ ký" || (council && c.version !== c.approvedVersion)}
                       action={() =>
-                        run({ type: "contract", id: c.id, action: "sign" })
+                        run({ type: "contract", id: c.id, version:c.version, action: "sign" })
                       }
                     />
+                    {council && c.status === "Chờ ký" && <>
+                      <Field label="Lý do lập bản thay thế">
+                        <textarea value={replacement} onChange={event=>setReplacement(event.target.value)}/>
+                      </Field>
+                      <p>Phải duyệt lại bản mới trước khi ký.</p>
+                      <Action confirm label="Lập bản thay thế" disabled={!replacement.trim()}
+                        action={async ()=>{
+                          await run({type:"contract",action:"revise",id:c.id,version:c.version,text:replacement});
+                          setReplacement("");
+                        }}/>
+                    </>}
                   </div>
                 )}
               <h3 style={{ marginTop: 25 }}>Lịch sử phê duyệt</h3>

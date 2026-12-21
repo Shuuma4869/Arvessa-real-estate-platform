@@ -553,3 +553,39 @@ test("mobile buyer completes deposit and can use appointment dialog", async ({
     page.getByRole("button", { name: "Đặt lịch tham quan", exact: true }),
   ).toBeFocused();
 });
+
+test("V5 · bản thay thế phải quay lại hàng phê duyệt trước khi ký",async({page})=>{
+  test.skip(!council, "Phiên bản thay thế thuộc quy trình V5");
+  test.setTimeout(90000);
+  await deposit(page);
+  await login(page,"legal");
+  await page.goto("/crm/contracts");
+  const open=()=>page.getByRole("button",{name:/Mở hồ sơ/}).click();
+  const submit=async()=>{
+    await page.getByRole("button",{name:"Gửi rà soát và phê duyệt"}).click();
+    await expect(page.getByRole("dialog")).toContainText("Chờ duyệt");
+    await approve(page,"Duyệt hợp đồng");
+    await login(page,"legal");
+    await page.goto("/crm/contracts");
+    await open();
+  };
+  await page.getByRole("button",{name:"Tạo dự thảo"}).click();
+  await open();
+  await page.getByRole("button",{name:"Cập nhật checklist / phiên bản"}).click();
+  await page.getByLabel("Mục đã kiểm tra, phân cách bằng dấu phẩy").fill("Hồ sơ khách hàng,Điều khoản dự án");
+  await page.getByRole("button",{name:"Lưu hồ sơ demo"}).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await open();
+  await expect(page.getByLabel("Đối chiếu hồ sơ")).toContainText("Bản 2");
+  await submit();
+  await page.getByLabel("Lý do lập bản thay thế").fill("Bổ sung phụ lục bàn giao");
+  await page.getByRole("button",{name:"Lập bản thay thế",exact:true}).click();
+  await page.getByRole("button",{name:"Xác nhận",exact:true}).click();
+  await expect(page.getByLabel("Đối chiếu hồ sơ")).toContainText("Bản 3");
+  await page.reload();
+  await open();
+  const sign=page.getByRole("button",{name:"Ký hợp đồng mô phỏng"});
+  await expect(sign).toBeDisabled();
+  await submit();
+  await expect(sign).toBeEnabled();
+});

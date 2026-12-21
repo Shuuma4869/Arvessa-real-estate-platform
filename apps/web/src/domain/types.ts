@@ -161,6 +161,8 @@ export interface Appointment {
   feedback: string;
 }
 export interface Contract {
+  editedBy?: string;
+  approvedVersion?: number;
   id: string;
   reservationId: string;
   customerId: string;
@@ -171,6 +173,9 @@ export interface Contract {
   attachment: string;
   dueDate: string;
   versions?: {
+    editedBy?: string;
+    dueDate?: string;
+    status?: string;
     version: number;
     at: number;
     comment: string;

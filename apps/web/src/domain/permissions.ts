@@ -139,6 +139,7 @@ export function canApprove(role: Role, kind: string) {
         : false;
 }
 export function canWrite(role: Role, entity: string) {
+  if(council && entity==="contracts")return role==="legal";
   if(council&&role==="platform")return false;
   if(council&&role==="leader"&&entity==="campaigns")return false;
   if (["admin", "platform", "manager"].includes(role)) return true;
