@@ -1,4 +1,5 @@
 import { beforeEach, describe, it, expect } from "vitest";
+import { council } from "@/lib/council";
 import { createSeed } from "@/services/mocks/seed";
 import { executeCommand, expireHolds } from "@/services/mocks/engine";
 import { Command, Actor } from "@/services/contracts/commands";
@@ -22,6 +23,22 @@ function run(c: Command, role: Role = "buyer", time = now) {
   const result = executeCommand(state, c, actor(role), time);
   state = result.state;
   return result.result.id;
+}
+// Keep the original V4 actor and outcomes when the council flag is off.
+function review(command: Command, reviewer: "finance" | "legal") {
+  if (!council) return run(command, "manager");
+  expect(() => run(command, "manager")).toThrow("không có quyền");
+  expect(() => run(command, reviewer)).toThrow("không thể tự phê duyệt");
+  state = executeCommand(state, command, {
+    role: reviewer,
+    id: `staff-${reviewer}-2`,
+  }, now).state;
+}
+function settleApprovedRefund(id: string) {
+  if (!council) return;
+  expect(state.payments.find((p) => p.id === id)?.status).toBe("REFUND_APPROVED");
+  expect(state.properties.find((p) => p.id === "A0302")?.availability).toBe("RESERVED");
+  run({ type: "settle", id, key: "confirmed-refund" }, "finance");
 }
 function hold(
   scenario: Scenario = "normal",
@@ -357,8 +374,20 @@ describe("Strict holds and payments", () => {
       "HELD",
     );
     expect(() => pay(id)).toThrow();
-    run({ type: "reconcile", id: p, confirmed: true }, "finance", now + 7000);
-    expect(state.reservations[0].status).toBe("DEPOSIT_CONFIRMED");
+    const confirm = () =>
+      run({ type: "reconcile", id: p, confirmed: true }, "finance", now + 7000);
+    if (council) {
+      expect(confirm).toThrow("409");
+      expect(state.reservations[0].status).toBe("PAYMENT_VERIFICATION");
+      expect(state.properties.find((u) => u.id === "A0302")?.availability).toBe("HELD");
+      run({ type: "reconcile", id: p, confirmed: false }, "finance", now + 7000);
+      expect(state.payments.find((payment) => payment.id === p)?.status).toBe("FAILED");
+      expect(state.reservations[0].status).toBe("HOLD_EXPIRED");
+      expect(state.properties.find((u) => u.id === "A0302")?.availability).toBe("AVAILABLE");
+    } else {
+      confirm();
+      expect(state.reservations[0].status).toBe("DEPOSIT_CONFIRMED");
+    }
   });
   it("sales cannot reconcile", () => {
     const id = hold();
@@ -383,6 +412,7 @@ describe("Strict holds and payments", () => {
       },
       "finance",
     );
+    settleApprovedRefund(p);
     expect(state.payments[0].status).toBe("REFUNDED");
     expect(state.reservations[0].status).toBe("HOLD_CANCELLED");
     expect(state.properties.find((p) => p.id === "A0302")!.availability).toBe(
@@ -476,14 +506,14 @@ describe("Linked business workflows", () => {
     expect(() =>
       run({ type: "contract", id: ct, action: "sign" }, "legal"),
     ).toThrow("chưa được phê duyệt");
-    run(
+    review(
       {
         type: "approve",
         id: state.approvals[0].id,
         approve: true,
         reason: "Đã rà soát",
       },
-      "manager",
+      "legal",
     );
     run({ type: "contract", id: ct, action: "sign" }, "legal");
     expect(state.reservations[0].status).toBe("CONTRACT_COMPLETED");
@@ -625,6 +655,7 @@ describe("Integrity of governance and linked records", () => {
       },
       "finance",
     );
+    settleApprovedRefund(paymentId);
     expect(state.contracts[0].status).toBe("Đã hủy sau hoàn cọc");
     expect(state.approvals.find((a) => a.id === approvalId)!.status).toBe(
       "REJECTED",
@@ -689,14 +720,14 @@ describe("Financial adjustment approval", () => {
         "sales",
       ),
     ).toThrow("không có quyền");
-    run(
+    review(
       {
         type: "approve",
         id: state.approvals[0].id,
         approve: true,
         reason: "Đã rà soát",
       },
-      "manager",
+      "finance",
     );
     expect(state.payments[0].amount).toBe(150000000);
     expect(state.reservations[0].amount).toBe(150000000);
@@ -717,9 +748,9 @@ describe("Financial adjustment approval", () => {
     const id = state.approvals[0].id;
     run({ type: "contract", id: reservationId, action: "draft" }, "legal");
     expect(() =>
-      run(
+      review(
         { type: "approve", id, approve: true, reason: "Duyệt trễ" },
-        "manager",
+        "finance",
       ),
     ).toThrow("Đã bắt đầu hợp đồng");
   });

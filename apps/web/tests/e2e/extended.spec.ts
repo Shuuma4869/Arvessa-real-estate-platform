@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { council } from "../../src/lib/council";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 async function login(page: Page, role = "buyer") {
@@ -26,7 +27,18 @@ async function deposit(page: Page) {
   ).toBeVisible();
 }
 async function approve(page: Page, kind: string, approved = true) {
-  await login(page, "admin");
+  if (council) {
+    const contract = kind === "Duyệt hợp đồng";
+    await login(page, contract ? "legal" : "finance");
+    if (contract || kind === "Điều chỉnh cọc demo") {
+      await page.goto("/crm/dashboard");
+      await page.getByRole("button", { name: /Đổi nhân viên/ }).click();
+      await expect(page.getByRole("button", { name: /Đổi nhân viên/ }))
+        .toContainText(contract ? "Lâm Ngọc" : "Duy An");
+    }
+  } else {
+    await login(page, "admin");
+  }
   await page.goto("/management/approvals");
   await page
     .getByRole("row")
@@ -49,7 +61,7 @@ async function approve(page: Page, kind: string, approved = true) {
       .first(),
   ).toContainText(approved ? "Đã duyệt" : "Từ chối");
 }
-test("deposit → legal version → manager approval → signed contract → buyer", async ({
+test("deposit → legal version → independent approval → signed contract → buyer", async ({
   page,
 }) => {
   await deposit(page);
@@ -84,12 +96,24 @@ test("deposit → legal version → manager approval → signed contract → buy
     page.locator(".badge").filter({ hasText: "Đã bán" }).first(),
   ).toBeVisible();
 });
+async function requestFullRefund(page: Page) {
+  if (!council) {
+    await page.getByRole("button", { name: "Yêu cầu hoàn demo" }).click();
+    return;
+  }
+  await page.getByText("Yêu cầu hoàn demo", { exact: true }).first().click();
+  const amount = page.getByLabel("Số tiền đề nghị hoàn (VND)").first();
+  await expect(amount).toHaveValue((await amount.getAttribute("max"))!);
+  await page.getByLabel("Lý do hoàn", { exact: true }).first().fill("Đổi lựa chọn");
+  await page.getByRole("button", { name: "Gửi đề nghị hoàn" }).click();
+}
+
 test("refund rejection then approval updates linked buyer payment and stock", async ({
   page,
 }) => {
   await deposit(page);
   await page.goto("/buyer/payments");
-  await page.getByRole("button", { name: "Yêu cầu hoàn demo" }).click();
+  await requestFullRefund(page);
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(
     page.locator(".badge").filter({ hasText: "Chờ duyệt hoàn" }).first(),
@@ -97,12 +121,19 @@ test("refund rejection then approval updates linked buyer payment and stock", as
   await approve(page, "Hoàn tiền demo", false);
   await login(page);
   await page.goto("/buyer/payments");
-  await page.getByRole("button", { name: "Yêu cầu hoàn demo" }).click();
+  await requestFullRefund(page);
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(
     page.locator(".badge").filter({ hasText: "Chờ duyệt hoàn" }).first(),
   ).toBeVisible();
   await approve(page, "Hoàn tiền demo");
+  if (council) {
+    await page.goto("/crm/payments");
+    await page.getByText("Ghi nhận kết quả hoàn demo", { exact: true }).click();
+    await page.getByRole("button", { name: "Xác nhận đã hoàn mô phỏng" }).click();
+    await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+    await expect(page.getByText("Đã hoàn mô phỏng", { exact: true }).first()).toBeVisible();
+  }
   await login(page);
   await page.goto("/buyer/payments");
   await expect(
