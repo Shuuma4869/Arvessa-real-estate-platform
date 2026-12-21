@@ -588,7 +588,11 @@ export function PaymentList() {
                   session?.role || "",
                 ) && (
                   <>
+                    {council && p.reportedAmount !== undefined && (
+                      <p role="status">Báo về {money(p.reportedAmount)} · Chênh lệch {money(Math.abs(p.amount - p.reportedAmount))}. Kiểm tra trước khi ghi nhận.</p>
+                    )}
                     <Action
+                      disabled={council && p.reportedAmount !== undefined && p.reportedAmount !== p.amount}
                       label="Đối soát: xác nhận"
                       confirm
                       action={() =>

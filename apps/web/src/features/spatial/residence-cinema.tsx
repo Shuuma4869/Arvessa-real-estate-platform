@@ -118,7 +118,10 @@ export default function ResidenceCinema() {
   const [preloadError, setPreloadError] = useState(false);
   const apartmentFailure = useCallback(() => setPreloadError(true), []);
   if (interior && preloadError && !failed) setFailed(true);
-  const warm = council && !!unit && unit === sample && towerReady && !failed;
+  // Warm only the first visit. Leaving the apartment must free its WebGL context.
+  const [visited, setVisited] = useState(false);
+  if (inside && !visited) setVisited(true);
+  const warm = council && !visited && !!unit && unit === sample && towerReady && !failed;
   if (!warm && prepared && !interior) setPrepared(false);
   if (prepared && warm && stage === "loading" && interior) setStage("ready");
   if (!tour && expanded) setExpanded(false);

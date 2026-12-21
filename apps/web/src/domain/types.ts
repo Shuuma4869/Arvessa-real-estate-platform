@@ -93,6 +93,7 @@ export interface Reservation {
   history: TimelineEvent[];
 }
 export interface Payment {
+  reportedAmount?: number;
   id: string;
   reservationId: string;
   amount: number;
@@ -259,6 +260,7 @@ export interface Preferences {
 }
 export interface DemoState {
   councilVersion?:1;
+  rehearsal?: string;
   visits?:Record<string,import("./council").VisitStep[]>;
   visitSources?:Record<string,string>;
   choices?:import("./council").PreferenceEvent[];

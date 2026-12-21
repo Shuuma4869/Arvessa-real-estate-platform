@@ -71,7 +71,7 @@ export type Command =
   | { type: "preferences"; values: Partial<Preferences> }
   | { type: "cms"; values: Record<string, string> }
   | { type: "transfer"; from: string; to: string }
-  | { type: "reset"; confirmed?: boolean };
+  | { type: "reset"; confirmed?: boolean; sample?: "missing" | "difference" | "refund" | "support" };
 export interface Actor {
   role: Role;
   id: string;

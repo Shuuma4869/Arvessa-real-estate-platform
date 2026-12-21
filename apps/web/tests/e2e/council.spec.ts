@@ -84,14 +84,28 @@ test("V5 · từ chối AudioContext giữ lựa chọn căn", async ({ page: p 
 
 test("V5 · lọc hướng, giá và tầng cùng chọn đúng A0302", async ({page}) => {
   await page.goto("/projects/stillwater?tower=A&floor=3");
-  await page.getByLabel("Hướng căn",{exact:true}).selectOption("Tây Bắc");
-  await page.getByLabel("Giá tối đa",{exact:true}).selectOption("8");
+  await page.getByRole("combobox", { name: "Hướng căn", exact: true }).selectOption("Tây Bắc");
+  await page.getByRole("combobox", { name: "Giá tối đa", exact: true }).selectOption("8");
   await expect(page.locator(".district-results [data-status]")).toHaveCount(0);
-  await page.getByLabel("Giá tối đa",{exact:true}).selectOption("10");
+  await page.getByRole("combobox", { name: "Giá tối đa", exact: true }).selectOption("10");
   await expect(page.locator(".district-results [data-status]")).toHaveCount(1);
   await page.locator(".district-results [data-status]").click();
   const link = page.getByRole("link",{name:/Mặt đứng A0302/});
   await expect(link).toHaveAttribute("href",/ceiling=10/);
   await page.reload();
   await expect(link).toBeVisible();
+});
+
+test("V5 · mẫu lệch tiền qua tải lại và đổi vai không cho xác nhận nhầm", async ({page}) => {
+  await login(page, "admin");
+  await page.locator(".rehearse summary").click();
+  await page.getByRole("button",{name:"Nạp mẫu · Lệch 1 triệu đồng"}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Xác nhận",exact:true}).click();
+  await expect(page.locator(".rehearse summary")).toContainText("Khoản chờ đối soát");
+  await login(page, "finance");
+  await page.goto("/crm/payments");
+  await page.reload();
+  await expect(page.getByText(/Báo về .*Chênh lệch/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Đối soát: xác nhận"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Đối soát: thất bại"})).toBeEnabled();
 });

@@ -677,6 +677,8 @@ export function executeCommand(
       );
       const r = reservation(p!.reservationId);
       if (council && c.confirmed) {
+        if (p!.reportedAmount !== undefined && p!.reportedAmount !== p!.amount)
+          throw Error("409 · Số tiền báo về khác yêu cầu. Chưa thể ghi nhận.");
         const unit = state.properties.find((p) => p.id === r.propertyId)!;
         const project = state.projects.find((p) => p.id === unit.projectId)!;
         if (
@@ -1510,8 +1512,46 @@ export function executeCommand(
         actor.role === "admin" && c.confirmed === true,
         "Cần quản trị viên xác nhận đặt lại dữ liệu.",
       );
+      if (c.sample !== undefined && (!council || !["missing","difference","refund","support"].includes(c.sample)))
+        throw Error("422 · Không có tình huống mẫu này.");
       state = createSeed(now);
       message = "Đã khôi phục dữ liệu demo ban đầu.";
+      if (c.sample) {
+        // Build an isolated fixture before replacing the store. A rejected step
+        // leaves the previous snapshot intact. No external effects are used.
+        const buyer: Actor = { role: "buyer", id: "buyer-demo" };
+        const apply = (command: Command, who = buyer) => {
+          const result = executeCommand(state, command, who, now);
+          state = result.state;
+          return result.result.id;
+        };
+        id = "demo-" + c.sample;
+        if (c.sample === "missing") {
+          apply({type:"file", project:"stillwater", complete:false}, {role:"legal",id:"staff-legal"});
+          state.rehearsal = "The Stillwater · Thiếu hồ sơ trước cọc";
+        } else if (c.sample === "support") {
+          const issue = state.tickets[0];
+          issue.title = "A0302 · Tay nắm cửa ban công bị lỏng";
+          issue.messages = [{actor:buyer.id,at:now,text:"Xin hẹn kiểm tra tay nắm cửa ban công căn A0302."}];
+          state.rehearsal = "A0302 · Phiếu hỗ trợ mẫu";
+        } else {
+          const unit = state.properties.find(p => p.id === "A0302")!;
+          const held = apply({type:"hold",propertyId:unit.id,buyerId:buyer.id,price:unit.price,
+            key:"fixture-hold",scenario:"normal",accepted:true});
+          const payment = apply({type:"pay",id:held,key:"fixture-payment",method:"Chuyển khoản mô phỏng",
+            result:c.sample === "difference" ? "pending" : "success",accepted:true});
+          if (c.sample === "difference") {
+            const row = state.payments.find(p => p.id === payment)!;
+            row.reportedAmount = row.amount - 1000000;
+            row.history.push(event("Dữ liệu mẫu · Chênh lệch 1.000.000 VND"));
+            state.rehearsal = "A0302 · Khoản chờ đối soát";
+          } else {
+            apply({type:"refund",id:payment,reason:"Tình huống mẫu · Khách thay đổi kế hoạch"});
+            state.rehearsal = "A0302 · Chờ duyệt hoàn cọc";
+          }
+        }
+        message = "Đã nạp dữ liệu mẫu · " + state.rehearsal;
+      }
       break;
   }
   if ("key" in c) state.processed[`${actor.id}:${c.key}`] = id;

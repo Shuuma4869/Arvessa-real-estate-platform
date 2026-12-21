@@ -156,3 +156,26 @@ it("hồ sơ bị rút sau khi yêu cầu điều chỉnh phải được kiểm
     "finance","staff-finance-2")).toThrow("422");
   expect(state.approvals[0].status).toBe("PENDING");
 });
+
+it("nạp mẫu cần Admin xác nhận, khoản thiếu không được cộng và từ chối không ghi trùng", () => {
+  const cmd = {type:"reset" as const, sample:"difference" as const, confirmed:true};
+  expect(()=>run(cmd,"sales")).toThrow();
+  expect(()=>run({...cmd,confirmed:false},"admin")).toThrow();
+  run(cmd,"admin");
+  const p = state.payments[0];
+  expect(p.reportedAmount).toBe(p.amount - 1000000);
+  const check = {type:"reconcile" as const,id:p.id,confirmed:true};
+  expect(()=>run(check,"finance")).toThrow("409");
+  run({...check,confirmed:false},"finance");
+  expect(()=>run(check,"finance")).toThrow();
+  expect(state.payments[0].status).toBe("FAILED");
+  run({...cmd,sample:"refund"},"admin");
+  expect(state.payments[0].status).toBe("REFUND_REQUESTED");
+  run({...cmd,sample:"missing"},"admin");
+  expect(()=>pay(hold())).toThrow("422");
+  run({...cmd,sample:"support"},"admin");
+  expect(state.tickets[0].title).toContain("A0302");
+  run({type:"reset",confirmed:true},"admin");
+  expect(state.rehearsal).toBeUndefined();
+  expect(state.payments).toHaveLength(0);
+});
