@@ -45,11 +45,11 @@ function alignment(a, b) {
   });
 }
 const browser = await chromium.launch({
-  channel: "chrome",
+  channel: process.env.ARVESSA_BROWSER==="chromium"?undefined:"chrome",
   args: ["--disable-extensions", "--disable-background-networking"],
 });
 try {
-  for (let round = 1; round <= 5; round++) {
+  for (let round = 1; round <= 10; round++) {
     const p = await browser.newPage({ viewport });
     for (const cache of ["cold", "warm"]) {
       await p.goto(url);

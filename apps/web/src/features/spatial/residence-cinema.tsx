@@ -1,10 +1,13 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Maximize,
+  Minimize,
+  Layers,
   ChevronLeft,
   ChevronRight,
   Moon,
@@ -15,12 +18,15 @@ import {
 } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { statusNames } from "@/domain/reservation";
-import FlagshipCanvas from "./flagship-canvas";
+import FlagshipCanvas, { type ModelQuality } from "./flagship-canvas";
 import PanoramaCanvas from "./panorama-canvas";
 import type { ShowroomJourney } from "./flagship-flight";
 import { layout, readVisit, site } from "./visit";
 import "./residence-cinema.css";
 
+import { council } from "@/lib/council";
+import { useShore } from "./shore-sound";
+import "./council.css";
 const times = [
   ["midday", "Ban ngày", Sun],
   ["golden", "Giờ vàng", Sunset],
@@ -60,6 +66,7 @@ const clearRoom = {
 const homes = layout.rooms;
 
 export default function ResidenceCinema() {
+  const router = useRouter();
   const params = useSearchParams();
   const data = useDemo((s) => s.data);
   const { units, unit, tower, floor, matches, interior, sample, room } =
@@ -91,6 +98,28 @@ export default function ResidenceCinema() {
   const opening =
     !!tour && inside && moving && focused !== tour && !reduced && !failed;
   const presenting = !!room && !opening;
+  const [expanded, setExpanded] = useState(false);
+  const [quality, setQuality] = useState<ModelQuality>();
+  const [sheet, setSheet] = useState(false);
+  const [prepared, setPrepared] = useState(false);
+  const bearing = useRef<HTMLSpanElement>(null);
+  const inventory = useRef<HTMLSelectElement>(null);
+  const sound = useShore(
+    council && !failed && (!unit || unit === sample),
+    inside || presenting,
+    tour || floor || "",
+  );
+  const [preloadError, setPreloadError] = useState(false);
+  const apartmentFailure = useCallback(() => setPreloadError(true), []);
+  if (interior && preloadError && !failed) setFailed(true);
+  const warm = council && !!unit && unit === sample && towerReady && !failed;
+  if (!warm && prepared && !interior) setPrepared(false);
+  if (prepared && warm && stage === "loading" && interior) setStage("ready");
+  if (!tour && expanded) setExpanded(false);
+  function picker() {
+    setSheet(true);
+    requestAnimationFrame(() => inventory.current?.focus());
+  }
   const card = homes.find((r) => r.id === preview);
   const unavailable = useCallback(() => setFailed(true), []);
   const unavailableTour = useCallback(() => setTourError(true), [setTourError]);
@@ -115,6 +144,7 @@ export default function ResidenceCinema() {
   if (!interior && preview) setPreview("");
   if (!tour && tourError) setTourError(false);
   function choose(id: string) {
+    setSheet(false);
     const p = units.find((p) => p.id === id);
     if (
       p &&
@@ -228,29 +258,75 @@ export default function ResidenceCinema() {
   }, [preview]);
   return (
     <main
-      className="cinema"
+      className={council ? "cinema council" : "cinema"}
+      data-sheet={sheet}
       id="main"
       data-motion={reduced ? "reduced" : "full"}
       data-inside={inside}
       data-stage={stage}
       data-unit={unit?.id ?? ""}
     >
-      <header>
-        <Link href={parent} aria-label="Trở về tổng mặt bằng">
-          <ArrowLeft size={18} />
-          <span>Tổng mặt bằng</span>
-        </Link>
-        <Link className="cinema-brand" href="/">
-          ARVESSA
-        </Link>
-        <div>
+      {council ? (
+        <header>
+          <Link className="cinema-brand" href="/">
+            ARVESSA
+          </Link>
+          <nav aria-label="Không gian The Stillwater">
+            <Link href={parent} aria-label="Trở về tổng mặt bằng">
+              <ArrowLeft size={17} /> <span>Tổng thể</span>
+            </Link>
+            <button
+              aria-pressed={!interior}
+              onClick={() => (interior ? back() : setReframe((v) => v + 1))}
+            >
+              Tòa nhà
+            </button>
+            <button
+              aria-pressed={interior}
+              onClick={() =>
+                interior
+                  ? selector.current?.focus()
+                  : unit === sample && unit
+                    ? enter()
+                    : unit
+                      ? router.push(plan)
+                      : picker()
+              }
+            >
+              Căn hộ
+            </button>
+          </nav>
           {unit ? (
-            <Link href={"/properties/" + unit.id}>Hồ sơ {unit.id} ↗</Link>
+            <Link
+              className="cinema-primary"
+              href={"/appointments?property=" + unit.id + "&light=" + period}
+            >
+              Đặt lịch xem ↗
+            </Link>
           ) : (
-            <Link href="/discover">Tìm căn ↗</Link>
+            <button className="cinema-primary" onClick={picker}>
+              Chọn căn
+            </button>
           )}
-        </div>
-      </header>
+        </header>
+      ) : (
+        <header>
+          <Link href={parent} aria-label="Trở về tổng mặt bằng">
+            <ArrowLeft size={18} />
+            <span>Tổng mặt bằng</span>
+          </Link>
+          <Link className="cinema-brand" href="/">
+            ARVESSA
+          </Link>
+          <div>
+            {unit ? (
+              <Link href={"/properties/" + unit.id}>Hồ sơ {unit.id} ↗</Link>
+            ) : (
+              <Link href="/discover">Tìm căn ↗</Link>
+            )}
+          </div>
+        </header>
+      )}
       {failed ? (
         <section className="cinema-failure">
           <h1>Chưa mở được mô hình 3D</h1>
@@ -258,6 +334,7 @@ export default function ResidenceCinema() {
             onClick={() => {
               setStage(interior ? "loading" : "outside");
               setTowerReady(false);
+              setPreloadError(false);
               setFailed(false);
             }}
           >
@@ -284,6 +361,7 @@ export default function ResidenceCinema() {
             >
               <FlagshipCanvas
                 sceneName="Stillwater"
+                quality={quality}
                 reset={reframe}
                 landscape
                 selected={unit?.id ?? ""}
@@ -303,12 +381,26 @@ export default function ResidenceCinema() {
                   },
                   tour: open,
                   onReady: () => setTowerReady(true),
+                  describe: council
+                    ? (id) => {
+                        const item = units.find((u) => u.id === id);
+                        return item
+                          ? item.id +
+                              " · " +
+                              item.area +
+                              " m²\nTầng " +
+                              item.floor +
+                              " · " +
+                              statusNames[item.availability]
+                          : id;
+                      }
+                    : undefined,
                   tower,
                   floor,
                 }}
               />
             </div>
-            {(interior || returning) && (
+            {(interior || returning || warm) && (
               <div
                 className="cinema-layer apartment"
                 inert={!inside}
@@ -316,6 +408,7 @@ export default function ResidenceCinema() {
               >
                 <FlagshipCanvas
                   sceneName="A0302"
+                  quality={quality}
                   reset={reframe}
                   selected={tour || preview}
                   view={
@@ -326,7 +419,7 @@ export default function ResidenceCinema() {
                         : "perspective"
                   }
                   period={period}
-                  onFallback={unavailable}
+                  onFallback={apartmentFailure}
                   onSelect={inspect}
                   journey={{
                     cinema: true,
@@ -337,6 +430,7 @@ export default function ResidenceCinema() {
                     tour: inspect,
                     onReady: () => {
                       if (stage === "loading") setStage("ready");
+                      else if (warm) setPrepared(true);
                     },
                     onFocus: () => {
                       if (opening) setFocused(tour);
@@ -346,6 +440,27 @@ export default function ResidenceCinema() {
               </div>
             )}
           </div>
+          {!presenting && sound}
+          {council && !interior && !returning && (
+            <select
+              aria-label="Chất lượng mô hình"
+              className="render-tier"
+              value={quality ?? ""}
+              onChange={(e) => {
+                setPrepared(false);
+                setPreloadError(false);
+                setTowerReady(false);
+                setQuality(
+                  (e.target.value || undefined) as ModelQuality | undefined,
+                );
+              }}
+            >
+              <option value="">Tự động</option>
+              <option value="light">Nhẹ</option>
+              <option value="balanced">Cân bằng</option>
+              <option value="high">Chi tiết cao</option>
+            </select>
+          )}
           <div
             className="cinema-times"
             aria-label="Ánh sáng mô hình"
@@ -370,6 +485,17 @@ export default function ResidenceCinema() {
             </button>
           </div>
         </>
+      )}
+      {council && !inside && !returning && (
+        <button
+          className="sheet-toggle"
+          aria-label="Chọn tầng và căn"
+          aria-expanded={sheet}
+          onClick={() => setSheet(!sheet)}
+        >
+          <Layers size={16} />
+          {floor ? "Tầng " + floor : "Chọn tầng"}
+        </button>
       )}
       {!inside && !returning && (
         <div className="cinema-rooms inventory-bar">
@@ -412,6 +538,7 @@ export default function ResidenceCinema() {
               ))}
           </select>
           <select
+            ref={inventory}
             aria-label="Căn hộ"
             value={unit?.id ?? ""}
             onChange={(e) =>
@@ -511,6 +638,7 @@ export default function ResidenceCinema() {
               allowed.filter((p) => p.availability === "AVAILABLE").length +
               " còn trống"}
         </span>
+        {council && unit && <b>{unit.price.toLocaleString("vi-VN")} ₫</b>}
       </div>
       <footer>
         {params.get("available") === "1" &&
@@ -551,6 +679,16 @@ export default function ResidenceCinema() {
         ) : (
           <>
             {unit && <Link href={plan}>Mặt bằng {unit.id}</Link>}
+            {council && unit && unit === sample && !failed && (
+              <button
+                onClick={() => {
+                  focusReturn.current = inventory.current;
+                  open("living");
+                }}
+              >
+                Vào phòng khách
+              </button>
+            )}
             {primary ? (
               <Link className="cinema-primary" href={"/properties/" + unit.id}>
                 Khám phá {unit.id} ↗
@@ -564,7 +702,12 @@ export default function ResidenceCinema() {
                 aria-label="Vào A0302"
                 onClick={enter}
               >
-                {unit ? "Vào A0302" : "Khám phá căn mẫu A0302"} ↗
+                {unit
+                  ? council
+                    ? "Mở mặt bằng 3D"
+                    : "Vào A0302"
+                  : "Khám phá căn mẫu A0302"}{" "}
+                ↗
               </button>
             ) : (
               <Link href={parent}>Tổng mặt bằng</Link>
@@ -574,6 +717,7 @@ export default function ResidenceCinema() {
       </footer>
       <dialog
         ref={modal}
+        data-expanded={expanded}
         aria-label={"Tham quan " + room?.name}
         onCancel={(e) => {
           e.preventDefault();
@@ -585,6 +729,29 @@ export default function ResidenceCinema() {
       >
         {room && presenting && (
           <article>
+            {council && (
+              <>
+                {!tourError && (
+                  <div className="heading">
+                    <span ref={bearing} />{" "}
+                    <button
+                      aria-label="Đặt lại góc phòng"
+                      onClick={() => setAttempt((v) => v + 1)}
+                    >
+                      <RotateCcw size={16} />
+                    </button>
+                  </div>
+                )}
+                <button
+                  className="widen"
+                  aria-label={expanded ? "Thu gọn" : "Mở rộng toàn màn hình"}
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  {expanded ? <Minimize size={18} /> : <Maximize size={18} />}
+                </button>
+                {sound}
+              </>
+            )}
             <button
               className="cinema-close"
               aria-label="Trở về căn hộ"
@@ -609,6 +776,11 @@ export default function ResidenceCinema() {
               ) : (
                 <PanoramaCanvas
                   key={attempt}
+                  onHeading={(degrees) => {
+                    if (bearing.current)
+                      bearing.current.textContent =
+                        (((Math.round(degrees) % 360) + 360) % 360) + "°";
+                  }}
                   layout={layout}
                   room={tour}
                   onRoom={open}
@@ -624,7 +796,8 @@ export default function ResidenceCinema() {
             <div className="cinema-band">
               <span>
                 <small>
-                  {unit?.id} · {room.area} m² · 360° cố định
+                  {unit?.id} · {room.area} m² ·{" "}
+                  {council ? "360° tại điểm · ban ngày" : "360° cố định"}
                 </small>
                 <strong>{room.name}</strong>
               </span>

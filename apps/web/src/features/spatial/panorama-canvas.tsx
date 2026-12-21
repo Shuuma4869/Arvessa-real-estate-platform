@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import stationData from "./a0302-tour.json";
 import { conceptStation, type ResidenceLayout } from "./residence-layout";
+import {council} from "@/lib/council";
 export const tourRooms = ["living", "kitchen", "bedroom-1", "balcony"] as const;
 type Station = {
   blender: number[];
@@ -117,11 +118,12 @@ export default function PanoramaCanvas({
       const current = layout.rooms.find((r) => r.id === room);
       if (!current) return;
       const newLiving=apartmentTour&&editorial&&room==="living";
-      const station = newLiving?{...stations.living,blender:[5.46,-7.06,1.42]}:apartmentTour ? stations[room] : undefined;
+      const revised=council&&apartmentTour&&editorial&&(room==="kitchen"||room==="bedroom-1");
+      const station = revised?{...stations[room],blender:room==="kitchen"?[6.21,-7.83,1.51]:[3.18,-3.24,1.45]}:newLiving?{...stations.living,blender:[5.46,-7.06,1.42]}:apartmentTour ? stations[room] : undefined;
       const originStation = conceptStation(current);
       const origin = new THREE.Vector3(originStation.x, 1.55, originStation.z);
       const name = tourAsset || `${layout.beds}br`;
-      const full = newLiving?"/spatial-flagships/tour/A0302-living-v4.webp":apartmentTour
+      const full = revised?`/spatial-flagships/tour/v5/A0302-${room}-360.webp`:newLiving?"/spatial-flagships/tour/A0302-living-v4.webp":apartmentTour
         ? `/spatial-flagships/tour/A0302-${room}-360.webp`
         : `/images/tours/${name}-${room}.webp`;
       const preview = apartmentTour
@@ -142,7 +144,7 @@ export default function PanoramaCanvas({
         texture = incoming;
         previousYaw = yaw;
         if (initial) {
-          const framing: Record<string, number> = { living: el.clientWidth<600 ? -1.22 : -1.59, kitchen: -0.39, "bedroom-1": -0.16, balcony: -1.46 };
+          const framing: Record<string, number> = { living: el.clientWidth<600 ? -1.22 : -1.59, kitchen: revised?.79:-.39, "bedroom-1": revised?-.56:-.16, balcony: -1.46 };
           yaw = editorial ? (framing[room] ?? nextYaw) : nextYaw;
           pitch = editorial ? -0.16 : 0;
           camera.fov = newLiving?78:72;
@@ -187,7 +189,7 @@ export default function PanoramaCanvas({
           upgrade?.();
       };
       upgrade = () => {
-        if (newLiving || !ready || detailed || renderer.capabilities.maxTextureSize < 4096)
+        if (revised || newLiving || !ready || detailed || renderer.capabilities.maxTextureSize < 4096)
           return;
         detailed = true;
         if (!apartmentTour) {

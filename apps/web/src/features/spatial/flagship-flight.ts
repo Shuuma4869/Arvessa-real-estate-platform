@@ -10,6 +10,7 @@ export type SavedOrbit = {
 export type ShowroomJourney = {
   entering: boolean;
   cinema?: boolean;
+  describe?:(id:string)=>string;
   bridge?: { model?: THREE.Group };
   onReady?: () => void;
   tower?: string;
@@ -37,6 +38,7 @@ export function sectionFlight(
   plane: THREE.Plane,
   now: number,
   upper?: THREE.Group,
+  length=1480,
 ) {
   // Unit metadata is centred on the glazing. Half a storey down is the slab.
   const cut = bay.y - 1.54;
@@ -63,10 +65,10 @@ export function sectionFlight(
     origin,
     focus,
     start: now,
-    duration: upper ? 1480 : 1470,
+    duration: upper ? length : 1470,
     animate(time: number) {
       if (upper && reveal) {
-        const t = ((time - now) * 2170) / 1480;
+        const t = ((time - now) * 2170) / length;
         const push = ease(t, 0, 1150);
         const rise = ease(t, 590, 2170);
         upper.position.y = ease(t, 400, 1450) * 32;

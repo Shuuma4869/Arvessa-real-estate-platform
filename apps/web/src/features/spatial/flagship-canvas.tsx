@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { liftGeometry, apartmentTarget,apartmentEye,apartmentFov,sectionFlight, type ShowroomJourney } from "./flagship-flight";
+import { estuaryHorizon } from "./estuary-horizon";
+import { council } from "@/lib/council";
 import { stillwaterGarden } from "./stillwater-garden";
 import * as THREE from "three";
 import { fetchEstuaryDetailBytes, parseEstuaryDetails } from "./estuary-model";
@@ -221,7 +223,8 @@ export default function FlagshipCanvas({
         }
         else {
           if ((camera.position.z - point.z) * point.z <= 0) { pin.hidden = true; continue; }
-          pin.textContent = id!;
+          if(trip.current?.describe && (!hovered || hovered===selection.current)){pin.hidden=true;continue}
+          pin.textContent = trip.current?.describe?.(id!)??id!;
         }
         point.project(camera);
         const x = (point.x + 1) * el.clientWidth / 2;
@@ -233,6 +236,11 @@ export default function FlagshipCanvas({
           occupied.push([x,y]);
         }
         if(pin.hidden) pin.hidden = false;
+        if(!interior&&trip.current?.describe){
+          const left=x+205>el.clientWidth;
+          pin.style.transform=`translate3d(${Math.max(8,Math.min(el.clientWidth-186,left?x-198:x+20))}px,${Math.max(86,Math.min(y-30,el.clientHeight-110))}px,0)`;
+          continue;
+        }
         pin.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
         pin.style.setProperty("--nudge", Math.max(86-x, Math.min(0, el.clientWidth-x-86)) + "px");
         pin.dataset.below = String(y < 178);
@@ -288,7 +296,7 @@ export default function FlagshipCanvas({
       } else {
         cameraGoal.set(56, 34, 93);
         if (trip.current?.cinema) {
-          cameraGoal.set(24, 20, 85);
+          if(council)cameraGoal.set(18,14,79);else cameraGoal.set(24,20,85);
           targetGoal.y = 9;
         }
       }
@@ -314,7 +322,7 @@ export default function FlagshipCanvas({
         if (mobile && !interior && preset === "perspective") {
           // In portrait compose the selected tower, keeping the bay visible.
           targetGoal.set(-15, 10, 0);
-          cameraGoal.set(-7, 13, 48);
+          cameraGoal.set(-7, 13, council?57:48);
         }
       }
       if (walk) camera.fov = aspect < 1 ? 83 : 68;
@@ -393,6 +401,8 @@ export default function FlagshipCanvas({
         }
       });
     const outdoors = landscape && !interior;
+    const horizon = outdoors && council && trip.current?.cinema ? estuaryHorizon() : null;
+    if(horizon){scene.add(horizon.mesh);disposeTree(horizon.mesh);}
     const studio = modelStudio(interior);
     const garden = outdoors && trip.current?.cinema ? stillwaterGarden(() => {
       renderer.shadowMap.needsUpdate = true;
@@ -449,6 +459,7 @@ export default function FlagshipCanvas({
             scene.backgroundBlurriness = 0.46;
             scene.backgroundIntensity = period.fill * 0.52;
           }
+          if(horizon)skybox.visible=false;
           scene.add(skybox);
           disposeTree(skybox);
         } else {
@@ -543,7 +554,7 @@ export default function FlagshipCanvas({
     if (!interior) {
       const face = new THREE.PlaneGeometry(1, 1);
       const tint = new THREE.MeshBasicMaterial({
-        color: 0xffdf78, opacity: 0.46, transparent: true,
+        color: 0xffdf78, opacity: horizon?.23:0.46, transparent: true,
         side: THREE.DoubleSide, depthTest: false, depthWrite: false, toneMapped: false,
       });
       facadeLocator = new THREE.Mesh(face, tint);
@@ -888,6 +899,7 @@ export default function FlagshipCanvas({
     const benchmarkOrigin = new THREE.Vector3();
     controls.addEventListener("start", () => { poseStart = -1; });
     let appliedLight: SolarPeriod | undefined;
+    let renderedAt=0,slowFrames=0;
     const tick = () => {
       if (disposed) return;
       frame = requestAnimationFrame(tick);
@@ -915,6 +927,11 @@ export default function FlagshipCanvas({
           // Bounce from the balcony and cool fill into the deep bedrooms.
           sky.intensity+=.22;rim.intensity+=.18;
           scene.environmentIntensity+=.16;
+        }
+        if(horizon){
+          horizon.set(appliedLight);
+          sky.intensity+=.42*light.fill;scene.environmentIntensity+=.42*light.fill;
+          rim.intensity+=.32;
         }
         renderer.toneMappingExposure = light.exposure;
         renderer.shadowMap.needsUpdate = true;
@@ -982,7 +999,7 @@ export default function FlagshipCanvas({
             renderer.shadowMap.needsUpdate = true;
           }
           elapsedFlight = 0;
-          flight = sectionFlight(camera, controls, bay.position, section, now, inset ? upper : undefined);
+          flight = sectionFlight(camera, controls, bay.position, section, now, inset ? upper : undefined, horizon?1160:1480);
           if (inset && upper && !gl.isContextLost()) {
             flight.animate(flight.start);
             renderer.render(scene, camera);
@@ -1005,7 +1022,7 @@ export default function FlagshipCanvas({
         const progress = Math.min(1, (now - reverseStart) / 1160);
         const t = (1 - progress) * flight.duration;
         flight.animate(flight.start + t);
-        if (inset) revealApartment(t);
+        if (inset) revealApartment(t*1480/flight.duration);
         if (upper) el.dataset.lift = upper.position.y.toFixed(2);
         if (progress === 1) journey?.returned?.();
         dirty = true;
@@ -1020,7 +1037,7 @@ export default function FlagshipCanvas({
         reverseStart = 0;
         delete el.dataset.inset;
         delete el.dataset.section;
-        delete el.dataset.lift;
+        delete el.dataset.lift;delete el.dataset.progress;
         flight = undefined;
         awaitingArrival = false;
         dirty = true;
@@ -1033,7 +1050,8 @@ export default function FlagshipCanvas({
       if (flight && !awaitingArrival && !reverseStart) {
         if (inset) {
           if (!document.hidden) elapsedFlight += Math.min(42, now - (lastMove || now));
-          revealApartment(elapsedFlight);
+          revealApartment(elapsedFlight*1480/flight.duration);
+          el.dataset.progress=String(Math.min(1,elapsedFlight/flight.duration));
         }
         awaitingArrival = flight.animate(inset ? flight.start + elapsedFlight : now);
         el.dataset.section = section.constant.toFixed(2);
@@ -1165,10 +1183,10 @@ export default function FlagshipCanvas({
         }
       }
       if (
-        previousSelection !== selection.current ||
+        previousSelection !== (horizon && hovered && !flight ? hovered : selection.current) ||
         (!inset && !marker.visible && selection.current && pickers.length)
       ) {
-        previousSelection = selection.current;
+        previousSelection = horizon && hovered && !flight ? hovered : selection.current;
         const mesh = pickers.find((p) => p.userData.id === previousSelection);
         marker.visible = Boolean(mesh);
         if (facadeLocator) facadeLocator.visible = Boolean(mesh);
@@ -1183,6 +1201,16 @@ export default function FlagshipCanvas({
         dirty = true;
       }
       if (!dirty || document.hidden) return;
+      if (council&&trip.current?.cinema&&!quality&&el.dataset.loaded){
+        const gap=now-renderedAt;
+        renderedAt=now;
+        slowFrames=gap>34&&gap<220?slowFrames+1:0;
+        if(slowFrames>=12&&renderer.getPixelRatio()>.8){
+          renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.25));
+          el.dataset.dpr=String(renderer.getPixelRatio());
+          slowFrames=0;
+        }
+      }
       if (inset) {
         marker.visible = false;
         if (facadeLocator) facadeLocator.visible = false;
@@ -1277,8 +1305,8 @@ export default function FlagshipCanvas({
     <div className="flagship-model-shell">
       <div ref={host} className="flagship-model" data-testid="flagship-model" />
       {journey && <div className="flagship-anchors" ref={overlay}>
-        {sceneName === "A0302" ? registeredLayout().rooms.map(room =>
-          <button key={room.id} data-anchor={room.id}
+        {sceneName === "A0302" ? registeredLayout().rooms.map((room,i) =>
+          <button key={room.id} data-anchor={room.id} data-order={String(i+1).padStart(2,"0")}
             aria-label={`${!journey.cinema && selected === room.id ? "Vào" : "Xem trước"} ${room.name} từ mô hình`}
             aria-pressed={selected === room.id}
             onClick={() => journey.cinema || selected === room.id ? journey.tour(room.id) : onSelect(room.id)}>

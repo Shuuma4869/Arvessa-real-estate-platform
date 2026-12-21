@@ -1,0 +1,365 @@
+.cinema.council {
+  --ink: #102f28;
+  --paper: #f6f2e9;
+  --smoke: rgb(14 30 29/0.78);
+  --margin: clamp(24px, 2.5vw, 40px);
+  font-variant-numeric: tabular-nums;
+}
+.council > header {
+  padding: 0 var(--margin) 44px;
+  height: 140px;
+}
+.council .cinema-brand {
+  position: static;
+  transform: none;
+  font-size: 23px;
+  text-shadow: 0 1px 8px #000;
+}
+.council header nav,
+.council .shore,
+.council .heading,
+.council .widen,
+.council .sheet-toggle,
+.council .cinema-times,
+.council .cinema-rooms,
+.council footer,
+.council .flagship-anchors > span {
+  background: var(--smoke);
+  border: 1px solid #fff4;
+  box-shadow: 0 5px 24px #0917111a;
+  border-radius: 40px;
+  backdrop-filter: blur(16px);
+  padding: 3px;
+}
+.council :is(a, button, select) {
+  min-height: 44px;
+  transition:
+    background-color 0.14s,
+    color 0.14s;
+}
+.council header nav,
+.council .shore,
+.council .heading,
+.council .widen,
+.council .sheet-toggle {
+  display: flex;
+  position: absolute;
+  z-index: 4;
+  align-items: center;
+}
+.council header nav {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.council nav :is(a, button),
+.council header .cinema-primary,
+.council .sheet-toggle {
+  border-radius: 40px;
+  padding: 0 20px;
+}
+.council .cinema-primary,
+.council button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.council :is(nav, footer) :is(button, a):hover {
+  background: #d8c6aa;
+  color: var(--ink);
+}
+.council .cinema-caption {
+  bottom: var(--margin);
+  left: var(--margin);
+}
+.council .cinema-caption b {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 500;
+}
+.council h1 {
+  font-size: clamp(44px, 4.4vw, 60px);
+  margin: 4px 0;
+}
+.council footer {
+  right: var(--margin);
+  bottom: var(--margin);
+}
+.council .cinema-frame:after {
+  background: linear-gradient(transparent 65%, #07151569 82%, #071515f0);
+}
+.council .cinema-rooms {
+  top: 97px;
+  right: var(--margin);
+  left: auto;
+}
+.council .cinema-times {
+  left: var(--margin);
+  right: auto;
+  top: 97px;
+}
+.council[data-inside="true"] .cinema-times {
+  top: auto;
+  bottom: var(--margin);
+  left: 48%;
+  transform: translateX(-50%);
+}
+.council .shore {
+  top: 163px;
+  left: var(--margin);
+  gap: 4px;
+}
+.council .shore input {
+  width: 96px;
+  margin-left: 12px;
+  accent-color: var(--paper);
+}
+.council .shore button,
+.council .cinema-times button,
+.council .heading button,
+.council .cinema-close,
+.council .widen {
+  width: 44px;
+  border-radius: 50%;
+}
+.council .sheet-toggle {
+  display: none;
+}
+.council .flagship-anchors > span {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.65;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+.council .flagship-anchors > button:before {
+  content: attr(data-order);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #fff9;
+  font-weight: 600;
+  box-shadow:
+    0 0 0 5px #ffffff2d,
+    0 4px 12px #0003;
+}
+.council
+  .flagship-anchors
+  > button:is(:hover, :focus-visible, [aria-pressed="true"]):before {
+  background: var(--paper);
+  color: var(--ink);
+}
+.council dialog {
+  background: #111918;
+}
+.council .heading {
+  left: 20px;
+  top: 20px;
+  padding: 0 0 0 16px;
+  font-size: 14px;
+}
+.council .widen {
+  top: 20px;
+  right: 72px;
+}
+.council dialog .shore {
+  left: 20px;
+  top: 78px;
+}
+.council dialog[data-expanded="true"] {
+  width: 100vw;
+  max-height: 100dvh;
+  border: none;
+  border-radius: 0;
+}
+.council dialog[data-expanded="true"] :is(.cinema-view, .panorama-canvas) {
+  height: calc(100dvh - 105px);
+}
+@media (max-width: 1080px) {
+  .council[data-inside="true"] .cinema-times {
+    top: 98px;
+    bottom: auto;
+    left: var(--margin);
+    transform: none;
+  }
+}
+@media (max-width: 940px) {
+  .council {
+    --margin: 14px;
+  }
+  .council > header {
+    height: 110px;
+    padding-top: env(safe-area-inset-top);
+  }
+  .council header nav {
+    left: 12px;
+    transform: none;
+  }
+  .council header nav button,
+  .council header nav span {
+    display: none;
+  }
+  .council header nav a {
+    width: 44px;
+    padding: 0;
+  }
+  .council .cinema-brand {
+    margin-left: 62px;
+    font-size: 18px;
+  }
+  .council header .cinema-primary {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .council .sheet-toggle {
+    display: flex;
+    top: 81px;
+    right: 14px;
+    min-height: 50px;
+    padding-inline: 13px;
+  }
+  .council .cinema-times,
+  .council[data-inside="true"] .cinema-times {
+    top: 81px;
+  }
+  .council .shore {
+    top: 141px;
+  }
+  .council .inventory-bar {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: calc(110px + env(safe-area-inset-bottom));
+    padding: 10px 6px;
+    border-radius: 22px;
+    background: #102f28;
+    z-index: 5;
+  }
+  .council[data-sheet="false"] .inventory-bar {
+    display: none;
+  }
+  .council .cinema-rooms:not(.inventory-bar) {
+    top: 81px;
+  }
+  .council .cinema-caption {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    font-size: 13px;
+  }
+  .council .cinema-caption b {
+    font-size: 14px;
+  }
+  .council .cinema-caption h1 {
+    font-size: 38px;
+  }
+  .council footer {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 98vw;
+  }
+  .council footer > * {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .council footer a:first-child:nth-last-child(3) {
+    display: none;
+  }
+  .council dialog {
+    width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .council dialog article {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .council dialog .cinema-view {
+    flex: 1;
+  }
+  .council dialog .cinema-view .panorama-canvas {
+    height: 100%;
+  }
+  .council .cinema-band {
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .council .widen {
+    display: none;
+  }
+  .council .heading,
+  .council .cinema-close {
+    top: calc(14px + env(safe-area-inset-top));
+  }
+  .council dialog .shore {
+    top: calc(72px + env(safe-area-inset-top));
+  }
+}
+@media (max-height: 540px) {
+  .council .cinema-caption {
+    display: none;
+  }
+  .council footer {
+    left: auto;
+    right: 12px;
+    transform: none;
+    bottom: 10px;
+  }
+  .council .inventory-bar {
+    bottom: 70px;
+  }
+  .council .cinema-band a {
+    width: auto;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (update: slow) {
+  .cinema.council {
+    --smoke: #102f28;
+  }
+  .council *,
+  .council dialog::backdrop {
+    backdrop-filter: none;
+  }
+}
+
+.council .render-tier {
+  position: absolute;
+  top: 166px;
+  right: var(--margin);
+  border-radius: 28px;
+  background: var(--smoke);
+  padding: 0 12px;
+  z-index: 2;
+  font-size: 13px;
+  border: 1px solid #fff4;
+}
+.council .render-tier option {
+  background: #102f28;
+  color: #fff;
+}
+@media (max-width: 940px) {
+  .council .render-tier {
+    top: 142px;
+  }
+  .council .cinema-times {
+    left: 12px;
+  }
+  .council .cinema-rooms:not(.inventory-bar) {
+    right: 10px;
+  }
+  .council .cinema-rooms:not(.inventory-bar) select {
+    padding-left: 8px;
+  }
+}
+@media (max-height: 540px) {
+  .council .render-tier {
+    display: none;
+  }
+}
