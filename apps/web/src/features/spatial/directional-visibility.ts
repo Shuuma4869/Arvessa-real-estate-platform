@@ -2,7 +2,7 @@ import * as T from "three";
 
 // Same metre-space bounds and byte order as design/spatial/bake-visibility.py.
 // Data is linear. The asset is a field, independent of the active camera or sun.
-export async function visibilityProbe(interior: boolean, signal: AbortSignal, lampPower: { value: number }) {
+export async function visibilityProbe(interior: boolean, signal: AbortSignal, lampPower: { value: number }, sceneScale = 1) {
   const name = interior ? "A0302" : "Stillwater";
   const response = await fetch("/spatial-flagships/" + name + "-visibility.bin", { signal });
   if (!response.ok || !response.body) throw Error("Missing baked field");
@@ -16,6 +16,8 @@ export async function visibilityProbe(interior: boolean, signal: AbortSignal, la
   texture.needsUpdate = true;
   const low = interior ? new T.Vector3(-.36,-.32,-.36) : new T.Vector3(-38,-1,-33);
   const span = interior ? new T.Vector3(11.12,3.48,11.12) : new T.Vector3(76,26,66);
+  low.multiplyScalar(sceneScale);
+  span.multiplyScalar(sceneScale);
   const attached = new WeakSet<T.Material>();
   function attach(surface: T.MeshStandardMaterial) {
     if (attached.has(surface) || surface.transparent || surface.alphaTest > 0) return;

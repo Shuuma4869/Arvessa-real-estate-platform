@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { council } from "@/lib/council";
+import { estuaryHorizon } from "./estuary-horizon";
+import { visibilityProbe } from "./directional-visibility";
 import { stillwaterGarden } from "./stillwater-garden";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -218,6 +221,20 @@ export default function BuildingCanvas({
       disposed = false;
     const abort = new AbortController();
     let outdoorLight: THREE.Texture | undefined;
+    const scale = .73;
+    const immersive = awaitDistrict && council && !softwareDistrict && !night;
+    const horizon = immersive ? estuaryHorizon() : null;
+    let localField: THREE.Data3DTexture | undefined;
+    if (horizon) {
+      horizon.set("midday");
+      scene.add(horizon.mesh);
+      camera.far = 720;
+      camera.updateProjectionMatrix();
+      sun.position.set(-32,47,-12);
+      sun.shadow.normalBias = .042;
+      sun.shadow.bias = -.00022;
+      renderer.toneMappingExposure = 1.05;
+    }
     if (district && !night) {
       new HDRLoader().load("/spatial-flagships/daylight.hdr", (texture) => {
         if (disposed) { texture.dispose(); return; }
@@ -226,6 +243,12 @@ export default function BuildingCanvas({
         scene.environment=texture;
         scene.environmentIntensity=.57;
         scene.environmentRotation.y=.85;
+        if (horizon) {
+          horizon.bind(texture,"midday");
+          scene.environmentIntensity = .83;
+          invalidate();
+          return;
+        }
         scene.background=texture;
         scene.backgroundRotation.y=.85;
         scene.backgroundBlurriness=.17;
@@ -238,10 +261,38 @@ export default function BuildingCanvas({
     if (awaitDistrict) {
       void readEstuaryDistrict(abort.signal).then(({ root, anchors, bytes }) => {
         if (disposed) { disposeEstuary(root); return; }
-        const scale = 0.73;
+        if (horizon) {
+          const opaque = new Set<THREE.MeshStandardMaterial>();
+          root.traverse(node => {
+            if (!(node instanceof THREE.Mesh)) return;
+            for (const surface of Array.isArray(node.material) ? node.material : [node.material]) {
+              if (!(surface instanceof THREE.MeshStandardMaterial)) continue;
+              if (/water|architectural glazing/i.test(surface.name)) {
+                const water = /water/i.test(surface.name);
+                horizon.reflect(surface,water);
+                surface.opacity = water ? .68 : .62;
+              } else {
+                if (/Sandblasted ivory limestone|Honed limestone aggregate|marble_01/i.test(surface.name)) surface.flatShading = true;
+                opaque.add(surface);
+              }
+            }
+          });
+          if (typeof DecompressionStream !== "undefined") {
+            void visibilityProbe(false,abort.signal,{value:0},scale).then(probe=>{
+              if(disposed){ probe.texture.dispose(); return; }
+              localField = probe.texture;
+              for (const material of opaque) {
+                probe.attach(material);
+                material.needsUpdate = true;
+              }
+              renderer.domElement.dataset.visibility = "baked";
+              invalidate();
+            }).catch(()=>{ /* The fully selectable base mesh remains available. */ });
+          }
+        }
         root.scale.setScalar(scale);
         scene.add(root);
-        garden = stillwaterGarden(invalidate);
+        garden = stillwaterGarden(invalidate, immersive);
         garden.mesh.scale.setScalar(scale);
         scene.add(garden.mesh);
         scannedSite = root;
@@ -380,9 +431,9 @@ export default function BuildingCanvas({
     const animate = () => {
       if (disposed) return;
       frame = requestAnimationFrame(animate);
-      // Cap to 30 FPS and suspend drawing in background tabs.
+      // Let the active desktop orbit use vsync. Limit software and small viewports.
       const time = performance.now();
-      if (document.hidden || time - lastTime < 32) return;
+      if (document.hidden || ((!immersive || container.clientWidth < 650) && time - lastTime < 32)) return;
       const deltaSeconds = Math.min((time - lastTime) / 1000, 0.5);
       const elapsed = Math.min(deltaSeconds, 0.1);
       lastTime = time;
@@ -504,6 +555,9 @@ export default function BuildingCanvas({
       releaseResolution();
       controls.dispose();
       controls.removeEventListener("start", cancelTransition);
+      horizon?.mesh.geometry.dispose();
+      horizon?.mesh.material.dispose();
+      localField?.dispose();
       outdoorLight?.dispose();
       environment.dispose();
       sun.shadow.map?.dispose();

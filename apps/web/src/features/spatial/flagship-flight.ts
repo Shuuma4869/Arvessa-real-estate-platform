@@ -113,7 +113,7 @@ export function sectionFlight(
       return lift === 1;
     },
     cancel() {
-      if (upper) upper.visible = false;
+      if (upper) { upper.visible = false; upper.position.y = 0; }
       plane.constant = 1000;
       camera.fov = startFov;
       camera.updateProjectionMatrix();
@@ -165,4 +165,42 @@ export function liftGeometry(mesh: THREE.Mesh, slab: number) {
     cut.setAttribute(name, attribute);
   cut.setIndex(new THREE.BufferAttribute(ids.slice(0, count), 1));
   return cut;
+}
+
+// A0302 is the only furnished insert. Preserve the surveyed portion of the
+// third storey outside its bay instead of taking the entire slab with it.
+// Both slices use the same program. The moving half is tested in rest space.
+export function sectionalBay(
+  material: THREE.MeshStandardMaterial,
+  anchor: THREE.Vector3,
+  displacement: THREE.Vector3,
+  moving: boolean,
+) {
+  const modify = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + "-bay-section";
+  material.onBeforeCompile = function(shader, renderer) {
+    modify.call(this, shader, renderer);
+    shader.uniforms.bayOrigin = { value: new THREE.Vector3(
+      anchor.x - 5.12, anchor.y - 1.54, anchor.z - 10.44,
+    ) };
+    shader.uniforms.floorTranslation = { value: displacement };
+    shader.uniforms.movingSlice = { value: moving };
+    shader.fragmentShader = `
+uniform vec3 bayOrigin, floorTranslation;
+uniform bool movingSlice;
+` + shader.fragmentShader.replace("#include <clipping_planes_fragment>", `
+  if (movingSlice && floorTranslation.y <= 0.) discard;
+  if (floorTranslation.y > 0.) {
+    vec3 rest = cameraPosition - (vec4(vViewPosition,0.) * viewMatrix).xyz;
+    if (movingSlice) rest -= floorTranslation;
+    vec3 bayLocal = rest - bayOrigin;
+    bool inBay = bayLocal.x > -.16 && bayLocal.x < 10.40 &&
+                 bayLocal.z > -.15 && bayLocal.z < 10.60;
+    // Leave the lower walls, balcony rails and original furniture in place.
+    bool aboveCut = rest.x < 0. && bayLocal.y > (inBay ? 0. : 1.63);
+    if (aboveCut != movingSlice) discard;
+  }
+`);
+  };
 }

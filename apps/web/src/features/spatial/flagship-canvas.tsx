@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { liftGeometry, apartmentTarget,apartmentEye,apartmentFov,sectionFlight, type ShowroomJourney } from "./flagship-flight";
+import { sectionalBay, liftGeometry, apartmentTarget,apartmentEye,apartmentFov,sectionFlight, type ShowroomJourney } from "./flagship-flight";
 import { walkControls } from "./walk-controls";
 import { visibilityProbe } from "./directional-visibility";
 import { estuaryHorizon } from "./estuary-horizon";
@@ -789,6 +789,15 @@ export default function FlagshipCanvas({
               if (council) base.clipShadows = true;
               material.clippingPlanes = [above, west];
               material.clipIntersection = false;
+              if (horizon && anchor && upper &&
+                  base instanceof THREE.MeshStandardMaterial &&
+                  material instanceof THREE.MeshStandardMaterial) {
+                material.clipIntersection = true;
+                sectionalBay(base, anchor.position, upper.position, false);
+                sectionalBay(material, anchor.position, upper.position, true);
+              }
+              if (material instanceof THREE.MeshStandardMaterial &&
+                  base instanceof THREE.MeshStandardMaterial && diffusers.has(base)) diffusers.add(material);
               materials.add(material);
               cache.set(base, material);
             }
@@ -1082,8 +1091,13 @@ export default function FlagshipCanvas({
       }
       // Compile the apartment materials against the tower lights only after
       // selection. Keep the actual model on its own scene graph until entry.
+      if (horizon && upper && el.dataset.firstFrameMs && !warmed.has(upper) &&
+          selection.current === "A0302" && !flight && !document.hidden && !gl.isContextLost()) {
+        warmed.add(upper);
+        void renderer.compileAsync(upper, camera, scene).catch(() => {});
+      }
       const pendingModel = bridge?.model;
-      if (council && !interior && upper && pendingModel && !journey?.entering &&
+      if (council && !interior && upper && el.dataset.firstFrameMs && pendingModel && !journey?.entering &&
           !flight && !document.hidden && !warmed.has(pendingModel) &&
           selection.current === "A0302" && !reducedMotion.matches && !gl.isContextLost()) {
         warmed.add(pendingModel);

@@ -128,7 +128,16 @@ export default function ResidenceCinema() {
   // Warm only the first visit. Leaving the apartment must free its WebGL context.
   const [visited, setVisited] = useState(false);
   if (inside && !visited) setVisited(true);
-  const warm = council && !visited && !!unit && unit === sample && towerReady && !failed;
+  // A deep link to A0302 already expresses intent. On a desktop connection the
+  // apartment can decode while the first exterior frame compiles. The camera
+  // still waits for BOTH onReady signals. Do not prefetch every inventory item.
+  const [parallel, setParallel] = useState(false);
+  useEffect(() => {
+    const network = (navigator as Navigator & {connection?: {saveData?:boolean;effectiveType?:string}}).connection;
+    if (council && window.innerWidth >= 1024 && !network?.saveData &&
+        (!network?.effectiveType || network.effectiveType === "4g")) setParallel(true);
+  }, []);
+  const warm = council && !visited && !!unit && unit === sample && (towerReady || parallel) && !failed;
   if (!warm && prepared && !interior) setPrepared(false);
   if (prepared && warm && stage === "loading" && interior) setStage("ready");
   if (!tour && expanded) setExpanded(false);
