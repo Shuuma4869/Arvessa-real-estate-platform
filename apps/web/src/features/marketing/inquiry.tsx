@@ -2,12 +2,18 @@
 import { useState } from "react";
 import { useDemo } from "@/services/store";
 import { Action, Button, Field } from "@/components/ui";
-export function Inquiry({ propertyId }: { propertyId: string }) {
+export function Inquiry({ propertyId }: { propertyId?: string }) {
   const run = useDemo((s) => s.run);
   const [name, setName] = useState(""),
     [email, setEmail] = useState(""),
     [message, setMessage] = useState(""),
     [sent, setSent] = useState(false);
+  const properties = useDemo((s) => s.data.properties);
+  const [choice, setChoice] = useState("");
+  const words = new Set(message.toUpperCase().split(/[^A-Z0-9]+/));
+  const matches = properties.filter((p) => words.has(p.id));
+  const selected =
+    propertyId || choice || (matches.length === 1 ? matches[0].id : "");
   return (
     <div className="panel form-stack">
       {sent ? (
@@ -20,7 +26,27 @@ export function Inquiry({ propertyId }: { propertyId: string }) {
         </>
       ) : (
         <>
-          <p>Tư vấn căn {propertyId} · Chỉ dùng dữ liệu giả lập.</p>
+          <p>
+            {selected
+              ? "Tư vấn căn " + selected
+              : "Chọn căn hoặc ghi một mã căn trong nội dung"}{" "}
+            · Chỉ dùng dữ liệu giả lập.
+          </p>
+          {!propertyId && (
+            <Field label="Căn cần tư vấn">
+              <select
+                value={choice}
+                onChange={(e) => setChoice(e.target.value)}
+              >
+                <option value="">Theo mã trong nội dung</option>
+                {properties.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.id} · {p.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <Field label="Tên demo">
             <input
               value={name}
@@ -54,12 +80,14 @@ export function Inquiry({ propertyId }: { propertyId: string }) {
                 throw new Error(
                   "Vui lòng nhập tên, email hợp lệ và nội dung cần tư vấn.",
                 );
+              if (!selected)
+                throw new Error("Chọn một căn cần tư vấn trước khi gửi.");
               await run({
                 type: "inquiry",
                 name: name.trim(),
                 email: email.trim(),
-                message: `[${propertyId}] ${message.trim()}`,
-                propertyId,
+                message: `[${selected}] ${message.trim()}`,
+                propertyId: selected,
               });
               setSent(true);
             }}

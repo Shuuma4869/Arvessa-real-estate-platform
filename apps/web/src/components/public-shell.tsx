@@ -81,7 +81,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <footer className="public-footer">
         <div className="footer-top">
           <div>
-            <img src={brand.inverse} alt="ARVESSA" width="240" height="48" />
+            <img loading="lazy" src={brand.inverse} alt="ARVESSA" width="240" height="48" />
             <p className="brand-line">{brand.line}</p>
             <p>
               Không gian tốt bắt đầu

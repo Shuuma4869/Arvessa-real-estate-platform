@@ -177,7 +177,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
             <br />
             Tháp {p.tower} · Tầng {p.floor} · {p.view}
           </p>
-          {mode==="plan" && <div className="plan-offer"><span>{compactMoney(p.price)}</span>{apartmentTour&&<Link href="/showroom?view=cinema">Trình diễn 3D ↗</Link>}</div>}
+          {mode==="plan" && <div className="plan-offer"><span>{compactMoney(p.price)}</span>{apartmentTour&&<Link href={`/showroom?view=cinema&unit=${p.id}&level=home&room=${selected.id}`}>Vào {selected.name.toLowerCase()} ↗</Link>}</div>}
           <div className="residence-room-info" aria-live="polite">
             <small>ĐANG KHÁM PHÁ</small>
             <h3>{selected.name}</h3>

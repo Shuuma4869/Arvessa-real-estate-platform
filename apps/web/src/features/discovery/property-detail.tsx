@@ -103,7 +103,7 @@ export default function PropertyDetail({ id }: { id: string }) {
           </p>
           <dl>
             {[
-              ["Diện tích", `${p.area} m²`],
+              ["Diện tích công bố", `${p.area} m²`],
               ["Phòng ngủ", p.beds],
               ["Phòng tắm", p.baths],
               ["Loại hình", p.type],

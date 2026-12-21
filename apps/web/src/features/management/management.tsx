@@ -11,7 +11,7 @@ import {
   managementModules,
   moduleNames,
 } from "@/domain/permissions";
-import { dateTime } from "@/domain/format";
+import { dateTime, money } from "@/domain/format";
 import {
   DataTable,
   Button,
@@ -43,7 +43,7 @@ export function Approvals() {
           <option value="">Toàn bộ lịch sử</option>
         </select>
         <span className="fine-print">
-          Phê duyệt tác động ngay đến hồ sơ liên quan trong demo.
+          {rows.length} yêu cầu · Phê duyệt tác động ngay đến hồ sơ liên quan trong demo.
         </span>
       </div>
       <DataTable
@@ -94,7 +94,8 @@ export function Approvals() {
             <br />
             Lý do: {a.reason}
             <br />
-            Giá trị đề nghị: {a.value || "Theo chính sách demo"}
+            Giá trị đề nghị: {["price","adjustment","refund"].includes(a.kind)&&/^\d+$/.test(a.value)?money(Number(a.value)):a.value || "Theo chính sách demo"}
+            <br/>Mã yêu cầu {a.id} · {roleNames[a.requestedBy]}
           </p>
           <Timeline events={a.history} />
           {session &&

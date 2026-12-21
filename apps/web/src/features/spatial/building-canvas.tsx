@@ -30,6 +30,7 @@ export default function BuildingCanvas({
   reducedMotion,
   onPick,
   onTowerPick,
+  onPreview,
   onFallback,
   onProgress,
 }: {
@@ -47,6 +48,7 @@ export default function BuildingCanvas({
   compact?: boolean;
   reducedMotion: boolean;
   onPick: (id: string) => void;
+  onPreview?:(tower:string)=>void;
   onTowerPick?: (tower: string) => void;
   onFallback: () => void;
   onProgress: (n: number) => void;
@@ -57,6 +59,8 @@ export default function BuildingCanvas({
     towerRef = useRef(tower),
     filter = useRef(availableOnly),
     picker = useRef(onPick);
+  const preview=useRef(onPreview);
+  preview.current=onPreview;
   const towerPicker = useRef(onTowerPick);
   const labelsVisible = useRef(showLabels);
   labelsVisible.current = showLabels;
@@ -170,6 +174,12 @@ export default function BuildingCanvas({
       pointerEvents: "none",
     });
     container.appendChild(labels.domElement);
+    let highlightTower="";
+    const labelsByTower=new Map<string,HTMLButtonElement>();
+    const highlightLabel=(name:string)=>{
+      highlightTower=name;
+      preview.current?.(name);
+    };
     const towerLabels = new Map<string, THREE.Object3D>();
     for (const [tower, position] of model.towerPositions) {
       const button = document.createElement("button");
@@ -177,6 +187,9 @@ export default function BuildingCanvas({
       button.textContent = `Tháp ${tower} · ${properties.filter((p) => p.tower === tower && p.availability === "AVAILABLE").length} căn trống`;
       button.setAttribute("aria-label", `Khám phá tháp ${tower}`);
       button.style.pointerEvents = "auto";
+      labelsByTower.set(tower,button);
+      button.onpointerenter=button.onfocus=()=>highlightLabel(tower);
+      button.onpointerleave=button.onblur=()=>highlightLabel("");
       button.onclick = () => towerPicker.current?.(tower);
       if (!towerPicker.current) {
         button.disabled = true;
@@ -289,15 +302,20 @@ export default function BuildingCanvas({
       return unitHit.object.userData.propertyId as string;
     };
     const move = (e: PointerEvent) => {
+      if(e.buttons && Math.hypot(e.clientX-down.x,e.clientY-down.y)>=7)down.x=Infinity;
       if (e.buttons) return; // Orbit dragging does not need a full occlusion raycast.
       hover = hit(e) || "";
       renderer.domElement.style.cursor = hover ? "pointer" : "grab";
       const p = properties.find((p) => p.id === hover);
+      if(district)highlightLabel(p?.tower??"");
       tooltip.hidden = !p;
       if (p)
         tooltip.textContent = `${p.id} · ${p.beds} PN · ${p.area} m² · ${statusNames[p.availability]}`;
     };
+    const leave=()=>{hover="";tooltip.hidden=true;highlightLabel("");down.x=Infinity};
     const press = (e: PointerEvent) => {
+      leave();
+      if(!e.isPrimary||e.button!==0)return;
       down = { x: e.clientX, y: e.clientY };
     };
     const release = (e: PointerEvent) => {
@@ -311,6 +329,8 @@ export default function BuildingCanvas({
       onFallback();
     };
     renderer.domElement.addEventListener("pointermove", move);
+      renderer.domElement.addEventListener("pointerleave",leave);
+      renderer.domElement.addEventListener("pointercancel",leave);
     renderer.domElement.addEventListener("pointerdown", press);
     renderer.domElement.addEventListener("pointerup", release);
     renderer.domElement.addEventListener("webglcontextlost", lost);
@@ -381,6 +401,13 @@ export default function BuildingCanvas({
                   : [45, 34, 57]) as [number, number, number]),
         );
         target.set(0, h, 0);
+        if(lastView==="tower"){
+          const label=towerLabels.get(towerRef.current);
+          if(label){
+            target.set(label.position.x,h,label.position.z);
+            destination.copy(target).add(new THREE.Vector3(12,7,46));
+          }
+        }
         destination
           .sub(target)
           .multiplyScalar(Math.max(1, 1.4 / camera.aspect))
@@ -397,7 +424,7 @@ export default function BuildingCanvas({
       for (const m of unitMeshes) {
         const id = m.userData.propertyId,
           selected = id === selection.current,
-          highlight = id === hover;
+          highlight = id === hover||m.userData.tower===highlightTower;
         const dim =
           (floorRef.current > 0 && m.userData.floor !== floorRef.current) ||
           (towerRef.current !== "" && m.userData.tower !== towerRef.current) ||
@@ -421,7 +448,7 @@ export default function BuildingCanvas({
         floorRef.current,
         towerRef.current,
         filter.current,
-        hover,
+        hover,highlightTower,
         labelsVisible.current,
         camera.aspect,
         container.clientWidth,
@@ -438,6 +465,14 @@ export default function BuildingCanvas({
       firstFrame = false;
       resolutionDirty = false;
       previousState = state;
+      for(const [name,button] of labelsByTower){
+        const floorUnits=properties.filter(p=>p.tower===name&&(!floorRef.current||p.floor===floorRef.current));
+        const vacant=floorUnits.filter(p=>p.availability==="AVAILABLE").length;
+        const caption=container.clientWidth<620?`${name} · ${vacant} trống`:`Tháp ${name} · ${filter.current?vacant:floorUnits.length} phù hợp · ${vacant} trống`;
+        if(button.textContent!==caption)button.textContent=caption;
+        button.dataset.highlight=String(name===highlightTower);
+        button.setAttribute("aria-pressed",String(name===towerRef.current));
+      }
       renderer.render(scene, camera);
       renderer.domElement.dataset.renderCount = String(++renderCount);
       labels.domElement.hidden = !labelsVisible.current;
@@ -466,6 +501,8 @@ export default function BuildingCanvas({
       environment.dispose();
       sun.shadow.map?.dispose();
       renderer.domElement.removeEventListener("pointermove", move);
+      renderer.domElement.removeEventListener("pointerleave",leave);
+      renderer.domElement.removeEventListener("pointercancel",leave);
       renderer.domElement.removeEventListener("pointerdown", press);
       renderer.domElement.removeEventListener("pointerup", release);
       renderer.domElement.removeEventListener("webglcontextlost", lost);

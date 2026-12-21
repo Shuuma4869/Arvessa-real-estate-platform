@@ -9,6 +9,8 @@ import {
   Plus,
   Box,
 } from "lucide-react";
+import {ArtImage} from "@/components/art-image";
+import {interactive} from "../spatial/visit";
 import { brand } from "@/lib/brand";
 import { arrival } from "@/lib/media-manifest";
 import { useDemo } from "@/services/store";
@@ -55,7 +57,7 @@ export function CinematicHero() {
   return (
     <section
       aria-label="The Stillwater"
-      className="arrival"
+      className="arrival" data-edition={interactive?"v4":"v3"} data-chapter={index}
       data-reduced={preferences.reducedMotion}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
@@ -79,10 +81,17 @@ export function CinematicHero() {
           <Link href="/projects/stillwater">
             Khám phá dự án <ArrowUpRight size={18} />
           </Link>
+          {interactive&&<Link href="/discover">Tìm căn <ArrowUpRight size={16}/></Link>}
           <Link href="/showroom?view=cinema">
-            <Box size={18} /> Trình diễn 3D
+            <Box size={18} /> {interactive?"Sa bàn 3D":"Trình diễn 3D"}
           </Link>
         </div>
+        {interactive&&<div className="arrival-studies">
+        {chapters.map((chapter,i)=>i===index?null:<button key={chapter.label} onClick={()=>go(i)} aria-label={"Xem ảnh "+chapter.spot}>
+          <ArtImage src={chapter.media.poster} alt="" width={480} height={270} sizes="(max-width:960px) 0px,20vw" loading="lazy"/>
+          <span>{chapter.spot} <ArrowUpRight size={16}/></span>
+        </button>)}
+        </div>}
       </div>
       <div className="arrival-pin">
         <button ref={pin} aria-expanded={open} onClick={() => setOpen(!open)}>

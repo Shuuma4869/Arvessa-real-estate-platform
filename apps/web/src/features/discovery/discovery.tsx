@@ -30,9 +30,11 @@ export default function Discovery() {
   const { data, run } = useDemo(),
     router = useRouter(),
     params = useSearchParams();
-  const [view, setView] = useState("grid"),
+  const view=params.get("display")||"grid";
+  const count=Math.max(8,Math.min(data.properties.length,Number(params.get("shown"))||8));
+  const
     [mobile, setMobile] = useState(false),
-    [count, setCount] = useState(8),
+
     [quick, setQuick] = useState<Property | null>(null),
     [save, setSave] = useState(false),
     [name, setName] = useState(""),
@@ -41,11 +43,11 @@ export default function Discovery() {
   const address = data.projects.find(p=>p.published && p.id===params.get("projectId"));
   const filtered = filterProperties(data.properties, q);
   const change = (key: string, value: string) => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(location.search);
+    if(key!=="shown"&&key!=="display")next.delete("shown");
     if (value) next.set(key, value);
     else next.delete(key);
-    router.replace(`/discover?${next}`, { scroll: false });
-    setCount(8);
+    window.history.replaceState(null,"",`/discover?${next}`);
   };
   const select = (
     label: string,
@@ -201,7 +203,7 @@ export default function Discovery() {
         <section className="discovery-results">
           <div className="results-toolbar">
             <p aria-live="polite" aria-atomic="true">
-              <strong>{filtered.length}</strong> không gian được tìm thấy
+              <strong>{filtered.length}</strong> không gian được tìm thấy · {filtered.filter(p=>p.availability==="AVAILABLE").length} căn trống
             </p>
             <Button
               className="secondary filter-mobile-button"
@@ -232,7 +234,7 @@ export default function Discovery() {
                     className="icon-button"
                     aria-label={String(label)}
                     aria-pressed={view === value}
-                    onClick={() => setView(String(value))}
+                    onClick={() => change("display",String(value))}
                   >
                     <I size={17} />
                   </button>
@@ -315,7 +317,7 @@ export default function Discovery() {
                 <div className="form-actions">
                   <Button
                     className="secondary"
-                    onClick={() => setCount(count + 8)}
+                    onClick={() => change("shown",String(count+8))}
                   >
                     Xem thêm 8 căn <ArrowRight size={16} />
                   </Button>

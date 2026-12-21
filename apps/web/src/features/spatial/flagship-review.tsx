@@ -7,6 +7,7 @@ import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } fro
 import { useDemo } from "@/services/store";
 import { Badge } from "@/components/ui";
 import { compactMoney } from "@/domain/format";
+import {interactive,readVisit,showroom} from "./visit";
 import { registeredLayout } from "./residence-layout";
 import { ResidencePlan } from "./residence-plan";
 import "./flagship-review.css";
@@ -48,7 +49,8 @@ const photographs = {
 };
 function updateShowroom(values: Record<string, string>, push = false) {
   const url = new URL(window.location.href);
-  for (const [key, value] of Object.entries(values)) url.searchParams.set(key, value);
+  if(values.unit){url.searchParams.delete("tower");url.searchParams.delete("floor")}
+  for (const [key, value] of Object.entries(values)) if(value)url.searchParams.set(key, value);else url.searchParams.delete(key);
   if (url.href === window.location.href) return;
   if (push) window.history.pushState(null, "", url);
   else window.history.replaceState(null, "", url);
@@ -62,7 +64,13 @@ export default function FlagshipReview({ customer = false }: { customer?: boolea
 
 function ChooseView({ customer }: { customer: boolean }) {
   const params = useSearchParams();
-  return customer && params.get("view") === "cinema" ? <Cinema /> : <Showroom customer={customer} />;
+  const properties=useDemo(s=>s.data.properties);
+  const visit=readVisit(params,properties);
+  if(customer && interactive){
+    if(visit.invalid) return <main id="main" className="public-page container"><h1>Không thể mở lựa chọn này</h1><p>Hãy kiểm tra lại tháp, tầng, căn và phòng trong liên kết.</p><Link href={showroom}>Chọn lại trên sa bàn →</Link></main>;
+    if(params.get("view")==="cinema" || !visit.unit) return <Cinema/>;
+  }
+  return <Showroom customer={customer} />;
 }
 
 function Showroom({ customer }: { customer: boolean }) {
@@ -146,7 +154,7 @@ function Showroom({ customer }: { customer: boolean }) {
   const changeScene = (next: "Stillwater" | "A0302", nextMode = mode === "photo" ? "photo" : "model") => {
     setEntering(false);
     const camera = next === "Stillwater" ? params.get("outside") ?? "perspective" : "perspective";
-    updateShowroom({ camera, scene: next, view: nextMode, photo: "0",
+    updateShowroom({ camera, scene: next, view: nextMode, photo: "0", ...(next==="A0302"?{unit:"A0302"}:{room:""}),
       ...(scene === "Stillwater" ? { outside: view } : {}) }, true);
     setError("");
   };
@@ -165,7 +173,7 @@ function Showroom({ customer }: { customer: boolean }) {
         {review && <p className="flagship-review-status">
           Bản thử nghiệm mỹ thuật <span>Chờ nghiệm thu hai cảnh flagship</span>
         </p>}
-        {customer && <Link className="cinema-launch" href="/showroom?view=cinema">Trình diễn A0302 ↗</Link>}
+        {customer && <Link className="cinema-launch" href={showroom+"&unit="+unit}>Khám phá {unit} ↗</Link>}
       </header>
       <nav className="flagship-scene-tabs" aria-label="Chọn cảnh flagship">
         <button

@@ -36,7 +36,7 @@ export default function ProjectPage({ id }: { id: string }) {
           <p>{project.location} · {project.towers.length} tháp · {data.properties.filter(p=>p.projectId===id && p.availability==="AVAILABLE").length} căn trống trong demo</p>
           <nav aria-label="Khám phá dự án">
             <a href="#masterplan">Chọn căn trên tổng mặt bằng ↓</a>
-            {id==="stillwater" && <Link href="/showroom?view=model&unit=A0302">Sa bàn 3D ↗</Link>}
+            {id==="stillwater" && <Link href="/showroom?view=cinema">Sa bàn 3D ↗</Link>}
           </nav>
         </div>
       </section>

@@ -168,6 +168,51 @@ describe("Strict holds and payments", () => {
     expect(first).toBe(second);
     expect(state.reservations).toHaveLength(1);
   });
+  it("rejects a second buyer on shared inventory, retaining the original holder", () => {
+    const first = hold();
+    const other = executeCommand(
+      state,
+      {
+        type: "hold",
+        propertyId: "A0302",
+        buyerId: "customer-2",
+        price: state.properties.find((p) => p.id === "A0302")!.price,
+        accepted: true,
+        key: "buyer-two",
+        scenario: "normal",
+      },
+      { role: "buyer", id: "customer-2" },
+      now + 1,
+    );
+    expect(
+      other.state.reservations.find((r) => r.id === other.result.id),
+    ).toMatchObject({ buyerId: "customer-2", status: "HOLD_CONFLICT" });
+    expect(other.state.reservations.find((r) => r.id === first)).toMatchObject({
+      buyerId: "buyer-demo",
+      status: "TEMPORARILY_HELD",
+    });
+    expect(
+      other.state.properties.find((p) => p.id === "A0302")!.availability,
+    ).toBe("HELD");
+  });
+  it("rejects a stale quote after inventory repricing", () => {
+    const unit = state.properties.find((p) => p.id === "A0302")!;
+    const quote = unit.price;
+    unit.price += 1000000;
+    expect(() =>
+      run({
+        type: "hold",
+        propertyId: unit.id,
+        buyerId: "buyer-demo",
+        price: quote,
+        accepted: true,
+        key: "old-quote",
+        scenario: "normal",
+      }),
+    ).toThrow("Giá đã thay đổi");
+    expect(state.reservations).toHaveLength(0);
+    expect(unit.availability).toBe("AVAILABLE");
+  });
   it("a second distinct request conflicts", () => {
     hold();
     hold("normal", "another-key");
@@ -622,7 +667,17 @@ describe("Financial adjustment approval", () => {
       "finance",
     );
     expect(state.payments[0].amount).toBe(original);
-    expect(() => run({ type: "approve", id: state.approvals[0].id, approve: true, reason: "Tự duyệt" }, "finance")).toThrow("không thể tự phê duyệt");
+    expect(() =>
+      run(
+        {
+          type: "approve",
+          id: state.approvals[0].id,
+          approve: true,
+          reason: "Tự duyệt",
+        },
+        "finance",
+      ),
+    ).toThrow("không thể tự phê duyệt");
     expect(() =>
       run(
         {

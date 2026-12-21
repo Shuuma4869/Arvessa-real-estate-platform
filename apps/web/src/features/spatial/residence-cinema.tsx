@@ -1,28 +1,24 @@
 "use client";
-
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Expand,
   Moon,
-  Pause,
-  Play,
   Sun,
   Sunset,
+  RotateCcw,
   X,
 } from "lucide-react";
 import { useDemo } from "@/services/store";
-import { PlanLinework } from "./plan-linework";
-import { registeredLayout } from "./residence-layout";
+import { statusNames } from "@/domain/reservation";
 import FlagshipCanvas from "./flagship-canvas";
-import type { ShowroomJourney } from "./flagship-flight";
 import PanoramaCanvas from "./panorama-canvas";
-import type { SolarPeriod } from "./solar-presets";
+import type { ShowroomJourney } from "./flagship-flight";
+import { layout, readVisit, site } from "./visit";
 import "./residence-cinema.css";
 
 const times = [
@@ -30,260 +26,321 @@ const times = [
   ["golden", "Giờ vàng", Sunset],
   ["evening", "Chạng vạng", Moon],
 ] as const;
-const sequence = [
-  { room: "living", duration: 4200 },
-  { room: "bedroom-1", duration: 3900 },
-  { room: "kitchen", duration: 3600 },
-  { room: "balcony", duration: 4200 },
-];
+type Stage = "outside" | "loading" | "ready" | "inside" | "returning";
+type Fields = Record<string, string | undefined>;
+function update(fields: Fields, replace = false) {
+  const url = new URL(location.href);
+  for (const [key, value] of Object.entries(fields))
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  if (url.href === location.href) return;
+  const source = new URL(location.href).searchParams;
+  // Tag only levels added by this viewer. Shared links have no known parent.
+  const previous = history.state?.visitParent;
+  if (replace) history.replaceState({ visitParent: previous }, "", url);
+  else
+    history.pushState(
+      {
+        visitParent: fields.room
+          ? "home"
+          : fields.level && source.get("unit")
+            ? "unit"
+            : undefined,
+      },
+      "",
+      url,
+    );
+}
+const clearRoom = {
+  room: undefined,
+  level: undefined,
+  scene: undefined,
+  plate: undefined,
+};
+const homes = layout.rooms;
 
 export default function ResidenceCinema() {
-  const router = useRouter();
-  const [bridge] = useState<NonNullable<ShowroomJourney["bridge"]>>(() => ({}));
+  const params = useSearchParams();
   const data = useDemo((s) => s.data);
-  const [prefersStill, setStill] = useState(false);
-  const reduced = prefersStill || data.preferences.reducedMotion;
-  const [automatic, setAutomatic] = useState(false);
-  const [period, setPeriod] = useState<SolarPeriod>("golden");
-  const [inside, setInside] = useState(false);
-  const [returning, setReturning] = useState(false);
-  const [prepare, setPrepare] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [towerReady, setTowerReady] = useState(false);
-  const [index, setIndex] = useState(0);
-  const [reframe, setReframe] = useState(0);
-  const [tour, setTour] = useState("");
-  const [room, setRoom] = useState("living");
-  const [flat, setFlat] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [tourError, setTourError] = useState(false);
-  const [tourReady, setTourReady] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const { units, unit, tower, floor, matches, interior, sample, room } =
+    readVisit(params, data.properties);
+  const period =
+    times.find((t) => t[0] === params.get("light"))?.[0] ?? "golden";
+  const [still, setStill] = useState(false);
+  const reduced = data.preferences.reducedMotion || still;
+  const [bridge] = useState<NonNullable<ShowroomJourney["bridge"]>>(() => ({}));
   const [memory] = useState<ShowroomJourney["memory"]>(() => ({}));
-  const layout = useMemo(() => registeredLayout(), []);
-  const unit = data.properties.find((p) => p.id === "A0302")!;
-  const focus = layout.rooms.find((r) => r.id === room) ?? layout.rooms[0];
+  const [stage, setStage] = useState<Stage>(interior ? "loading" : "outside");
+  const [towerReady, setTowerReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [preview, setPreview] = useState("");
+  const [reframe, setReframe] = useState(0);
+  const [focused, setFocused] = useState("");
+  const [tourError, setTourError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [moving, setMoving] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
-  const stage = useRef<HTMLElement>(null);
-  const openRoom = useCallback((id: string) => {
-    setRoom(id);
-    setTour(id);
+  const focusReturn = useRef<HTMLElement | null>(null);
+  const selector = useRef<HTMLSelectElement>(null);
+
+  const inside = stage === "inside" && interior;
+  const returning = stage === "returning";
+  const pending = interior && !inside && !failed;
+  const flat = params.get("plate") === "1";
+  const tour = room?.id ?? "";
+  const opening =
+    !!tour && inside && moving && focused !== tour && !reduced && !failed;
+  const presenting = !!room && !opening;
+  const card = homes.find((r) => r.id === preview);
+  const unavailable = useCallback(() => setFailed(true), []);
+  const unavailableTour = useCallback(() => setTourError(true), [setTourError]);
+  const plan =
+    "/properties/" +
+    unit?.id +
+    "?view=plan" +
+    (tour ? "&room=" + tour : "") +
+    "#residence";
+  const district = new URLSearchParams({ view: "district" });
+  if (params.get("angle")) district.set("angle", params.get("angle")!);
+  if (tower) district.set("tower", tower);
+  if (floor) district.set("floor", floor);
+  if (unit) district.set("unit", unit.id);
+  if (params.get("available") === "1") district.set("available", "1");
+  const parent = "/projects/stillwater?" + district + "#masterplan";
+  // The URL is the destination. Renderer readiness cannot change the destination.
+  if (!interior && stage !== "outside" && !returning) setStage("outside");
+  if (interior && stage === "outside") setStage("loading");
+  if (!tour && focused) setFocused("");
+  if (!interior && moving) setMoving(false);
+  if (!interior && preview) setPreview("");
+  if (!tour && tourError) setTourError(false);
+  function choose(id: string) {
+    const p = units.find((p) => p.id === id);
+    if (
+      p &&
+      (params.get("available") !== "1" || p.availability === "AVAILABLE")
+    )
+      update({
+        ...clearRoom,
+        tower: p.tower,
+        floor: String(p.floor),
+        unit: id,
+      });
+  }
+  function enter() {
+    if (!sample) return;
+    setMoving(false);
+    update({
+      unit: sample.id,
+      tower: sample.tower,
+      floor: String(sample.floor),
+      level: "home",
+    });
+  }
+  function open(id: string) {
+    if (!homes.some((r) => r.id === id)) return;
+    if (!tour && !preview)
+      focusReturn.current = document.activeElement as HTMLElement;
+    setPreview("");
+    setMoving(!tour && inside);
     setTourError(false);
-    setTourReady(false);
-  }, []);
-  const manualRoom = useCallback(
-    (id: string) => {
-      setAutomatic(false);
-      openRoom(id);
-    },
-    [openRoom],
-  );
-  const unavailable = useCallback(() => {
-    setFailed(true);
-    setAutomatic(false);
-  }, []);
-  const unavailableTour = useCallback(() => {
-    setTourError(true);
-    setAutomatic(false);
-  }, []);
-  const close = useCallback(() => {
-    setAutomatic(false);
-    setTour("");
-  }, []);
-  const reset = useCallback(() => {
-    setAutomatic(false);
-    setTour("");
-    setPrepare(false);
-    setInside(false);
-    setRoom("living");
-    setFlat(false);
-    setPeriod("golden");
-    setIndex(0);
-  }, []);
-  const returnToTower = useCallback(() => {
-    setAutomatic(false);
-    setPeriod("golden");
-    setFlat(false);
-    setReturning(true);
-  }, []);
-  const running = automatic && visible && !reduced && !returning;
-  const entering = prepare && ready && !inside;
-  const presenting = Boolean(tour);
+    update({ level: "home", room: id }, !!tour);
+  }
+  function back() {
+    if (preview) {
+      setPreview("");
+      const origin = focusReturn.current;
+      (origin?.isConnected && !origin.hidden
+        ? origin
+        : selector.current
+      )?.focus({ preventScroll: true });
+      return;
+    }
+    if (tour) {
+      setMoving(false);
+      if (history.state?.visitParent === "home") history.back();
+      else update({ room: undefined, level: "home" }, true);
+      return;
+    }
+    if (inside && !reduced && !failed) {
+      setStage("returning");
+    }
+    if (history.state?.visitParent === "unit" && params.get("light") === null)
+      history.back();
+    else update(clearRoom, true);
+  }
+  function change(step: number) {
+    const index = homes.findIndex((r) => r.id === tour);
+    open(homes[(index + step + homes.length) % homes.length].id);
+  }
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      setStill(mq.matches);
-      setVisible(!document.hidden);
-    };
+    const sync = () => setStill(mq.matches);
     sync();
     mq.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      mq.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
-    };
+    return () => mq.removeEventListener("change", sync);
   }, []);
   useEffect(() => {
-    const dialog = modal.current!;
-    if (presenting && !dialog.open) dialog.showModal();
-    else if (!presenting && dialog.open) dialog.close();
-  }, [presenting]);
-  const panoramaReady = useCallback(() => setTourReady(true), []);
-  useEffect(() => {
-    if (!running || !towerReady || failed) return;
-    let timer: number | undefined;
-    if (!prepare) timer = window.setTimeout(() => setPrepare(true), 1700);
-    else if (inside && !tour) {
-      if (index === sequence.length) {
-        timer = window.setTimeout(returnToTower, 2500);
-      } else
-        timer = window.setTimeout(
-          () => openRoom(sequence[index].room),
-          index === 0 ? 1900 : 1350,
-        );
-    } else if (tourReady && tour)
-      timer = window.setTimeout(() => {
-        setTour("");
-        setIndex(index + 1);
-        if (index + 1 === sequence.length) setReframe((frame) => frame + 1);
-        setPeriod(index === 0 ? "evening" : index === 1 ? "midday" : "golden");
-      }, sequence[index].duration);
-    return () => window.clearTimeout(timer);
-  }, [
-    running,
-    towerReady,
-    failed,
-    prepare,
-    inside,
-    tour,
-    tourReady,
-    index,
-    openRoom,
-    returnToTower,
-  ]);
-  function changeRoom(step: number) {
-    const i = layout.rooms.findIndex((r) => r.id === room);
-    manualRoom(
-      layout.rooms[(i + step + layout.rooms.length) % layout.rooms.length].id,
-    );
-  }
-  function play() {
-    if (automatic) setAutomatic(false);
-    else {
-      setIndex(0);
-      setAutomatic(true);
-      setFlat(false);
+    const d = modal.current!;
+    if (presenting && !d.open) d.showModal();
+    else if (!presenting && d.open) {
+      d.close();
+      (focusReturn.current?.isConnected
+        ? focusReturn.current
+        : selector.current
+      )?.focus({ preventScroll: true });
     }
+  }, [presenting]);
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || modal.current?.open) return;
+      if (interior || preview) {
+        e.preventDefault();
+        back();
+      } else if (unit) update({ unit: undefined }, true);
+      else if (floor) update({ floor: undefined }, true);
+      else if (tower) update({ tower: undefined }, true);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  });
+  const crossing = stage === "ready" && towerReady;
+  const primary = unit && unit !== sample;
+  const allowed = matches.filter(
+    (p) => params.get("available") !== "1" || p.availability === "AVAILABLE",
+  );
+  const visibleUnits =
+    unit && !allowed.includes(unit) ? [unit, ...allowed] : allowed;
+  const [zoom, setZoom] = useState(0);
+  const options = units.filter((p) => !tower || p.tower === tower);
+  function inspect(id: string) {
+    const pin = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(".apartment [data-anchor]"),
+    ).find((button) => button.dataset.anchor === id && !button.hidden);
+    focusReturn.current = pin ?? selector.current;
+    setPreview(id);
   }
-  const tourLink = "/properties/A0302?view=tour&room=" + room + "#residence";
+  useEffect(() => {
+    if (preview)
+      document
+        .querySelector<HTMLButtonElement>(".room-card button:last-child")
+        ?.focus({ preventScroll: true });
+  }, [preview]);
   return (
     <main
       className="cinema"
       id="main"
-      ref={stage}
       data-motion={reduced ? "reduced" : "full"}
       data-inside={inside}
+      data-stage={stage}
+      data-unit={unit?.id ?? ""}
     >
       <header>
-        <Link
-          href="/projects/stillwater?view=district&floor=3&unit=A0302#masterplan"
-          aria-label="Trở về tổng mặt bằng"
-        >
+        <Link href={parent} aria-label="Trở về tổng mặt bằng">
           <ArrowLeft size={18} />
-          <span>The Stillwater</span>
+          <span>Tổng mặt bằng</span>
         </Link>
         <Link className="cinema-brand" href="/">
           ARVESSA
         </Link>
         <div>
-          <Link href="/properties/A0302">Hồ sơ căn ↗</Link>
-          <button
-            aria-label="Toàn màn hình"
-            onClick={() => {
-              if (document.fullscreenElement) void document.exitFullscreen();
-              else void stage.current?.requestFullscreen?.().catch(() => {});
-            }}
-          >
-            <Expand size={17} />
-          </button>
+          {unit ? (
+            <Link href={"/properties/" + unit.id}>Hồ sơ {unit.id} ↗</Link>
+          ) : (
+            <Link href="/discover">Tìm căn ↗</Link>
+          )}
         </div>
       </header>
       {failed ? (
         <section className="cinema-failure">
-          <h1>Không mở được mô hình 3D</h1>
-          <Link href="/properties/A0302#residence">Xem bản vẽ A0302 ↗</Link>
+          <h1>Chưa mở được mô hình 3D</h1>
+          <button
+            onClick={() => {
+              setStage(interior ? "loading" : "outside");
+              setTowerReady(false);
+              setFailed(false);
+            }}
+          >
+            Thử lại
+          </button>
+          {unit ? (
+            <>
+              <Link href={plan}>Mặt bằng {unit.id} ↗</Link>
+              <Link href={"/appointments?property=" + unit.id}>
+                Đặt lịch xem căn {unit.id}
+              </Link>
+            </>
+          ) : (
+            <Link href={site + "#masterplan"}>Chọn căn trên mặt bằng</Link>
+          )}
         </section>
       ) : (
         <>
-          <div
-            className="cinema-frame"
-            onPointerDown={() => setAutomatic(false)}
-            onWheel={() => setAutomatic(false)}
-          >
+          <div className="cinema-frame">
             <div
               className="cinema-layer tower"
-              inert={inside}
-              aria-hidden={inside && !returning}
+              inert={inside || returning}
+              aria-hidden={inside}
             >
               <FlagshipCanvas
                 sceneName="Stillwater"
-                reset={0}
+                reset={reframe}
                 landscape
-                selected="A0302"
-                view="perspective"
+                selected={unit?.id ?? ""}
+                view={unit ? "floor" : floor || tower ? "tower" : "perspective"}
                 period={period}
                 onFallback={unavailable}
-                onSelect={(id) => {
-                  if (id === "A0302") setPrepare(true);
-                  else
-                    router.push(
-                      "/showroom?view=model&unit=" + encodeURIComponent(id),
-                    );
-                }}
+                onSelect={choose}
                 journey={{
                   cinema: true,
                   bridge,
-                  entering: prepare && ready,
+                  entering: crossing || inside || returning,
                   returning,
-                  returned: () => {
-                    reset();
-                    setReturning(false);
-                    setReady(false);
-                  },
-                  tracking: running && !inside,
+                  returned: () => setStage("outside"),
                   memory,
                   arrive: () => {
-                    if (!inside) setInside(true);
+                    if (crossing) setStage("inside");
                   },
-                  tour: manualRoom,
+                  tour: open,
                   onReady: () => setTowerReady(true),
+                  tower,
+                  floor,
                 }}
               />
             </div>
-            {prepare && (
+            {(interior || returning) && (
               <div
                 className="cinema-layer apartment"
-                inert={!inside || returning}
-                aria-hidden={!inside || returning}
+                inert={!inside}
+                aria-hidden={!inside}
               >
                 <FlagshipCanvas
                   sceneName="A0302"
                   reset={reframe}
-                  selected={room}
-                  view={flat ? "plate" : "perspective"}
+                  selected={tour || preview}
+                  view={
+                    opening || (focused && tour)
+                      ? "room"
+                      : flat
+                        ? "plate"
+                        : "perspective"
+                  }
                   period={period}
                   onFallback={unavailable}
-                  onSelect={manualRoom}
+                  onSelect={inspect}
                   journey={{
                     cinema: true,
                     bridge,
                     entering: false,
-                    tracking:
-                      running && inside && !tour && index < sequence.length,
                     memory,
                     arrive: () => {},
-                    tour: manualRoom,
-                    onReady: () => setReady(true),
+                    tour: inspect,
+                    onReady: () => {
+                      if (stage === "loading") setStage("ready");
+                    },
+                    onFocus: () => {
+                      if (opening) setFocused(tour);
+                    },
                   }}
                 />
               </div>
@@ -300,183 +357,318 @@ export default function ResidenceCinema() {
                 title={label}
                 aria-label={label}
                 aria-pressed={period === key}
-                onClick={() => {
-                  setAutomatic(false);
-                  setPeriod(key);
-                }}
+                onClick={() => update({ light: key }, true)}
               >
                 <Icon size={17} />
               </button>
             ))}
-          </div>
-          <div className="cinema-caption">
-            <small>
-              {inside ? "NỘI THẤT" : "THE STILLWATER"}　 /　 THÁP A　·　TẦNG 03
-            </small>
-            <h1>{inside ? "Căn A0302" : "The Stillwater"}</h1>
-            <span>
-              {unit.area} m²　 ·　 {unit.beds} phòng ngủ　 ·　{" "}
-              {inside ? "Chọn điểm để vào phòng" : "A0302"}
-            </span>
-          </div>
-          {inside && (
-            <div className="cinema-rooms" inert={returning}>
-              <select
-                aria-label="Chọn phòng để tham quan"
-                value={room}
-                onChange={(e) => manualRoom(e.target.value)}
-              >
-                {layout.rooms.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-              <button onClick={() => manualRoom(room)}>360° ↗</button>
-            </div>
-          )}
-          {inside && !returning && (
-            <Link
-              className="cinema-guide"
-              href={`/properties/A0302?view=plan&room=${room}#residence`}
-              aria-label={`Xem ${focus.name} trên mặt bằng A0302`}
+            <button
+              aria-label="Đặt lại góc nhìn"
+              onClick={() => setReframe((v) => v + 1)}
             >
-              <svg
-                viewBox={`-1.4 -.4 ${layout.width + 2} ${layout.depth + 0.8}`}
-                aria-hidden="true"
-              >
-                <rect
-                  x={focus.x}
-                  y={focus.z}
-                  width={focus.w}
-                  height={focus.d}
-                  fill="currentColor"
-                  opacity=".25"
-                />
-                <PlanLinework
-                  layout={layout}
-                  scale={Math.sqrt(layout.area / (layout.width * layout.depth))}
-                  registered
-                />
-                <circle
-                  cx={focus.x + focus.w / 2}
-                  cy={focus.z + focus.d / 2}
-                  r=".21"
-                  fill="currentColor"
-                />
-              </svg>
-              Mặt bằng ↗
-            </Link>
-          )}
-          <footer inert={returning}>
-            {inside ? (
-              <button onClick={returnToTower}>
-                <ArrowLeft size={16} />
-                Về tháp
-              </button>
-            ) : (
-              <Link href="/showroom?view=model&unit=A0302">Chọn căn</Link>
-            )}
-            {!reduced && (
-              <button
-                aria-pressed={automatic}
-                onClick={play}
-                disabled={!towerReady}
-              >
-                {automatic ? <Pause size={15} /> : <Play size={15} />}{" "}
-                {automatic ? "Dừng tự chạy" : "Tự trình diễn"}
-              </button>
-            )}
-            {!inside ? (
-              <button
-                className="cinema-primary"
-                disabled={!towerReady || prepare}
-                onClick={() => {
-                  setAutomatic(false);
-                  setPrepare(true);
-                }}
-              >
-                {entering
-                  ? "Đang tách tầng"
-                  : prepare
-                    ? "Đang mở căn"
-                    : "Vào A0302"}
-                <ArrowRight size={15} />
-              </button>
-            ) : (
-              <button
-                className="cinema-primary"
-                onClick={() => {
-                  setAutomatic(false);
-                  setFlat(!flat);
-                }}
-              >
-                {flat ? "Phối cảnh" : "Nhìn từ trên"}
-              </button>
-            )}
-          </footer>
+              <RotateCcw size={16} />
+            </button>
+          </div>
         </>
       )}
+      {!inside && !returning && (
+        <div className="cinema-rooms inventory-bar">
+          <select
+            aria-label="Tháp"
+            value={tower ?? ""}
+            onChange={(e) =>
+              update({
+                ...clearRoom,
+                tower: e.target.value,
+                floor: undefined,
+                unit: undefined,
+              })
+            }
+          >
+            <option value="">Tháp</option>
+            {[...new Set(units.map((p) => p.tower))].map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Tầng"
+            value={floor ?? ""}
+            onChange={(e) =>
+              update({
+                ...clearRoom,
+                tower,
+                floor: e.target.value,
+                unit: undefined,
+              })
+            }
+          >
+            <option value="">Tầng</option>
+            {[...new Set(options.map((p) => p.floor))]
+              .sort((a, b) => a - b)
+              .map((f) => (
+                <option value={f} key={f}>
+                  Tầng {f}
+                </option>
+              ))}
+          </select>
+          <select
+            aria-label="Căn hộ"
+            value={unit?.id ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? choose(e.target.value)
+                : update({ ...clearRoom, tower, floor, unit: undefined })
+            }
+          >
+            <option value="">Căn hộ</option>
+            {visibleUnits.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.id} · {statusNames[p.availability]}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {inside && (
+        <div className="cinema-rooms">
+          <select
+            ref={selector}
+            aria-label="Chọn phòng để tham quan"
+            value={tour}
+            onChange={(e) => open(e.target.value)}
+          >
+            <option value="">Chọn phòng</option>
+            {homes.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {inside && (
+        <Link
+          className="cinema-locator"
+          href={plan}
+          aria-label="Mở sơ đồ căn hộ"
+        >
+          <svg
+            viewBox={`-0.1 -0.1 ${layout.width + 0.2} ${layout.depth + 0.2}`}
+            aria-hidden="true"
+          >
+            {homes.map((r) => (
+              <rect
+                key={r.id}
+                x={r.x}
+                y={r.z}
+                width={r.w}
+                height={r.d}
+                strokeWidth=".12"
+                stroke="currentColor"
+                fill={r.id === (tour || preview) ? "#e3bd72" : "#ffffff12"}
+              />
+            ))}
+          </svg>
+          <span>{card?.name || "Mặt bằng"} ↗</span>
+        </Link>
+      )}
+      {card && inside && (
+        <section className="room-card" aria-label="Xem trước phòng">
+          <Image
+            src={"/spatial-flagships/tour/A0302-" + card.id + ".webp"}
+            width={300}
+            height={166}
+            alt={card.name}
+            unoptimized
+          />
+          <button aria-label="Đóng thẻ" onClick={back}>
+            <X size={18} />
+          </button>
+          <strong>
+            {card.name} · {card.area} m²
+          </strong>
+          <button onClick={() => open(card.id)}>Vào phòng ↗</button>
+        </section>
+      )}
+      <div className="cinema-caption" aria-live="polite">
+        <small>
+          {unit
+            ? "THE STILLWATER　 /　 THÁP " + tower + " · TẦNG " + floor
+            : "THE STILLWATER　 /　 SA BÀN"}
+        </small>
+        <h1>
+          {unit ? "Căn " + unit.id : tower ? "Tháp " + tower : "The Stillwater"}
+        </h1>
+        <span>
+          {unit
+            ? unit.area +
+              " m² · " +
+              unit.beds +
+              " phòng ngủ · " +
+              statusNames[unit.availability]
+            : allowed.length +
+              " căn · " +
+              allowed.filter((p) => p.availability === "AVAILABLE").length +
+              " còn trống"}
+        </span>
+      </div>
+      <footer>
+        {params.get("available") === "1" &&
+          !inside &&
+          !pending &&
+          !returning && (
+            <button onClick={() => update({ available: undefined }, true)}>
+              Bỏ lọc
+            </button>
+          )}
+        {returning ? (
+          <span role="status">Đang về tháp…</span>
+        ) : pending || opening ? (
+          <>
+            <span role="status">
+              {opening
+                ? "Đang đến phòng"
+                : crossing
+                  ? "Đang tách tầng"
+                  : "Đang mở căn"}
+            </span>
+            <button onClick={back}>Hủy</button>
+          </>
+        ) : inside ? (
+          <>
+            <button onClick={back}>
+              <ArrowLeft size={16} />
+              Về tháp
+            </button>
+            <Link href={plan}>2D</Link>
+            <button
+              className="cinema-primary"
+              onClick={() => update({ plate: flat ? undefined : "1" }, true)}
+            >
+              {flat ? "Phối cảnh" : "Nhìn từ trên"}
+            </button>
+          </>
+        ) : (
+          <>
+            {unit && <Link href={plan}>Mặt bằng {unit.id}</Link>}
+            {primary ? (
+              <Link className="cinema-primary" href={"/properties/" + unit.id}>
+                Khám phá {unit.id} ↗
+              </Link>
+            ) : sample &&
+              allowed.includes(sample) &&
+              (!tower || tower === sample.tower) &&
+              (!floor || floor === String(sample.floor)) ? (
+              <button
+                className="cinema-primary"
+                aria-label="Vào A0302"
+                onClick={enter}
+              >
+                {unit ? "Vào A0302" : "Khám phá căn mẫu A0302"} ↗
+              </button>
+            ) : (
+              <Link href={parent}>Tổng mặt bằng</Link>
+            )}
+          </>
+        )}
+      </footer>
       <dialog
         ref={modal}
-        aria-label={"Tham quan " + focus.name}
-        onCancel={close}
+        aria-label={"Tham quan " + room?.name}
+        onCancel={(e) => {
+          e.preventDefault();
+          back();
+        }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) close();
+          if (e.target === e.currentTarget) back();
         }}
       >
-        {tour && (
+        {room && presenting && (
           <article>
             <button
               className="cinema-close"
               aria-label="Trở về căn hộ"
-              onClick={close}
+              onClick={back}
             >
               <X size={20} />
             </button>
-            <div
-              className="cinema-view"
-              onPointerDown={() => setAutomatic(false)}
-              onWheel={() => setAutomatic(false)}
-              onKeyDown={() => setAutomatic(false)}
-            >
+            <div className="cinema-view">
               {tourError ? (
-                <Link href={tourLink}>Mở hồ sơ phòng ↗</Link>
+                <div className="cinema-failure">
+                  <p>Chưa tải được ảnh 360°.</p>
+                  <button
+                    onClick={() => {
+                      setAttempt((v) => v + 1);
+                      setTourError(false);
+                    }}
+                  >
+                    Thử lại
+                  </button>
+                  <Link href={plan}>Mặt bằng {unit?.id}</Link>
+                </div>
               ) : (
                 <PanoramaCanvas
-                  key={tour}
+                  key={attempt}
                   layout={layout}
                   room={tour}
-                  onRoom={manualRoom}
-                  onReady={panoramaReady}
+                  onRoom={open}
                   onFallback={unavailableTour}
+                  zoomSignal={zoom}
                   apartmentTour
                   reset={0}
                   reducedMotion={reduced}
-                  glide={running}
                   editorial
                 />
               )}
             </div>
             <div className="cinema-band">
               <span>
-                <small>A0302　·　{focus.area} m²</small>
-                <strong>{focus.name}</strong>
+                <small>
+                  {unit?.id} · {room.area} m² · 360° cố định
+                </small>
+                <strong>{room.name}</strong>
               </span>
-              <button aria-label="Phòng trước" onClick={() => changeRoom(-1)}>
-                <ChevronLeft />
+              <button
+                aria-label="Thu nhỏ ảnh phòng"
+                onClick={() => setZoom((v) => v - 1)}
+              >
+                −
               </button>
               <button
-                aria-label="Phòng tiếp theo"
-                onClick={() => changeRoom(1)}
+                aria-label="Phóng to ảnh phòng"
+                onClick={() => setZoom((v) => v + 1)}
               >
+                +
+              </button>
+              <button aria-label="Phòng trước" onClick={() => change(-1)}>
+                <ChevronLeft />
+              </button>
+              <button aria-label="Phòng tiếp theo" onClick={() => change(1)}>
                 <ChevronRight />
               </button>
-              {automatic ? (
-                <button onClick={() => setAutomatic(false)}>Tạm dừng</button>
-              ) : (
-                <Link href={tourLink}>Hồ sơ ↗</Link>
-              )}
+              <select
+                aria-label="Đổi phòng"
+                value={tour}
+                onChange={(e) => open(e.target.value)}
+              >
+                {homes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+              <Link
+                href={
+                  "/appointments?property=" +
+                  unit?.id +
+                  "&room=" +
+                  tour +
+                  "&light=" +
+                  period
+                }
+              >
+                Đặt lịch xem căn {unit?.id}
+              </Link>
             </div>
           </article>
         )}

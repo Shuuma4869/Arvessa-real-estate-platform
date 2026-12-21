@@ -403,7 +403,8 @@ export default function Dashboard({ scope }: { scope: Scope }) {
               <div>
                 <h3>Tham quan căn {a.propertyId}</h3>
                 <p>
-                  {dateTime(a.date)}
+                  {dateTime(a.date)} · UTC+7
+                  <br/><Link className="underlined-link" href={`/${buyer?"buyer":"crm"}/appointments?visit=${encodeURIComponent(a.id)}`}>Xem lịch {a.id} ↗</Link>
                   <br />
                   {data.customers.find((c) => c.id === a.customerId)?.name}
                 </p>

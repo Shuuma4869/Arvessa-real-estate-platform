@@ -347,3 +347,17 @@ body:has(.masterplan-layout[data-full="true"]) {
     }
   }
 }
+
+.district-results button[data-highlight="true"],.tower-scene-label[data-highlight="true"]{outline:2px solid #c8a465;outline-offset:-2px}
+.tower-scene-label[aria-pressed="true"]{color:#fff9e9;background:#153e32}
+.masterplan-layout .district-results button:focus-visible{outline:3px solid #bd9151;outline-offset:-3px}
+
+.district-sheet{display:none}
+@media(max-width:780px){
+ .project-visuals .masterplan-layout[data-full=true]{grid-template-rows:minmax(0,1fr) 46px min(40dvh,400px);gap:0;background:#f7f4ec}
+ .project-visuals .masterplan-layout[data-full=true][data-compact=true]{grid-template-rows:minmax(0,1fr) calc(46px + env(safe-area-inset-bottom))}
+ .project-visuals .masterplan-layout[data-full=true][data-compact=true] .masterplan-copy{display:none}
+ .masterplan-layout .district-sheet{display:block;font-size:14px;letter-spacing:.025em;background:#183a32;color:white;border:0;cursor:pointer}
+ .project-visuals .masterplan-layout[data-full=true] .masterplan-copy{padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
+ .project-visuals .district-camera :is(button,select){min-height:44px;min-width:44px}
+}

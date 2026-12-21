@@ -12,7 +12,9 @@ export type ShowroomJourney = {
   cinema?: boolean;
   bridge?: { model?: THREE.Group };
   onReady?: () => void;
-  tracking?: boolean;
+  tower?: string;
+  floor?: string;
+  onFocus?: () => void;
   returning?: boolean;
   returned?: () => void;
   arrive: () => void;
@@ -22,6 +24,12 @@ export type ShowroomJourney = {
 
 // Stillwater and A0302 are independent GLBs. The section is in tower world
 // coordinates. Match the descending shot in apartment space at the cut.
+export const apartmentTarget = new THREE.Vector3(5.12, 0.3, 5.22);
+export const apartmentEye = new THREE.Vector3(8.2, 13.5, 10.4);
+export const apartmentFov = (aspect: number) =>
+  THREE.MathUtils.radToDeg(
+    2 * Math.atan(Math.max(0.43 / Math.min(aspect, 1.18), 0.42)),
+  );
 export function sectionFlight(
   camera: THREE.PerspectiveCamera,
   controls: OrbitControls,
@@ -35,7 +43,7 @@ export function sectionFlight(
   const reveal = upper
     ? new THREE.Vector3(bay.x, cut + 0.42, bay.z - 5.22)
     : null;
-  const eye = new THREE.Vector3(8.2, 13.5, 10.4);
+  const eye = apartmentEye;
   const aim = new THREE.Spherical().setFromVector3(eye);
   const startFov = camera.fov;
   if (upper) {
@@ -55,17 +63,17 @@ export function sectionFlight(
     origin,
     focus,
     start: now,
-    duration: upper ? 2170 : 1470,
+    duration: upper ? 1480 : 1470,
     animate(time: number) {
       if (upper && reveal) {
-        const t = time - now;
+        const t = ((time - now) * 2170) / 1480;
         const push = ease(t, 0, 1150);
-        const rise = ease(t, 830, 2170);
+        const rise = ease(t, 590, 2170);
         upper.position.y = ease(t, 400, 1450) * 32;
         const cap = upper.userData.cap as THREE.Plane;
         cap.constant = -cut - upper.position.y;
         controls.target.lerpVectors(focus, bay, push).lerp(reveal, rise);
-        const near = THREE.MathUtils.lerp(orbit.radius, 29, push);
+        const near = THREE.MathUtils.lerp(orbit.radius, 19.5, push);
         camera.position
           .setFromSphericalCoords(
             THREE.MathUtils.lerp(near, aim.radius, rise),
@@ -77,9 +85,7 @@ export function sectionFlight(
             orbit.theta + delta * push + aim.theta * rise,
           )
           .add(controls.target);
-        const fov = THREE.MathUtils.radToDeg(
-          2 * Math.atan(0.48 / Math.min(camera.aspect, 1.18)),
-        );
+        const fov = apartmentFov(camera.aspect);
         camera.fov = THREE.MathUtils.lerp(startFov, fov, rise);
         camera.updateProjectionMatrix();
         controls.update();
@@ -116,4 +122,45 @@ export function sectionFlight(
       controls.update();
     },
   };
+}
+
+// The GLB batches trees, courtyards and both towers by material. Clip planes
+// alone still submit every triangle twice. Build a sparse draw index for the
+// lift, retaining crossing triangles for exact per-fragment clipping.
+export function liftGeometry(mesh: THREE.Mesh, slab: number) {
+  const source = mesh.geometry;
+  if (
+    mesh instanceof THREE.InstancedMesh ||
+    mesh instanceof THREE.SkinnedMesh ||
+    source.groups.length ||
+    !source.index ||
+    source.morphAttributes.position
+  )
+    return source;
+  const pos = source.getAttribute("position");
+  const index = source.index;
+  const side = new Uint8Array(pos.count);
+  const point = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    point.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+    side[i] = (point.x > 0.001 ? 1 : 0) | (point.y < slab - 0.001 ? 2 : 0);
+  }
+  const ids = new Uint32Array(index.count);
+  let count = 0;
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i),
+      b = index.getX(i + 1),
+      c = index.getX(i + 2);
+    if (side[a] & side[b] & side[c]) continue;
+    ids[count++] = a;
+    ids[count++] = b;
+    ids[count++] = c;
+  }
+  if (!count) return null;
+  if (count === index.count) return source;
+  const cut = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(source.attributes))
+    cut.setAttribute(name, attribute);
+  cut.setIndex(new THREE.BufferAttribute(ids.slice(0, count), 1));
+  return cut;
 }

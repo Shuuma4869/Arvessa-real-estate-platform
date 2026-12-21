@@ -2,6 +2,7 @@
 import { ArtImage } from "@/components/art-image";
 import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
+import {useSearchParams} from "next/navigation";
 import { useState } from "react";
 import { useDemo } from "@/services/store";
 import { Appointment, Task, Ticket, Campaign, Contract } from "@/domain/types";
@@ -22,11 +23,15 @@ export function Appointments() {
   const { data, session } = useDemo();
   const [edit, setEdit] = useState<Appointment | null | undefined>(),
     [calendar, setCalendar] = useState(false);
-  const rows = data.appointments.filter(a => appointmentInScope(a, session));
+  const visitId=useSearchParams().get("visit");
+  const scoped = data.appointments.filter(a => appointmentInScope(a, session));
+  const rows=visitId?scoped.filter(a=>a.id===visitId):scoped;
   const writable = !!session && canWrite(session.role, "appointments");
   return (
     <>
       <div className="results-toolbar">
+        {visitId&&<Button className="secondary" onClick={()=>history.replaceState(null,"",location.pathname)}>Xem tất cả lịch</Button>}
+        {visitId&&!rows.length&&<p role="status">Không tìm thấy lịch trong phạm vi của bạn.</p>}
         <Button className="secondary" onClick={() => setCalendar(!calendar)}>
           {calendar ? "Danh sách lịch hẹn" : "Xem theo lịch"}
         </Button>
@@ -37,7 +42,7 @@ export function Appointments() {
       {calendar && (
         <div className="calendar-strip">
           {Array.from({ length: 7 }, (_, i) => {
-            const d = new Date(now + i * 86400000).toISOString().slice(0, 10);
+            const d = new Date(now + 7*3600000 + i * 86400000).toISOString().slice(0, 10);
             return (
               <div className="calendar-day" key={d}>
                 <strong>{d.slice(5)}</strong>
@@ -50,7 +55,7 @@ export function Appointments() {
                       onClick={() => setEdit(a)}
                     >
                       <p>
-                        {a.date.slice(11)} · {a.propertyId}
+                        {a.date.slice(11,16)} · {a.propertyId}
                         <br />
                         {a.status}
                       </p>
@@ -64,7 +69,7 @@ export function Appointments() {
       <DataTable
         rows={rows}
         searchText={(a) =>
-          `${a.propertyId} ${data.customers.find((c) => c.id === a.customerId)?.name} ${a.status}`
+          `${a.id} ${a.propertyId} ${data.customers.find((c) => c.id === a.customerId)?.name} ${a.status}`
         }
         onSelect={writable ? setEdit : undefined}
         columns={[
@@ -77,9 +82,12 @@ export function Appointments() {
           {
             key: "property",
             label: "Căn tham quan",
-            render: (a) => a.propertyId,
+            render: (a) => {
+              const p=data.properties.find(p=>p.id===a.propertyId);
+              return <><strong>{a.propertyId}</strong><br/><small>{data.projects.find(item=>item.id===p?.projectId)?.name} · {a.id}</small></>
+            },
           },
-          { key: "date", label: "Lịch hẹn", render: (a) => dateTime(a.date) },
+          { key: "date", label: "Lịch hẹn", numberValue:a=>Date.parse(a.date), render: (a) => <time dateTime={a.date}>{dateTime(a.date)} · UTC+7</time> },
           {
             key: "staff",
             label: "Phụ trách",
@@ -133,7 +141,7 @@ export function Tasks() {
           <Button className="secondary" onClick={() => setTeam(!team)}>
             {team ? "Công việc của tôi" : "Công việc nhóm"}
           </Button>
-          <Button className="secondary" onClick={() => setCalendar(!calendar)}>
+        <Button className="secondary" onClick={() => setCalendar(!calendar)}>
             {calendar ? "Danh sách" : "Lịch hạn xử lý"}
           </Button>
         </div>

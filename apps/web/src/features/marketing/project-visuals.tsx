@@ -110,6 +110,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
   const fall = useCallback(() => setStarted(false), []);
   const [progress, setProgress] = useState(0);
   const [reset, setReset] = useState(0);
+  const [compact, setCompact] = useState(false);
   const [full, setFull] = useState(immersion);
   const shrink = useCallback(() => {
     setFull(false);
@@ -165,7 +166,10 @@ export function ProjectVisuals({ project }: { project: Project }) {
     }
   }
   const [photo, setPhoto] = useState<number | null>(null);
-  const [camera, setCamera] = useState("aerial");
+  const [preview,setPreview]=useState("");
+  const requestedCamera=params.get("angle")??"";
+  const camera=["north","waterfront","tower"].includes(requestedCamera)?requestedCamera:"aerial";
+  const setCamera=(angle:string)=>updateSelection({angle});
   const [labels, setLabels] = useState(true);
   const [failed, setFailed] = useState(false);
   const active =
@@ -206,7 +210,8 @@ export function ProjectVisuals({ project }: { project: Project }) {
   );
   const picked = candidates.find((unit) => unit.id === selected);
   const chooseSpot = (spot: string) => {
-    updateSelection({ tower: spot, unit: "" });
+    updateSelection({ tower: spot, unit: "",angle:started&&spot!=="garden"?"tower":"aerial" });
+    setReset(n=>n+1);
   };
   const handleFallback = useCallback(() => {
     fall();
@@ -221,6 +226,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
       <div
         ref={board}
         data-full={full}
+        data-compact={compact}
         className="masterplan-layout"
         data-project={project.id}
         data-interactive={started}
@@ -251,6 +257,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
               reducedMotion={data.preferences.reducedMotion}
               onPick={setSelected}
               onTowerPick={chooseSpot}
+              onPreview={setPreview}
               onFallback={handleFallback}
               onProgress={setProgress}
               resetView={reset}
@@ -297,6 +304,8 @@ export function ProjectVisuals({ project }: { project: Project }) {
               <button
                 key={tower}
                 className={`masterplan-tower ${active === tower ? "selected" : ""}`}
+                onPointerEnter={()=>setPreview(tower)} onPointerLeave={()=>setPreview("")}
+                onFocus={()=>setPreview(tower)} onBlur={()=>setPreview("")}
                 onClick={() => chooseSpot(tower)}
                 aria-pressed={active === tower}
                 aria-label={`${started ? "Chọn" : "Khám phá"} tháp ${tower} · ${project.floors} tầng`}
@@ -321,6 +330,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 onChange={(event) => setCamera(event.target.value)}
               >
                 <option value="aerial">Phối cảnh tổng thể</option>
+                {active!=="garden"&&<option value="tower">Mặt đứng tháp {active}</option>}
                 <option value="north">Hướng Bắc · nhìn từ trên</option>
                 <option value="waterfront">
                   {project.id === "cedar"
@@ -345,7 +355,10 @@ export function ProjectVisuals({ project }: { project: Project }) {
             </div>
           )}
         </div>
-        <div className="masterplan-copy">
+        {full && <button className="district-sheet" aria-controls="district-offers" aria-expanded={!compact} onClick={()=>setCompact(v=>!v)}>
+          {compact?"Mở danh sách":"Thu gọn"} · {active==="garden"?"Cảnh quan":"Tháp "+active+" / "+candidates.length+" căn"} {compact?"↑":"↓"}
+        </button>}
+        <div id="district-offers" className="masterplan-copy">
           <p className="eyebrow">{project.name}</p>
           <h3>
             {active === "garden"
@@ -392,7 +405,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
             </label>
           </div>
           <label className="district-unit">
-            {candidates.length} căn phù hợp
+            {candidates.length} căn phù hợp · {candidates.filter(p=>p.availability==="AVAILABLE").length} còn trống
             <select
               value={picked?.id || ""}
               onChange={(e) => setSelected(e.target.value)}
@@ -414,7 +427,7 @@ export function ProjectVisuals({ project }: { project: Project }) {
               {candidates.map((unit) => (
                 <button
                   key={unit.id}
-                  data-status={unit.availability}
+                  data-status={unit.availability} data-highlight={preview===unit.tower}
                   onClick={() => setSelected(unit.id)}
                 >
                   {full && project.id === "stillwater" && (
@@ -445,8 +458,8 @@ export function ProjectVisuals({ project }: { project: Project }) {
                 {picked.area} m² · {picked.beds} phòng ngủ ·{" "}
                 {compactMoney(picked.price)}
               </span>
-              {picked.id === "A0302" && (
-                <Link href="/showroom?view=cinema">Trình diễn 3D ↗</Link>
+              {project.id==="stillwater" && (
+                <Link href={`/showroom?view=cinema&unit=${picked.id}&angle=${camera}&available=${available?"1":"0"}`}>Mặt đứng {picked.id} ↗</Link>
               )}
               <Link href={`/properties/${picked.id}`}>
                 Xem căn {picked.id} ↗

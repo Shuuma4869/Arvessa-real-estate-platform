@@ -294,7 +294,8 @@ export default function Landing() {
       </section>
       <section className="atelier-invitation">
         <img
-          src="/brand/arvessa-mark-inverse.svg"
+          loading="lazy"
+            src="/brand/arvessa-mark-inverse.svg"
           alt=""
           width={64}
           height={64}

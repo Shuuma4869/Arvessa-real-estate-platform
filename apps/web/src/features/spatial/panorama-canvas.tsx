@@ -30,7 +30,6 @@ export default function PanoramaCanvas({
   onReady,
   zoomSignal = 0,
   reducedMotion = false,
-  glide = false,
   editorial = false,
 }: {
   layout: ResidenceLayout;
@@ -44,15 +43,13 @@ export default function PanoramaCanvas({
   onHeading?: (degrees: number) => void;
   zoomSignal?: number;
   reducedMotion?: boolean;
-  glide?: boolean;
   editorial?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null),
     select = useRef(onRoom);
   const zoomAction = useRef<((step: number) => void) | null>(null);
+  const poses=useRef(new Map<string,{yaw:number;pitch:number;fov:number}>());
   const lastZoom = useRef(zoomSignal);
-  const drift = useRef(glide);
-  drift.current = glide;
   const motion = useRef(reducedMotion);
   motion.current = reducedMotion;
   const heading = useRef(onHeading);
@@ -116,13 +113,15 @@ export default function PanoramaCanvas({
     const openRoom = (room: string) => {
       clearTimeout(detailTimer);
       const stamp = ++generation;
+      if(editorial){setLoading(true);renderer.domElement.style.visibility="hidden";delete renderer.domElement.dataset.room}
       const current = layout.rooms.find((r) => r.id === room);
       if (!current) return;
-      const station = apartmentTour ? stations[room] : undefined;
+      const newLiving=apartmentTour&&editorial&&room==="living";
+      const station = newLiving?{...stations.living,blender:[5.46,-7.06,1.42]}:apartmentTour ? stations[room] : undefined;
       const originStation = conceptStation(current);
       const origin = new THREE.Vector3(originStation.x, 1.55, originStation.z);
       const name = tourAsset || `${layout.beds}br`;
-      const full = apartmentTour
+      const full = newLiving?"/spatial-flagships/tour/A0302-living-v4.webp":apartmentTour
         ? `/spatial-flagships/tour/A0302-${room}-360.webp`
         : `/images/tours/${name}-${room}.webp`;
       const preview = apartmentTour
@@ -143,10 +142,14 @@ export default function PanoramaCanvas({
         texture = incoming;
         previousYaw = yaw;
         if (initial) {
-          const framing: Record<string, number> = { living: -1.44, kitchen: -0.39, "bedroom-1": -0.16, balcony: -1.46 };
+          const framing: Record<string, number> = { living: el.clientWidth<600 ? -1.22 : -1.59, kitchen: -0.39, "bedroom-1": -0.16, balcony: -1.46 };
           yaw = editorial ? (framing[room] ?? nextYaw) : nextYaw;
-          pitch = editorial ? -0.14 : 0;
-          camera.fov = 72;
+          pitch = editorial ? -0.16 : 0;
+          camera.fov = newLiving?78:72;
+          if(editorial){
+            const last=poses.current.get(room);
+            if(last){yaw=last.yaw;pitch=last.pitch;camera.fov=last.fov}
+          }
           camera.updateProjectionMatrix();
         }
         started = performance.now();
@@ -154,11 +157,12 @@ export default function PanoramaCanvas({
         mat.uniforms.panorama.value = incoming;
         mat.uniforms.offset.value = (previousYaw - yaw) / (Math.PI * 2);
         mat.uniforms.blend.value =
-          outgoing &&
+          outgoing && !editorial &&
           !motion.current &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches
             ? 0
             : 1;
+        renderer.domElement.style.visibility="";
         renderer.domElement.dataset.room = room;
         renderer.domElement.dataset.panoramaWidth = String(
           (incoming.image as HTMLImageElement).naturalWidth,
@@ -183,7 +187,7 @@ export default function PanoramaCanvas({
           upgrade?.();
       };
       upgrade = () => {
-        if (!ready || detailed || renderer.capabilities.maxTextureSize < 4096)
+        if (newLiving || !ready || detailed || renderer.capabilities.maxTextureSize < 4096)
           return;
         detailed = true;
         if (!apartmentTour) {
@@ -358,16 +362,9 @@ export default function PanoramaCanvas({
     });
     resize.observe(el);
     let renderCount = 0;
-    let lastPan = 0;
     function animate() {
       frame = 0;
       if (!el || disposed) return;
-      if (texture && drift.current && !motion.current && !document.hidden) {
-        const time = performance.now();
-        if (!pointers.size && lastPan) yaw -= Math.min(time - lastPan, 50) * 0.00033;
-        lastPan = time;
-        invalidate();
-      }
       camera.lookAt(
         Math.sin(yaw) * Math.cos(pitch),
         Math.sin(pitch),
@@ -393,6 +390,9 @@ export default function PanoramaCanvas({
         el.clientWidth > 1024
       )
         upgrade?.();
+      if(editorial&&canvas.dataset.room)poses.current.set(canvas.dataset.room,{yaw,pitch,fov:camera.fov});
+      canvas.dataset.yaw=String(yaw);
+      canvas.dataset.pitch=String(pitch);
       canvas.dataset.fov = String(camera.fov);
       heading.current?.((yaw * 180) / Math.PI);
       renderer.render(scene, camera);
@@ -421,7 +421,9 @@ export default function PanoramaCanvas({
       navigate.current = null;
       geo.dispose();
       mat.dispose();
+      canvas.removeEventListener("webglcontextlost",lost);
       renderer.dispose();
+      renderer.forceContextLoss();
       canvas.remove();
       dots.forEach((d) => d.button.remove());
     };

@@ -1,6 +1,3 @@
-body:has(.cinema) {
-  overflow: hidden;
-}
 .cinema {
   position: fixed;
   inset: 0;
@@ -397,39 +394,236 @@ body:has(.cinema) {
   }
 }
 
-.cinema .cinema-guide {
+.cinema button,
+.cinema select,
+.cinema a {
+  min-height: 44px;
+}
+.cinema select {
+  color: inherit;
+  padding: 0 10px;
+}
+.cinema select option {
+  background: #fffaf0;
+  color: #142824;
+}
+.cinema-times button,
+.cinema-band button,
+.cinema-close {
+  min-width: 44px;
+}
+.cinema .inventory-bar select {
+  max-width: 164px;
+}
+.cinema .inventory-bar select:last-child {
+  max-width: 198px;
+}
+.cinema footer > span {
+  padding: 0 14px;
+}
+.cinema dialog {
+  overflow: auto;
+}
+.cinema-band select {
+  max-width: 146px;
+}
+.cinema-failure {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  margin-top: 20dvh;
+}
+.cinema-failure h1 {
+  font-size: clamp(26px, 4vw, 52px);
+}
+.cinema-failure a,
+.cinema-failure button {
+  border: 1px solid #fff6;
+  border-radius: 30px;
+  padding-inline: 24px;
+}
+.cinema .room-card {
+  position: absolute;
+  z-index: 4;
+  top: 180px;
+  left: 3.5vw;
+  max-width: 300px;
+  overflow: hidden;
+  border: 1px solid #fff5;
+  border-radius: 22px;
+  background: #132924ee;
+  box-shadow: 0 18px 60px #0003;
+  backdrop-filter: blur(20px);
+}
+.room-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+.cinema .room-card button:first-of-type {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  border-radius: 50%;
+  width: 44px;
+  background: #132924cc;
+}
+.cinema .room-card strong {
+  display: block;
+  padding: 14px 20px;
+  font-weight: 500;
+  font-size: 17px;
+}
+.cinema .room-card button:last-child {
+  background: #fff7e7;
+  color: #162821;
+  border-radius: 30px;
+  margin: 0 14px 14px;
+  padding-inline: 18px;
+}
+.cinema .flagship-anchors button {
+  width: 44px;
+  height: 44px;
+}
+.cinema .cinema-rooms select:focus-visible {
+  outline-offset: -3px;
+}
+.cinema[data-inside="true"] .cinema-caption {
+  font-size: 13px;
+}
+@media (max-width: 940px) {
+  .cinema .inventory-bar {
+    top: 136px;
+    max-width: 96vw;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+  .cinema .inventory-bar select,
+  .cinema .inventory-bar select:last-child {
+    max-width: 28vw;
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  .cinema .inventory-bar select:last-child {
+    max-width: 34vw;
+  }
+  .cinema .cinema-times {
+    top: 74px;
+  }
+  .cinema .cinema-rooms:not(.inventory-bar) select {
+    max-width: 36vw;
+    font-size: 14px;
+  }
+  .cinema .cinema-caption h1 {
+    font-size: 36px;
+  }
+  .cinema .room-card {
+    top: auto;
+    bottom: 88px;
+    width: min(300px, 90vw);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .cinema .room-card img {
+    height: clamp(68px, 16dvh, 140px);
+  }
+  .cinema-band {
+    flex-wrap: wrap;
+  }
+  .cinema .cinema-band a {
+    width: 100%;
+    font-size: 15px;
+  }
+  .cinema .cinema-band select {
+    display: none;
+  }
+  .cinema .cinema-band small {
+    letter-spacing: 0.04em;
+    font-size: 10px;
+  }
+  .cinema .cinema-band strong {
+    font-size: 24px;
+  }
+  .cinema footer {
+    font-size: 14px;
+  }
+  .cinema .cinema-failure {
+    margin-top: 24dvh;
+  }
+  .cinema-view .cinema-failure {
+    margin-top: 5dvh;
+  }
+}
+@media (max-height: 540px) {
+  .cinema .inventory-bar {
+    top: 72px;
+    left: 2vw;
+    transform: none;
+  }
+  .cinema .cinema-caption {
+    display: none;
+  }
+  .cinema .room-card {
+    top: 60px;
+    left: 2vw;
+    bottom: auto;
+    transform: none;
+  }
+  .cinema-view,
+  .cinema-view .panorama-canvas {
+    height: 48dvh;
+  }
+}
+
+@media (max-width: 620px) {
+  .cinema-band span {
+    width: 100%;
+    text-align: center;
+  }
+  .cinema-band button {
+    flex: 1;
+    max-width: 64px;
+  }
+  .cinema .cinema-band select {
+    display: block;
+    max-width: 110px;
+  }
+  .cinema-view,
+  .cinema-view .panorama-canvas {
+    height: 50dvh;
+  }
+}
+
+.cinema .flagship-anchors button[hidden] {
   display: none;
 }
-@media (min-width: 1120px) and (min-height: 630px) {
-  .cinema .cinema-guide {
-    display: flex;
-    position: absolute;
-    z-index: 2;
-    right: 3.5vw;
-    top: 174px;
-    flex-direction: column;
-    width: 138px;
-    padding: 14px 11px;
-    letter-spacing: 0.04em;
-    font-size: 12px;
-    background: #1927228c;
-    border: 1px solid #faf5e34a;
-    backdrop-filter: blur(14px);
-    border-radius: 18px;
+.cinema .cinema-locator {
+  position: absolute;
+  right: 3.5vw;
+  bottom: 17dvh;
+  z-index: 3;
+  background: #101c298c;
+  border: 1px solid #ffffff38;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  min-width: 126px;
+  border-radius: 16px;
+  font-size: 12px;
+  backdrop-filter: blur(16px);
+}
+.cinema-locator svg {
+  width: clamp(74px, 7vw, 114px);
+}
+@media (max-width: 900px), (max-height: 600px) {
+  .cinema .cinema-locator {
+    display: none;
   }
-  .cinema .cinema-guide:hover {
-    background: #1b2d29db;
-  }
-  .cinema .cinema-guide svg {
-    width: 100%;
-    display: block;
-  }
-  .cinema .cinema-guide .plan-cut path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.095;
-  }
-  .cinema .cinema-guide .plan-cut .door-swing {
-    stroke-width: 0.045;
-  }
+}
+
+.cinema:has(.room-card) .flagship-anchors button .flagship-pin-preview {
+  display: none;
 }

@@ -172,12 +172,14 @@ export function EntityForm({
   title,
   onClose,
   onSaved,
+  fixedProperty=false,
   defaults = {},
 }: {
   entity: Entity;
   record?: EntityRecord;
   title: string;
   onClose: () => void;
+  fixedProperty?:boolean;
   onSaved?: (id: string) => void;
   defaults?: Record<string, string>;
 }) {
@@ -187,7 +189,7 @@ export function EntityForm({
     ...Object.fromEntries(
       Object.entries(record || {}).map(([k, v]) => [
         k,
-        Array.isArray(v) ? v.join(",") : String(v),
+        k==="date"&&entity==="appointments"?String(v).slice(0,16):Array.isArray(v) ? v.join(",") : String(v),
       ]),
     ),
   }));
@@ -199,7 +201,10 @@ export function EntityForm({
     setBusy(true);
     setError("");
     try {
-      const result = await run({ type: "save", entity, values });
+      // datetime-local has no offset. Preserve the original on a status-only update.
+      const original=record&&"date" in record?record.date:undefined;
+      const payload=entity==="appointments"&&values.date?{...values,date:original&&original.slice(0,16)===values.date?original:values.date+":00+07:00"}:values;
+      const result = await run({ type: "save", entity, values:payload });
       onSaved?.(result.id);
       onClose();
     } catch (e) {
@@ -230,7 +235,7 @@ export function EntityForm({
   return (
     <Modal title={title} onClose={onClose}>
       <p className="fine-print">
-        Chỉ nhập dữ liệu giả lập. Không gửi thông tin ra ngoài trình duyệt.
+        {entity==="appointments"&&"Giờ Việt Nam (UTC+7). "}Chỉ nhập dữ liệu giả lập. Không gửi thông tin ra ngoài trình duyệt.
       </p>
       <form onSubmit={submit}>
         <div className="form-grid">
@@ -272,6 +277,7 @@ export function EntityForm({
               >
                 {options ? (
                   <select
+                    disabled={fixedProperty&&f.key==="propertyId"}
                     value={values[f.key] ?? ""}
                     onChange={(e) =>
                       setValues({ ...values, [f.key]: e.target.value })
