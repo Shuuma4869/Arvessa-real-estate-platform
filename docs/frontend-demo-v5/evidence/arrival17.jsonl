@@ -1,0 +1,3 @@
+{"client":"node","encoding":"gzip","htmlChars":34017,"longestInlineScriptChars":6131,"firstNextAssetOffset":310}
+{"client":"chrome","version":"159.0.8154.108","encoding":null,"htmlChars":241078,"longestInlineScriptChars":206787,"firstNextAssetOffset":207371,"documentBytes":242420,"responseEndMs":1341.5999999940395,"stylesheetStartMs":1244.2000000029802,"firstPaintMs":3012}
+{"client":"chromium","version":"159.0.8154.6","encoding":"gzip","htmlChars":34017,"longestInlineScriptChars":6131,"firstNextAssetOffset":310,"documentBytes":7834,"responseEndMs":152.90000000596046,"stylesheetStartMs":139.80000001192093,"firstPaintMs":1392}
