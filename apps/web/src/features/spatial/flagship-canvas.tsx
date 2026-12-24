@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { sectionalBay, liftGeometry, apartmentTarget,apartmentEye,apartmentFov,sectionFlight, type ShowroomJourney } from "./flagship-flight";
+import { sectionalBay, trimLiftInstances, liftGeometry, apartmentTarget,apartmentEye,apartmentFov,sectionFlight, type ShowroomJourney } from "./flagship-flight";
 import { arrivalSeat, glazingApproach } from "./glazing-approach";
 import { walkControls } from "./walk-controls";
 import { visibilityProbe } from "./directional-visibility";
@@ -23,6 +23,7 @@ import {
   contactFootprint,
   studioReflections,
 } from "./model-studio";
+import { tableAtlas } from "./table-uv";
 import { walkStation } from "./walk-clearance";
 import { registeredLayout } from "./residence-layout";
 
@@ -89,6 +90,9 @@ export default function FlagshipCanvas({
     delete el.dataset.loaded;
     delete el.dataset.entered;
     delete el.dataset.lightField;
+    delete el.dataset.finishes;
+    delete el.dataset.outlookBytesEstimate;
+    delete el.dataset.finishDecodeMs;
     delete el.dataset.contact;
     delete el.dataset.frameProfile;
     delete el.dataset.firstFrameMs;
@@ -218,7 +222,12 @@ export default function FlagshipCanvas({
         camera.fov=pose.fov;
         camera.updateProjectionMatrix();
         camera.lookAt(controls.target);
+        // Match the bay's exterior exposure on first overlap and ease
+        // towards the room's value before handing controls back.
+        const indoor = renderer.toneMappingExposure;
+        renderer.toneMappingExposure = indoor * THREE.MathUtils.lerp(.86, 1, pose.mix);
         renderer.render(scene,camera);
+        renderer.toneMappingExposure = indoor;
         layer.style.opacity = String(pose.mix);
         if (pose.mix === 1) dirty = true;
       };
@@ -257,8 +266,10 @@ export default function FlagshipCanvas({
         }
         else {
           if ((camera.position.z - point.z) * point.z <= 0) { pin.hidden = true; continue; }
-          if(trip.current?.describe && (!hovered || hovered===selection.current)){pin.hidden=true;continue}
-          pin.textContent = trip.current?.describe?.(id!)??id!;
+          const selectedBay=!!trip.current?.describe && !!selection.current && (!hovered || hovered===selection.current);
+          pin.classList.toggle("bay-tag",selectedBay);
+          if(trip.current?.describe && !hovered && !selection.current){pin.hidden=true;continue}
+          pin.textContent = selectedBay ? id! : trip.current?.describe?.(id!)??id!;
         }
         point.project(camera);
         const x = (point.x + 1) * el.clientWidth / 2;
@@ -271,6 +282,10 @@ export default function FlagshipCanvas({
         }
         if(pin.hidden) pin.hidden = false;
         if(!interior&&trip.current?.describe){
+          if(pin.classList.contains("bay-tag")) {
+            pin.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-100%)`;
+            continue;
+          }
           const left=x+205>el.clientWidth;
           pin.style.transform=`translate3d(${Math.max(8,Math.min(el.clientWidth-186,left?x-198:x+20))}px,${Math.max(86,Math.min(y-30,el.clientHeight-110))}px,0)`;
           continue;
@@ -309,7 +324,9 @@ export default function FlagshipCanvas({
           const station = trip.current?.portal ? arrivalSeat : walkStation(selection.current ?? "", !!study);
           const [x, y, z] = station.blender;
           cameraGoal.set(x, z, -y);
-          targetGoal.set(x + 0.05 * Math.sin(station.yaw), z - (study ? 0.011 : 0.006), -y - 0.05 * Math.cos(station.yaw));
+          const dining = study && selection.current==="kitchen" && el.clientWidth < el.clientHeight;
+          const yaw = station.yaw + (dining ? .235 : 0);
+          targetGoal.set(x + .05*Math.sin(yaw), z - (dining ? .014 : study ? .011 : .006), -y - .05*Math.cos(yaw));
         } else if (preset === "plate" && !trip.current?.cinema) {
           cameraGoal.set(14.252941, 22, 16.436029);
           targetGoal.set(5.126471, 0.4, 5.218014);
@@ -362,6 +379,11 @@ export default function FlagshipCanvas({
       if (trip.current?.cinema && !walk) {
         const mobile = aspect < 1;
         camera.fov = interior ? apartmentFov(aspect) : THREE.MathUtils.radToDeg(2 * Math.atan(0.39 / Math.min(aspect, 1.18)));
+        if (study && mobile && !interior && preset === "floor" && selection.current==="A0302") {
+          // Frame the full west tower, keeping the actual third-floor pick as flight destination.
+          targetGoal.set(-16.5,8.65,6);
+          cameraGoal.set(-8.5,13.4,48.5);
+        }
         if (mobile && !interior && preset === "perspective") {
           // In portrait compose the selected tower, keeping the bay visible.
           targetGoal.set(-15, 10, 0);
@@ -412,7 +434,12 @@ export default function FlagshipCanvas({
       far: 140,
     });
     sun.shadow.normalBias = study && shadowSize === 2048 ? (interior ? 0.012 : 0.054) : interior ? 0.04 : 0.12;
-    sun.shadow.bias = -0.0003;
+    sun.shadow.bias = study && interior ? -0.00009 : -0.0003;
+    if(study && interior){
+      sun.shadow.normalBias = shadowSize>=2048?.005:.012;
+      sun.shadow.camera.far = 36;
+      sun.shadow.camera.updateProjectionMatrix();
+    }
     sun.target.position.copy(target);
     scene.add(sun, sun.target);
     const rim = new THREE.DirectionalLight(0xbacfe5, 0.78);
@@ -499,6 +526,10 @@ export default function FlagshipCanvas({
     let vanity: Reflector | undefined;
     function updateVanity() {
       if (!study || !interior || software || connection?.saveData) return;
+      if (el?.dataset.reflection==="off") {
+        if(vanity) vanity.visible=false;
+        return;
+      }
       const { x, z } = camera.position;
       const ensuite = z < 1.831;
       const active = walking() && x > 8.05 && z < 3.66 && z > (ensuite ? .14 : 2.01);
@@ -523,6 +554,10 @@ export default function FlagshipCanvas({
     // Suppress the wall from outside its face to keep the interior readable.
     const westWall = new THREE.Group();
     scene.add(westWall);
+    // The ceiling rail belongs to the closed room only. Keep the cabinet
+    // faces in the opening, but take the media backdrop away with its wall.
+    const ceilingDetails: THREE.Mesh[] = [];
+    const wallDetails: THREE.Mesh[] = [];
     let walkSky: THREE.Texture | undefined;
     let contactPlane: THREE.Mesh | undefined;
     if (inShowroom && interior) scene.background = new THREE.Color(0xeceae4);
@@ -533,12 +568,15 @@ export default function FlagshipCanvas({
       if (!interior) return;
       const inside = pose.current.view === "walk";
       if (shell) shell.visible = inside;
+      for (const mesh of ceilingDetails) mesh.visible = inside;
+      for (const mesh of wallDetails) mesh.visible = inside || camera.position.x > .1;
       el.dataset.shellVisible = String(inside && Boolean(shell));
       if (backdrop) backdrop.visible = !inside && !inShowroom;
       studio.visible = !inside && !inShowroom;
       if (contactPlane) contactPlane.visible = !inside;
       scene.background = inside && walkSky ? walkSky : studioColor;
-      scene.backgroundRotation.y = Math.PI / 2;
+      // The south-facing survey is centered at +Z in the web coordinate system.
+      scene.backgroundRotation.y = walkSky?.name === "Estuary outlook" ? -Math.PI / 2 : Math.PI / 2;
       scene.backgroundIntensity = solarPresets[daylight.current].fill;
       renderer.shadowMap.needsUpdate = true;
       invalidate();
@@ -677,11 +715,12 @@ export default function FlagshipCanvas({
     const modelUrl = `/spatial-flagships/${sceneName}${tier === "high" ? "" : `-${tier}`}.glb`;
     const abort = new AbortController();
     const lampPower = { value: 0 };
+    const lightJoinery = { value: false };
     const diffusers = new Set<THREE.MeshStandardMaterial>();
     const fieldAbort = new AbortController();
     const fieldTimeout = window.setTimeout(() => fieldAbort.abort(), 4500);
     const field = study && !softwareAuto && !connection?.saveData && typeof DecompressionStream !== "undefined"
-      ? visibilityProbe(interior, fieldAbort.signal, lampPower).then(result => {
+      ? visibilityProbe(interior, fieldAbort.signal, lampPower, 1, lightJoinery).then(result => {
           if (disposed) {
             result.texture.dispose();
             result.bounce?.dispose();
@@ -701,6 +740,15 @@ export default function FlagshipCanvas({
         }).catch(() => null).finally(() => window.clearTimeout(fieldTimeout))
       : null;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const furnished = study && interior && !connection?.saveData;
+    const extension = furnished
+      ? (tier === "light" ? "suite-lite" : "suite")
+      : horizon && !connection?.saveData && !softwareAuto ? "veranda" : "";
+    const finishes = extension
+      ? fetch(`/spatial-flagships/atelier-51/${extension}.glb`, {
+          signal: typeof AbortSignal.any === "function" ? AbortSignal.any([abort.signal, AbortSignal.timeout(4500)]) : abort.signal,
+        }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+      : null;
     const detailBytes = interior ? null : fetchEstuaryDetailBytes(tier === "light", abort.signal).catch(() => null);
     void fetch(modelUrl, { signal: abort.signal })
       .then(async (response) => {
@@ -709,13 +757,44 @@ export default function FlagshipCanvas({
         if (disposed) return;
         const decodeStart = performance.now();
         el.dataset.networkMs=String(Math.round(decodeStart-start));
+        // Decode the optional layer while the base GLB is being parsed.
+        // Both are attached before the first visible draw of the apartment.
+        const layerTask = finishes?.then(async buffer => {
+          if (!buffer || disposed) return null;
+          const begin = performance.now();
+          const result = await loader.parseAsync(buffer, "");
+          return { scene: result.scene, size: buffer.byteLength, ms: performance.now() - begin };
+        }).catch(() => null);
         const gltf = await loader.parseAsync(bytes, "/spatial-flagships/");
 
+        const parsedAt = performance.now();
+        const atlas = study && interior ? await tableAtlas(gltf.scene, bytes.byteLength, abort.signal).catch(()=>0) : 0;
+        el.dataset.atlasBytes=String(atlas);
         const probe = await field;
         if (probe) {
           el.dataset.visibilityBytes = String(probe.texture.image.data?.byteLength ?? 0);
         }
-        let enhancementBytes = 0;
+        let enhancementBytes = atlas;
+        if (layerTask) {
+          const finish = await layerTask;
+          if (finish) {
+            gltf.scene.add(finish.scene);
+            enhancementBytes += finish.size;
+            lightJoinery.value = !!furnished;
+            el.dataset.finishes = String(finish.size);
+            el.dataset.finishDecodeMs = String(Math.round(finish.ms));
+            finish.scene.traverse(mesh => {
+              if (!(mesh instanceof THREE.Mesh)) return;
+              if (mesh.name.startsWith("Ceiling-")) {
+                ceilingDetails.push(mesh);
+                mesh.visible = pose.current.view === "walk";
+              }
+              if (mesh.name.startsWith("Media-")) wallDetails.push(mesh);
+            });
+          } else if (!disposed) {
+            el.dataset.finishes = "unavailable";
+          }
+        }
         if (!interior && !disposed) {
           // A failed enhancement preserves the inventory and the base model.
           try {
@@ -723,12 +802,12 @@ export default function FlagshipCanvas({
             if (!buffer) throw Error("Missing facade detail layer");
             const details = await parseEstuaryDetails(buffer);
             gltf.scene.add(details.scene);
-            enhancementBytes = details.bytes;
+            el.dataset.detailLayer = "estuary-court";
+            enhancementBytes += details.bytes;
           } catch {
             el.dataset.detailLayer = "unavailable";
           }
         }
-        if (enhancementBytes) el.dataset.detailLayer = "estuary-court";
         disposeTree(gltf.scene);
         if (disposed) {
           geometries.forEach((g) => g.dispose());
@@ -737,7 +816,7 @@ export default function FlagshipCanvas({
           return;
         }
         el.dataset.decodeMs = String(
-          Math.round(performance.now() - decodeStart),
+          Math.round(parsedAt - decodeStart),
         );
         el.dataset.baseAssetBytes = String(bytes.byteLength);
         el.dataset.assetBytes = String(bytes.byteLength + enhancementBytes);
@@ -758,9 +837,29 @@ export default function FlagshipCanvas({
             ) {
               o.castShadow = false;
             }
+            // The tower export repeats a display sofa without a surveyed layout.
+            // The furnished A0302 insert belongs to a separate scene.
+            if (horizon && surfaces.every(m => /^GlamVelvetSofa_/.test(m.name))) o.visible = false;
             if(interior&&trip.current?.cinema&&surfaces.some(m=>/plaster|partition/i.test(m.name)))walls.push(o);
             for (const m of surfaces) {
               if (inShowroom && !interior) m.clippingPlanes = [section];
+              if (study && interior && m instanceof THREE.MeshStandardMaterial) {
+                if (/lime plaster/i.test(m.name)) m.shadowSide=THREE.DoubleSide;
+                if (m.name.startsWith("AV51 ")) {
+                  if (m.map) m.map.anisotropy = Math.min(tier === "light" ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
+                  if (/cove|alabaster/.test(m.name)) {
+                    roomDiffusers.add(m);
+                    m.emissiveIntensity = 3.8 * lampPower.value;
+                    o.castShadow = false;
+                  }
+                }
+                if (/GlamVelvetSofa_fabric/.test(m.name)) {
+                  m.normalScale.setScalar(.34);
+                  m.roughness=.84;
+                }
+                if (/coffee_table|sisal-jacquard|oak_veneer/.test(m.name) && m.map)
+                  m.map.anisotropy=Math.min(tier==="light"?2:4,renderer.capabilities.getMaxAnisotropy());
+              }
               if (horizon && m instanceof THREE.MeshStandardMaterial &&
                   /Sandblasted ivory limestone|Honed limestone aggregate|marble_01/i.test(m.name)) {
                 // Keep bevel geometry but avoid interpolating the vertical
@@ -791,6 +890,7 @@ export default function FlagshipCanvas({
                 m.roughness = 0.105;
                 m.envMapIntensity = 1.25;
                 o.castShadow = false;
+                if (tier === "high" && horizon && /architectural glazing/i.test(m.name)) horizon.reflect(m, false);
                 if (tier !== "high") {
                   m.transparent = true;
                   m.opacity = 0.28;
@@ -823,7 +923,7 @@ export default function FlagshipCanvas({
                   m.roughness = water ? 0.1 : 0.14;
                 }
                 if (horizon && (water || facade)) horizon.reflect(m, water);
-                m.opacity = water ? 0.68 : facade ? (horizon ? 0.70 : 0.56) : 0.18;
+                m.opacity = water ? 0.68 : facade ? (horizon ? 0.48 : 0.56) : 0.18;
                 m.depthWrite = false;
               }
               if (
@@ -886,6 +986,8 @@ export default function FlagshipCanvas({
           upper.traverse((node) => {
             if (!(node instanceof THREE.Mesh)) return;
             if(anchor){
+              if (horizon && node instanceof THREE.InstancedMesh)
+                trimLiftInstances(node, anchor.position.y - 1.54);
               const cut = liftGeometry(node, anchor.position.y - 1.54);
               if(!cut){ node.visible=false; return; }
               node.geometry=cut;
@@ -946,7 +1048,7 @@ export default function FlagshipCanvas({
       if (hovered) { hovered = ""; invalidate(); }
     };
     const walking = () => !!(study && !layer?.inert && interior && shell?.visible && pose.current.view === "walk");
-    const pedestrian = walkControls(renderer.domElement, camera, controls.target, walking, invalidate);
+    const pedestrian = walkControls(renderer.domElement, camera, controls.target, walking, invalidate, !!study && software);
     stride.current = pedestrian.step;
     const press = (event: PointerEvent) => {
       if (walking()) {
@@ -1034,7 +1136,11 @@ export default function FlagshipCanvas({
             if (!response.ok) throw Error("Missing A0302 shell");
             return response.arrayBuffer();
           }),
-          new THREE.TextureLoader().loadAsync("/spatial-flagships/A0302-garden.webp").then(image => {
+          (furnished
+            ? new THREE.TextureLoader().loadAsync(`/spatial-flagships/atelier-51/${tier === "light" ? "outlook" : tier === "high" ? "river-4k" : "river-3k"}.webp`)
+                .then(map => { map.name = "Estuary outlook"; return map; })
+                .catch(() => new THREE.TextureLoader().loadAsync("/spatial-flagships/A0302-garden.webp"))
+            : new THREE.TextureLoader().loadAsync("/spatial-flagships/A0302-garden.webp")).then(image => {
             if (disposed) image.dispose();
             else textures.add(image);
             return image;
@@ -1065,6 +1171,7 @@ export default function FlagshipCanvas({
         texture.mapping = THREE.EquirectangularReflectionMapping;
         texture.colorSpace = THREE.SRGBColorSpace;
         walkSky = texture;
+        el.dataset.outlookBytesEstimate = String(Math.round(texture.image.width * texture.image.height * 16 / 3));
         el.dataset.walkSky = "ready";
         shell = result.scene;
         if (bridge) bridge.shell = shell;
@@ -1153,6 +1260,9 @@ export default function FlagshipCanvas({
             sun.intensity=3.5;
           }
           if (appliedLight === "midday") sun.position.set(4,9,12).add(target);
+          if (lightJoinery.value && practicals.length) {
+            practicals[0].position.set(2.45, 1.93, 6.96);
+          }
           rim.intensity*=.45;
           for (const lamp of practicals) lamp.intensity *= .45;
         }
@@ -1543,6 +1653,7 @@ export default function FlagshipCanvas({
         const visible = pose.current.view !== "walk" && camera.position.x > .1;
         if (westWall.visible !== visible) {
           westWall.visible = visible;
+          for (const mesh of wallDetails) mesh.visible = visible || pose.current.view === "walk";
           renderer.shadowMap.needsUpdate = true;
           dirty = true;
         }
@@ -1565,6 +1676,7 @@ export default function FlagshipCanvas({
         if (facadeLocator) facadeLocator.visible = false;
       }
       updateVanity();
+      if (interior && study) el.dataset.reflecting=String(!!vanity?.visible);
       dirty = false;
       if (
         el.dataset.loaded === "true" &&
@@ -1672,7 +1784,9 @@ export default function FlagshipCanvas({
             aria-pressed={selected === room.id}
             onClick={() => journey.cinema || selected === room.id ? journey.tour(room.id) : onSelect(room.id)}>
             <span className="flagship-pin-preview">
-              <span style={{ backgroundImage: `url("/spatial-flagships/tour/A0302-${room.id}.webp")` }} />
+              <span style={{ backgroundImage: council && journey.cinema
+                ? `url("/spatial-flagships/atelier-51/room-${room.id}.webp")`
+                : `url("/spatial-flagships/tour/A0302-${room.id}.webp")` }} />
               {room.name} · {room.area} m²
               <small>{journey.cinema ? "Xem chi tiết" : selected === room.id ? "Mở tour 360° ↗" : "Chọn phòng"}</small>
             </span>

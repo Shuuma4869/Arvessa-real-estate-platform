@@ -3,7 +3,7 @@ import { roomTrack } from "./walk-route";
 import { clearSegment } from "./walk-clearance";
 
 export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCamera,
-  aim:T.Vector3, enabled:()=>boolean, invalidate:()=>void) {
+  aim:T.Vector3, enabled:()=>boolean, invalidate:()=>void, software=false) {
   const keys = new Set<string>();
   let destination:T.Vector3 | null=null;
   let previous=0;
@@ -59,7 +59,9 @@ export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCame
       if (!enabled() || document.hidden) {cancel();return;}
       const p=camera.position;
       if (travel) {
-        if (previous) elapsed += Math.min(55,now-previous);
+        // A software frame may take several hundred ms. Keep the same collision-checked
+        // path and duration while bounding how far a single presented frame can advance.
+        if (previous) elapsed += Math.min(software ? Math.min(320, travel.duration / 6) : 55, now-previous);
         previous=now;
         const t=elapsed/travel.duration;
         travel.sample(t,p,aim);

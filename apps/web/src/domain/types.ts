@@ -96,6 +96,7 @@ export interface Payment {
   refundOrder?: {approvalId: string; amount: number};
   refundLedger?: {approvalId: string; amount: number; at: number; actorId: string;
     reference: string; failure?: string}[];
+  incomingRef?: string;
   reportedAmount?: number;
   id: string;
   reservationId: string;
@@ -275,6 +276,7 @@ export interface DemoState {
   visits?:Record<string,import("./council").VisitStep[]>;
   visitSources?:Record<string,string>;
   choices?:import("./council").PreferenceEvent[];
+  labWorkspace?: { paused:boolean; events:{at:number;paused:boolean}[] };
   technical?:import("./council").TechAccess;
   quotes?:import("./council").Quote[];
   version: 1;

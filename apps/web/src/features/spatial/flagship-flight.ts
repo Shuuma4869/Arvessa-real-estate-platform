@@ -135,6 +135,39 @@ export function sectionFlight(
 // The GLB batches trees, courtyards and both towers by material. Clip planes
 // alone still submit every triangle twice. Build a sparse draw index for the
 // lift, retaining crossing triangles for exact per-fragment clipping.
+// Compact the moving clone only. Test all eight corners in tower space and
+// keep straddling instances for the exact per-fragment bay cut.
+export function trimLiftInstances(mesh: THREE.InstancedMesh, slab: number) {
+  if (mesh.morphTexture || Object.values(mesh.geometry.attributes).some(a =>
+    a instanceof THREE.InstancedBufferAttribute || (a instanceof THREE.InterleavedBufferAttribute &&
+      a.data instanceof THREE.InstancedInterleavedBuffer))) return;
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  const bounds = mesh.geometry.boundingBox;
+  if (!bounds) return;
+  const matrix = new THREE.Matrix4(), world = new THREE.Matrix4();
+  const box = new THREE.Box3(), color = new THREE.Color();
+  let count = 0;
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, matrix);
+    box.copy(bounds).applyMatrix4(world.multiplyMatrices(mesh.matrixWorld, matrix));
+    if (box.min.x > .001 || box.max.y < slab - .001) continue;
+    if (count !== i) {
+      mesh.setMatrixAt(count, matrix);
+      if (mesh.instanceColor) {
+        mesh.getColorAt(i, color);
+        mesh.setColorAt(count, color);
+      }
+    }
+    count++;
+  }
+  mesh.count = count;
+  mesh.visible &&= count !== 0;
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.boundingSphere = null;
+  mesh.boundingBox = null;
+}
+
 export function liftGeometry(mesh: THREE.Mesh, slab: number) {
   const source = mesh.geometry;
   if (

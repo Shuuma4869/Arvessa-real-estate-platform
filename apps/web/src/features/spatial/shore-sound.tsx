@@ -31,6 +31,18 @@ function shoreline() {
     src.start(0, rate * 10);
     return level.gain;
   };
+  // A separate, slow swell for the terrace. Filter noise before mixing
+  // rather than playing an outdoor recording on a fixed loop.
+  const hold = (gain: AudioParam, time: number) => {
+    if (typeof gain.cancelAndHoldAtTime === "function") gain.cancelAndHoldAtTime(time);
+    else {
+      const current = gain.value;
+      gain.cancelScheduledValues(time);
+      gain.setValueAtTime(current, time);
+    }
+  };
+  const swell = bed(680, 0.081, 184);
+  const air = bed(2120, 0.167, 360);
   const layers = [
     bed(324, 0.119, 90),
     bed(1230, 0.177, 530),
@@ -38,11 +50,16 @@ function shoreline() {
   ];
   return {
     start: () => ctx.resume(),
-    mix(inside: boolean, volume: number) {
+    mix(inside: boolean, volume: number, balcony: boolean) {
       const t = ctx.currentTime;
       master.gain.setTargetAtTime(volume, t, 0.035);
+      for (const [gain, value] of [[swell, balcony ? .105 : inside ? .006 : .066],
+        [air, balcony ? .026 : inside ? .002 : .014]] as const) {
+        hold(gain, t);
+        gain.linearRampToValueAtTime(value, t + .78);
+      }
       layers.forEach((gain, i) => {
-        gain.cancelAndHoldAtTime(t);
+        hold(gain, t);
         gain.linearRampToValueAtTime(
           (inside ? [0.025, 0.003, 0.24] : [0.25, 0.088, 0])[i],
           t + 0.6,
@@ -95,8 +112,8 @@ export function useShore(
     };
   }, [enabled, session]);
   useEffect(() => {
-    audio.current?.mix(inside, volume);
-  }, [active, inside, volume]);
+    audio.current?.mix(inside, volume, destination === "balcony");
+  }, [active, inside, volume, destination]);
   useEffect(() => {
     if (destination) audio.current?.cue();
   }, [destination]);

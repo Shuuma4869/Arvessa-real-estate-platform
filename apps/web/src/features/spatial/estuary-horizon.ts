@@ -106,6 +106,12 @@ vec2 ripple = vec2(sin(dot(at.xz,vec2(4.75,14.))) + .57*sin(at.z*26.7),
                    sin(dot(at.xz,vec2(-7.3,21.1))) + .46*cos(at.x*13.));
 wsNormal = normalize(wsNormal + vec3(ripple.x,0.,ripple.y)*.029);
 ` : ""}
+${water ? "" : `
+ // Minute curvature in full-height glazing, stationary in pane space.
+ float along = dot(at.xz, vec2(wsNormal.z,-wsNormal.x));
+ float warp = sin(along * 4.7 + .06*sin(at.y*3.)) * sin(at.y*1.06);
+ wsNormal = normalize(wsNormal + .006 * vec3(wsNormal.z*warp,cos(along*4.7)*sin(at.y*2.1),-wsNormal.x*warp));
+`}
 vec3 rd = reflect(normalize(incident),wsNormal);
 float grazing = pow(1. - abs(dot(wsNormal,normalize(incident))),5.);
 vec2 uvSky = vec2(fract(atan(rd.z,rd.x)*.15915494+.5+probeAngle),asin(clamp(rd.y,-1.,1.))*.31830989+.5);

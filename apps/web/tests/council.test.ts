@@ -286,3 +286,68 @@ it("khóa mọi đường sửa khi chờ duyệt và bắt duyệt lại bản 
   run({...review,action:"sign",version:3},"legal",undefined,now+400);
   expect(state.contracts[0].status).toBe("Đã ký demo");
 });
+
+it("chỉ gộp hai lead vẫn còn trong phạm vi và khớp bản xem trước",()=>{
+  const [a,b]=state.leads;
+  a.assignee=b.assignee="staff-sales";
+  const cmd={type:"merge" as const,sourceId:a.id,targetId:b.id,expectedPair:JSON.stringify([a,b])};
+  const visits=structuredClone(state.appointments);
+  b.assignee="staff-sales-2";
+  expect(()=>run(cmd,"sales")).toThrow("phạm vi");
+  b.assignee=a.assignee;
+  const initial=b.status;
+  b.status="Đã hợp nhất";
+  expect(()=>run(cmd,"sales")).toThrow("409");
+  b.status=initial;
+  b.notes+="*";
+  expect(()=>run(cmd,"sales")).toThrow("409");
+  b.notes=b.notes.slice(0,-1);
+  run(cmd,"sales");
+  expect(state.appointments).toEqual(visits);
+  expect(()=>run(cmd,"sales")).toThrow();
+});
+it("không khóa hoặc hạ vai trò admin cuối và không chuyển lịch vượt nhóm",()=>{
+  const e=state.employees.find(e=>e.role==="admin")!;
+  for(const [active,role] of [["false","admin"],["true","sales"]])
+    expect(()=>run({type:"save",entity:"employees",values:{id:e.id,name:e.name,team:e.team,role,active}},"admin")).toThrow("cuối cùng");
+  expect(()=>run({type:"transfer",from:"staff-sales",to:"staff-finance"},"leader")).toThrow("403");
+});
+it("không đối soát tiền thừa, mã bị trùng hay thiếu số báo",()=>{
+  run({type:"reset",sample:"difference",confirmed:true},"admin");
+  const p=state.payments[0], cmd={type:"reconcile" as const,id:p.id,confirmed:true};
+  p.reportedAmount=p.amount+1;
+  expect(()=>run(cmd,"finance")).toThrow("409");
+  delete p.reportedAmount;
+  expect(()=>run(cmd,"finance")).toThrow("409");
+  p.reportedAmount=p.amount;
+  state.payments.push({...p,id:"duplicate"});
+  expect(()=>run(cmd,"finance")).toThrow("Trùng");
+  state.payments.pop();
+  run(cmd,"finance");
+  expect(()=>run(cmd,"finance")).toThrow();
+});
+it("tổ chức thử không thay đổi giao dịch và yêu cầu hỗ trợ của tổ chức chính",()=>{
+  run({type:"reset",sample:"difference",confirmed:true},"admin");
+  run({type:"support-access",action:"request",reason:"Kiểm tra giao diện"},"platform");
+  const before=structuredClone(state);
+  const pause={type:"lab-service" as const,workspace:"sandbox-02" as const,paused:true,revision:0};
+  expect(()=>run(pause,"admin")).toThrow("403");
+  run(pause,"platform");
+  expect(()=>run(pause,"platform")).toThrow("409");
+  expect(state.technical).toEqual(before.technical);
+  expect(state.payments).toEqual(before.payments);
+  expect(state.labWorkspace?.paused).toBe(true);
+  expect(()=>run({type:"reconcile",id:state.payments[0].id,confirmed:true},"platform")).toThrow("403");
+});
+
+it("vô hiệu phiên cũ khi khóa, đổi quyền hoặc dùng sai mã nhân viên", () => {
+  const staff = state.employees.find(e => e.id === "staff-platform")!;
+  const action = {type:"lab-service", workspace:"sandbox-02", paused:true, revision:0} as const;
+  staff.active = false;
+  expect(() => run(action, "platform")).toThrow("403");
+  staff.active = true;
+  staff.role = "sales";
+  expect(() => run(action, "platform")).toThrow("403");
+  expect(() => run(action, "platform", "unknown")).toThrow("403");
+  expect(state.labWorkspace).toBeUndefined();
+});

@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { DemoState, Role, Session } from "@/domain/types";
 import { Command, CommandResult } from "./contracts/commands";
-import { executeCommand, expireHolds } from "./mocks/engine";
+import { currentActor, executeCommand, expireHolds } from "./mocks/engine";
 import { unitType, initialPrice } from "@/domain/inventory";
 import { council } from "@/lib/council";
 import { createSeed } from "./mocks/seed";
@@ -105,13 +105,20 @@ export const useDemo = create<Store>((set, get) => ({
       session = JSON.parse(
         sessionStorage.getItem(SESSION_KEY) || "null",
       ) as Session | null;
-      if (session && session.expiresAt <= Date.now()) session = null;
+      if (session && (session.expiresAt <= Date.now() || !currentActor(data, session))) {
+        session = null;
+        sessionStorage.removeItem(SESSION_KEY);
+      }
     } catch {}
     set({ data, session, ready: true, storageWarning: persist(data) });
     const onStorage = (e: StorageEvent) => {
       if (e.key === DATA_KEY) {
         const d = read();
-        if (d) set({ data: d });
+        if (d) {
+          const active = get().session;
+          if (active && !currentActor(d, active)) get().expireSession();
+          set({ data: d });
+        }
       }
     };
     window.addEventListener("storage", onStorage);
@@ -150,8 +157,8 @@ export const useDemo = create<Store>((set, get) => ({
   login: (role, second = false) => {
     const staffId = `staff-${role}${second ? "-2" : ""}`;
     const employee = get().data.employees.find((e) => e.id === staffId);
-    if (council && role !== "buyer" && !employee?.active) {
-      set({ notice: "Tài khoản chưa hoạt động." });
+    if (council && role !== "buyer" && (!employee?.active || employee.role !== role)) {
+      set({ notice: "Tài khoản chưa hoạt động hoặc đã đổi vai trò." });
       return;
     }
     const session = {
@@ -205,11 +212,17 @@ export const useDemo = create<Store>((set, get) => ({
         ];
         if (!session && !publicCommands.includes(command.type))
           throw new Error("Vui lòng đăng nhập demo để tiếp tục.");
+        const latest = read() || get().data;
+        if (session && !currentActor(latest, session)) {
+          get().expireSession();
+          throw Error("403 · Quyền đã thay đổi. Vui lòng đăng nhập lại.");
+        }
         const { state, result } = executeCommand(
-          read() || get().data,
+          latest,
           command,
           session || { role: "buyer", id: "buyer-demo" },
         );
+        if (session && !currentActor(state, session)) get().logout();
         set({
           data: state,
           notice: command.type === "view" ? get().notice : result.message,

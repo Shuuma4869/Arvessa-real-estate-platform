@@ -1,4 +1,5 @@
 "use client";
+import { council } from "@/lib/council";
 import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
@@ -119,7 +120,7 @@ export default function Discovery() {
             })}
         </nav>
       </div>
-      <div className="discovery-layout">
+      <div className="discovery-layout" data-council={council || undefined}>
         <aside
           className={`filter-panel ${mobile ? "open" : ""}`}
           aria-label="Bộ lọc bất động sản"

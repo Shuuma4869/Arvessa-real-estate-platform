@@ -407,3 +407,15 @@
   .curated-discovery .discovery-addresses button{grid-template-columns:104px 1fr auto}
   .curated-discovery .discovery-addresses img{width:104px;height:62px}
 }
+
+/* Scope shared header targets to the public inventory. Keep mobile menus collapsible. */
+body:has(.discovery-layout[data-council]) .public-header :is(a,button),
+.curated-discovery .discovery-layout[data-council] :is(button,input,select,.property-meta a) {
+  min-height:44px;
+  min-width:44px;
+}
+body:has(.discovery-layout[data-council]) .public-header a,
+.discovery-layout[data-council] .property-meta a {display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:700px){
+  .discovery-layout[data-council] .results-toolbar .actions {gap:3px}
+}

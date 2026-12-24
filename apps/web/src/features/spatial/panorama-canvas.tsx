@@ -126,8 +126,9 @@ export default function PanoramaCanvas({
       const full = revised?`/spatial-flagships/tour/v5/A0302-${room}-360.webp`:newLiving?"/spatial-flagships/tour/A0302-living-v4.webp":apartmentTour
         ? `/spatial-flagships/tour/A0302-${room}-360.webp`
         : `/images/tours/${name}-${room}.webp`;
+      const atelier = council && apartmentTour && editorial && !!station;
       const preview = apartmentTour
-        ? full
+        ? (atelier ? `/spatial-flagships/atelier-51/visit-${room}.webp` : full)
         : `/images/tours/preview/${name}-${room}.webp`;
       const nextYaw = station?.yaw ?? originStation.yaw;
       let detailed = false,
@@ -189,7 +190,7 @@ export default function PanoramaCanvas({
           upgrade?.();
       };
       upgrade = () => {
-        if (revised || newLiving || !ready || detailed || renderer.capabilities.maxTextureSize < 4096)
+        if (atelier || revised || newLiving || !ready || detailed || renderer.capabilities.maxTextureSize < 4096)
           return;
         detailed = true;
         if (!apartmentTour) {
@@ -407,7 +408,8 @@ export default function PanoramaCanvas({
           forward.dot(dot.direction) < 0 ||
           Math.abs(p.x) > 0.87 ||
           Math.abs(p.y) > 0.83;
-        dot.button.style.left = `${(p.x + 1) * 50}%`;
+        const center = `${(p.x + 1) * 50}%`;
+        dot.button.style.left = apartmentTour && editorial ? `clamp(80px, ${center}, 100% - 80px)` : center;
         dot.button.style.top = `${(1 - p.y) * 50}%`;
       }
     }

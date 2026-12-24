@@ -68,3 +68,66 @@
     background: transparent;
   }
 }
+
+.workspace[data-council] {--pine:#123d32; font-variant-numeric:tabular-nums}
+.workspace[data-council] .visit-focus {border-radius:8px;border-inline-start:4px solid #987549}
+.visit-focus details {margin-top:16px;border-top:1px solid #8886}
+.visit-focus summary {font-weight:700}
+.visit-focus p {overflow-wrap:anywhere}
+.ledger-tools {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.ledger-tools .field {margin:0;flex:1 1 185px}
+.workspace .ledger {width:100%; min-width:0;table-layout:fixed;color:#15372f;background:#faf8f3;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ledger caption {background:#123d32;color:white;text-align:left;padding:12px;overflow-wrap:anywhere}
+.workspace .ledger :is(td,th) {font-size:14px;white-space:normal;background:none;color:inherit;padding:12px;overflow-wrap:anywhere}
+.workspace .ledger td {text-align:right}
+.workspace .ledger tr:last-child {font-weight:700;border-top:1px solid #987549}
+@media(max-width:700px){
+ .workspace[data-council] :is(.icon-button, .text-button, .table-toolbar input,.table-toolbar select,.button,summary,.workspace-topbar select){min-height:44px}
+ .workspace[data-council] .icon-button {min-width:44px}
+ .workspace[data-council] .table-card .table-scroll table {display:block;width:100%;min-width:0}
+ .workspace[data-council] .table-card :is(thead,tbody) {display:block}
+ .workspace[data-council] .table-card thead tr {display:flex;flex-wrap:wrap}
+ .workspace[data-council] .table-card th:not(:has(button)){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+ .workspace[data-council] .table-card th:has(button){padding:0 14px}
+ .workspace[data-council] .column-order{min-height:44px}
+ .workspace[data-council] .table-card tbody tr{display:grid;padding:12px 16px;border-bottom:1px solid #8886}
+ .workspace[data-council] .table-card td{padding:5px 0;display:grid;grid-template-columns:36% minmax(0,1fr);gap:6px;white-space:normal;overflow-wrap:anywhere;font-size:14px;border:0;line-height:1.55}
+ .workspace[data-council] td[data-field]::before {content:attr(data-field);font-size:13px;font-weight:600}
+ .workspace[data-council] .table-card td:not([data-field]){display:block;text-align:right}
+ .workspace[data-council] .table-toolbar{flex-wrap:wrap}
+ .ledger-tools {gap:8px}
+}
+
+table.merge-grid {width:100%;min-width:0;table-layout:fixed;margin:12px 0}
+table.merge-grid :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:8px;font-size:13px;text-align:left}
+.merge-grid caption {text-align:left;padding:12px 0;font-weight:600}
+
+.inventory-breakdown {display:grid;gap:4px}
+.inventory-breakdown button {display:grid;grid-template-columns:6rem 1fr 3rem;align-items:center;padding:0 10px;min-height:46px;border-bottom:1px solid var(--line);font-size:14px}
+.inventory-breakdown button[aria-pressed=true] {background:#123d32;color:white}
+.inventory-breakdown small {grid-row:1;text-align:left;font-size:inherit}
+.inventory-breakdown span {grid-column:3;grid-row:1;text-align:right;font-weight:700}
+.inventory-breakdown meter {grid-column:2;grid-row:1;width:100%}
+.workspace[data-council] .metric:has(details) {min-width:0;overflow-wrap:anywhere}
+.workspace[data-council] .metric:has(details) small {font-size:13px}
+.workspace[data-council] .metric details {font-size:14px;line-height:1.5}
+.workspace[data-council] .metric details[open] {max-height:16rem;overflow:auto}
+.workspace[data-council] .metric:has(details[open]) {grid-column:1/-1}
+.workspace[data-council] .results-toolbar select,
+.workspace[data-council] .search-trigger,
+.workspace[data-council] .sidebar-bottom a {min-height:44px;min-width:44px}
+@media(max-width:700px){
+ .workspace[data-council] .metric:has(details):last-child {grid-column:1/-1}
+ .workspace[data-council] .workspace-topbar .search-trigger {padding:0;justify-content:center}
+}
+
+.workspace[data-council] :is(.workspace-sidebar nav a,.icon-button,.column-order,.text-button,.workspace-topbar select,.table-toolbar input,.table-toolbar select,summary) {min-height:44px}
+.workspace[data-council] .icon-button {min-width:44px}
+.workspace[data-council] .workspace-sidebar nav a {display:flex;align-items:center}
+@media(max-width:700px){
+ .workspace[data-council] .workspace-topbar {padding-inline:8px;gap:4px}
+ .workspace[data-council] .workspace-topbar .actions {gap:2px;flex-wrap:nowrap}
+ .workspace[data-council] .workspace-topbar .actions:last-child {min-width:0;flex:1;justify-content:flex-end}
+ .workspace[data-council] .workspace-topbar select {min-width:0;width:100%;font-size:11px}
+ .workspace[data-council] .workspace-topbar .search-trigger {width:44px}
+}

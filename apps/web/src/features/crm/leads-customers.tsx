@@ -1,4 +1,5 @@
 "use client";
+import { council } from "@/lib/council";
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -21,7 +22,8 @@ export function Leads() {
   const { data, session, run } = useDemo();
   const [edit, setEdit] = useState<Lead | null | undefined>(),
     [selected, setSelected] = useState(""),
-    [mergeTarget, setMergeTarget] = useState("");
+    [mergeTarget, setMergeTarget] = useState(""),
+    [pair,setPair]=useState("");
   const params = useSearchParams();
   const status = params.get("crm-status") || "";
   const savedFilters = [...new Map(data.savedSearches
@@ -40,7 +42,10 @@ export function Leads() {
       (session?.role !== "sales" || l.assignee === session.id) &&
       (!status || l.status === status),
   );
-  const current = data.leads.find((l) => l.id === selected);
+  const current = rows.find((l) => l.id === selected);
+  const candidates=rows.filter(l=>l.id!==selected&&(!council||!["Đã chuyển","Đã hợp nhất"].includes(l.status)));
+  const target=candidates.find(l=>l.id===mergeTarget);
+  const changed=council && !!mergeTarget && pair!==JSON.stringify([current,target]);
   return (
     <>
       <div className="results-toolbar">
@@ -96,7 +101,7 @@ export function Leads() {
       <DataTable
         rows={rows}
         searchText={(l) => `${l.name} ${l.email} ${l.phone}`}
-        onSelect={(l) => setSelected(l.id)}
+        onSelect={(l) => {setMergeTarget(""); setSelected(l.id)}}
         columns={[
           {
             key: "name",
@@ -208,11 +213,13 @@ export function Leads() {
                 <span>Hồ sơ đích</span>
                 <select
                   value={mergeTarget}
-                  onChange={(e) => setMergeTarget(e.target.value)}
+                  onChange={(e) => {
+                    setMergeTarget(e.target.value);
+                    setPair(JSON.stringify([current,candidates.find(l=>l.id===e.target.value)]));
+                  }}
                 >
                   <option value="">Chọn hồ sơ giữ thông tin</option>
-                  {rows
-                    .filter((l) => l.id !== current.id)
+                  {candidates
                     .map((l) => (
                       <option key={l.id} value={l.id}>
                         {l.name} · {l.email}
@@ -224,15 +231,27 @@ export function Leads() {
                 Ghi chú và lịch sử sẽ được bổ sung sang hồ sơ đích. Hồ sơ nguồn
                 giữ lại với trạng thái Đã hợp nhất.
               </p>
+              {council && !candidates.length && <p role="status">Không có đích hợp lệ trong danh sách. Kiểm tra bộ lọc và người phụ trách.</p>}
+              {changed && <p role="alert">Hồ sơ đã đổi. Chọn lại đích để so sánh.</p>}
+              {council && target && !changed && <table className="merge-grid">
+                <caption>Xem thay đổi · Giữ thông tin đích, nối ghi chú và lịch sử</caption>
+                <thead><tr><th>Trường</th><th>Nguồn</th><th>Giữ lại</th></tr></thead>
+                <tbody>{([["name","Tên"],["email","Email"],["phone","Điện thoại"],["assignee","Phụ trách"],["status","Trạng thái"],["propertyId","Căn"],["budget","Ngân sách"]] as const).map(([key,label])=>
+                  <tr key={key}><th scope="row">{label}{current[key]!==target[key]&&" · khác"}</th>
+                  {[current,target].map(l=><td key={l.id}>{key==="budget"?money(l.budget):l[key]||"—"}</td>)}</tr>)}
+                <tr><th>Ghi chú</th><td>{current.notes}</td><td>{target.notes}<br/>{current.notes}</td></tr>
+                <tr><th>Lịch sử</th><td>{current.history.length}</td><td>{target.history.length+current.history.length+1} mục sau gộp</td></tr></tbody>
+              </table>}
               <Action
                 label="Hợp nhất sau khi xem xét"
                 confirm
-                disabled={!mergeTarget}
+                disabled={!target||changed||(council && ["Đã chuyển","Đã hợp nhất"].includes(current.status))}
                 action={() =>
                   run({
                     type: "merge",
                     sourceId: current.id,
                     targetId: mergeTarget,
+                    expectedPair:council?pair:undefined,
                   })
                 }
               />

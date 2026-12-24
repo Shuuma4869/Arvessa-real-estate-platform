@@ -20,6 +20,7 @@ import { balance } from "@/domain/payment-balance";
 import { checkDeposit, quoteState } from "@/domain/council";
 import { council } from "@/lib/council";
 import { z } from "zod";
+import { repeated } from "@/domain/settlement";
 import { appointmentStatus } from "@/domain/appointments";
 
 const email = z.email("Email không hợp lệ.");
@@ -45,6 +46,12 @@ export function expireHolds(state: DemoState, now: number) {
         p.availability = "AVAILABLE";
     }
 }
+export function currentActor(state: DemoState, actor: Actor) {
+  if (!council) return true;
+  if (actor.role === "buyer") return !state.employees.some(e => e.id === actor.id);
+  return state.employees.some(e => e.id === actor.id && e.active && e.role === actor.role);
+}
+
 export function executeCommand(
   input: DemoState,
   c: Command,
@@ -53,7 +60,7 @@ export function executeCommand(
 ): { state: DemoState; result: CommandResult } {
   if (
     !council &&
-    ["cms-restore", "triage", "file", "choice", "quote", "answer", "support-access", "settle"].includes(
+    ["lab-service", "cms-restore", "triage", "file", "choice", "quote", "answer", "support-access", "settle"].includes(
       c.type,
     )
   )
@@ -61,9 +68,16 @@ export function executeCommand(
   if (
     council &&
     actor.role === "platform" &&
-    !["support-access", "preferences", "view"].includes(c.type)
+    !["lab-service","support-access", "preferences", "view"].includes(c.type)
   )
     throw Error("403 · Ngoài phạm vi hỗ trợ kỹ thuật.");
+  // Revalidate before handling a replay key, even if the UI has not yet received a storage event.
+  if (!currentActor(input, actor)) {
+    if (actor.role === "sales" && c.type === "save" && c.entity === "appointments" &&
+      input.appointments.some(a => a.id === c.values.id && a.staff !== actor.id))
+      throw Error("403 · Lịch hẹn thuộc người phụ trách khác.");
+    throw Error("403 · Tài khoản đã bị khóa hoặc đổi vai trò. Vui lòng đăng nhập lại.");
+  }
   let state = structuredClone(input);
   expireHolds(state, now);
   const newId = (prefix: string) => `${prefix}-${now}-${state.audit.length}`;
@@ -188,6 +202,15 @@ export function executeCommand(
         allow: c.allow,
       });
       id = actor.id;
+      break;
+    }
+    case "lab-service": {
+      if(actor.role!=="platform" || c.workspace!=="sandbox-02")throw Error("403 · Chỉ quản trị dịch vụ của tổ chức thử.");
+      const lab=(state.labWorkspace??={paused:false,events:[]});
+      if(c.revision!==lab.events.length || lab.paused===c.paused)throw Error("409 · Trạng thái dịch vụ đã đổi.");
+      lab.paused=c.paused;
+      lab.events.push({at:now,paused:c.paused});
+      id=c.workspace;
       break;
     }
     case "support-access": {
@@ -374,6 +397,10 @@ export function executeCommand(
         source!.status !== "Đã chuyển" && source!.status !== "Đã hợp nhất",
         "Không hợp nhất hồ sơ đã chuyển hoặc đã hợp nhất.",
       );
+      if(council){
+        assert(!["Đã chuyển","Đã hợp nhất"].includes(target!.status),"409 · Đích đã chuyển hoặc đã hợp nhất.");
+        if(c.expectedPair!==undefined)assert(c.expectedPair===JSON.stringify([source,target]),"409 · Hồ sơ đã thay đổi. Xem lại trước khi hợp nhất.");
+      }
       target!.notes += "\n" + source!.notes;
       target!.history.push(
         ...source!.history,
@@ -672,6 +699,7 @@ export function executeCommand(
       state.payments.unshift({
         id,
         reservationId: r.id,
+        ...(council && status === "VERIFICATION" ? {incomingRef:"DEMO-"+id, reportedAmount:r.amount} : {}),
         amount: r.amount,
         status,
         method: c.method,
@@ -721,7 +749,9 @@ export function executeCommand(
       );
       const r = reservation(p!.reservationId);
       if (council && c.confirmed) {
-        if (p!.reportedAmount !== undefined && p!.reportedAmount !== p!.amount)
+        if (repeated(p!, state.payments)) throw Error("409 · Trùng tham chiếu giao dịch.");
+        if (p!.reportedAmount === undefined || !p!.incomingRef) throw Error("409 · Thiếu dữ liệu đối soát. Kiểm tra lại giao dịch.");
+        if (p!.reportedAmount !== p!.amount)
           throw Error("409 · Số tiền báo về khác yêu cầu. Chưa thể ghi nhận.");
         const unit = state.properties.find((p) => p.id === r.propertyId)!;
         const project = state.projects.find((p) => p.id === unit.projectId)!;
@@ -1230,6 +1260,14 @@ export function executeCommand(
           };
           break;
         case "employees": {
+          if (council && old && "role" in old) {
+            if (old.role==="admin" && old.active && (v.active==="false" || v.role!=="admin"))
+              assert(state.employees.some(e=>e.id!==id && e.active && e.role==="admin"),"Không thể khóa hoặc đổi vai quản trị viên cuối cùng.");
+            if (v.active==="false" && old.active)
+              assert(!state.tasks.some(t=>t.assignee===id && t.status!=="Hoàn thành") &&
+                !state.appointments.some(a=>a.staff===id&&["Chờ xác nhận","Đã xác nhận"].includes(a.status)&&Date.parse(a.date)>=now),
+                "Chuyển giao lịch và việc đang mở trước khi khóa tài khoản.");
+          }
           assert(
             [
               "sales",
@@ -1611,6 +1649,10 @@ export function executeCommand(
           state.employees.some((e) => e.id === c.to && e.active),
         "Người nhận không hợp lệ.",
       );
+      if(council&&actor.role==="leader"){
+        const team=state.employees.find(e=>e.id===actor.id&&e.active&&e.role==="leader")?.team;
+        assert(team && [c.from,c.to].every(id=>state.employees.some(e=>e.id===id&&e.team===team)),"403 · Chỉ chuyển trong nhóm phụ trách.");
+      }
       const upcoming = state.appointments.filter(
         (visit) =>
           ["Chờ xác nhận", "Đã xác nhận"].includes(visit.status) &&
@@ -1636,7 +1678,8 @@ export function executeCommand(
         "tasks",
       ] as Entity[])
         for (const r of state[entity])
-          if ("assignee" in r && r.assignee === c.from) r.assignee = c.to;
+          if ("assignee" in r && r.assignee === c.from &&
+            !(council && entity==="tasks" && "status" in r && r.status==="Hoàn thành")) r.assignee = c.to;
       for (const a of upcoming)
         if (a.staff === c.from) {
           a.staff = c.to;

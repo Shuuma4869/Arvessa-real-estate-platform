@@ -194,6 +194,8 @@ test("Chọn B0402 khi A0302 đang tải, kết quả cũ không ghi đè căn B
 test("Ảnh cầu lỗi vẫn xem đúng mặt bằng, thử lại và đặt lịch", async ({
   page,
 }) => {
+  // Simulate both the current capture and the legacy fallback being offline.
+  await page.route("**/atelier-51/visit-kitchen.webp", route => route.fulfill({ status: 404 }), { times: 1 });
   await page.route(
     "**/A0302-kitchen-360.webp",
     (route) => route.fulfill({ status: 404 }),

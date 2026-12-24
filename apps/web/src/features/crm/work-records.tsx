@@ -31,6 +31,9 @@ export function Appointments() {
   const scoped = data.appointments.filter(a => appointmentInScope(a, session));
   const rows=visitId?scoped.filter(a=>a.id===visitId):scoped;
   const writable = !!session && canWrite(session.role, "appointments");
+  const focus = council && visitId ? rows[0] : undefined;
+  const buyer = session?.role === "buyer";
+  const open = focus && ["Chờ xác nhận", "Đã xác nhận"].includes(focus.status);
   return (
     <>
       <div className="results-toolbar">
@@ -39,7 +42,7 @@ export function Appointments() {
         <Button className="secondary" onClick={() => setCalendar(!calendar)}>
           {calendar ? "Danh sách lịch hẹn" : "Xem theo lịch"}
         </Button>
-        {writable && (
+        {writable && !focus && (
           <Button onClick={() => setEdit(null)}>Đặt lịch tham quan</Button>
         )}
       </div>
@@ -70,10 +73,18 @@ export function Appointments() {
           })}
         </div>
       )}
-      {council&&visitId&&rows.length>0&&<section className="casebook"><small>NHẬT KÝ LỊCH · {visitId}</small>
+      {focus && visitId && <section className="casebook visit-focus" aria-label="Hồ sơ lịch hẹn">
+      <header><small>LỊCH XEM · {visitId}</small><Badge>{focus.status}</Badge></header>
+      <h2>{focus.propertyId} · {dateTime(focus.date)}</h2>
+      <p>Giờ Việt Nam · Phụ trách {data.employees.find(e=>e.id===focus.staff)?.name ?? "Chưa phân công"}</p>
+      {open && <p>{focus.status==="Chờ xác nhận"
+        ? buyer ? "Nhân viên phụ trách sẽ xác nhận giờ xem." : "Kiểm tra giờ và căn trước khi xác nhận với khách."
+        : buyer ? "Đổi giờ sẽ đưa lịch về trạng thái chờ xác nhận." : "Ghi nhận khi khách đến xem căn."}</p>}
+      {writable && open && <Button onClick={()=>setEdit(focus)}>{buyer?"Đổi giờ hoặc hủy lịch":focus.status==="Chờ xác nhận"?"Xem và xác nhận lịch":"Ghi nhận lượt xem"}</Button>}
+      <details open><summary>Nhật ký lịch hẹn</summary>
       <p>{data.visitSources?.[visitId]?"Nguồn 360° · "+data.visitSources[visitId]:"Lịch trực tiếp hoặc dữ liệu cũ"}</p>
       {data.visits?.[visitId]?.map(v=><p key={v.version}>v{v.version} · {dateTime(v.at)} · {v.propertyId} · {v.status} · {dateTime(v.date)} · {data.employees.find(e=>e.id===v.staff)?.name}</p>)}
-      </section>}
+      </details></section>}
       <DataTable
         rows={rows}
         searchText={(a) =>
@@ -114,8 +125,8 @@ export function Appointments() {
         ]}
       />
       <p className="fine-print">
-        Mở hồ sơ để xác nhận, đổi lịch, hủy, check-in demo và ghi phản hồi. Hệ
-        thống kiểm tra trùng giờ với khách hàng hoặc nhân viên.
+        {council && buyer ? "Mở hồ sơ để xem, đổi giờ hoặc hủy lịch đang mở." :
+        "Mở hồ sơ để xác nhận, đổi lịch, hủy, check-in demo và ghi phản hồi. Hệ thống kiểm tra trùng giờ với khách hàng hoặc nhân viên."}
       </p>
       {edit !== undefined && (
         <EntityForm
@@ -259,6 +270,7 @@ export function Support() {
   const rows = council ? visibleTickets(data.tickets, session) : data.tickets.filter(
     (t) => session?.role !== "buyer" || t.customerId === session.id,
   );
+  const [urgent,setUrgent]=useState(false);
   const t = rows.find((t) => t.id === selected);
   const internal = council && (session?.role === "support" || session?.role === "manager");
   async function triage(action: "note" | "escalate") {
@@ -270,10 +282,11 @@ export function Support() {
   return (
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
+        {internal && <Button className="secondary" aria-pressed={urgent} onClick={()=>setUrgent(!urgent)}>{urgent?"Xem tất cả phiếu":"Quá hạn SLA · "+rows.filter(t=>overdue(t,now)).length}</Button>}
         <Button onClick={() => setEdit(null)}>Tạo yêu cầu hỗ trợ</Button>
       </div>
       <DataTable
-        rows={rows}
+        rows={internal&&urgent?rows.filter(t=>overdue(t,now)):rows}
         searchText={(t) => `${t.title} ${t.status}`}
         onSelect={(t) => { setReason(""); setReply(""); setSelected(t.id); }}
         columns={[
@@ -336,6 +349,7 @@ export function Support() {
               </div>
             </>}
           </details>}
+          {council && <h3>Hội thoại với khách</h3>}
           {t.messages.map((m, i) => (
             <div className="chat-bubble" key={i}>
               {m.text}

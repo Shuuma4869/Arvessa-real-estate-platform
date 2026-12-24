@@ -29,6 +29,17 @@ export function stillwaterGarden(invalidate: () => void, layered = false) {
     plant(x + 0.85, 29.05, 0.39);
   }
   if (layered) {
+    // Behind the existing boundary, leave the promenade and pool clear.
+    // Distant vegetation shares the same atlas and draw call as the perimeter.
+    for (let i = 0; i < 54; i++) {
+      const z = -30 + i * 1.04;
+      const side = i % 2 ? -1 : 1;
+      plant(side * (37.8 + 2.7 * Math.sin(i * 1.13)), z, 1.21 + .65 * Math.cos(i * 1.3) ** 2);
+      plant(side * (33 + .8 * Math.sin(i * 2.8)), z, .42 + .36 * Math.sin(i) ** 2);
+    }
+    for (let i = 0; i < 36; i++) {
+      plant(-36 + i * 2.05, -30 + 1.9 * Math.sin(i), 1.85 + .65 * Math.sin(i * 3.7));
+    }
     // Offset the two rows so their crowns read separately between the towers.
     for (let i = 0; i < 26; i++) {
       const x = -34 + i * 2.73;

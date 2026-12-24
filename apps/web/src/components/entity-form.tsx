@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { council } from "@/lib/council";
 import { appointmentStatuses } from "@/domain/appointments";
+import { canModule, crmModules, managementModules, moduleNames } from "@/domain/permissions";
+import { roles } from "@/domain/types";
 import { Entity, EntityRecord } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { Field, Button, Modal } from "./ui";
@@ -215,11 +217,26 @@ export function EntityForm({
       setBusy(false);
     }
   };
+  // Propose a nearby time using only visible records. The command checks all collisions again.
+  function suggestTime() {
+    const start = Date.parse(values.date + ":00+07:00");
+    if (!Number.isFinite(start)) return;
+    const customer = session?.role === "buyer" ? session.id : values.customerId;
+    const staff = session?.role === "sales" ? session.id : values.staff || "staff-sales";
+    for (let step = 1; step <= 48; step++) {
+      const candidate = start + step * 30 * 60000;
+      if (data.appointments.some(a => a.id !== record?.id && a.status !== "Đã hủy" &&
+        (a.customerId === customer || a.staff === staff) && Date.parse(a.date) === candidate)) continue;
+      return new Date(candidate + 7 * 3600000).toISOString().slice(0, 16);
+    }
+  }
+  const option = council && entity === "appointments" && error.includes("Trùng lịch") ? suggestTime() : undefined;
   const ticketStatus =
     entity === "tickets" && record && "status" in record
       ? record.status
       : undefined;
   const canReopen = ticketStatus === "Đã giải quyết";
+  const proposed=roles.find(role=>role===values.role);
   const displayed = fields[entity].filter(
     (f) =>
       !(entity === "tickets" && record && (f.key === "message" || (council && f.key === "customerId"))) &&
@@ -239,6 +256,14 @@ export function EntityForm({
       <p className="fine-print">
         {entity==="appointments"&&"Giờ Việt Nam (UTC+7). "}Chỉ nhập dữ liệu giả lập. Không gửi thông tin ra ngoài trình duyệt.
       </p>
+      {council && entity==="employees" && proposed && <details open className="panel">
+        <summary>Quyền sau khi lưu · {values.active==="false"?"Tạm khóa":values.team}</summary>
+        {values.active!=="false" && <>
+          <p>CRM · {crmModules.filter(m=>canModule(proposed,"crm",m)).map(m=>moduleNames[m]).join(", ")||"Không có"}</p>
+          <p>Quản lý · {managementModules.filter(m=>canModule(proposed,"management",m)).map(m=>moduleNames[m]).join(", ")||"Không có"}</p>
+          <p>Quyền vào màn hình được kiểm riêng với quyền duyệt và phạm vi hồ sơ.</p>
+        </>}
+      </details>}
       <form onSubmit={submit}>
         <div className="form-grid">
           {displayed.map((f) => {
@@ -347,6 +372,12 @@ export function EntityForm({
             {error}
           </p>
         )}
+        {option && <Button className="secondary" type="button" onClick={event => {
+          const input = event.currentTarget.form?.querySelector<HTMLInputElement>('input[type="datetime-local"]');
+          setValues(current => ({...current, date:option}));
+          setError("");
+          input?.focus();
+        }}>Thử {option.slice(11)} ngày {option.slice(0,10).split("-").reverse().join("/")} · kiểm tra lại khi lưu</Button>}
         <div className="form-actions">
           <Button type="button" className="secondary" onClick={onClose}>
             Quay lại

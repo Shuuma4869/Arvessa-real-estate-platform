@@ -198,6 +198,7 @@ export function WorkspaceShell({
     : [];
   return (
     <div
+      data-council={council || undefined}
       className={`workspace ${collapsed ? "collapsed" : ""} ${mobile ? "mobile-open" : ""}`}
     >
       {mobile && (

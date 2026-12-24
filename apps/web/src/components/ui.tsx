@@ -344,7 +344,7 @@ export function DataTable<T extends { id: string }>({
               {filtered.slice((current - 1) * 8, current * 8).map((r) => (
                 <tr key={r.id}>
                   {columns.map((c) => (
-                    <td key={c.key}>{c.render(r)}</td>
+                    <td key={c.key} data-field={c.label}><div>{c.render(r)}</div></td>
                   ))}
                   {onSelect && (
                     <td>

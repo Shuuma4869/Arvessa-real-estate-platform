@@ -1,5 +1,6 @@
 import { Entity, Preferences, Role, Scenario } from "@/domain/types";
 export type Command =
+  | { type:"lab-service"; workspace:"sandbox-02"; paused:boolean; revision:number }
   | { type: "choice"; allow: boolean }
   | {
       type: "support-access";
@@ -25,7 +26,7 @@ export type Command =
       contacted?: boolean;
     }
   | { type: "project"; id: string; values: Record<string, string> }
-  | { type: "merge"; sourceId: string; targetId: string }
+  | { type: "merge"; sourceId: string; targetId: string; expectedPair?: string }
   | {
       type: "hold";
       propertyId: string;

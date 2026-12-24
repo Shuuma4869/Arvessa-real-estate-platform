@@ -2,6 +2,7 @@
 import { ContractChanges } from "../crm/contract-changes";
 import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
+import { useNow } from "@/lib/use-now";
 import { useState } from "react";
 import { useDemo } from "@/services/store";
 import { Employee, roles, roleNames } from "@/domain/types";
@@ -150,6 +151,12 @@ export function Teams() {
   const [edit, setEdit] = useState<Employee | null | undefined>(),
     [from, setFrom] = useState("staff-sales"),
     [to, setTo] = useState("staff-leader");
+  const now=useNow();
+  const team=data.employees.find(e=>e.id===session?.id)?.team;
+  const people=data.employees.filter(e=>!council || session?.role!=="leader" || (!!team && e.team===team));
+  const visits=data.appointments.filter(a=>Date.parse(a.date)>=now && ["Chờ xác nhận","Đã xác nhận"].includes(a.status));
+  const moving=visits.filter(a=>a.staff===from);
+  const clash=moving.some(a=>visits.some(v=>v.staff===to && Date.parse(a.date)===Date.parse(v.date)));
   return (
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
@@ -158,7 +165,7 @@ export function Teams() {
         )}
       </div>
       <DataTable
-        rows={data.employees}
+        rows={people}
         searchText={(e) => `${e.name} ${e.team} ${roleNames[e.role]}`}
         onSelect={
           session && canWrite(session.role, "employees") ? setEdit : undefined
@@ -195,7 +202,7 @@ export function Teams() {
         <div className="form-grid">
           <Field label="Từ nhân sự">
             <select value={from} onChange={(e) => setFrom(e.target.value)}>
-              {data.employees.map((e) => (
+              {people.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.name}
                 </option>
@@ -204,7 +211,7 @@ export function Teams() {
           </Field>
           <Field label="Sang nhân sự">
             <select value={to} onChange={(e) => setTo(e.target.value)}>
-              {data.employees
+              {people
                 .filter((e) => e.active)
                 .map((e) => (
                   <option key={e.id} value={e.id}>
@@ -214,8 +221,11 @@ export function Teams() {
             </select>
           </Field>
         </div>
+        {council && <p role="status">Sẽ chuyển {moving.length} lịch sắp tới và {data.tasks.filter(t=>t.assignee===from&&t.status!=="Hoàn thành").length} việc mở. Giữ nguyên lịch sử.
+          {from===to?" Chọn hai nhân sự khác nhau.":clash?" Trùng giờ. Đổi lịch trước khi chuyển.":""}</p>}
         <div className="form-actions">
           <Action
+            disabled={council&&(from===to||clash||!people.some(e=>e.id===from)||!people.some(e=>e.id===to&&e.active))}
             label="Chuyển giao hồ sơ demo"
             confirm
             action={() => run({ type: "transfer", from, to })}

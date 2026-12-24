@@ -70,6 +70,7 @@ export function CouncilBoard({ module }: { module: string }) {
   const pending = appointments.filter((a) =>
     ["Chờ xác nhận", "Đã xác nhận"].includes(a.status),
   );
+  const upcoming = pending.find(a => Date.parse(a.date) >= now);
   const approvals = data.approvals.filter(
     (a) =>
       a.status === "PENDING" &&
@@ -134,7 +135,18 @@ export function CouncilBoard({ module }: { module: string }) {
         </>
       ) : role === "platform" || role === "admin" ? (
         <>
-          <p>01 tổ chức · ARVESSA Demo · Dữ liệu cục bộ</p>
+          <p>ARVESSA Demo · Dữ liệu cục bộ · Phiên chính</p>
+          {role==="platform" && <section className="panel">
+            <h3>Sandbox 02 · Tổ chức thử nghiệm</h3>
+            <p role="status">Dịch vụ mô phỏng · {data.labWorkspace?.paused?"Tạm dừng":"Đang hoạt động"}</p>
+            <Action confirm label={data.labWorkspace?.paused?"Khôi phục dịch vụ thử":"Tạm dừng dịch vụ thử"} action={()=>run({
+              type:"lab-service", workspace:"sandbox-02", paused:!data.labWorkspace?.paused,revision:data.labWorkspace?.events.length??0
+            })}/>
+            <details><summary>Nhật ký kỹ thuật · {data.labWorkspace?.events.length??0}</summary>
+              {data.labWorkspace?.events.map((e,i)=><p key={i}>{dateTime(e.at)} · {e.paused?"Tạm dừng":"Khôi phục"}</p>)}
+            </details>
+          </section>}
+          <h3>Hỗ trợ phiên chính</h3>
           <p>
             {tech
               ? tech.reason +
@@ -207,6 +219,11 @@ export function CouncilBoard({ module }: { module: string }) {
                         : "Thiếu hồ sơ")
                     : "Chưa xác định loại tài sản"}
                 </span>
+                <details><summary>Kiểm tra hồ sơ</summary>
+                  {p.file?<><p>{p.file.source} · Hiệu lực {dateTime(p.file.effective)}</p>
+                    <p>Công bố · {p.file.disclosure==="sample"?"Có tài liệu mẫu":"Chưa xác minh"}</p>
+                    <p>Điều kiện thu · {p.file.eligibility==="sample"&&p.file.scope===p.id?"Có hồ sơ mô phỏng":"Cần bổ sung hồ sơ đúng dự án"}</p></>:<p>Chưa có tài liệu. Chưa thể thu cọc.</p>}
+                </details>
                 {p.file &&
                   action(
                     p.file.eligibility === "sample"
@@ -251,6 +268,11 @@ export function CouncilBoard({ module }: { module: string }) {
                   {pending.filter((a) => a.staff === e.id).length} lịch
                 </div>
               ))}
+          {buyer && upcoming && <div className="case-row">
+            <strong>Lịch gần nhất · {upcoming.propertyId}</strong>
+            <time>{dateTime(upcoming.date)}</time><span>{upcoming.status}</span>
+            <Link href={"/buyer/appointments?visit="+encodeURIComponent(upcoming.id)}>Chi tiết lịch gần nhất <ArrowUpRight size={16}/></Link>
+          </div>}
           <details open={role === "manager" || role === "sales"}>
             <summary>
               <ChevronDown size={16} /> Tra cứu {appointments.length} lịch theo

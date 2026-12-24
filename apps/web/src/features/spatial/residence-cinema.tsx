@@ -14,6 +14,7 @@ import {
   Sun,
   Sunset,
   RotateCcw,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { useDemo } from "@/services/store";
@@ -115,6 +116,7 @@ export default function ResidenceCinema() {
   const opening =
     !!tour && inside && moving && focused !== tour && !reduced && !failed;
   const presenting = !!room && !opening;
+  const [quiet, setQuiet] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [quality, setQuality] = useState<ModelQuality>();
   useEffect(()=>{
@@ -123,6 +125,7 @@ export default function ResidenceCinema() {
     for(const node of behind)node.inert=true;
     return ()=>{for(const node of behind)node.inert=false};
   },[]);
+  const [optionsOpen,setOptionsOpen]=useState(false);
   const [sheet, setSheet] = useState(false);
   const [prepared, setPrepared] = useState(false);
   const bearing = useRef<HTMLSpanElement>(null);
@@ -130,7 +133,7 @@ export default function ResidenceCinema() {
   const sound = useShore(
     council && !failed && (!unit || unit === sample),
     inside || presenting,
-    tour || floor || "",
+    tour || walk || floor || "",
   );
   const [preloadError, setPreloadError] = useState(false);
   const apartmentFailure = useCallback(() => setPreloadError(true), []);
@@ -150,6 +153,7 @@ export default function ResidenceCinema() {
   const warm = council && !visited && !!unit && unit === sample && (towerReady || parallel) && !failed;
   if (!warm && prepared && !interior) setPrepared(false);
   if (prepared && warm && stage === "loading" && interior) setStage("ready");
+  if (!walk && quiet) setQuiet(false);
   if (!tour && expanded) setExpanded(false);
   function picker() {
     setSheet(true);
@@ -267,6 +271,7 @@ export default function ResidenceCinema() {
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || modal.current?.open) return;
+      if (quiet) { e.preventDefault(); setQuiet(false); return; }
       if (interior || preview) {
         e.preventDefault();
         back();
@@ -302,11 +307,13 @@ export default function ResidenceCinema() {
   return (
     <main
       className={council ? "cinema council" : "cinema"}
+      data-options={optionsOpen}
       data-sheet={sheet}
       id="main"
       data-motion={reduced ? "reduced" : "full"}
       data-entry={portal ? "glass" : undefined}
       data-walk={!!walk}
+      data-quiet={quiet}
       data-inside={inside}
       data-stage={stage}
       data-unit={unit?.id ?? ""}
@@ -494,6 +501,8 @@ export default function ResidenceCinema() {
               </div>
             )}
           </div>
+          {council && !presenting && <button className="scene-options" aria-label="Ánh sáng và chất lượng" aria-expanded={optionsOpen}
+            onClick={()=>setOptionsOpen(!optionsOpen)}><SlidersHorizontal size={19}/></button>}
           {!presenting && sound}
           {council && !interior && !returning && (
             <select
@@ -612,6 +621,14 @@ export default function ResidenceCinema() {
       )}
       {inside && (
         <div className="cinema-rooms">
+          {walk && council && (
+            <button type="button" className="view-only"
+              aria-label={quiet ? "Hiện điều khiển" : "Ẩn điều khiển"}
+              title={quiet ? "Hiện điều khiển (Esc)" : "Ẩn điều khiển"}
+              onClick={() => setQuiet(!quiet)}>
+              {quiet ? <Minimize size={18}/> : <Maximize size={18}/>}
+            </button>
+          )}
           <select
             ref={selector}
             aria-label={walk ? "Điểm bắt đầu đi bộ" : "Chọn phòng để tham quan"}
@@ -656,7 +673,7 @@ export default function ResidenceCinema() {
       {card && inside && (
         <section className="room-card" aria-label="Xem trước phòng">
           <Image
-            src={"/spatial-flagships/tour/A0302-" + card.id + ".webp"}
+            src={council ? `/spatial-flagships/atelier-51/room-${card.id}.webp` : `/spatial-flagships/tour/A0302-${card.id}.webp`}
             width={300}
             height={166}
             alt={card.name}
@@ -668,10 +685,11 @@ export default function ResidenceCinema() {
           <strong>
             {card.name} · {card.area} m²
           </strong>
-          <button onClick={() => open(card.id)}>Vào phòng ↗</button>
+          {council && <button className="enter-on-foot" onClick={() => changeWalk(card.id)}>Đi bộ</button>}
+          <button onClick={() => open(card.id)}>{council ? "Xem 360° ↗" : "Vào phòng ↗"}</button>
         </section>
       )}
-      {walk && <div className="walk-note" role="status">Kéo để xoay · Chạm sàn hoặc dùng WASD</div>}
+      {walk && <div className="walk-note" role="status">Kéo để xoay · Chạm sàn để đi{council && <small>Cảnh ngoài cửa minh họa</small>}</div>}
       <div className="cinema-caption" aria-live="polite">
         <small>
           {unit
@@ -693,6 +711,7 @@ export default function ResidenceCinema() {
               allowed.filter((p) => p.availability === "AVAILABLE").length +
               " còn trống"}
         </span>
+        {council && unit === sample && unit && !inside && !pending && !returning && <span className="context-caption">Các căn xung quanh chỉ để minh họa</span>}
         {council && unit && <b>{unit.price.toLocaleString("vi-VN")} ₫</b>}
       </div>
       <footer>

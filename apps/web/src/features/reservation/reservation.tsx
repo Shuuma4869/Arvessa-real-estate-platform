@@ -9,6 +9,7 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { useNow } from "@/lib/use-now";
+import { discrepancy, repeated } from "@/domain/settlement";
 import { balance, refunded } from "@/domain/payment-balance";
 import { Scenario, Reservation, Payment } from "@/domain/types";
 import { money, dateTime } from "@/domain/format";
@@ -581,6 +582,9 @@ export function PaymentList() {
     [adjustment, setAdjustment] = useState(""),
     [adjustAmount, setAdjustAmount] = useState(0),
     [adjustReason, setAdjustReason] = useState("");
+  const desk = council && session?.role==="finance";
+  const [filter,setFilter]=useState("Tất cả");
+  const [query,setQuery]=useState("");
   const rows = data.payments.filter(
     (p) =>
       session?.role !== "buyer" ||
@@ -588,10 +592,25 @@ export function PaymentList() {
         session.id,
   );
   const selected = rows.find((p) => p.id === receipt);
+  const visible = desk ? rows.filter(p=>{
+    if(![p.incomingRef,p.id,p.reservationId].some(id=>id?.toLowerCase().includes(query.trim().toLowerCase())))return false;
+    if(filter==="Tất cả")return true;
+    if(filter==="Trùng mã")return repeated(p,rows);
+    return p.status==="VERIFICATION" && (filter==="Quá hạn"?late(p):filter==="Chờ xác minh"||filter===discrepancy(p));
+  }) : rows;
+  const blocked=(p:Payment)=>late(p)||repeated(p,rows)||!p.incomingRef||discrepancy(p)!=="Khớp";
   return (
     <>
-      {rows.length ? (
-        rows.map((p) => (
+      {desk && <section className="ledger-tools" aria-label="Bộ lọc đối soát">
+        <Field label="Tham chiếu hoặc mã hồ sơ"><input type="search" value={query} onChange={e=>setQuery(e.target.value)} /></Field>
+        <Field label="Đối soát"><select value={filter} onChange={e=>setFilter(e.target.value)}>
+          {["Tất cả","Chờ xác minh","Thiếu","Thừa","Chưa báo","Khớp","Quá hạn","Trùng mã"].map(v=><option key={v}>{v}</option>)}
+        </select></Field>
+        <span role="status">{visible.length} / {rows.length} giao dịch</span>
+        {(query||filter!=="Tất cả")&&<Button className="secondary" onClick={()=>{setFilter("Tất cả");setQuery("")}}>Xóa bộ lọc</Button>}
+      </section>}
+      {visible.length ? (
+        visible.map((p) => (
           <article className="reservation-card" key={p.id}>
             <header>
               <h3>{money(p.amount)}</h3>
@@ -605,6 +624,14 @@ export function PaymentList() {
               }{" "}
               · {dateTime(p.createdAt)}
             </p>
+            {desk && p.status==="VERIFICATION" && <table className="ledger">
+              <caption>{p.incomingRef || "Thiếu mã tham chiếu"} · {p.reservationId}</caption>
+              <tbody>
+              <tr><th scope="row">Cần nhận</th><td>{money(p.amount)}</td></tr>
+              <tr><th scope="row">Báo về</th><td>{p.reportedAmount===undefined?"Chưa xác minh":money(p.reportedAmount)}</td></tr>
+              <tr><th scope="row">{discrepancy(p)}</th><td>{p.reportedAmount===undefined?"—":money(Math.abs(p.reportedAmount-p.amount))}</td></tr>
+              </tbody>
+            </table>}
             <div className="actions">
               <Button className="secondary" onClick={() => setReceipt(p.id)}>
                 Xem biên nhận demo
@@ -631,12 +658,14 @@ export function PaymentList() {
                   session?.role || "",
                 ) && (
                   <>
+                    {desk && repeated(p,rows) && <p role="alert">Trùng mã. Đối chiếu các giao dịch cùng tham chiếu trước khi ghi nhận.</p>}
+                    {desk && blocked(p) && <p role="status">Chưa thể xác nhận. Kiểm tra mã, thời hạn và số tiền báo về.</p>}
                     {council && late(p) && <p role="status">Ngoại lệ · Đã quá hạn giữ căn. Kiểm tra giao dịch với người phụ trách trước khi xử lý.</p>}
                     {council && p.reportedAmount !== undefined && (
                       <p role="status">Báo về {money(p.reportedAmount)} · Chênh lệch {money(Math.abs(p.amount - p.reportedAmount))}. Kiểm tra trước khi ghi nhận.</p>
                     )}
                     <Action
-                      disabled={council && (late(p) || (p.reportedAmount !== undefined && p.reportedAmount !== p.amount))}
+                      disabled={council && blocked(p)}
                       label="Đối soát: xác nhận"
                       confirm
                       action={() =>
@@ -668,6 +697,7 @@ export function PaymentList() {
           </article>
         ))
       ) : (
+        rows.length ? <Empty title="Không có giao dịch phù hợp">Xóa bộ lọc để xem lại toàn bộ sổ.</Empty> :
         <Empty title="Chưa có giao dịch mô phỏng">
           Sau khi giữ căn, tiếp tục bước đặt cọc để thấy tiến trình ở đây.
         </Empty>

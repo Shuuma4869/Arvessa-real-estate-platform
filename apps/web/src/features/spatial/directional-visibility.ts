@@ -26,7 +26,7 @@ async function contactMap(signal: AbortSignal) {
 
 // Same metre-space bounds and byte order as design/spatial/bake-visibility.py.
 // Data is linear. The asset is a field, independent of the active camera or sun.
-export async function visibilityProbe(interior: boolean, signal: AbortSignal, lampPower: { value: number }, sceneScale = 1) {
+export async function visibilityProbe(interior: boolean, signal: AbortSignal, lampPower: { value: number }, sceneScale = 1, lightJoinery = { value: false }) {
   const name = interior ? "A0302" : "Stillwater";
   const response = await fetch("/spatial-flagships/" + name + "-visibility.bin", { signal });
   if (!response.ok || !response.body) throw Error("Missing baked field");
@@ -49,7 +49,7 @@ export async function visibilityProbe(interior: boolean, signal: AbortSignal, la
   function attach(surface: T.MeshStandardMaterial) {
     if (attached.has(surface) || surface.transparent || surface.alphaTest > 0) return;
     attached.add(surface);
-    const floor = contact && /oak_veneer|sisal-jacquard|marble_01|fabric_pattern/i.test(surface.name);
+    const floor = !!contact && /oak_veneer|sisal-jacquard|marble_01|fabric_pattern|AV51 wool/i.test(surface.name);
     const pile = /GlamVelvetSofa_fabric|sisal-jacquard|Cotton bedding/i.test(surface.name);
     surface.customProgramCacheKey = () => "transfer-" + name + "-" + !!bounce + "-" + pile + "-" + !!floor;
     surface.onBeforeCompile = (shader,renderer) => {
@@ -61,11 +61,13 @@ export async function visibilityProbe(interior: boolean, signal: AbortSignal, la
       shader.uniforms.insertOrigin = {value: inserted
         ? new T.Vector3(-9.75-5.12,8.35-1.42,9.8-10.44) : new T.Vector3()};
       shader.uniforms.lampPower = lampPower;
+      shader.uniforms.lightJoinery = lightJoinery;
       shader.uniforms.localVisibility = {value:texture};
       shader.uniforms.probeMin = {value:low};
       shader.uniforms.probeSpan = {value:span};
       shader.fragmentShader = `uniform highp sampler3D localVisibility;
 uniform float lampPower;
+uniform bool lightJoinery;
 uniform vec3 insertOrigin;
 ${floor ? "uniform sampler2D floorMask;" : ""}
 ${bounce ? "uniform highp sampler3D diffuseTransfer;" : ""}
@@ -111,7 +113,37 @@ if(all(greaterThanEqual(coord,vec3(0.))) && all(lessThanEqual(coord,vec3(1.)))) 
     reflectedLight.directDiffuse *= mix(1.,visibility,.72);
   }
   ` : ""}
-  ${interior ? "" : `
+  ${interior ? `
+  // Attenuated light from the two new ceiling washers and vertical
+  // channels only. The existing probe already accounts for window light.
+  if (lightJoinery && lampPower > 0. && p.y > insertOrigin.y) {
+    vec3 q = p - insertOrigin;
+    float across = min(abs(q.x-3.35),abs(q.x-.91));
+    vec3 delta = vec3(across,2.79-q.y,4.13-q.z);
+    float range = dot(delta, delta);
+    float wash = max(0.,wn.z) * smoothstep(3.71,3.76,q.z)
+      * (1.-smoothstep(3.78,4.19,q.z)) * (1.-smoothstep(.8,2.3,across));
+    float edge = min(abs(q.x-2.55),abs(q.x-3.921));
+    float linearLamp = .064 / (.025 + edge*edge + pow(abs(q.z-3.77),2.));
+    float flux = wash * (3.6/(range+.42) + linearLamp);
+    float side = max(0.,wn.x) * (1.-smoothstep(.04,.36,q.x))
+      * (1.-smoothstep(.72,1.26,abs(q.z-7.2)));
+    flux += side * 1.6 / (.45 + dot(q.yz-vec2(2.72,7.12),q.yz-vec2(2.72,7.12)));
+    // Continuous strips over each vanity, with a finite length along X.
+    float vanityZ = q.z < 1.83 ? .248 : 2.079;
+    vec3 task = vec3(clamp(q.x,8.19,8.88),2.16,vanityZ) - q;
+    float taskDistance = dot(task,task);
+    float taskCone = smoothstep(.0,.38,task.y) * (1.-smoothstep(.42,.92,abs(q.z-vanityZ)));
+    float bounce = (max(0.,dot(wn,task)) * inversesqrt(taskDistance+.03) + .21) * taskCone;
+    float service = bounce * (1.-smoothstep(.47,.75,abs(q.x-8.53))) * 1.32 / (.32+taskDistance);
+    float bedX = q.x < 4.03 ? 2.014 : 6.042;
+    vec3 cove = vec3(clamp(q.x,bedX-1.57,bedX+1.57),1.75,.19)-q;
+    float bed = (1.-smoothstep(1.61,1.92,abs(q.x-bedX))) * smoothstep(.0,.42,cove.y);
+    service += bed * max(.0,dot(wn,cove))*.82 / (.24 + dot(cove,cove));
+    reflectedLight.directDiffuse += diffuseColor.rgb * (lampPower * vec3(1.,.54,.24) * flux
+        + (.23+.77*lampPower) * vec3(1.,.79,.57) * service);
+  }
+  ` : `
   // Closest point on the GLB ceiling strips. Tower B is set back 1.5 m.
   // One local lobe per bay, attenuated within its storey, plus the lobby.
   if (lampPower > 0. && p.y < 19.6) {
