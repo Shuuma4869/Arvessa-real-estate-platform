@@ -1,6 +1,11 @@
 "use client";
+import {council} from "@/lib/council";
+import {mayEmail} from "@/domain/council";
 import { ArtImage } from "@/components/art-image";
+import { deadline, overdue, visibleTickets } from "@/domain/support";
+import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
+import {useSearchParams} from "next/navigation";
 import { useState } from "react";
 import { useDemo } from "@/services/store";
 import { Appointment, Task, Ticket, Campaign, Contract } from "@/domain/types";
@@ -15,34 +20,36 @@ import {
   Field,
   Timeline,
 } from "@/components/ui";
+import { ContractChanges } from "./contract-changes";
 import { EntityForm } from "@/components/entity-form";
 export function Appointments() {
   const now = useNow();
   const { data, session } = useDemo();
   const [edit, setEdit] = useState<Appointment | null | undefined>(),
     [calendar, setCalendar] = useState(false);
-  const rows = data.appointments.filter((a) =>
-    session?.role === "buyer"
-      ? a.customerId === session.id
-      : session?.role === "sales"
-        ? a.staff === session.id
-        : true,
-  );
+  const visitId=useSearchParams().get("visit");
+  const scoped = data.appointments.filter(a => appointmentInScope(a, session));
+  const rows=visitId?scoped.filter(a=>a.id===visitId):scoped;
   const writable = !!session && canWrite(session.role, "appointments");
+  const focus = council && visitId ? rows[0] : undefined;
+  const buyer = session?.role === "buyer";
+  const open = focus && ["Chờ xác nhận", "Đã xác nhận"].includes(focus.status);
   return (
     <>
       <div className="results-toolbar">
+        {visitId&&<Button className="secondary" onClick={()=>history.replaceState(null,"",location.pathname)}>Xem tất cả lịch</Button>}
+        {visitId&&!rows.length&&<p role="status">Không tìm thấy lịch trong phạm vi của bạn.</p>}
         <Button className="secondary" onClick={() => setCalendar(!calendar)}>
           {calendar ? "Danh sách lịch hẹn" : "Xem theo lịch"}
         </Button>
-        {writable && (
+        {writable && !focus && (
           <Button onClick={() => setEdit(null)}>Đặt lịch tham quan</Button>
         )}
       </div>
       {calendar && (
         <div className="calendar-strip">
           {Array.from({ length: 7 }, (_, i) => {
-            const d = new Date(now + i * 86400000).toISOString().slice(0, 10);
+            const d = new Date(now + 7*3600000 + i * 86400000).toISOString().slice(0, 10);
             return (
               <div className="calendar-day" key={d}>
                 <strong>{d.slice(5)}</strong>
@@ -55,7 +62,7 @@ export function Appointments() {
                       onClick={() => setEdit(a)}
                     >
                       <p>
-                        {a.date.slice(11)} · {a.propertyId}
+                        {a.date.slice(11,16)} · {a.propertyId}
                         <br />
                         {a.status}
                       </p>
@@ -66,10 +73,22 @@ export function Appointments() {
           })}
         </div>
       )}
+      {focus && visitId && <section className="casebook visit-focus" aria-label="Hồ sơ lịch hẹn">
+      <header><small>LỊCH XEM · {visitId}</small><Badge>{focus.status}</Badge></header>
+      <h2>{focus.propertyId} · {dateTime(focus.date)}</h2>
+      <p>Giờ Việt Nam · Phụ trách {data.employees.find(e=>e.id===focus.staff)?.name ?? "Chưa phân công"}</p>
+      {open && <p>{focus.status==="Chờ xác nhận"
+        ? buyer ? "Nhân viên phụ trách sẽ xác nhận giờ xem." : "Kiểm tra giờ và căn trước khi xác nhận với khách."
+        : buyer ? "Đổi giờ sẽ đưa lịch về trạng thái chờ xác nhận." : "Ghi nhận khi khách đến xem căn."}</p>}
+      {writable && open && <Button onClick={()=>setEdit(focus)}>{buyer?"Đổi giờ hoặc hủy lịch":focus.status==="Chờ xác nhận"?"Xem và xác nhận lịch":"Ghi nhận lượt xem"}</Button>}
+      <details open><summary>Nhật ký lịch hẹn</summary>
+      <p>{data.visitSources?.[visitId]?"Nguồn 360° · "+data.visitSources[visitId]:"Lịch trực tiếp hoặc dữ liệu cũ"}</p>
+      {data.visits?.[visitId]?.map(v=><p key={v.version}>v{v.version} · {dateTime(v.at)} · {v.propertyId} · {v.status} · {dateTime(v.date)} · {data.employees.find(e=>e.id===v.staff)?.name}</p>)}
+      </details></section>}
       <DataTable
         rows={rows}
         searchText={(a) =>
-          `${a.propertyId} ${data.customers.find((c) => c.id === a.customerId)?.name} ${a.status}`
+          `${a.id} ${a.propertyId} ${data.customers.find((c) => c.id === a.customerId)?.name} ${a.status}`
         }
         onSelect={writable ? setEdit : undefined}
         columns={[
@@ -82,9 +101,12 @@ export function Appointments() {
           {
             key: "property",
             label: "Căn tham quan",
-            render: (a) => a.propertyId,
+            render: (a) => {
+              const p=data.properties.find(p=>p.id===a.propertyId);
+              return <><strong>{a.propertyId}</strong><br/><small>{data.projects.find(item=>item.id===p?.projectId)?.name} · {a.id}</small></>
+            },
           },
-          { key: "date", label: "Lịch hẹn", render: (a) => dateTime(a.date) },
+          { key: "date", label: "Lịch hẹn", numberValue:a=>Date.parse(a.date), render: (a) => <time dateTime={a.date}>{dateTime(a.date)} · UTC+7</time> },
           {
             key: "staff",
             label: "Phụ trách",
@@ -103,8 +125,8 @@ export function Appointments() {
         ]}
       />
       <p className="fine-print">
-        Mở hồ sơ để xác nhận, đổi lịch, hủy, check-in demo và ghi phản hồi. Hệ
-        thống kiểm tra trùng giờ với khách hàng hoặc nhân viên.
+        {council && buyer ? "Mở hồ sơ để xem, đổi giờ hoặc hủy lịch đang mở." :
+        "Mở hồ sơ để xác nhận, đổi lịch, hủy, check-in demo và ghi phản hồi. Hệ thống kiểm tra trùng giờ với khách hàng hoặc nhân viên."}
       </p>
       {edit !== undefined && (
         <EntityForm
@@ -138,7 +160,7 @@ export function Tasks() {
           <Button className="secondary" onClick={() => setTeam(!team)}>
             {team ? "Công việc của tôi" : "Công việc nhóm"}
           </Button>
-          <Button className="secondary" onClick={() => setCalendar(!calendar)}>
+        <Button className="secondary" onClick={() => setCalendar(!calendar)}>
             {calendar ? "Danh sách" : "Lịch hạn xử lý"}
           </Button>
         </div>
@@ -244,19 +266,29 @@ export function Support() {
   const [edit, setEdit] = useState<Ticket | null | undefined>(),
     [selected, setSelected] = useState(""),
     [reply, setReply] = useState("");
-  const rows = data.tickets.filter(
+  const [reason, setReason] = useState("");
+  const rows = council ? visibleTickets(data.tickets, session) : data.tickets.filter(
     (t) => session?.role !== "buyer" || t.customerId === session.id,
   );
+  const [urgent,setUrgent]=useState(false);
   const t = rows.find((t) => t.id === selected);
+  const internal = council && (session?.role === "support" || session?.role === "manager");
+  async function triage(action: "note" | "escalate") {
+    if (!t || !internal) return;
+    const revision = t.revision ?? "1";
+    await run({type:"triage", action, id:t.id, revision, reason, key:["triage",t.id,revision,action].join("/")});
+    setReason("");
+  }
   return (
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
+        {internal && <Button className="secondary" aria-pressed={urgent} onClick={()=>setUrgent(!urgent)}>{urgent?"Xem tất cả phiếu":"Quá hạn SLA · "+rows.filter(t=>overdue(t,now)).length}</Button>}
         <Button onClick={() => setEdit(null)}>Tạo yêu cầu hỗ trợ</Button>
       </div>
       <DataTable
-        rows={rows}
+        rows={internal&&urgent?rows.filter(t=>overdue(t,now)):rows}
         searchText={(t) => `${t.title} ${t.status}`}
-        onSelect={(t) => setSelected(t.id)}
+        onSelect={(t) => { setReason(""); setReply(""); setSelected(t.id); }}
         columns={[
           {
             key: "title",
@@ -286,6 +318,7 @@ export function Support() {
               <span>
                 {t.status === "Đã giải quyết"
                   ? "Đã xử lý"
+                  : council ? (overdue(t, now) ? "Quá hạn · " : "Đến hạn · ") + dateTime(deadline(t))
                   : now - t.createdAt > 86400000
                     ? "Cần chú ý"
                     : "Trong 24 giờ"}
@@ -301,6 +334,22 @@ export function Support() {
             Phụ trách: {data.employees.find((e) => e.id === t.assignee)?.name} ·
             Tệp demo: {t.attachment || "Chưa có"}
           </p>
+          {council && <p className="fine-print">{t.id} · Bản {t.revision ?? "1"} · Hạn xử lý {dateTime(deadline(t))}</p>}
+          {internal && <details className="panel">
+            <summary>Trao đổi nội bộ{overdue(t,now) && !t.escalatedAt ? " · Quá hạn" : ""}</summary>
+            <Timeline events={data.ticketNotes?.[t.id] ?? []}/>
+            {t.status !== "Đã giải quyết" && <>
+              <Field label="Ghi chú hoặc lý do chuyển cấp">
+                <textarea value={reason} onChange={e => setReason(e.target.value)}/>
+              </Field>
+              <div className="form-actions">
+                <Action label="Lưu ghi chú nội bộ" disabled={!reason.trim()} action={()=>triage("note")}/>
+                {session?.role === "support" && overdue(t,now) && !t.escalatedAt &&
+                  <Action label="Chuyển cho quản lý" disabled={!reason.trim()} action={()=>triage("escalate")}/>}
+              </div>
+            </>}
+          </details>}
+          {council && <h3>Hội thoại với khách</h3>}
           {t.messages.map((m, i) => (
             <div className="chat-bubble" key={i}>
               {m.text}
@@ -323,13 +372,13 @@ export function Support() {
                 setSelected("");
               }}
             >
-              Cập nhật / chuyển cấp / đánh giá
+              {council ? "Cập nhật / đánh giá" : "Cập nhật / chuyển cấp / đánh giá"}
             </Button>
             <Action
               label="Gửi vào hội thoại demo"
               className=""
               action={async () => {
-                await run({ type: "ticket-message", id: t.id, text: reply });
+                await run({ type: "ticket-message", id: t.id, text: reply, revision: t.revision ?? "1" });
                 setReply("");
               }}
             />
@@ -352,6 +401,10 @@ export function Marketing() {
   const [edit, setEdit] = useState<Campaign | null | undefined>(),
     [selected, setSelected] = useState("");
   const c = data.campaigns.find((c) => c.id === selected);
+  const pending = data.approvals.some(
+    (a) =>
+      a.kind === "campaign" && a.recordId === c?.id && a.status === "PENDING",
+  );
   return (
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
@@ -359,6 +412,7 @@ export function Marketing() {
           <Button onClick={() => setEdit(null)}>Tạo chiến dịch</Button>
         )}
       </div>
+      {council&&<p className="fine-print">Xem trước email · {data.customers.filter(c=>mayEmail(data,c.id)).length} khách đồng ý theo thông báo v5.1 · Không gửi thật</p>}
       <DataTable
         rows={data.campaigns}
         searchText={(c) => `${c.title} ${c.source}`}
@@ -401,6 +455,7 @@ export function Marketing() {
             {session && canWrite(session.role, "campaigns") && (
               <>
                 <Button
+                  disabled={pending}
                   className="secondary"
                   onClick={() => {
                     setEdit(c);
@@ -411,6 +466,9 @@ export function Marketing() {
                 </Button>
                 <Action
                   label="Gửi duyệt nội dung"
+                  disabled={
+                    pending || !["Bản nháp", "Cần chỉnh sửa"].includes(c.status)
+                  }
                   action={() =>
                     run({
                       type: "request",
@@ -424,6 +482,7 @@ export function Marketing() {
                 />
                 <Action
                   label="Xóa bản nháp"
+                  disabled={pending || c.status !== "Bản nháp"}
                   confirm
                   action={async () => {
                     await run({
@@ -463,7 +522,8 @@ export function Contracts() {
     (c) => session?.role !== "buyer" || c.customerId === session.id,
   );
   const c = rows.find((c) => c.id === selected);
-  const writable = ["legal", "manager", "admin", "platform"].includes(
+  const [replacement, setReplacement] = useState("");
+  const writable = council ? session?.role === "legal" : ["legal", "manager", "admin", "platform"].includes(
     session?.role || "",
   );
   const eligible = data.reservations.filter(
@@ -518,11 +578,13 @@ export function Contracts() {
       {!rows.length && (
         <p className="fine-print">
           Hợp đồng được tạo từ đặt cọc đã xác nhận, không tạo hồ sơ độc lập mất
-          liên kết.
+          liên kết. Để trải nghiệm ngay hợp đồng v2, tiến độ 4 đợt, sổ cái quỹ
+          chung và bàn giao, hãy đăng nhập <strong>Quản trị công ty</strong> →{" "}
+          <strong>Mô phỏng</strong> → <strong>Vận hành đầy đủ (Live Ops)</strong>.
         </p>
       )}
       {c && (
-        <Modal wide title={`Hợp đồng ${c.id}`} onClose={() => setSelected("")}>
+        <Modal wide title={`Hợp đồng ${c.id}`} onClose={() => {setReplacement(""); setSelected("");}}>
           <div className="detail-grid">
             <div className="document-preview">
               <ArtImage
@@ -554,6 +616,7 @@ export function Contracts() {
             </div>
             <section>
               <h3>Lịch sử phiên bản</h3>
+              {council && writable && !!c.versions?.length && <ContractChanges contract={c}/>}
               {(c.versions || []).map((v) => (
                 <details key={v.version}>
                   <summary>
@@ -589,23 +652,37 @@ export function Contracts() {
                         setEdit(c);
                         setSelected("");
                       }}
+                      disabled={council && !["Bản nháp","Cần chỉnh sửa"].includes(c.status)}
                     >
                       Cập nhật checklist / phiên bản
                     </Button>
                     <Action
                       label="Gửi rà soát và phê duyệt"
+                      disabled={council && (!["Bản nháp","Cần chỉnh sửa"].includes(c.status) ||
+                        (!!c.editedBy && session?.id !== c.editedBy))}
                       action={() =>
-                        run({ type: "contract", id: c.id, action: "review" })
+                        run({ type: "contract", id: c.id, version:c.version, action: "review" })
                       }
                     />
                     <Action
                       label="Ký hợp đồng mô phỏng"
                       confirm
-                      disabled={c.status !== "Chờ ký"}
+                      disabled={c.status !== "Chờ ký" || (council && c.version !== c.approvedVersion)}
                       action={() =>
-                        run({ type: "contract", id: c.id, action: "sign" })
+                        run({ type: "contract", id: c.id, version:c.version, action: "sign" })
                       }
                     />
+                    {council && c.status === "Chờ ký" && <>
+                      <Field label="Lý do lập bản thay thế">
+                        <textarea value={replacement} onChange={event=>setReplacement(event.target.value)}/>
+                      </Field>
+                      <p>Phải duyệt lại bản mới trước khi ký.</p>
+                      <Action confirm label="Lập bản thay thế" disabled={!replacement.trim()}
+                        action={async ()=>{
+                          await run({type:"contract",action:"revise",id:c.id,version:c.version,text:replacement});
+                          setReplacement("");
+                        }}/>
+                    </>}
                   </div>
                 )}
               <h3 style={{ marginTop: 25 }}>Lịch sử phê duyệt</h3>

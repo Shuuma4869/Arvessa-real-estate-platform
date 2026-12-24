@@ -29,6 +29,9 @@ export default function AuthScreen({ mode }: { mode: string }) {
     [code, setCode] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const nextPage=params.get("next")??"";
+  const targetId=nextPage.startsWith("/appointments?")?new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property"):null;
+  const destination=useDemo(state=>state.data.properties.find(p=>p.id===targetId));
   const strength = [
     password.length >= 8,
     /[A-Z]/.test(password),
@@ -87,7 +90,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
       }
       const next = params.get("next");
       router.push(
-        next?.startsWith("/") && !next.startsWith("//")
+        next?.startsWith("/") && !next.startsWith("//") && !next.includes("\\")
           ? next
           : role === "buyer"
             ? "/buyer/dashboard"
@@ -136,6 +139,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
           />
         </Link>
         <h2>{titles[mode]}</h2>
+        {destination&&<p role="status">Tiếp tục đặt lịch xem căn <strong>{destination.id}</strong> sau khi đăng nhập. Bạn sẽ xác nhận ngày và giờ ở bước tiếp theo.</p>}
         <p className="demo-callout">
           Xác thực mô phỏng. Không nhập mật khẩu hoặc thông tin nhạy cảm thật.
           Dùng địa chỉ example.test; không gửi email/SMS.

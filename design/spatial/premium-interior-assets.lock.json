@@ -1,0 +1,172 @@
+{
+  "provider_credit": "Powered by Poly Haven",
+  "assets": [
+    {
+      "id": "mid_century_lounge_chair",
+      "name": "Mid Century Lounge Chair",
+      "source": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "authors": {
+        "Kuutti Siitonen": "All"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "files_hash": "0f50a344eb54625e4b4a22bf049ecc1c6fe8347c",
+      "files": [
+        {
+          "path": "library/mid_century_lounge_chair/mid_century_lounge_chair.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/mid_century_lounge_chair/mid_century_lounge_chair_2k.gltf",
+          "md5": "0c51ce1efaf9d2a6b96076fa291990a9",
+          "bytes": 2884,
+          "sha256": "c626222ebe4bc2b98bc1f5ca0cb6ae6f649d995a8f2cee6a6c1d78f060859baa"
+        },
+        {
+          "path": "library/mid_century_lounge_chair/textures/mid_century_lounge_chair_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mid_century_lounge_chair/mid_century_lounge_chair_nor_gl_2k.jpg",
+          "md5": "fccce25a26792f315b2aaa548e1e175f",
+          "bytes": 2646290,
+          "sha256": "3228f6785de5f4f06149a03dab95cf68f6c85f42ecbba8e33f48e40d941d9b96"
+        },
+        {
+          "path": "library/mid_century_lounge_chair/textures/mid_century_lounge_chair_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mid_century_lounge_chair/mid_century_lounge_chair_diff_2k.jpg",
+          "md5": "c6b759bcd7a6bbe10b440184943355bd",
+          "bytes": 2444450,
+          "sha256": "8129cc8c7c7c8db652aad062545a9f776b7ff4c00c4d9ab8387f3ad98315a932"
+        },
+        {
+          "path": "library/mid_century_lounge_chair/textures/mid_century_lounge_chair_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mid_century_lounge_chair/mid_century_lounge_chair_arm_2k.jpg",
+          "md5": "ab5ac337a69816af00923d7e6615e527",
+          "bytes": 2476056,
+          "sha256": "74ffb5899e592f842bf39b8a62a01ae7f737de5980790598fc0f4d587d53bf4a"
+        },
+        {
+          "path": "library/mid_century_lounge_chair/mid_century_lounge_chair.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/mid_century_lounge_chair/mid_century_lounge_chair.bin",
+          "md5": "bded2f717792aefe222dca07633b94ce",
+          "bytes": 171384,
+          "sha256": "26346cdc548ad74b1b6db5734c8c231c3c740656b012de2cc3bbc2b3b975200c"
+        }
+      ]
+    },
+    {
+      "id": "desk_lamp_arm_01",
+      "name": "Desk Lamp Arm 01",
+      "source": "https://polyhaven.com/a/desk_lamp_arm_01",
+      "authors": {
+        "Yann Kervran": "Rigging",
+        "Kuutti Siitonen": "Modeling & texturing"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "files_hash": "e15dd68e575e78092f99c7179cd031525428bbc1",
+      "files": [
+        {
+          "path": "library/desk_lamp_arm_01/desk_lamp_arm_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf",
+          "md5": "93587e189642dc55cd6567703dc88fd6",
+          "bytes": 4453,
+          "sha256": "b3f03ff2c7c186ec73682f7447b3594db2362cbfc0d72a89d2d8967111d2a2b6"
+        },
+        {
+          "path": "library/desk_lamp_arm_01/textures/desk_lamp_arm_01_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_nor_gl_2k.jpg",
+          "md5": "f576a49c0203d1115fd4fb4b68f0548c",
+          "bytes": 2491219,
+          "sha256": "289e2b9a9d0dcbc02dd8d8dbe612380c13dc48fb7c4484fb39c303f6cf822379"
+        },
+        {
+          "path": "library/desk_lamp_arm_01/textures/desk_lamp_arm_01_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_diff_2k.jpg",
+          "md5": "18b2a20186590642bf99537784bdc414",
+          "bytes": 2438937,
+          "sha256": "c5f8c5be367a40585f89ce0aeac0224e36146eef63c12864222af080a9784869"
+        },
+        {
+          "path": "library/desk_lamp_arm_01/desk_lamp_arm_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/desk_lamp_arm_01/desk_lamp_arm_01.bin",
+          "md5": "29ffa5bb6bee35b066e46073124fee1a",
+          "bytes": 736804,
+          "sha256": "07f34e32abecbaa63d28b9d12d6a0eb82b775a0f50c92327655909d72ff8489b"
+        },
+        {
+          "path": "library/desk_lamp_arm_01/textures/desk_lamp_arm_01_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_arm_2k.jpg",
+          "md5": "7f4335c90f5be6ac9d9e0073a12cc7e5",
+          "bytes": 2801607,
+          "sha256": "d2d55bb3d929ab583d4068adc3dce4e45d29852fd37602ddbb992183a9471b79"
+        }
+      ]
+    },
+    {
+      "id": "rough_linen",
+      "name": "Rough Linen",
+      "source": "https://polyhaven.com/a/rough_linen",
+      "authors": {
+        "colormass": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "files_hash": "4e637f8a844f5100c96dc1b33d4d63fd7309797a",
+      "files": [
+        {
+          "path": "library/rough_linen/Diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_diff_2k.jpg",
+          "md5": "1287d4d1183c511e4adc55b8d006d763",
+          "bytes": 3607181,
+          "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4"
+        },
+        {
+          "path": "library/rough_linen/nor_gl.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_nor_gl_2k.jpg",
+          "md5": "facad45539d3011e197bd87562ba1679",
+          "bytes": 3849356,
+          "sha256": "c5733ad50cfe0f90c546f3d4076590c1c78a4fd1a83c967cc9c92dc8175b99e6"
+        },
+        {
+          "path": "library/rough_linen/Rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_rough_2k.jpg",
+          "md5": "fb70674c782d6bead54c8baaae2b77db",
+          "bytes": 4655974,
+          "sha256": "48400d48fa203882bf5d984d5beb2f95edb1550309924601c018f2c4f3f80731"
+        }
+      ]
+    },
+    {
+      "id": "quatrefoil_jacquard_fabric",
+      "name": "Quatrefoil Jacquard Fabric",
+      "source": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+      "authors": {
+        "colormass": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "files_hash": "289ec1d471e918d27f469f0247b40cc6894f7204",
+      "files": [
+        {
+          "path": "library/quatrefoil_jacquard_fabric/Diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg",
+          "md5": "1e3d6ff60bdf57bf4f8b92e17a287d62",
+          "bytes": 2631567,
+          "sha256": "7ecc9e2c7f0e8640d229fefc7f97f0cb5615a73687c258d42072facc31f743cd"
+        },
+        {
+          "path": "library/quatrefoil_jacquard_fabric/nor_gl.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_nor_gl_2k.jpg",
+          "md5": "bc767ffca7912a0701a984724b715776",
+          "bytes": 3928243,
+          "sha256": "56526e6c911b17e572a41aae99b0b09f8f67ac3be75b693435a529e2c4dddb5a"
+        },
+        {
+          "path": "library/quatrefoil_jacquard_fabric/Rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_rough_2k.jpg",
+          "md5": "e2aec6e619a1886194a59830f2436af4",
+          "bytes": 4001315,
+          "sha256": "ba6f500f048291368eba303a78b8fcfca80236f1b0ef625cb73761ee87b6851d"
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,17 @@
 "use client";
+import {council} from "@/lib/council";
+import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
+import { PropertyPreview } from "@/components/property-preview";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { useDemo } from "@/services/store";
-import { Scenario, Reservation } from "@/domain/types";
+import { useNow } from "@/lib/use-now";
+import { discrepancy, repeated } from "@/domain/settlement";
+import { balance, refunded } from "@/domain/payment-balance";
+import { Scenario, Reservation, Payment } from "@/domain/types";
 import { money, dateTime } from "@/domain/format";
 import { remainingSeconds, expirableStatuses } from "@/domain/reservation";
 import {
@@ -145,7 +151,7 @@ export default function ReservationWizard({
             <>
               <h2>Xem lại lựa chọn</h2>
               <ArtImage
-                src={p.image}
+                src={propertyVisual(p)}
                 projectId={p.projectId}
                 alt={`Minh họa ${project.name}`}
                 width="800"
@@ -326,6 +332,7 @@ export function ReservationCard({
     );
   const key = useRef("");
   const allowed = ["TEMPORARILY_HELD", "PAYMENT_FAILED"].includes(r.status);
+  const property = data.properties.find((p) => p.id === r.propertyId);
   const canCancel =
     ["TEMPORARILY_HELD", "EXTENSION_REQUESTED", "PAYMENT_FAILED"].includes(
       r.status,
@@ -342,6 +349,7 @@ export function ReservationCard({
         </div>
         <Badge>{r.status}</Badge>
       </header>
+      {property && <PropertyPreview property={property} />}
       <dl className="stat-list">
         <div>
           <dt>Giá tại thời điểm yêu cầu</dt>
@@ -406,7 +414,7 @@ export function ReservationCard({
           </LinkButton>
         )}
         {r.status === "DEPOSIT_CONFIRMED" &&
-          ["legal", "manager", "admin", "platform"].includes(
+          (council ? ["legal"] : ["legal", "manager", "admin", "platform"]).includes(
             session?.role || "",
           ) && (
             <Action
@@ -525,13 +533,58 @@ export function ReservationList() {
     </>
   );
 }
+function RefundPanel({payment: p}: {payment: Payment}) {
+  const {data, session, run} = useDemo();
+  const [reason, setReason] = useState("");
+  const [amount, setAmount] = useState(String(balance(p)));
+  const order = p.refundOrder;
+  const r = data.reservations.find(row => row.id === p.reservationId);
+  const request = p.status === "CONFIRMED" && r && r.status !== "CONTRACT_COMPLETED" &&
+    (session?.role === "buyer" || session?.role === "finance");
+  const settle = p.status === "REFUND_APPROVED" && session?.role === "finance";
+  const valid = Number.isSafeInteger(Number(amount)) && Number(amount)>0 && Number(amount)<=balance(p);
+  if (!order && !request && !settle && !p.refundLedger?.length) return null;
+  return <div style={{marginBlock:16}}>
+    <p>Đã hoàn {money(refunded(p))} · Còn lại {money(balance(p))}</p>
+    {order && <p>Đề nghị hoàn {money(order.amount)} · {order.approvalId}</p>}
+    {(request || (settle && order)) && <details>
+      <summary>{request ? "Yêu cầu hoàn demo" : "Ghi nhận kết quả hoàn demo"}</summary>
+      {request && r.status === "DEPOSIT_CONFIRMED" && (
+        <Field label="Số tiền đề nghị hoàn (VND)">
+          <input type="number" min={1} max={balance(p)} step={1} value={amount}
+            onChange={event => setAmount(event.target.value)}/>
+        </Field>
+      )}
+      <Field label={request ? "Lý do hoàn" : "Lý do nếu hoàn thất bại"}>
+        <input value={reason} onChange={event => setReason(event.target.value)}/>
+      </Field>
+      <div className="actions">
+      {request && <Action label="Gửi đề nghị hoàn" confirm disabled={!valid || !reason.trim()}
+        action={()=>run({type:"refund",id:p.id,reason,amount:Number(amount),expectedBalance:balance(p)})}/>}
+      {settle && order && <>
+        <Action confirm label="Xác nhận đã hoàn mô phỏng"
+          action={()=>run({type:"settle",id:p.id,approvalId:order.approvalId,key:"settled-"+order.approvalId})}/>
+        <Action confirm label="Ghi nhận hoàn thất bại" disabled={!reason.trim()}
+          action={()=>run({type:"settle",id:p.id,approvalId:order.approvalId,key:"failed-"+order.approvalId,failure:reason})}/>
+      </>}
+      </div>
+    </details>}
+    {settle && !order && <p>Thiếu mã duyệt hoàn. Cần kiểm tra lại hồ sơ cũ.</p>}
+  </div>;
+}
+
 export function PaymentList() {
   const { data, session, run } = useDemo();
+  const now = useNow();
+  const late = (p: Payment) => data.reservations.some(r => r.id === p.reservationId && r.expiresAt <= now);
   const [receipt, setReceipt] = useState(""),
     [reason, setReason] = useState("Tôi muốn thay đổi lựa chọn."),
     [adjustment, setAdjustment] = useState(""),
     [adjustAmount, setAdjustAmount] = useState(0),
     [adjustReason, setAdjustReason] = useState("");
+  const desk = council && session?.role==="finance";
+  const [filter,setFilter]=useState("Tất cả");
+  const [query,setQuery]=useState("");
   const rows = data.payments.filter(
     (p) =>
       session?.role !== "buyer" ||
@@ -539,10 +592,25 @@ export function PaymentList() {
         session.id,
   );
   const selected = rows.find((p) => p.id === receipt);
+  const visible = desk ? rows.filter(p=>{
+    if(![p.incomingRef,p.id,p.reservationId].some(id=>id?.toLowerCase().includes(query.trim().toLowerCase())))return false;
+    if(filter==="Tất cả")return true;
+    if(filter==="Trùng mã")return repeated(p,rows);
+    return p.status==="VERIFICATION" && (filter==="Quá hạn"?late(p):filter==="Chờ xác minh"||filter===discrepancy(p));
+  }) : rows;
+  const blocked=(p:Payment)=>late(p)||repeated(p,rows)||!p.incomingRef||discrepancy(p)!=="Khớp";
   return (
     <>
-      {rows.length ? (
-        rows.map((p) => (
+      {desk && <section className="ledger-tools" aria-label="Bộ lọc đối soát">
+        <Field label="Tham chiếu hoặc mã hồ sơ"><input type="search" value={query} onChange={e=>setQuery(e.target.value)} /></Field>
+        <Field label="Đối soát"><select value={filter} onChange={e=>setFilter(e.target.value)}>
+          {["Tất cả","Chờ xác minh","Thiếu","Thừa","Chưa báo","Khớp","Quá hạn","Trùng mã"].map(v=><option key={v}>{v}</option>)}
+        </select></Field>
+        <span role="status">{visible.length} / {rows.length} giao dịch</span>
+        {(query||filter!=="Tất cả")&&<Button className="secondary" onClick={()=>{setFilter("Tất cả");setQuery("")}}>Xóa bộ lọc</Button>}
+      </section>}
+      {visible.length ? (
+        visible.map((p) => (
           <article className="reservation-card" key={p.id}>
             <header>
               <h3>{money(p.amount)}</h3>
@@ -556,12 +624,20 @@ export function PaymentList() {
               }{" "}
               · {dateTime(p.createdAt)}
             </p>
+            {desk && p.status==="VERIFICATION" && <table className="ledger">
+              <caption>{p.incomingRef || "Thiếu mã tham chiếu"} · {p.reservationId}</caption>
+              <tbody>
+              <tr><th scope="row">Cần nhận</th><td>{money(p.amount)}</td></tr>
+              <tr><th scope="row">Báo về</th><td>{p.reportedAmount===undefined?"Chưa xác minh":money(p.reportedAmount)}</td></tr>
+              <tr><th scope="row">{discrepancy(p)}</th><td>{p.reportedAmount===undefined?"—":money(Math.abs(p.reportedAmount-p.amount))}</td></tr>
+              </tbody>
+            </table>}
             <div className="actions">
               <Button className="secondary" onClick={() => setReceipt(p.id)}>
                 Xem biên nhận demo
               </Button>
-              {p.status === "CONFIRMED" &&
-                ["finance", "manager", "admin", "platform"].includes(
+              {p.status === "CONFIRMED" && !refunded(p) &&
+                (council?["finance"]:["finance", "manager", "admin", "platform"]).includes(
                   session?.role || "",
                 ) &&
                 data.reservations.find((r) => r.id === p.reservationId)
@@ -578,11 +654,18 @@ export function PaymentList() {
                   </Button>
                 )}
               {p.status === "VERIFICATION" &&
-                ["finance", "manager", "admin", "platform"].includes(
+                (council?["finance"]:["finance", "manager", "admin", "platform"]).includes(
                   session?.role || "",
                 ) && (
                   <>
+                    {desk && repeated(p,rows) && <p role="alert">Trùng mã. Đối chiếu các giao dịch cùng tham chiếu trước khi ghi nhận.</p>}
+                    {desk && blocked(p) && <p role="status">Chưa thể xác nhận. Kiểm tra mã, thời hạn và số tiền báo về.</p>}
+                    {council && late(p) && <p role="status">Ngoại lệ · Đã quá hạn giữ căn. Kiểm tra giao dịch với người phụ trách trước khi xử lý.</p>}
+                    {council && p.reportedAmount !== undefined && (
+                      <p role="status">Báo về {money(p.reportedAmount)} · Chênh lệch {money(Math.abs(p.amount - p.reportedAmount))}. Kiểm tra trước khi ghi nhận.</p>
+                    )}
                     <Action
+                      disabled={council && blocked(p)}
                       label="Đối soát: xác nhận"
                       confirm
                       action={() =>
@@ -598,7 +681,7 @@ export function PaymentList() {
                     />
                   </>
                 )}
-              {p.status === "CONFIRMED" && (
+              {!council && p.status === "CONFIRMED" && (
                 <Action
                   label="Yêu cầu hoàn demo"
                   confirm
@@ -606,6 +689,7 @@ export function PaymentList() {
                 />
               )}
             </div>
+            {council && <RefundPanel key={p.id+p.status+balance(p)} payment={p}/>}
             <details style={{ marginTop: 20 }}>
               <summary className="fine-print">Lịch sử giao dịch</summary>
               <Timeline events={p.history} />
@@ -613,6 +697,7 @@ export function PaymentList() {
           </article>
         ))
       ) : (
+        rows.length ? <Empty title="Không có giao dịch phù hợp">Xóa bộ lọc để xem lại toàn bộ sổ.</Empty> :
         <Empty title="Chưa có giao dịch mô phỏng">
           Sau khi giữ căn, tiếp tục bước đặt cọc để thấy tiến trình ở đây.
         </Empty>
@@ -666,6 +751,7 @@ export function PaymentList() {
             <h2>Biên nhận DEMO</h2>
             <p>{selected.id}</p>
             <p>Số tiền: {money(selected.amount)}</p>
+            {council && refunded(selected)>0 && <p>Đã hoàn {money(refunded(selected))} · Còn lại {money(balance(selected))}</p>}
             <p>Phương thức: {selected.method}</p>
             <Badge>{selected.status}</Badge>
             <p>
@@ -673,9 +759,9 @@ export function PaymentList() {
               “Đã gửi” và “đã xác nhận” là hai trạng thái khác nhau.
             </p>
           </div>
-          <Field label="Lý do hoàn (nếu cần)">
+          {!council && <Field label="Lý do hoàn (nếu cần)">
             <input value={reason} onChange={(e) => setReason(e.target.value)} />
-          </Field>
+          </Field>}
         </Modal>
       )}
     </>

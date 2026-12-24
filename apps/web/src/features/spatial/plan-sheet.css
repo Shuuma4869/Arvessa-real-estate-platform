@@ -1,0 +1,88 @@
+.residence-plan { background: #f4eddd; }
+.residence-plan .plan-tools { flex-wrap:wrap; }
+.residence-plan .plan-tools span { color:#374c41; font-weight:650; }
+.residence-plan .plan-cut path { fill:none; stroke:#3d5144; }
+.residence-plan .plan-cut .plan-external-wall { stroke-width:.17; stroke-linecap:square; stroke-linejoin:miter; }
+.residence-plan .plan-cut .plan-internal-wall { stroke-width:.095; stroke-linecap:butt; }
+.residence-plan .plan-cut .plan-glass path, .residence-plan .plan-cut path.plan-glass { fill:#f2eddb; stroke:#657970; stroke-width:.036; }
+.residence-plan .plan-cut .plan-window-jamb { stroke-width:.063; }
+.residence-plan .plan-cut .door-leaf { stroke-width:.055; }
+.residence-plan .plan-cut .door-swing { stroke:#788773; stroke-width:.023; }
+.residence-plan .plan-cut .plan-rail { stroke-width:.028; }
+.residence-plan .room-footprint { stroke:none; fill:#f7efdf; }
+.residence-plan g.selected .room-footprint { fill:#d9e2cb; stroke:none; }
+.residence-plan g[role=button]:focus-visible .room-footprint { stroke:#245a41; stroke-width:.09; }
+.residence-plan .plan-furniture { fill:#e6e1cd; stroke:#677969; stroke-width:.035; }
+.residence-plan .plan-furniture path { fill:none; }
+.residence-plan .plan-room-label { font-size:.245px; font-weight:600; paint-order:stroke; stroke:#f3efdf; stroke-width:.071; }
+.residence-plan .plan-axis { stroke:#9d9f88; stroke-width:.019; stroke-dasharray:.11 .11; }
+.residence-plan .plan-register { font-size:.24px; letter-spacing:.035px; fill:#53624f; }
+.residence-plan .plan-scale { stroke:#3d5144; stroke-width:.035; fill:none; }
+.residence-plan .sheet-caption { font-size:.76rem; margin:.6rem 0 .2rem; color:#455e50; }
+
+.residence-minimap .map-bearing { transform:rotate(var(--look-angle,0deg)); fill:#46846a; opacity:.78; }
+.residence-plan .plan-section-mark { fill:#4d6655; }
+.residence-experience[data-expanded=true] {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0;
+  padding: clamp(8px, 1.25vw, 18px);
+  background: #f6f1e7;
+}
+.residence-experience[data-expanded=true] .residence-heading { padding: 0 0 10px; align-items: center; }
+.residence-experience[data-expanded=true] .residence-heading h2,
+.residence-experience[data-expanded=true] > .fine-print { display: none; }
+.residence-experience[data-expanded=true] .residence-stage { height: 100%; min-height: 0; }
+.residence-experience[data-expanded=true] .residence-view { min-height: 0; }
+@media(max-width:700px) {
+  .residence-experience[data-expanded=true] .residence-heading { display: flex; justify-content: center; }
+  .residence-experience[data-expanded=true] .residence-heading > div:first-child,
+  .residence-experience[data-expanded=true] .residence-info { display: none; }
+  .residence-experience[data-expanded=true] .residence-tabs { margin: 0; }
+  .residence-experience[data-expanded=true] .residence-stage { display: block; }
+  .residence-experience[data-expanded=true] .residence-view { height: 100%; }
+  .residence-experience[data-expanded=true] .residence-controls { gap: 4px; }
+  .residence-experience[data-expanded=true] .residence-controls button { padding: 7px 8px; }
+  .residence-plan .plan-room-label { font-size: .265px; }
+}
+
+.residence-stage.mode-dollhouse .residence-view {
+  background: radial-gradient(ellipse at 46% 30%, #b8b4a9, #928d80 70%, #807c70);
+}
+.plan-key { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; font-size:.72rem; color:#344a3d; }
+.plan-key span { display:inline-flex; align-items:center; gap:7px; }
+.plan-key i { display:inline-block; width:19px; border-top:3px solid #3d5144; }
+.plan-key .pane { height:5px; border:1px solid #657970; }
+.plan-key .swing { height:11px; width:11px; border:solid #657970; border-width:1px 1px 0; border-radius:0 100% 0 0; }
+@media(max-width:700px){
+ .property-folio .residence-stage .residence-view{grid-row:1;min-height:445px}
+ .property-folio .residence-stage.mode-plan .residence-view{min-height:0}
+ .property-folio .residence-experience:not([data-expanded=true]) .residence-plan:not(.mini)>svg{min-height:0;aspect-ratio:1;width:100%;height:auto;flex:none}
+ .property-folio .residence-experience .plan-tools{gap:4px}
+ .property-folio .residence-experience .plan-tools button{padding-inline:8px}
+ .property-folio .residence-stage .room-journey{grid-column:1/-1}
+}
+.property-folio .mode-plan .residence-info{
+ background:radial-gradient(ellipse at 100% -16%,#b1ab42,transparent 42%),radial-gradient(ellipse at 10% -10%,#417867,transparent 44%),linear-gradient(155deg,#102d24 35%,#143f30);
+ color:#f7ecd5
+}
+.mode-plan .plan-offer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font:500 22px "Cormorant Garamond Variable",serif}
+.mode-plan .plan-offer a{color:inherit;font:500 12px var(--font-body,sans-serif);border-bottom:1px solid #fff7;padding-block:6px}
+@media(min-width:1024px){
+.property-folio .residence-experience:not([data-expanded=true]) .mode-plan{grid-template-columns:clamp(300px,28vw,452px) minmax(0,1fr);border-radius:3px}
+.mode-plan .residence-info{padding:clamp(25px,2.8vw,50px)}
+.mode-plan .residence-info .residence-number{font-size:clamp(68px,6.2vw,108px);letter-spacing:-.055em;line-height:1}
+.mode-plan .residence-info>p{font-size:14px;line-height:1.6;margin:12px 0 18px}
+.mode-plan .residence-info .eyebrow{color:inherit;margin:0 0 5px;font-size:11px}
+.mode-plan .room-navigation{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mode-plan .room-navigation button{padding:10px 8px;gap:4px;border-radius:24px;border-color:#ffffff38}
+.mode-plan .room-navigation button[aria-pressed=true]{background:#f6ecd6;color:#103226}
+}
+@media(max-width:1023px){.mode-plan .plan-offer{grid-column:1/-1}}

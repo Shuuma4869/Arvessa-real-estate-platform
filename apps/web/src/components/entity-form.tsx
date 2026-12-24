@@ -1,5 +1,9 @@
 "use client";
 import { useState } from "react";
+import { council } from "@/lib/council";
+import { appointmentStatuses } from "@/domain/appointments";
+import { canModule, crmModules, managementModules, moduleNames } from "@/domain/permissions";
+import { roles } from "@/domain/types";
 import { Entity, EntityRecord } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { Field, Button, Modal } from "./ui";
@@ -57,7 +61,7 @@ const fields: Record<Entity, FormField[]> = {
     {
       key: "consent",
       label: "Cho phép chia sẻ sở thích demo",
-      options: ["true", "false"],
+      options: ["false", "true"],
     },
   ],
   appointments: [
@@ -144,7 +148,7 @@ const fields: Record<Entity, FormField[]> = {
       ],
     },
     { key: "team", label: "Phòng ban" },
-    { key: "active", label: "Đang hoạt động", options: ["true", "false"] },
+    { key: "active", label: "Đang hoạt động", options: ["false", "true"] },
   ],
   opportunities: [
     shared.name,
@@ -171,22 +175,25 @@ export function EntityForm({
   title,
   onClose,
   onSaved,
+  fixedProperty=false,
   defaults = {},
 }: {
   entity: Entity;
   record?: EntityRecord;
   title: string;
   onClose: () => void;
+  fixedProperty?:boolean;
   onSaved?: (id: string) => void;
   defaults?: Record<string, string>;
 }) {
   const { data, session, run } = useDemo();
   const [values, setValues] = useState<Record<string, string>>(() => ({
     ...defaults,
+    ...((entity==="appointments" || (council && entity==="tickets"))&&record?{revision:"1"}:{}),
     ...Object.fromEntries(
-      Object.entries(record || {}).map(([k, v]) => [
+      Object.entries(record || {}).filter(([k]) => entity !== "tickets" || k !== "messages").map(([k, v]) => [
         k,
-        Array.isArray(v) ? v.join(",") : String(v),
+        k==="date"&&entity==="appointments"?String(v).slice(0,16):Array.isArray(v) ? v.join(",") : String(v),
       ]),
     ),
   }));
@@ -198,7 +205,10 @@ export function EntityForm({
     setBusy(true);
     setError("");
     try {
-      const result = await run({ type: "save", entity, values });
+      // datetime-local has no offset. Preserve the original on a status-only update.
+      const original=record&&"date" in record?record.date:undefined;
+      const payload=entity==="appointments"&&values.date?{...values,date:original&&original.slice(0,16)===values.date?original:values.date+":00+07:00"}:values;
+      const result = await run({ type: "save", entity, values:payload });
       onSaved?.(result.id);
       onClose();
     } catch (e) {
@@ -207,21 +217,70 @@ export function EntityForm({
       setBusy(false);
     }
   };
+  // Propose a nearby time using only visible records. The command checks all collisions again.
+  function suggestTime() {
+    const start = Date.parse(values.date + ":00+07:00");
+    if (!Number.isFinite(start)) return;
+    const customer = session?.role === "buyer" ? session.id : values.customerId;
+    const staff = session?.role === "sales" ? session.id : values.staff || "staff-sales";
+    for (let step = 1; step <= 48; step++) {
+      const candidate = start + step * 30 * 60000;
+      if (data.appointments.some(a => a.id !== record?.id && a.status !== "Đã hủy" &&
+        (a.customerId === customer || a.staff === staff) && Date.parse(a.date) === candidate)) continue;
+      return new Date(candidate + 7 * 3600000).toISOString().slice(0, 16);
+    }
+  }
+  const option = council && entity === "appointments" && error.includes("Trùng lịch") ? suggestTime() : undefined;
+  const ticketStatus =
+    entity === "tickets" && record && "status" in record
+      ? record.status
+      : undefined;
+  const canReopen = ticketStatus === "Đã giải quyết";
+  const proposed=roles.find(role=>role===values.role);
   const displayed = fields[entity].filter(
     (f) =>
+      !(entity === "tickets" && record && (f.key === "message" || (council && f.key === "customerId"))) &&
+      !(
+        entity === "tickets" &&
+        session?.role === "buyer" &&
+        f.key === "status" &&
+        !canReopen
+      ) &&
       !(
         session?.role === "buyer" &&
-        ["customerId", "assignee", "staff", "notes", "consent"].includes(f.key)
+        ["customerId", "assignee", "staff", "notes"].includes(f.key)
       ),
   );
   return (
     <Modal title={title} onClose={onClose}>
       <p className="fine-print">
-        Chỉ nhập dữ liệu giả lập. Không gửi thông tin ra ngoài trình duyệt.
+        {entity==="appointments"&&"Giờ Việt Nam (UTC+7). "}Chỉ nhập dữ liệu giả lập. Không gửi thông tin ra ngoài trình duyệt.
       </p>
+      {council && entity==="employees" && proposed && <details open className="panel">
+        <summary>Quyền sau khi lưu · {values.active==="false"?"Tạm khóa":values.team}</summary>
+        {values.active!=="false" && <>
+          <p>CRM · {crmModules.filter(m=>canModule(proposed,"crm",m)).map(m=>moduleNames[m]).join(", ")||"Không có"}</p>
+          <p>Quản lý · {managementModules.filter(m=>canModule(proposed,"management",m)).map(m=>moduleNames[m]).join(", ")||"Không có"}</p>
+          <p>Quyền vào màn hình được kiểm riêng với quyền duyệt và phạm vi hồ sơ.</p>
+        </>}
+      </details>}
       <form onSubmit={submit}>
         <div className="form-grid">
           {displayed.map((f) => {
+            const choices =
+              entity === "appointments" && f.key === "status" && session
+                ? appointmentStatuses(
+                    session.role,
+                    record && "status" in record ? record.status : undefined,
+                  )
+                : entity === "tickets" &&
+                    f.key === "status" &&
+                    session?.role === "buyer" &&
+                    canReopen
+                  ? ["Đã giải quyết", "Mở lại"]
+                  : council && entity === "tickets" && f.key === "status"
+                    ? f.options?.filter(option => option === ticketStatus || !["Chuyển cấp", "Mở lại"].includes(option))
+                    : f.options;
             const options =
               f.type === "staff"
                 ? data.employees
@@ -234,7 +293,7 @@ export function EntityForm({
                         value: e.id,
                         label: `${e.id} · ${e.area} m²`,
                       }))
-                    : f.options?.map((x) => ({ value: x, label: x }));
+                    : choices?.map((x) => ({ value: x, label: x }));
             return (
               <Field
                 key={f.key}
@@ -247,6 +306,7 @@ export function EntityForm({
               >
                 {options ? (
                   <select
+                    disabled={fixedProperty&&f.key==="propertyId"}
                     value={values[f.key] ?? ""}
                     onChange={(e) =>
                       setValues({ ...values, [f.key]: e.target.value })
@@ -312,6 +372,12 @@ export function EntityForm({
             {error}
           </p>
         )}
+        {option && <Button className="secondary" type="button" onClick={event => {
+          const input = event.currentTarget.form?.querySelector<HTMLInputElement>('input[type="datetime-local"]');
+          setValues(current => ({...current, date:option}));
+          setError("");
+          input?.focus();
+        }}>Thử {option.slice(11)} ngày {option.slice(0,10).split("-").reverse().join("/")} · kiểm tra lại khi lưu</Button>}
         <div className="form-actions">
           <Button type="button" className="secondary" onClick={onClose}>
             Quay lại

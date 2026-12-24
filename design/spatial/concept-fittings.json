@@ -1,0 +1,48 @@
+{
+  "source": "A0302-db06c2edb5da.blend",
+  "sourceSha256": "b3d05e5a2b9bd4d194f0c16c45eb82476614a671aade85fa7ba8788ac50d83ea",
+  "assets": [
+    {
+      "name": "kitchen-joinery",
+      "sourceObjects": 74,
+      "sha256": "cc1b8e46845933975b0a0c9c2a973c132e5a7e153389b4ee57612497d075d870",
+      "bytes": 577544
+    },
+    {
+      "name": "appliance-column",
+      "sourceObjects": 6,
+      "sha256": "4143eaa8cf9ee2e0faf73553423199eeb6de27dde07b09e7d1031390870d9911",
+      "bytes": 108084
+    },
+    {
+      "name": "clay-vanity",
+      "sourceObjects": 20,
+      "sha256": "be7b89902568666ec789ff8b66aa692461c7faf5baecc93688102d822d734268",
+      "bytes": 326556
+    },
+    {
+      "name": "ceramic-wc",
+      "sourceObjects": 2,
+      "sha256": "66d10992fa28ab368f007d074d7a44f0118c83d1f0e3c9a5d5e9ed20253b9394",
+      "bytes": 39968
+    },
+    {
+      "name": "flax-curtain",
+      "sourceObjects": 1,
+      "sha256": "37a4b300c423368727531dec85cb0343509b7c61febd5fcf1b3fcb6697498d97",
+      "bytes": 158424
+    },
+    {
+      "name": "library-shelves",
+      "sourceObjects": 19,
+      "sha256": "90a56505c1a4e9f2c7805a1f0d056413b117296c80d8ecab7986a20510dedd3c",
+      "bytes": 255356
+    },
+    {
+      "name": "reading-lamp",
+      "sourceObjects": 2,
+      "sha256": "d1f5d61a0bbcd390c17ab2f3e6b70337579ab438b11384050e27b70dcb81f0a7",
+      "bytes": 160708
+    }
+  ]
+}

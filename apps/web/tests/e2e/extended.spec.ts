@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { council } from "../../src/lib/council";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 async function login(page: Page, role = "buyer") {
@@ -26,7 +27,18 @@ async function deposit(page: Page) {
   ).toBeVisible();
 }
 async function approve(page: Page, kind: string, approved = true) {
-  await login(page, "admin");
+  if (council) {
+    const contract = kind === "Duyệt hợp đồng";
+    await login(page, contract ? "legal" : "finance");
+    if (contract || kind === "Điều chỉnh cọc demo") {
+      await page.goto("/crm/dashboard");
+      await page.getByRole("button", { name: /Đổi nhân viên/ }).click();
+      await expect(page.getByRole("button", { name: /Đổi nhân viên/ }))
+        .toContainText(contract ? "Lâm Ngọc" : "Duy An");
+    }
+  } else {
+    await login(page, "admin");
+  }
   await page.goto("/management/approvals");
   await page
     .getByRole("row")
@@ -49,7 +61,7 @@ async function approve(page: Page, kind: string, approved = true) {
       .first(),
   ).toContainText(approved ? "Đã duyệt" : "Từ chối");
 }
-test("deposit → legal version → manager approval → signed contract → buyer", async ({
+test("deposit → legal version → independent approval → signed contract → buyer", async ({
   page,
 }) => {
   await deposit(page);
@@ -84,12 +96,24 @@ test("deposit → legal version → manager approval → signed contract → buy
     page.locator(".badge").filter({ hasText: "Đã bán" }).first(),
   ).toBeVisible();
 });
+async function requestFullRefund(page: Page) {
+  if (!council) {
+    await page.getByRole("button", { name: "Yêu cầu hoàn demo" }).click();
+    return;
+  }
+  await page.getByText("Yêu cầu hoàn demo", { exact: true }).first().click();
+  const amount = page.getByLabel("Số tiền đề nghị hoàn (VND)").first();
+  await expect(amount).toHaveValue((await amount.getAttribute("max"))!);
+  await page.getByLabel("Lý do hoàn", { exact: true }).first().fill("Đổi lựa chọn");
+  await page.getByRole("button", { name: "Gửi đề nghị hoàn" }).click();
+}
+
 test("refund rejection then approval updates linked buyer payment and stock", async ({
   page,
 }) => {
   await deposit(page);
   await page.goto("/buyer/payments");
-  await page.getByRole("button", { name: "Yêu cầu hoàn demo" }).click();
+  await requestFullRefund(page);
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(
     page.locator(".badge").filter({ hasText: "Chờ duyệt hoàn" }).first(),
@@ -97,12 +121,19 @@ test("refund rejection then approval updates linked buyer payment and stock", as
   await approve(page, "Hoàn tiền demo", false);
   await login(page);
   await page.goto("/buyer/payments");
-  await page.getByRole("button", { name: "Yêu cầu hoàn demo" }).click();
+  await requestFullRefund(page);
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(
     page.locator(".badge").filter({ hasText: "Chờ duyệt hoàn" }).first(),
   ).toBeVisible();
   await approve(page, "Hoàn tiền demo");
+  if (council) {
+    await page.goto("/crm/payments");
+    await page.getByText("Ghi nhận kết quả hoàn demo", { exact: true }).click();
+    await page.getByRole("button", { name: "Xác nhận đã hoàn mô phỏng" }).click();
+    await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+    await expect(page.getByText("Đã hoàn mô phỏng", { exact: true }).first()).toBeVisible();
+  }
   await login(page);
   await page.goto("/buyer/payments");
   await expect(
@@ -214,9 +245,18 @@ test("actual 3D pointer raycast selects a different unit and supports drag", asy
   let picked = false;
   for (const fx of [0.4, 0.5, 0.6, 0.3, 0.7]) {
     for (const fy of [0.4, 0.5, 0.6, 0.3]) {
-      await canvas.click({
-        position: { x: rect.width * fx, y: rect.height * fy },
-      });
+      // Labels are now real buttons over the model. Probe visible glazing using
+      // actual pointer coordinates, without waiting for a label to stop covering canvas.
+      const x = rect.x + rect.width * fx,
+        y = rect.y + rect.height * fy;
+      if (
+        await page.evaluate(
+          ({ x, y }) => document.elementFromPoint(x, y)?.tagName !== "CANVAS",
+          { x, y },
+        )
+      )
+        continue;
+      await page.mouse.click(x, y);
       const selection = await page
         .getByLabel("Chọn căn bằng bàn phím")
         .inputValue();
@@ -236,6 +276,7 @@ test("actual 3D pointer raycast selects a different unit and supports drag", asy
     { steps: 12 },
   );
   await page.mouse.up();
+  await expect(canvas).toHaveAttribute("data-render-scale", "1");
   await page.getByRole("button", { name: "Ban đêm" }).click();
   await expect(page.locator("canvas")).toBeVisible();
 });
@@ -352,6 +393,7 @@ test("finance adjustment requires approval and updates buyer amount", async ({
   await page.getByLabel("Lý do điều chỉnh").fill("Sửa số liệu nhập demo");
   await page.getByRole("button", { name: "Gửi đề nghị điều chỉnh" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await login(page, "manager");
   await approve(page, "Điều chỉnh cọc demo");
   await login(page);
   await page.goto("/buyer/payments");
@@ -510,4 +552,40 @@ test("mobile buyer completes deposit and can use appointment dialog", async ({
   await expect(
     page.getByRole("button", { name: "Đặt lịch tham quan", exact: true }),
   ).toBeFocused();
+});
+
+test("V5 · bản thay thế phải quay lại hàng phê duyệt trước khi ký",async({page})=>{
+  test.skip(!council, "Phiên bản thay thế thuộc quy trình V5");
+  test.setTimeout(90000);
+  await deposit(page);
+  await login(page,"legal");
+  await page.goto("/crm/contracts");
+  const open=()=>page.getByRole("button",{name:/Mở hồ sơ/}).click();
+  const submit=async()=>{
+    await page.getByRole("button",{name:"Gửi rà soát và phê duyệt"}).click();
+    await expect(page.getByRole("dialog")).toContainText("Chờ duyệt");
+    await approve(page,"Duyệt hợp đồng");
+    await login(page,"legal");
+    await page.goto("/crm/contracts");
+    await open();
+  };
+  await page.getByRole("button",{name:"Tạo dự thảo"}).click();
+  await open();
+  await page.getByRole("button",{name:"Cập nhật checklist / phiên bản"}).click();
+  await page.getByLabel("Mục đã kiểm tra, phân cách bằng dấu phẩy").fill("Hồ sơ khách hàng,Điều khoản dự án");
+  await page.getByRole("button",{name:"Lưu hồ sơ demo"}).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await open();
+  await expect(page.getByLabel("Đối chiếu hồ sơ")).toContainText("Bản 2");
+  await submit();
+  await page.getByLabel("Lý do lập bản thay thế").fill("Bổ sung phụ lục bàn giao");
+  await page.getByRole("button",{name:"Lập bản thay thế",exact:true}).click();
+  await page.getByRole("button",{name:"Xác nhận",exact:true}).click();
+  await expect(page.getByLabel("Đối chiếu hồ sơ")).toContainText("Bản 3");
+  await page.reload();
+  await open();
+  const sign=page.getByRole("button",{name:"Ký hợp đồng mô phỏng"});
+  await expect(sign).toBeDisabled();
+  await submit();
+  await expect(sign).toBeEnabled();
 });

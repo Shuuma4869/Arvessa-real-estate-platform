@@ -2,6 +2,7 @@
 import { ProjectGovernance } from "./management/project-governance";
 import { WaitlistPanel } from "./reservation/waitlist";
 import { Scope } from "@/domain/types";
+import { EmployeeAgenda } from "./crm/employee-agenda";
 import Dashboard from "./crm/dashboard";
 import { Leads, Customers } from "./crm/leads-customers";
 import { Pipeline, Inventory } from "./crm/pipeline-inventory";
@@ -16,6 +17,12 @@ import { Reports } from "./crm/reports";
 import { ReservationList, PaymentList } from "./reservation/reservation";
 import { Personal, MyProperties } from "./buyer/personal";
 import { Approvals, Teams, Security, Cms } from "./management/management";
+import {
+  BuyerTransactionStepper,
+  FinanceReceivablesWorkbench,
+  HandoverWarrantyPanel,
+  PrivacyDsrPanel,
+} from "./enterprise-panels";
 export default function WorkspacePage({
   scope,
   module,
@@ -23,7 +30,13 @@ export default function WorkspacePage({
   scope: Scope;
   module: string;
 }) {
-  if (module === "dashboard") return <Dashboard scope={scope} />;
+  if (module === "dashboard")
+    return (
+      <>
+        {scope === "buyer" && <BuyerTransactionStepper />}
+        <Dashboard scope={scope} />
+      </>
+    );
   switch (module) {
     case "leads":
       return <Leads />;
@@ -48,9 +61,19 @@ export default function WorkspacePage({
         </>
       );
     case "payments":
-      return <PaymentList />;
+      return (
+        <>
+          <PaymentList />
+          <FinanceReceivablesWorkbench />
+        </>
+      );
     case "contracts":
-      return <Contracts />;
+      return (
+        <>
+          <Contracts />
+          <HandoverWarrantyPanel />
+        </>
+      );
     case "tasks":
       return <Tasks />;
     case "support":
@@ -60,8 +83,19 @@ export default function WorkspacePage({
     case "reports":
       return <Reports />;
     case "personal":
+      return (
+        <>
+          <EmployeeAgenda />
+          <Personal />
+        </>
+      );
     case "profile":
-      return <Personal />;
+      return (
+        <>
+          <Personal />
+          <PrivacyDsrPanel />
+        </>
+      );
     case "properties":
       return <MyProperties />;
     case "approvals":
@@ -69,7 +103,12 @@ export default function WorkspacePage({
     case "teams":
       return <Teams />;
     case "security":
-      return <Security />;
+      return (
+        <>
+          <Security />
+          <PrivacyDsrPanel />
+        </>
+      );
     case "cms":
       return <Cms />;
     case "settings":
@@ -78,6 +117,7 @@ export default function WorkspacePage({
       return (
         <>
           <PaymentList />
+          <FinanceReceivablesWorkbench />
           <section style={{ marginTop: 30 }}>
             <Contracts />
           </section>

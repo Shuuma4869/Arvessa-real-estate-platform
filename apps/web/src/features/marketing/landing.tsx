@@ -1,82 +1,53 @@
 "use client";
-import { ArtImage } from "@/components/art-image";
+import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  MoveUpRight,
-  Leaf,
-  Waves,
-  Sun,
-  Search,
-} from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
+import { ArtImage } from "@/components/art-image";
+import { LinkButton } from "@/components/ui";
 import { useDemo } from "@/services/store";
-import { SectionTitle, LinkButton } from "@/components/ui";
-import { PropertyCard } from "../discovery/property-card";
 import { ImmersivePropertyCarousel } from "./carousel";
-import { brand } from "@/lib/brand";
+import { SpatialPreview } from "../spatial/spatial-preview";
+import { CinematicHero } from "./cinematic-hero";
+import { Inquiry } from "./inquiry";
+import "./public-spatial.css";
+const siteViews = [
+  {
+    label: "Hồ bơi",
+    shot: "pool",
+    title: "Dọc theo mặt hồ.",
+    copy: "Từ sàn hiên, nhìn qua mặt nước đến hàng cây cuối lối dạo.",
+  },
+  {
+    label: "Sảnh tháp A",
+    shot: "entrance",
+    title: "Qua ngưỡng sảnh.",
+    copy: "Hàng cột lùi vào dưới những lớp ban công. Mái đón nối sân ngoài với sảnh tầng trệt.",
+  },
+  {
+    label: "Tổng thể",
+    shot: "aerial",
+    title: "Giữa hai tháp.",
+    copy: "Từ trên cao có thể đọc được vị trí hai tháp, lối vào và trục hồ chạy dọc khu đất.",
+  },
+];
+
 export default function Landing() {
-  const { data } = useDemo();
+  const data = useDemo((s) => s.data);
+  const [amenity, setAmenity] = useState(0);
+  const site = data.projects.find(p=>p.id==="stillwater");
+  const home = data.properties.find((p) => p.id === "A0302");
+  const { run, notify } = useDemo();
   return (
-    <main id="main">
-      <section className="hero">
-        <picture>
-          <source
-            media="(max-width: 700px)"
-            srcSet="/images/library/stillwater-blue-hour-mobile.webp"
-          />
-          <ArtImage
-            className="hero-art"
-            sizes="100vw"
-            src="/images/residence-exterior.svg"
-            alt="Phối cảnh AI The Stillwater bên mặt nước lúc hoàng hôn"
-            width="1600"
-            height="1000"
-            fetchPriority="high"
-          />
-        </picture>
-        <div className="hero-shade" />
-        <div className="hero-copy">
-          <p className="eyebrow">THE ART OF CONSIDERED LIVING</p>
-          <h1>
-            {data.cms.headline.split("\n").map((s, i) => (
-              <span key={i}>{s}</span>
-            ))}
-          </h1>
-          <p>{data.cms.subtitle}</p>
-          <Link className="hero-link" href="/discover">
-            Khám phá bộ sưu tập <ArrowUpRight size={20} />
-          </Link>
-        </div>
-        <div className="hero-bottom">
-          <span>{brand.line}</span>
-          <a href="#collection" aria-label="Cuộn tới bộ sưu tập">
-            <ArrowDown size={18} />
-          </a>
-          <span>THE STILLWATER · CONCEPT 01</span>
-        </div>
-        <Link className="hero-explore-card" href="/explorer">
-          <span className="orbit-symbol" aria-hidden="true">
-            ↗
-          </span>
-          <span>
-            <small>SPATIAL EXPERIENCE</small>
-            <strong>Bước vào không gian 3D</strong>
-          </span>
-          <ArrowUpRight size={18} />
-        </Link>
-        <div className="hero-index" aria-hidden="true">
-          01 <span>/ 03</span>
-        </div>
-      </section>
-      <form className="smart-search container" action="/discover">
+    <main id="main" className="flagship-landing">
+      <CinematicHero />
+      <form className="atelier-search" action="/discover">
         <label>
-          <span>ĐỊA ĐIỂM / DỰ ÁN</span>
+          <span>DỰ ÁN</span>
           <select name="projectId" aria-label="Chọn dự án">
             <option value="">Mọi không gian</option>
             {data.projects.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} · {p.location.split(" · ")[1]}
+                {p.name}
               </option>
             ))}
           </select>
@@ -103,233 +74,244 @@ export default function Landing() {
           Tìm không gian
         </button>
       </form>
-      <section className="container intro-section">
+      <section className="atelier-story container">
         <p className="eyebrow">01 / THE ARVESSA PERSPECTIVE</p>
         <div>
           <h2>
-            Kiến trúc có chiều sâu.
+            Từ bờ hồ
             <br />
-            Cuộc sống có khoảng thở.
+            đến <em>bậc cửa.</em>
           </h2>
           <p>
-            Chúng tôi nhìn bất động sản từ cách con người sống trong đó. Từ một
-            ô cửa đón nắng đến nhịp chuyển tiếp giữa không gian riêng và thành
-            phố — mỗi chi tiết đều có ý nghĩa.
+            Ở The Stillwater, mái hiên nối lối dạo ven hồ với sảnh. Lên đến căn
+            hộ, khoảng lùi ấy trở thành ban công, nơi nắng chiều dừng lại trước
+            cửa kính.
           </p>
           <Link className="underlined-link" href="/about">
             Góc nhìn của ARVESSA <ArrowUpRight size={16} />
           </Link>
         </div>
+        <figure className="arrival-study">
+          <ArtImage src="/images/library/tower-study-1600.webp" alt="Nghiên cứu ánh sáng trên mặt đứng" width={1024} height={1536} loading="lazy" sizes="(max-width:700px) 90vw, 24vw"/>
+          <figcaption>Nghiên cứu mặt đứng · ARVESSA</figcaption>
+        </figure>
       </section>
-      <section id="collection" className="collection-section">
+      <section id="collection" className="atelier-collection">
         <div className="container">
-          <SectionTitle
-            eyebrow="02 / SELECTED ADDRESSES"
-            title="Những nơi chốn khác biệt."
-          >
-            <Link href="/discover" className="underlined-link">
-              Xem bộ sưu tập <ArrowUpRight size={16} />
-            </Link>
-          </SectionTitle>
-          <ImmersivePropertyCarousel />
-        </div>
-      </section>
-      <section className="container category-strip">
-        {["Căn hộ", "Penthouse"].map((x, i) => (
-          <Link key={x} href={`/discover?type=${encodeURIComponent(x)}`}>
-            <span>0{i + 1}</span>
-            <h3>{x}</h3>
-            <MoveUpRight />
-          </Link>
-        ))}
-        <Link href="/explorer">
-          <span>03</span>
-          <h3>Khám phá không gian 3D</h3>
-          <MoveUpRight />
-        </Link>
-      </section>
-      <section className="signature-section">
-        <div className="signature-image">
-          <ArtImage
-            src="/images/residence-courtyard.svg"
-            alt="Sân trong và mặt nước The Stillwater — minh họa"
-            width="1600"
-            height="1000"
-            loading="lazy"
-          />
-          <span>THE STILLWATER / COURTYARD STUDY</span>
-        </div>
-        <div className="signature-copy">
-          <p className="eyebrow">03 / SIGNATURE DEVELOPMENT</p>
-          <h2>
-            Trở về.
-            <br />
-            Và chậm lại.
-          </h2>
-          <p>
-            The Stillwater là nghiên cứu về một cuộc sống cân bằng: hai tháp
-            thấp tầng, những khoảng hiên sâu và sân vườn mở ra phía mặt nước.
-          </p>
-          <div className="signature-stats">
+          <div className="atelier-section-heading">
             <div>
-              <strong>02</strong>
-              <span>Tháp kiến trúc</span>
+              <p className="eyebrow">02 / SELECTED ADDRESSES & RESIDENCES</p>
+              <h2>
+                Những địa chỉ.
+                <br />
+                <em>Những cách ở.</em>
+              </h2>
             </div>
-            <div>
-              <strong>06</strong>
-              <span>Tầng mỗi tháp</span>
-            </div>
-            <div>
-              <strong>48</strong>
-              <span>Căn trong mô hình</span>
-            </div>
+            <p>
+              Mỗi địa chỉ là một góc nhìn khác.
+              <br />
+              Kéo để tìm không gian của bạn.
+            </p>
           </div>
-          <LinkButton href="/projects/stillwater">
-            Khám phá The Stillwater
-          </LinkButton>
         </div>
+        <ImmersivePropertyCarousel />
       </section>
-      <section className="container explorer-teaser">
+      <section className="atelier-spatial container">
         <div>
-          <p className="eyebrow">04 / A NEW PERSPECTIVE</p>
+          <p className="eyebrow">03 / ARCHITECTURE, BROUGHT TO LIFE</p>
           <h2>
-            Tìm góc nhìn
+            The Stillwater
             <br />
-            của riêng bạn.
+            <em>trên sa bàn.</em>
           </h2>
           <p>
-            Xoay mô hình, chọn tầng và khám phá từng căn. Xem vị trí trong tổng
-            thể trước khi đi sâu vào chi tiết.
+            Xoay toàn khu, khám phá tầng và chọn căn trong một mô hình kiến trúc
+            tương tác. Cùng một dữ liệu xuyên suốt hành trình của bạn.
           </p>
-          <LinkButton href="/explorer">Bước vào không gian 3D</LinkButton>
+          <LinkButton href="/showroom">
+            Bước vào showroom 3D <ArrowUpRight size={17} />
+          </LinkButton>
+          <Link
+            className="source-study-link"
+            href="/projects/stillwater#masterplan"
+          >
+            Xem tổng mặt bằng The Stillwater <ArrowUpRight size={15} />
+          </Link>
+          <div className="spatial-facts">
+            <span>
+              <b>{site?.towers.length}</b> tháp
+            </span>
+            <span>
+              <b>{site?.floors}</b> tầng
+            </span>
+            <span>
+              <b>{data.properties.filter(p=>p.projectId===site?.id).length}</b> căn
+            </span>
+          </div>
         </div>
-        <Link
-          href="/explorer"
-          className="architectural-grid"
-          aria-label="Mở mô hình 3D tương tác"
-        >
-          <div className="isometric-building">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="building-level">
-                {Array.from({ length: 4 }, (_, n) => (
-                  <span key={n} />
-                ))}
-              </div>
+        <SpatialPreview />
+      </section>
+      <section className="atelier-living">
+        <div className="atelier-living-image">
+          <ArtImage
+            src="/images/library/stillwater-two-bedroom-1600.webp"
+            alt="Minh họa không gian sống tại The Stillwater"
+            width={1600}
+            height={1067}
+            loading="lazy"
+            sizes="(max-width:700px) 100vw, 50vw"
+          />
+          <span>THE STILLWATER / PRIVATE SPACES</span>
+        </div>
+        <div className="atelier-living-copy">
+          <p className="eyebrow">04 / THE ART OF LIVING</p>
+          <h2>
+            Căn A0302
+            <br />
+            <em>bên hiên.</em>
+          </h2>
+          <p>
+            {home &&
+              `Tháp ${home.tower} · Tầng ${home.floor} · ${home.area} m² · ${home.beds} phòng ngủ`}
+          </p>
+          <Link className="atelier-text-link" href="/properties/A0302">
+            Xem mặt bằng A0302 <ArrowUpRight size={17} />
+          </Link>
+          {home && (
+            <div className="arrival-details">
+              <Link href="/showroom?unit=A0302&scene=A0302&view=model">
+                Nội thất 3D ↗
+              </Link>
+              <button
+                aria-pressed={data.favorites.includes(home.id)}
+                onClick={() =>
+                  void run({ type: "favorite", id: home.id }).catch((e) =>
+                    notify(e.message),
+                  )
+                }
+              >
+                {data.favorites.includes(home.id) ? "Đã lưu" : "Lưu căn"}
+              </button>
+              <button
+                aria-pressed={data.comparisons.includes(home.id)}
+                onClick={() =>
+                  void run({ type: "compare", id: home.id }).catch((e) =>
+                    notify(e.message),
+                  )
+                }
+              >
+                {data.comparisons.includes(home.id)
+                  ? "Bỏ so sánh"
+                  : "Thêm để so sánh"}
+              </button>
+              {data.comparisons.includes(home.id) && (
+                <Link href="/compare">Bảng so sánh ↗</Link>
+              )}
+            </div>
+          )}
+          <div className="living-materials">
+            <span>Đá tự nhiên</span>
+            <span>Gỗ ấm</span>
+            <span>Ánh sáng</span>
+          </div>
+        </div>
+      </section>
+      <section className="atelier-amenities container">
+        <div className="atelier-section-heading">
+          <div>
+            <p className="eyebrow">05 / EVERYDAY, CONSIDERED</p>
+            <h2>
+              Một vòng
+              <br />
+              <em>quanh hồ.</em>
+            </h2>
+          </div>
+          <Link className="underlined-link" href="/projects/stillwater">
+            The Stillwater <ArrowUpRight size={17} />
+          </Link>
+        </div>
+        <div className="amenity-scene">
+          <ArtImage
+            src={
+              amenity === 0
+                ? "/images/library/stillwater-pool-1600.webp"
+                : `/spatial-flagships/Stillwater-${siteViews[amenity].shot}.webp`
+            }
+            alt={`The Stillwater · ${siteViews[amenity].label}`}
+            width={1600}
+            height={1068}
+            loading="lazy"
+            sizes="90vw"
+          />
+          <div
+            className="site-view-picker"
+            role="group"
+            aria-label="Góc nhìn cảnh quan"
+          >
+            {siteViews.map((view, index) => (
+              <button
+                key={view.shot}
+                aria-pressed={amenity === index}
+                onClick={() => setAmenity(index)}
+              >
+                {view.label}
+              </button>
             ))}
           </div>
-          <span className="floating-note">
-            360° ORBIT · CHỌN TẦNG · CHỌN CĂN
-          </span>
-        </Link>
-      </section>
-      <section className="amenities container">
-        <SectionTitle
-          eyebrow="05 / EVERYDAY, CONSIDERED"
-          title="Điều nhỏ tạo nên khác biệt."
-        />
-        <div className="amenity-grid">
-          {[
-            [
-              Leaf,
-              "Một khoảng xanh",
-              "Sân vườn nối tiếp các không gian chung, đưa thiên nhiên vào nhịp sống mỗi ngày.",
-            ],
-            [
-              Waves,
-              "Mặt nước tĩnh",
-              "Hồ cảnh quan và khoảng nghỉ là những điểm dừng giữa hành trình trở về.",
-            ],
-            [
-              Sun,
-              "Ánh sáng tự nhiên",
-              "Những lớp hiên sâu điều tiết nắng, tạo chiều sâu và sự riêng tư.",
-            ],
-          ].map(([Icon, title, copy]) => {
-            const I = Icon as typeof Leaf;
-            return (
-              <article key={String(title)}>
-                <I size={28} strokeWidth={1} />
-                <h3>{String(title)}</h3>
-                <p>{String(copy)}</p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-      <section className="residences-section">
-        <div className="container">
-          <SectionTitle
-            eyebrow="06 / CURATED RESIDENCES"
-            title="Không gian dành cho bạn."
-          >
-            <Link href="/discover" className="underlined-link">
-              Xem tất cả <ArrowUpRight size={16} />
+          <div className="amenity-note" aria-live="polite">
+            <h3>{siteViews[amenity].title}</h3>
+            <p>{siteViews[amenity].copy}</p>
+            <Link
+              className="underlined-link"
+              href="/projects/stillwater#masterplan"
+            >
+              Xem trên tổng mặt bằng ↗
             </Link>
-          </SectionTitle>
-          <div className="property-grid">
-            {data.properties
-              .filter((p) => p.projectId === "stillwater" && p.floor === 3)
-              .slice(0, 3)
-              .map((p) => (
-                <PropertyCard key={p.id} property={p} />
-              ))}
           </div>
         </div>
       </section>
-      <section className="container editorial-split">
-        <ArtImage
-          src="/images/residence-interior.svg"
-          alt="Không gian phòng khách mở ra sân vườn — minh họa"
-          width="1600"
-          height="1000"
-          loading="lazy"
-        />
+      <section className="atelier-journey container">
+        <p className="eyebrow">06 / A CONSIDERED JOURNEY</p>
+        <h2>
+          Mọi bước đi.
+          <br />
+          <em>Đều rõ ràng.</em>
+        </h2>
         <div>
-          <p className="eyebrow">07 / CONNECTED LIVING</p>
-          <h2>
-            Gần thành phố.
-            <br />
-            Gần chính mình.
-          </h2>
-          <p>
-            Một địa chỉ không chỉ là vị trí trên bản đồ. Đó là những kết nối với
-            nơi làm việc, trường học, khoảng xanh và cộng đồng quanh bạn.
-          </p>
-          <Link className="underlined-link" href="/journal">
-            Đọc những góc nhìn mới <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </section>
-      <section className="container journey">
-        <SectionTitle
-          eyebrow="08 / YOUR JOURNEY"
-          title="Một hành trình rõ ràng."
-        />
-        <div className="journey-grid">
           {[
-            ["01", "Khám phá", "Lọc, so sánh và tìm hiểu không gian."],
-            ["02", "Trải nghiệm", "Đặt lịch tham quan và trao đổi nhu cầu."],
-            ["03", "Lựa chọn", "Xem điều khoản và yêu cầu giữ căn demo."],
-            ["04", "Tiếp nối", "Theo dõi hồ sơ trong không gian của bạn."],
-          ].map(([n, t, p]) => (
-            <article key={n}>
-              <span>{n}</span>
-              <h3>{t}</h3>
-              <p>{p}</p>
-            </article>
+            ["01", "Khám phá", "/discover"],
+            ["02", "Trải nghiệm", "/appointments"],
+            ["03", "Lựa chọn", "/properties/A0302"],
+            ["04", "Tiếp nối", "/buyer/dashboard"],
+          ].map(([n, title, href]) => (
+            <Link key={n} href={href}>
+              <small>{n}</small>
+              <span>{title}</span>
+              <ArrowUpRight size={18} />
+            </Link>
           ))}
         </div>
       </section>
-      <section className="consultation">
-        <p className="eyebrow">LET’S FIND YOUR PERSPECTIVE</p>
+      <section className="atelier-invitation">
+        <img
+          loading="lazy"
+            src="/brand/arvessa-mark-inverse.svg"
+          alt=""
+          width={64}
+          height={64}
+        />
+        <p className="eyebrow">07 / YOUR NEXT PERSPECTIVE</p>
         <h2>
-          Không gian tiếp theo
+          Ghé xem
           <br />
-          bắt đầu từ cuộc trò chuyện.
+          <em>The Stillwater.</em>
         </h2>
-        <LinkButton href="/appointments">Đặt lịch tư vấn</LinkButton>
+        <Inquiry propertyId="A0302" />
+        <LinkButton href="/appointments?property=A0302">
+          Đặt lịch tư vấn <ArrowUpRight size={18} />
+        </LinkButton>
         <p className="fine-print">
-          Trải nghiệm trình diễn. Không gửi email, SMS hay yêu cầu giao dịch
+          Trải nghiệm trình diễn · Không gửi email/SMS hoặc thực hiện giao dịch
           thật.
         </p>
       </section>

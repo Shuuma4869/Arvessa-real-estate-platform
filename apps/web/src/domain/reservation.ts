@@ -74,6 +74,7 @@ export const statusNames: Record<string, string> = {
   VERIFICATION: "Chờ xác minh",
   CONFIRMED: "Đã xác nhận demo",
   REFUND_REQUESTED: "Chờ duyệt hoàn",
+  REFUND_APPROVED: "Đã duyệt · Chờ hoàn",
   REFUNDED: "Đã hoàn mô phỏng",
   PENDING: "Chờ duyệt",
   APPROVED: "Đã duyệt",

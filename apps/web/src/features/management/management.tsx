@@ -1,5 +1,8 @@
 "use client";
+import { ContractChanges } from "../crm/contract-changes";
+import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
+import { useNow } from "@/lib/use-now";
 import { useState } from "react";
 import { useDemo } from "@/services/store";
 import { Employee, roles, roleNames } from "@/domain/types";
@@ -8,9 +11,10 @@ import {
   canWrite,
   canModule,
   crmModules,
+  managementModules,
   moduleNames,
 } from "@/domain/permissions";
-import { dateTime } from "@/domain/format";
+import { dateTime, money } from "@/domain/format";
 import {
   DataTable,
   Button,
@@ -28,6 +32,8 @@ export function Approvals() {
     [reason, setReason] = useState("");
   const rows = data.approvals.filter((a) => !filter || a.status === filter);
   const a = data.approvals.find((a) => a.id === selected);
+  const contract = council && a?.kind === "contract" && session?.role === "legal"
+    ? data.contracts.find(ct=>ct.id===a.recordId && String(ct.version)===a.value) : null;
   return (
     <>
       <div className="results-toolbar">
@@ -42,7 +48,7 @@ export function Approvals() {
           <option value="">Toàn bộ lịch sử</option>
         </select>
         <span className="fine-print">
-          Phê duyệt tác động ngay đến hồ sơ liên quan trong demo.
+          {rows.length} yêu cầu · Phê duyệt tác động ngay đến hồ sơ liên quan trong demo.
         </span>
       </div>
       <DataTable
@@ -93,11 +99,14 @@ export function Approvals() {
             <br />
             Lý do: {a.reason}
             <br />
-            Giá trị đề nghị: {a.value || "Theo chính sách demo"}
+            Giá trị đề nghị: {["price","adjustment","refund"].includes(a.kind)&&/^\d+$/.test(a.value)?money(Number(a.value)):a.value || "Theo chính sách demo"}
+            <br/>Mã yêu cầu {a.id} · {roleNames[a.requestedBy]}
           </p>
+          {contract && <ContractChanges contract={contract}/>}
           <Timeline events={a.history} />
           {session &&
           canApprove(session.role, a.kind) &&
+          (a.requestedById ? a.requestedById !== session.id : a.requestedBy !== session.role) &&
           a.status === "PENDING" ? (
             <>
               <Field label="Ý kiến phê duyệt / từ chối">
@@ -142,6 +151,12 @@ export function Teams() {
   const [edit, setEdit] = useState<Employee | null | undefined>(),
     [from, setFrom] = useState("staff-sales"),
     [to, setTo] = useState("staff-leader");
+  const now=useNow();
+  const team=data.employees.find(e=>e.id===session?.id)?.team;
+  const people=data.employees.filter(e=>!council || session?.role!=="leader" || (!!team && e.team===team));
+  const visits=data.appointments.filter(a=>Date.parse(a.date)>=now && ["Chờ xác nhận","Đã xác nhận"].includes(a.status));
+  const moving=visits.filter(a=>a.staff===from);
+  const clash=moving.some(a=>visits.some(v=>v.staff===to && Date.parse(a.date)===Date.parse(v.date)));
   return (
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
@@ -150,7 +165,7 @@ export function Teams() {
         )}
       </div>
       <DataTable
-        rows={data.employees}
+        rows={people}
         searchText={(e) => `${e.name} ${e.team} ${roleNames[e.role]}`}
         onSelect={
           session && canWrite(session.role, "employees") ? setEdit : undefined
@@ -181,13 +196,13 @@ export function Teams() {
       <section className="panel" style={{ marginTop: 25 }}>
         <h3>Chuyển giao trách nhiệm</h3>
         <p className="fine-print">
-          Chuyển leads, khách hàng, cơ hội, công việc và lịch hẹn sang nhân sự
-          nhận.
+          Hồ sơ khách hàng, cơ hội, công việc và lịch tham quan sắp tới sẽ được
+          giao cho nhân sự nhận.
         </p>
         <div className="form-grid">
           <Field label="Từ nhân sự">
             <select value={from} onChange={(e) => setFrom(e.target.value)}>
-              {data.employees.map((e) => (
+              {people.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.name}
                 </option>
@@ -196,7 +211,7 @@ export function Teams() {
           </Field>
           <Field label="Sang nhân sự">
             <select value={to} onChange={(e) => setTo(e.target.value)}>
-              {data.employees
+              {people
                 .filter((e) => e.active)
                 .map((e) => (
                   <option key={e.id} value={e.id}>
@@ -206,8 +221,11 @@ export function Teams() {
             </select>
           </Field>
         </div>
+        {council && <p role="status">Sẽ chuyển {moving.length} lịch sắp tới và {data.tasks.filter(t=>t.assignee===from&&t.status!=="Hoàn thành").length} việc mở. Giữ nguyên lịch sử.
+          {from===to?" Chọn hai nhân sự khác nhau.":clash?" Trùng giờ. Đổi lịch trước khi chuyển.":""}</p>}
         <div className="form-actions">
           <Action
+            disabled={council&&(from===to||clash||!people.some(e=>e.id===from)||!people.some(e=>e.id===to&&e.active))}
             label="Chuyển giao hồ sơ demo"
             confirm
             action={() => run({ type: "transfer", from, to })}
@@ -227,13 +245,22 @@ export function Teams() {
 }
 export function Security() {
   const { data, session, expireSession } = useDemo();
+  const [scope, setScope] = useState<"crm" | "management">("crm");
   return (
     <>
       <section className="panel">
         <div className="panel-header">
-          <h2>Ma trận quyền trình bày</h2>
+          <h2>Phân quyền theo vai trò</h2>
+          <select
+            aria-label="Không gian phân quyền"
+            value={scope}
+            onChange={(e) => setScope(e.target.value as typeof scope)}
+          >
+            <option value="crm">CRM</option>
+            <option value="management">Quản lý</option>
+          </select>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll" role="region" aria-label="Ma trận phân quyền" tabIndex={0}>
           <table className="permission-table">
             <thead>
               <tr>
@@ -246,14 +273,14 @@ export function Security() {
               </tr>
             </thead>
             <tbody>
-              {crmModules.map((m) => (
+              {(scope === "crm" ? crmModules : managementModules).map((m) => (
                 <tr key={m}>
                   <th>{moduleNames[m]}</th>
                   {roles
                     .filter((r) => r !== "buyer")
                     .map((r) => (
                       <td key={r}>
-                        {canModule(r, "crm", m) ? "✓ Có" : "— Không"}
+                        {canModule(r, scope, m) ? "✓ Có" : "— Không"}
                       </td>
                     ))}
                 </tr>
@@ -297,7 +324,8 @@ export function Security() {
   );
 }
 export function Cms({ settings = false }: { settings?: boolean }) {
-  const { data, run } = useDemo();
+  const { data, run, session } = useDemo();
+  const [revision, setRevision] = useState(data.cmsHistory?.length ?? 1);
   const [headline, setHeadline] = useState(data.cms.headline),
     [subtitle, setSubtitle] = useState(data.cms.subtitle),
     [featured, setFeatured] = useState(data.cms.featuredProject),
@@ -325,6 +353,10 @@ export function Cms({ settings = false }: { settings?: boolean }) {
                   onChange={(e) => setFeatures(e.target.value)}
                 />
               </Field>
+              {session?.role === "admin" && (
+                <Action label="Đặt lại toàn bộ dữ liệu demo" confirm
+                  action={() => run({ type: "reset", confirmed: true })} />
+              )}
               <p className="fine-print">
                 Cấu hình giới thiệu khả năng; không phải công cụ bật/tắt bảo mật
                 hay tenant isolation.
@@ -364,23 +396,44 @@ export function Cms({ settings = false }: { settings?: boolean }) {
               onChange={(e) => setPolicy(e.target.value)}
             />
           </Field>
+          {council && !settings && <details>
+            <summary>Xem trước nội dung</summary>
+            <h2 style={{whiteSpace:"pre-line", overflowWrap:"anywhere"}}>{headline}</h2>
+            <p>{subtitle}</p>
+            <small>{data.projects.find(p=>p.id===featured)?.name} · {policy}</small>
+          </details>}
           <Action
             label="Lưu cấu hình demo"
             className=""
-            action={() =>
-              run({
-                type: "cms",
-                values: {
-                  headline,
-                  subtitle,
-                  featuredProject: featured,
-                  company,
-                  policy,
-                  features,
-                },
-              })
-            }
+            action={async () => {
+              await run({
+                type: "cms", revision,
+                values: settings ? { company, policy, features }
+                  : { headline, subtitle, featuredProject: featured, policy },
+              });
+              if (council) setRevision(revision+1);
+            }}
           />
+          {council && !settings && <section aria-label="Lịch sử xuất bản">
+            <h3>Đang hiển thị · Bản {data.cmsHistory?.length ?? 1}</h3>
+            {data.cmsHistory?.map(({content,actor,at,restoredFrom},i)=>
+              <details key={i}>
+                <summary>Bản {i+1} · {actor}{at ? " · "+dateTime(at) : ""}</summary>
+                {restoredFrom && <p>Khôi phục từ bản {restoredFrom}</p>}
+                <strong>{content.headline}</strong>
+                <p>{content.subtitle}</p>
+                <p>{data.projects.find(p=>p.id===content.featuredProject)?.name} · {content.policy}</p>
+                {i+1 < revision && <Action confirm label={"Khôi phục nội dung bản "+(i+1)}
+                  action={async ()=>{
+                    await run({type:"cms-restore",revision,version:i+1,key:"restore/"+revision+"/"+(i+1)});
+                    setRevision(revision+1);
+                    setHeadline(content.headline);
+                    setSubtitle(content.subtitle);
+                    setFeatured(content.featuredProject);
+                    setPolicy(content.policy);
+                  }}/>}
+              </details>).reverse()}
+          </section>}
         </div>
       </section>
       <section>
@@ -405,8 +458,8 @@ export function Cms({ settings = false }: { settings?: boolean }) {
               />
               <p>Architecture · Vision · Experience</p>
               <p>
-                Logo nguồn giữ nguyên. Bộ màu và typography thống nhất với
-                public website.
+                Nhận diện Architectural Aperture. Bộ màu và typography thống
+                nhất với public website.
               </p>
             </>
           )}

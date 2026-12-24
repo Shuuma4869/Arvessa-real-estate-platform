@@ -2,7 +2,12 @@
 import { create } from "zustand";
 import { DemoState, Role, Session } from "@/domain/types";
 import { Command, CommandResult } from "./contracts/commands";
-import { executeCommand, expireHolds } from "./mocks/engine";
+import { currentActor, executeCommand, expireHolds } from "./mocks/engine";
+import { effectiveNow } from "@/domain/clock";
+import { createCorrelationId, ApiError } from "./contracts/gateway";
+import { HttpGatewayAdapter, isHttpApiEnabled, getApiBaseUrl } from "./adapters";
+import { unitType, initialPrice } from "@/domain/inventory";
+import { council } from "@/lib/council";
 import { createSeed } from "./mocks/seed";
 const DATA_KEY = "arvessa.demo.v1",
   SESSION_KEY = "arvessa.session.v1";
@@ -13,66 +18,110 @@ interface Store {
   notice: string;
   storageWarning: string;
   initialize: () => () => void;
-  login: (role: Role) => void;
+  login: (role: Role, second?: boolean) => void;
   logout: () => void;
   run: (command: Command) => Promise<CommandResult>;
   notify: (message: string) => void;
   expireSession: () => void;
 }
+const defaults = createSeed(1794700800000);
+let memoryOnly = false;
+let storageMessage = "";
 const read = (): DemoState | null => {
+  if (memoryOnly) return null;
   try {
     const value = localStorage.getItem(DATA_KEY);
     if (!value) return null;
-    const d = JSON.parse(value) as DemoState;
-    d.waitlist ??= [];
-    return d.version === 1 &&
-      [
-        "properties",
-        "projects",
-        "reservations",
-        "payments",
-        "audit",
-        "approvals",
-        "customers",
-      ].every((k) => Array.isArray(d[k as keyof DemoState])) &&
-      d.preferences &&
-      d.cms
-      ? d
-      : null;
+    const data = JSON.parse(value);
+    if (
+      data?.version !== 1 ||
+      !Array.isArray(data.properties) ||
+      !Array.isArray(data.projects)
+    ) {
+      throw new Error("unknown-schema");
+    }
+    // Add fields introduced after the initial demo without reseeding a buyer's records.
+    for (const [key, fallback] of Object.entries(defaults)) {
+      if (Array.isArray(fallback)) {
+        data[key] ??= [];
+        if (!Array.isArray(data[key])) throw new Error("invalid-collection");
+      }
+    }
+    for (const key of ["preferences", "cms", "processed"] as const) {
+      const existing = data[key];
+      if (
+        existing != null &&
+        (Array.isArray(existing) || typeof existing !== "object")
+      ) {
+        throw new Error("invalid-settings");
+      }
+      data[key] = { ...defaults[key], ...existing };
+    }
+    const restored = data as DemoState;
+    if (council && !restored.councilVersion) {
+      restored.councilVersion = 1;
+      for (const staff of defaults.employees.filter((e) => e.id.endsWith("-2")))
+        if (!restored.employees.some((e) => e.id === staff.id))
+          restored.employees.push({ ...staff });
+    }
+    for (const unit of restored.properties) {
+      const project = restored.projects.find((p) => p.id === unit.projectId);
+      if (!project) throw new Error("unknown-project");
+      unit.type = unitType(unit.number, unit.floor, project.floors);
+      const base = initialPrice(unit.number, unit.floor);
+      if (Math.abs(unit.price - base) < 0.01) unit.price = base;
+      if (!Number.isSafeInteger(unit.price) || unit.price < 0)
+        throw new Error("invalid-price");
+    }
+    return restored;
   } catch {
+    memoryOnly = true;
+    storageMessage =
+      "Chưa đọc được bản lưu trên thiết bị. Bản lưu được giữ nguyên. Thay đổi trong phiên này chỉ lưu trong bộ nhớ.";
     return null;
   }
 };
 const persist = (data: DemoState) => {
+  if (memoryOnly) return storageMessage;
   try {
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
     return "";
   } catch {
-    return "Trình duyệt không cho lưu dữ liệu. Phiên demo hiện chỉ được giữ trong bộ nhớ.";
+    memoryOnly = true;
+    storageMessage =
+      "Trình duyệt không cho lưu dữ liệu. Phiên demo hiện chỉ được giữ trong bộ nhớ.";
+    return storageMessage;
   }
 };
 let queue: Promise<unknown> = Promise.resolve();
 export const useDemo = create<Store>((set, get) => ({
-  data: createSeed(1794700800000),
+  data: structuredClone(defaults),
   session: null,
   ready: false,
   notice: "",
   storageWarning: "",
   initialize: () => {
     const data = read() || createSeed();
-    expireHolds(data, Date.now());
+    expireHolds(data, effectiveNow(data.demoClock));
     let session: Session | null = null;
     try {
       session = JSON.parse(
         sessionStorage.getItem(SESSION_KEY) || "null",
       ) as Session | null;
-      if (session && session.expiresAt <= Date.now()) session = null;
+      if (session && (session.expiresAt <= Date.now() || !currentActor(data, session))) {
+        session = null;
+        sessionStorage.removeItem(SESSION_KEY);
+      }
     } catch {}
     set({ data, session, ready: true, storageWarning: persist(data) });
     const onStorage = (e: StorageEvent) => {
       if (e.key === DATA_KEY) {
         const d = read();
-        if (d) set({ data: d });
+        if (d) {
+          const active = get().session;
+          if (active && !currentActor(d, active)) get().expireSession();
+          set({ data: d });
+        }
       }
     };
     window.addEventListener("storage", onStorage);
@@ -90,12 +139,12 @@ export const useDemo = create<Store>((set, get) => ({
               "EXTENSION_REQUESTED",
               "PAYMENT_PENDING",
               "PAYMENT_FAILED",
-            ].includes(r.status) && r.expiresAt <= Date.now(),
+            ].includes(r.status) && r.expiresAt <= effectiveNow(current.data.demoClock),
         )
       ) {
         const expire = () => {
           const next = read() || structuredClone(get().data);
-          expireHolds(next, Date.now());
+          expireHolds(next, effectiveNow(next.demoClock));
           set({ data: next, storageWarning: persist(next) });
         };
         if (navigator.locks)
@@ -108,16 +157,21 @@ export const useDemo = create<Store>((set, get) => ({
       window.removeEventListener("storage", onStorage);
     };
   },
-  login: (role) => {
+  login: (role, second = false) => {
+    const staffId = `staff-${role}${second ? "-2" : ""}`;
+    const employee = get().data.employees.find((e) => e.id === staffId);
+    if (council && role !== "buyer" && (!employee?.active || employee.role !== role)) {
+      set({ notice: "Tài khoản chưa hoạt động hoặc đã đổi vai trò." });
+      return;
+    }
     const session = {
       role,
-      id: role === "buyer" ? "buyer-demo" : `staff-${role}`,
+      id: role === "buyer" ? "buyer-demo" : staffId,
       name:
         role === "buyer"
           ? get().data.customers.find((c) => c.id === "buyer-demo")?.name ||
             "Minh Anh"
-          : get().data.employees.find((e) => e.role === role)?.name ||
-            "ARVESSA Demo",
+          : employee?.name || "ARVESSA Demo",
       expiresAt: Date.now() + 3600000,
     };
     try {
@@ -137,10 +191,16 @@ export const useDemo = create<Store>((set, get) => ({
   },
   notify: (notice) => set({ notice }),
   run: async (command) => {
+    const origin = get().session;
     const execute = async () => {
-      await new Promise((r) => setTimeout(r, 160));
+      if (["hold", "pay", "reconcile", "approve"].includes(command.type))
+        await new Promise((resolve) => setTimeout(resolve, 160));
       const work = () => {
         const session = get().session;
+        if (origin !== session)
+          throw new Error(
+            "Phiên thao tác đã thay đổi. Vui lòng thực hiện lại.",
+          );
         if (session && session.expiresAt <= Date.now()) {
           get().logout();
           throw new Error("Phiên đã hết hạn. Đăng nhập lại để tiếp tục.");
@@ -155,14 +215,37 @@ export const useDemo = create<Store>((set, get) => ({
         ];
         if (!session && !publicCommands.includes(command.type))
           throw new Error("Vui lòng đăng nhập demo để tiếp tục.");
-        const { state, result } = executeCommand(
-          read() || get().data,
-          command,
-          session || { role: "buyer", id: "buyer-demo" },
-        );
+        const latest = read() || get().data;
+        if (session && !currentActor(latest, session)) {
+          get().expireSession();
+          throw Error("403 · Quyền đã thay đổi. Vui lòng đăng nhập lại.");
+        }
+        const actor = session || { role: "buyer" as Role, id: "buyer-demo" };
+        if (isHttpApiEnabled()) {
+          const adapter = new HttpGatewayAdapter(getApiBaseUrl());
+          const idempotencyKey =
+            "key" in command && typeof command.key === "string"
+              ? command.key
+              : createCorrelationId("idem");
+          return adapter.execute({
+            organizationId: latest.organizationId || "arvessa-premier",
+            correlationId: createCorrelationId("corr"),
+            idempotencyKey,
+            actor,
+            command,
+          });
+        }
+        let state: DemoState;
+        let result: CommandResult;
+        try {
+          ({ state, result } = executeCommand(latest, command, actor));
+        } catch (error) {
+          throw ApiError.fromMessage(error instanceof Error ? error.message : "Lỗi xử lý mô phỏng.");
+        }
+        if (session && !currentActor(state, session)) get().logout();
         set({
           data: state,
-          notice: result.message,
+          notice: command.type === "view" ? get().notice : result.message,
           storageWarning: persist(state),
         });
         return result;

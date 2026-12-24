@@ -29,6 +29,7 @@ export interface Session {
   expiresAt: number;
 }
 export interface Project {
+  file?:import("./council").SaleFile;
   id: string;
   name: string;
   location: string;
@@ -92,6 +93,11 @@ export interface Reservation {
   history: TimelineEvent[];
 }
 export interface Payment {
+  refundOrder?: {approvalId: string; amount: number};
+  refundLedger?: {approvalId: string; amount: number; at: number; actorId: string;
+    reference: string; failure?: string}[];
+  incomingRef?: string;
+  reportedAmount?: number;
   id: string;
   reservationId: string;
   amount: number;
@@ -101,6 +107,7 @@ export interface Payment {
     | "VERIFICATION"
     | "CONFIRMED"
     | "REFUND_REQUESTED"
+    | "REFUND_APPROVED"
     | "REFUNDED";
   method: string;
   createdAt: number;
@@ -151,9 +158,12 @@ export interface Appointment {
   date: string;
   staff: string;
   status: string;
+  revision?:string;
   feedback: string;
 }
 export interface Contract {
+  editedBy?: string;
+  approvedVersion?: number;
   id: string;
   reservationId: string;
   customerId: string;
@@ -164,6 +174,9 @@ export interface Contract {
   attachment: string;
   dueDate: string;
   versions?: {
+    editedBy?: string;
+    dueDate?: string;
+    status?: string;
     version: number;
     at: number;
     comment: string;
@@ -190,6 +203,9 @@ export interface Task {
   status: string;
 }
 export interface Ticket {
+  revision?: string;
+  slaAt?: number;
+  escalatedAt?: number;
   id: string;
   customerId: string;
   title: string;
@@ -233,12 +249,14 @@ export interface Approval {
   value: string;
   status: "PENDING" | "APPROVED" | "REJECTED";
   requestedBy: Role;
+  requestedById?: string;
   history: TimelineEvent[];
 }
 export interface Audit {
   id: string;
   at: number;
   actor: Role;
+  actorId?: string;
   action: string;
   recordId: string;
 }
@@ -252,7 +270,29 @@ export interface Preferences {
   notifications: boolean;
   widgets: string[];
 }
+export interface DemoOrganization {
+  id: string;
+  name: string;
+  plan: string;
+  status: "ACTIVE" | "PAUSED";
+}
 export interface DemoState {
+  organizationId?: string;
+  organizations?: DemoOrganization[];
+  demoClock?: import("./clock").DemoClock;
+  receivables?: import("./receivables").ReceivableInstallment[];
+  ledger?: import("./receivables").LedgerEntry[];
+  commissions?: import("./commission").CommissionRecord[];
+  handovers?: import("./handover").HandoverRecord[];
+  privacyRequests?: import("./privacy").PrivacyRequest[];
+  councilVersion?:1;
+  rehearsal?: string;
+  visits?:Record<string,import("./council").VisitStep[]>;
+  visitSources?:Record<string,string>;
+  choices?:import("./council").PreferenceEvent[];
+  labWorkspace?: { paused:boolean; events:{at:number;paused:boolean}[] };
+  technical?:import("./council").TechAccess;
+  quotes?:import("./council").Quote[];
   version: 1;
   projects: Project[];
   properties: Property[];
@@ -265,6 +305,7 @@ export interface DemoState {
   contracts: Contract[];
   tasks: Task[];
   tickets: Ticket[];
+  ticketNotes?: Record<string, TimelineEvent[]>;
   campaigns: Campaign[];
   employees: Employee[];
   approvals: Approval[];
@@ -274,6 +315,12 @@ export interface DemoState {
   savedSearches: { name: string; query: string }[];
   recentlyViewed: string[];
   preferences: Preferences;
+  cmsHistory?: {
+    content: DemoState["cms"];
+    actor: string;
+    at: number;
+    restoredFrom?: number;
+  }[];
   cms: {
     headline: string;
     subtitle: string;

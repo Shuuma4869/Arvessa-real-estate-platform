@@ -1,4 +1,8 @@
 "use client";
+import { canWrite } from "@/domain/permissions";
+import { layout, roomReturn } from "../spatial/visit";
+import { Inquiry } from "./inquiry";
+import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -15,6 +19,7 @@ import {
 } from "@/components/ui";
 import { EntityForm } from "@/components/entity-form";
 import { brand } from "@/lib/brand";
+import { BrandSpecimen } from "./brand-specimen";
 export const articles = [
   {
     id: "light-and-space",
@@ -212,7 +217,7 @@ export function Compare() {
                 {properties.map((p) => (
                   <th key={p.id}>
                     <ArtImage
-                      src={p.image}
+                      src={propertyVisual(p)}
                       projectId={p.projectId}
                       alt={`Minh họa ${p.id}`}
                       width="180"
@@ -225,9 +230,21 @@ export function Compare() {
             </thead>
             <tbody>
               {[
+                [
+                  "Dự án",
+                  (p: (typeof properties)[number]) =>
+                    data.projects.find((item) => item.id === p.projectId)
+                      ?.name ?? "—",
+                ],
+                ["Mã căn", (p: (typeof properties)[number]) => p.id],
                 ["Giá", (p: (typeof properties)[number]) => money(p.price)],
                 [
-                  "Diện tích",
+                  "Giá / m² công bố",
+                  (p: (typeof properties)[number]) =>
+                    p.area > 0 ? money(Math.round(p.price / p.area)) : "—",
+                ],
+                [
+                  "Diện tích công bố",
                   (p: (typeof properties)[number]) => `${p.area} m²`,
                 ],
                 ["Phòng ngủ", (p: (typeof properties)[number]) => p.beds],
@@ -283,11 +300,19 @@ export function Compare() {
   );
 }
 export function Contact() {
-  const run = useDemo((s) => s.run);
-  const [name, setName] = useState(""),
-    [email, setEmail] = useState(""),
-    [message, setMessage] = useState(""),
-    [sent, setSent] = useState(false);
+  const params = useSearchParams();
+  const properties = useDemo((s) => s.data.properties);
+  const propertyId =
+    params.getAll("property").length === 1
+      ? properties.find((p) => p.id === params.get("property"))?.id
+      : undefined;
+  if (params.has("property") && !propertyId)
+    return (
+      <main id="main" className="public-page container">
+        <h1>Chưa xác định được căn cần tư vấn</h1>
+        <Link href="/discover">Chọn lại căn →</Link>
+      </main>
+    );
   return (
     <main id="main" className="public-page container">
       <div className="page-heading">
@@ -306,59 +331,20 @@ export function Contact() {
           <h2>ARVESSA Demo Studio</h2>
           <p>Architecture · Vision · Experience</p>
           <p>Tư vấn trải nghiệm · Khám phá dự án · Hỗ trợ nền tảng</p>
-          <LinkButton href="/appointments" secondary>
-            Đặt lịch tham quan demo
+          <LinkButton
+            href={
+              propertyId
+                ? `/appointments?property=${propertyId}`
+                : "/appointments"
+            }
+            secondary
+          >
+            {propertyId
+              ? "Đặt lịch xem căn " + propertyId
+              : "Chọn căn để đặt lịch"}
           </LinkButton>
         </div>
-        <div className="panel form-stack">
-          {sent ? (
-            <>
-              <h2>Đã ghi nhận trong demo.</h2>
-              <p>Yêu cầu đã xuất hiện ở module Khách hàng tiềm năng của CRM.</p>
-              <Button className="secondary" onClick={() => setSent(false)}>
-                Tạo yêu cầu khác
-              </Button>
-            </>
-          ) : (
-            <>
-              <Field label="Tên demo">
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Người dùng demo"
-                />
-              </Field>
-              <Field label="Email demo">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="demo@example.test"
-                />
-              </Field>
-              <Field label="Bạn muốn tìm hiểu điều gì?">
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
-              </Field>
-              <Action
-                label="Lưu yêu cầu tư vấn demo"
-                className=""
-                action={async () => {
-                  await run({
-                    type: "inquiry",
-                    name,
-                    email,
-                    message,
-                    propertyId: "A0302",
-                  });
-                  setSent(true);
-                }}
-              />
-            </>
-          )}
-        </div>
+        <Inquiry key={propertyId} propertyId={propertyId} />
       </div>
     </main>
   );
@@ -369,10 +355,60 @@ export function PublicAppointment() {
   const [open, setOpen] = useState(false),
     [saved, setSaved] = useState("");
   const project = params.get("project");
-  const property =
-    params.get("property") ||
-    data.properties.find((p) => p.projectId === project)?.id ||
-    "A0302";
+  const ambiguous = ["project", "property", "room"].some(
+    (k) => params.getAll(k).length > 1,
+  );
+  const choices = data.properties.filter(
+    (p) => project === null || p.projectId === project,
+  );
+  const property = !ambiguous
+    ? choices.find((p) => p.id === params.get("property"))?.id
+    : undefined;
+  const room =
+    property === "A0302"
+      ? layout.rooms.find((r) => r.id === params.get("room"))
+      : undefined;
+  const light = params.get("light") ?? "golden";
+  if (!property || (params.has("room") && !room))
+    return (
+      <main className="public-page container" id="main">
+        <h1>Chọn căn trước khi đặt lịch</h1>
+        {ambiguous ||
+        params.has("property") ||
+        params.has("room") ||
+        !choices.length ? (
+          <p role="alert">Liên kết chưa xác định đúng dự án, căn và phòng.</p>
+        ) : null}
+        {choices.length > 0 && (
+          <Field label="Căn muốn tham quan">
+            <select
+              value=""
+              onChange={(event) => {
+                if (event.target.value)
+                  history.pushState(
+                    null,
+                    "",
+                    "/appointments?property=" +
+                      encodeURIComponent(event.target.value),
+                  );
+              }}
+            >
+              <option value="">Chọn căn</option>
+              {choices.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.id} · {p.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <Link href="/discover">Tìm căn →</Link>
+      </main>
+    );
+  const target =
+    "/appointments?property=" +
+    property +
+    (room ? "&room=" + room.id + "&light=" + encodeURIComponent(light) : "");
   return (
     <main id="main" className="public-page container">
       <div className="page-heading">
@@ -389,8 +425,12 @@ export function PublicAppointment() {
       </div>
       <div className="editorial-split" style={{ paddingTop: 0 }}>
         <ArtImage
-          src="/images/residence-courtyard.svg"
-          alt="Sân trong của dự án demo"
+          src={
+            room
+              ? "/spatial-flagships/tour/A0302-" + room.id + ".webp"
+              : propertyVisual(data.properties.find((p) => p.id === property)!)
+          }
+          alt={"Phối cảnh minh họa " + (room?.name ?? property)}
           width="1000"
           height="625"
         />
@@ -403,21 +443,36 @@ export function PublicAppointment() {
               ? "Bạn có thể đổi lịch, hủy hoặc xem tiến trình trong không gian cá nhân."
               : "Lịch hẹn chỉ là dữ liệu mô phỏng. Không có cuộc gọi, email hoặc nhân viên thật được điều phối."}
           </p>
-          {session ? (
+          <p>Căn {property} · Giờ Việt Nam (UTC+7)</p>
+          <Link className="underlined-link" href="/discover">
+            Chọn căn khác
+          </Link>
+          {saved && <p role="status">Mã lịch {saved}</p>}
+          {room && (
+            <p>
+              <Link
+                className="underlined-link"
+                href={roomReturn(room.id, light)}
+              >
+                Trở lại phòng của căn {property}
+              </Link>
+            </p>
+          )}
+          {session && !canWrite(session.role, "appointments") ? (
+            <p role="status">Vai trò hiện tại không có quyền tạo lịch.</p>
+          ) : session ? (
             <Button onClick={() => setOpen(true)}>
               {saved ? "Đặt thêm lịch hẹn" : "Chọn lịch tham quan"}
             </Button>
           ) : (
-            <LinkButton
-              href={`/sign-in?next=/appointments?property=${property}`}
-            >
+            <LinkButton href={"/sign-in?next=" + encodeURIComponent(target)}>
               Đăng nhập demo để đặt lịch
             </LinkButton>
           )}
           {saved && (
             <p>
               <Link
-                href={`/${session?.role === "buyer" ? "buyer" : "crm"}/appointments`}
+                href={`/${session?.role === "buyer" ? "buyer" : "crm"}/appointments${process.env.NEXT_PUBLIC_ARVESSA_V5==="0"?"":"?visit="+encodeURIComponent(saved)}`}
                 className="underlined-link"
               >
                 Xem lịch hẹn của tôi
@@ -429,9 +484,11 @@ export function PublicAppointment() {
       {open && (
         <EntityForm
           entity="appointments"
+          fixedProperty
           title="Đặt lịch tham quan"
           defaults={{
             propertyId: property,
+            sourceRoom:room?.id??"",
             staff: "staff-sales",
             customerId: "buyer-demo",
           }}
@@ -518,18 +575,19 @@ export function InfoPage({ slug }: { slug: string }) {
         </p>
         {slug === "brand" && (
           <>
+            <BrandSpecimen />
             <h2>Ánh sáng. Vật liệu. Chiều sâu.</h2>
             <p>
-              Ocean và teal tạo chiều sâu; pearl giữ không gian đọc thoáng.
-              Champagne chỉ nhấn vào những chi tiết cần sự chú ý.
+              Forest tạo chiều sâu; pearl ấm giữ không gian đọc thoáng. Bronze
+              và ánh sáng tự nhiên nhấn vào những chi tiết cần sự chú ý.
             </p>
             <div className="brand-palette">
               {[
-                ["Deep Ocean", "#102633"],
-                ["Luxury Teal", "#087C83"],
-                ["Luminous Azure", "#4DAECB"],
-                ["Champagne", "#D1A46B"],
-                ["Pearl", "#F7F8F7"],
+                ["Forest", "#203B34"],
+                ["Bronze", "#AA8052"],
+                ["Sky", "#B9CFD5"],
+                ["Champagne", "#C8AA7C"],
+                ["Pearl", "#F5F2EB"],
               ].map(([name, hex]) => (
                 <div key={hex}>
                   <i style={{ background: hex }} />
@@ -562,8 +620,8 @@ export function InfoPage({ slug }: { slug: string }) {
             </div>
             <p>
               Typography: Cormorant Garamond cho nội dung biên tập; Manrope cho
-              giao diện nghiệp vụ. Logo giữ trạng thái concept dùng cho demo,
-              chưa được xác nhận độc quyền.
+              giao diện nghiệp vụ. Logo Architectural Aperture là vector gốc của
+              bản rebuild, chưa được xác nhận độc quyền.
             </p>
             <h2>Architecture studies</h2>
             <p>

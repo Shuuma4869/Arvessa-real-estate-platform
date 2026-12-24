@@ -1,8 +1,11 @@
+import { initialPrice, unitType } from "@/domain/inventory";
 import { DemoState, Project, Property, Role } from "@/domain/types";
+import { demoFile } from "@/domain/council";
 export function createSeed(now = Date.now()): DemoState {
   const projects: Project[] = [
     {
       id: "stillwater",
+      file: demoFile("stillwater"),
       name: "The Stillwater",
       location: "Thảo Điền · TP. Hồ Chí Minh",
       story:
@@ -72,11 +75,11 @@ export function createSeed(now = Date.now()): DemoState {
             floor,
             number,
             name: `${number === 4 ? "Sky residence" : "Garden residence"} ${id}`,
-            type: number === 4 ? "Penthouse" : "Căn hộ",
+            type: unitType(number, floor, p.floors),
             beds: number === 1 ? 1 : number === 4 ? 3 : 2,
             baths: number === 1 ? 1 : 2,
             area: 65 + number * 18 + floor * 2,
-            price: (5.5 + number * 1.1 + floor * 0.18) * 1e9,
+            price: initialPrice(number, floor),
             direction: number % 2 ? "Đông Nam" : "Tây Bắc",
             view: number % 2 ? "Sông" : "Vườn",
             availability: floor === 2 && number === 4 ? "SOLD" : "AVAILABLE",
@@ -87,6 +90,18 @@ export function createSeed(now = Date.now()): DemoState {
     new Date(now + d * 86400000).toISOString().slice(0, 10);
   return {
     version: 1,
+    councilVersion: 1,
+    organizationId: "arvessa-premier",
+    organizations: [
+      { id: "arvessa-premier", name: "ARVESSA Premier Developments", plan: "Enterprise", status: "ACTIVE" },
+      { id: "sandbox-02", name: "ARVESSA Sandbox 02 (Cô lập)", plan: "Sandbox", status: "ACTIVE" },
+    ],
+    demoClock: { offsetMs: 0, overrideAt: null, label: "Thời gian thực", preset: "realtime" },
+    receivables: [],
+    ledger: [],
+    commissions: [],
+    handovers: [],
+    privacyRequests: [],
     projects,
     properties,
     customers: [
@@ -221,24 +236,47 @@ export function createSeed(now = Date.now()): DemoState {
         startDate: date(3),
       },
     ],
-    employees: (
-      [
-        ["sales", "Linh Trần", "Kinh doanh"],
-        ["leader", "Quang Phạm", "Kinh doanh"],
-        ["support", "An Nguyễn", "Chăm sóc"],
-        ["legal", "Vy Lê", "Pháp chế"],
-        ["finance", "Hà Đỗ", "Tài chính"],
-        ["manager", "Minh Vũ", "Điều hành"],
-        ["admin", "Huy Bùi", "Vận hành"],
-        ["platform", "ARVESSA Demo", "Nền tảng"],
-      ] as [Role, string, string][]
-    ).map(([role, name, team]) => ({
-      id: `staff-${role}`,
-      name,
-      role,
-      team,
-      active: true,
-    })),
+    employees: [
+      {
+        id: "staff-sales-2",
+        role: "sales",
+        team: "Kinh doanh",
+        active: true,
+        name: "Hà Mai",
+      },
+      {
+        id: "staff-finance-2",
+        role: "finance",
+        team: "Tài chính",
+        active: true,
+        name: "Duy An",
+      },
+      {
+        id: "staff-legal-2",
+        role: "legal",
+        team: "Pháp chế",
+        active: true,
+        name: "Lâm Ngọc",
+      },
+      ...(
+        [
+          ["sales", "Linh Trần", "Kinh doanh"],
+          ["leader", "Quang Phạm", "Kinh doanh"],
+          ["support", "An Nguyễn", "Chăm sóc"],
+          ["legal", "Vy Lê", "Pháp chế"],
+          ["finance", "Hà Đỗ", "Tài chính"],
+          ["manager", "Minh Vũ", "Điều hành"],
+          ["admin", "Huy Bùi", "Vận hành"],
+          ["platform", "ARVESSA Demo", "Nền tảng"],
+        ] as [Role, string, string][]
+      ).map(([role, name, team]) => ({
+        id: `staff-${role}`,
+        name,
+        role,
+        team,
+        active: true,
+      })),
+    ],
     approvals: [],
     audit: [],
     favorites: ["A0302"],

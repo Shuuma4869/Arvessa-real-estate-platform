@@ -42,6 +42,17 @@ describe("UI components", () => {
     expect(screen.getAllByRole("row")).toHaveLength(2);
     expect(screen.getByText("Record 11")).toBeVisible();
   });
+  it("sorts by numeric area and returns to the first page", async () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ id: String(i), area: (i + 1) * 10 }));
+    render(<DataTable rows={rows} searchText={(r) => r.id} columns={[
+      { key: "area", label: "Diện tích", numberValue: (r) => r.area, render: (r) => r.area },
+    ]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Trang sau" }));
+    await userEvent.selectOptions(screen.getByLabelText("Sắp xếp bảng"), "desc:area");
+    expect(screen.getByText("Trang 1 / 2")).toBeVisible();
+    expect(screen.getAllByRole("cell")[0]).toHaveTextContent("120");
+    expect(screen.getByRole("columnheader")).toHaveAttribute("aria-sort", "descending");
+  });
   it("dialog has accessible name and closes via button", async () => {
     const close = vi.fn();
     render(

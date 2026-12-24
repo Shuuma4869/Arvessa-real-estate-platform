@@ -49,6 +49,7 @@ export const moduleNames: Record<string, string> = {
   properties: "Bất động sản của tôi",
   profile: "Hồ sơ & bảo mật",
 };
+import {council} from "@/lib/council";
 const access: Record<Role, string[]> = {
   buyer: [],
   sales: [
@@ -99,6 +100,7 @@ export function canEnter(role: Role, scope: Scope) {
 }
 export function canModule(role: Role, scope: Scope, module: string) {
   if (!canEnter(role, scope)) return false;
+  if(council&&role==="platform")return module==="dashboard"|| (scope==="crm"?module==="personal":module==="security");
   if (scope === "buyer")
     return [
       "dashboard",
@@ -122,6 +124,11 @@ export function canModule(role: Role, scope: Scope, module: string) {
   ).includes(module);
 }
 export function canApprove(role: Role, kind: string) {
+  if(council){
+    if(role==="platform"||role==="admin")return false;
+    if(kind==="refund"||kind==="adjustment")return role==="finance";
+    if(kind==="contract")return role==="legal";
+  }
   if (["admin", "platform", "manager"].includes(role)) return true;
   return kind === "extension"
     ? role === "leader"
@@ -132,6 +139,9 @@ export function canApprove(role: Role, kind: string) {
         : false;
 }
 export function canWrite(role: Role, entity: string) {
+  if(council && entity==="contracts")return role==="legal";
+  if(council&&role==="platform")return false;
+  if(council&&role==="leader"&&entity==="campaigns")return false;
   if (["admin", "platform", "manager"].includes(role)) return true;
   const rights: Record<string, Role[]> = {
     leads: ["sales", "leader"],

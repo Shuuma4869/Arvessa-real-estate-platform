@@ -262,6 +262,7 @@ export interface Column<T> {
   key: string;
   label: string;
   render: (row: T) => ReactNode;
+  numberValue?: (row: T) => number;
 }
 export function DataTable<T extends { id: string }>({
   rows,
@@ -277,15 +278,18 @@ export function DataTable<T extends { id: string }>({
   const [q, setQ] = useState(""),
     [page, setPage] = useState(1),
     [order, setOrder] = useState("asc");
+  const [direction, columnKey] = order.split(":");
+  const numberValue = columns.find((column) => column.key === columnKey)?.numberValue;
+  const fold=(text:string)=>text.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("đ","d");
+  const searchTerm = fold(q.trim());
   const filtered = rows
-    .filter((r) =>
-      searchText(r).toLocaleLowerCase("vi").includes(q.toLocaleLowerCase("vi")),
-    )
-    .sort((a, b) =>
-      order === "asc"
-        ? searchText(a).localeCompare(searchText(b))
-        : searchText(b).localeCompare(searchText(a)),
-    );
+    .filter((row) => fold(searchText(row)).includes(searchTerm))
+    .sort((a, b) => {
+      const comparison = numberValue
+        ? numberValue(a) - numberValue(b)
+        : searchText(a).localeCompare(searchText(b), "vi", { numeric: true });
+      return direction === "desc" ? -comparison : comparison;
+    });
   const pages = Math.max(1, Math.ceil(filtered.length / 8)),
     current = Math.min(page, pages);
   return (
@@ -306,12 +310,19 @@ export function DataTable<T extends { id: string }>({
         <select
           aria-label="Sắp xếp bảng"
           value={order}
-          onChange={(e) => setOrder(e.target.value)}
+          onChange={(e) => { setOrder(e.target.value); setPage(1); }}
         >
           <option value="asc">Tên A → Z</option>
           <option value="desc">Tên Z → A</option>
+          {columns.filter((column) => column.numberValue).map((column) => (
+            <optgroup key={column.key} label={column.label}>
+              <option value={`asc:${column.key}`}>{column.label} tăng dần</option>
+              <option value={`desc:${column.key}`}>{column.label} giảm dần</option>
+            </optgroup>
+          ))}
         </select>
-        <span>{filtered.length} hồ sơ</span>
+        <span aria-live="polite">{filtered.length} hồ sơ</span>
+        {q && <button className="table-clear" onClick={()=>{setQ("");setPage(1)}}>Xóa tìm kiếm</button>}
       </div>
       {filtered.length ? (
         <div className="table-scroll">
@@ -319,8 +330,11 @@ export function DataTable<T extends { id: string }>({
             <thead>
               <tr>
                 {columns.map((c) => (
-                  <th key={c.key} scope="col">
-                    {c.label}
+                  <th key={c.key} scope="col" aria-sort={columnKey === c.key ? (direction === "asc" ? "ascending" : "descending") : undefined}>
+                    {c.numberValue ? <button className="column-order" onClick={()=>{
+                      setPage(1);
+                      setOrder(`${columnKey===c.key && direction==="asc"?"desc":"asc"}:${c.key}`);
+                    }}>{c.label} <span aria-hidden="true">{columnKey===c.key?(direction==="asc"?"↑":"↓"):"↕"}</span></button>:c.label}
                   </th>
                 ))}
                 {onSelect && <th scope="col">Chi tiết</th>}
@@ -330,7 +344,7 @@ export function DataTable<T extends { id: string }>({
               {filtered.slice((current - 1) * 8, current * 8).map((r) => (
                 <tr key={r.id}>
                   {columns.map((c) => (
-                    <td key={c.key}>{c.render(r)}</td>
+                    <td key={c.key} data-field={c.label}><div>{c.render(r)}</div></td>
                   ))}
                   {onSelect && (
                     <td>

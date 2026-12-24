@@ -1,5 +1,26 @@
 import { Entity, Preferences, Role, Scenario } from "@/domain/types";
+import type { DemoClockPresetId } from "@/domain/clock";
+import type { SnagSeverity } from "@/domain/handover";
+import type { PrivacyRequestKind, PrivacyRequestStatus } from "@/domain/privacy";
 export type Command =
+  | { type:"lab-service"; workspace:"sandbox-02"; paused:boolean; revision:number }
+  | { type: "choice"; allow: boolean; channel?: "email" | "sms" | "analytics"; purpose?: "marketing" | "service" | "analytics" }
+  | { type: "clock"; preset: DemoClockPresetId }
+  | { type: "allocate"; paymentId: string; installmentId: string; amount: number; reason: string; key: string }
+  | { type: "reverse-ledger"; entryId: string; reason: string; key: string }
+  | { type: "commission"; id: string; action: "approve" | "pay" | "clawback"; reason?: string; payoutRef?: string }
+  | { type: "handover"; id?: string; contractId?: string; action: "schedule" | "add-snag" | "resolve-snag" | "complete-delivery"; date?: string; room?: string; note?: string; severity?: SnagSeverity; snagId?: string }
+  | { type: "privacy-request"; id?: string; action: "submit" | "resolve"; kind?: PrivacyRequestKind; reason?: string; status?: PrivacyRequestStatus; resolutionNote?: string }
+  | {
+      type: "support-access";
+      action: "request" | "grant" | "reject" | "revoke";
+      reason?: string;
+      id?: string;
+    }
+  | { type: "quote"; visit: string; price: number; key: string }
+  | { type: "answer"; id: string; decision: "yes" | "no" }
+  | { type: "file"; project: string; complete: boolean }
+  | { type: "settle"; id: string; key: string; approvalId?: string; failure?: string }
   | {
       type: "inquiry";
       name: string;
@@ -14,7 +35,7 @@ export type Command =
       contacted?: boolean;
     }
   | { type: "project"; id: string; values: Record<string, string> }
-  | { type: "merge"; sourceId: string; targetId: string }
+  | { type: "merge"; sourceId: string; targetId: string; expectedPair?: string }
   | {
       type: "hold";
       propertyId: string;
@@ -34,7 +55,7 @@ export type Command =
       result: "success" | "failed" | "pending";
     }
   | { type: "reconcile"; id: string; confirmed: boolean }
-  | { type: "refund"; id: string; reason: string }
+  | { type: "refund"; id: string; reason: string; amount?: number; expectedBalance?: number }
   | { type: "adjustment"; id: string; reason: string; amount: number }
   | { type: "approve"; id: string; approve: boolean; reason: string }
   | {
@@ -51,16 +72,19 @@ export type Command =
   | {
       type: "contract";
       id: string;
-      action: "draft" | "review" | "sign" | "comment";
+      action: "draft" | "review" | "sign" | "comment" | "revise";
+      version?: number;
       text?: string;
     }
-  | { type: "ticket-message"; id: string; text: string }
+  | { type: "ticket-message"; id: string; text: string; revision?: string }
+  | { type: "triage"; action: "note" | "escalate"; id: string; revision: string; key: string; reason: string }
   | { type: "favorite" | "compare" | "view"; id: string }
   | { type: "search"; name: string; query: string }
   | { type: "preferences"; values: Partial<Preferences> }
-  | { type: "cms"; values: Record<string, string> }
+  | { type: "cms"; values: Record<string, string>; revision?: number }
+  | { type: "cms-restore"; version: number; revision: number; key: string }
   | { type: "transfer"; from: string; to: string }
-  | { type: "reset" };
+  | { type: "reset"; confirmed?: boolean; sample?: "missing" | "difference" | "refund" | "support" | "live-ops" };
 export interface Actor {
   role: Role;
   id: string;

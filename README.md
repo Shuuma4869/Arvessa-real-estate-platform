@@ -1,26 +1,97 @@
-# ARVESSA
+<div align="center">
 
-![Logo ARVESSA](design/logo/arvessa-primary.svg)
+<img src="design/logo/arvessa-primary.svg" alt="ARVESSA — Architecture · Vision · Experience" width="320" />
 
-**Architecture · Vision · Experience**  
-*Luxury Architectural Digital Brand*
+### Nền Tảng Quản Trị Kinh Doanh Bất Động Sản Tích Hợp & Trực Quan Hóa Không Gian 3D
 
-Nền tảng bất động sản cao cấp kết hợp khám phá không gian, hành trình người mua và CRM doanh nghiệp. Architecture tạo nền tảng; Vision định hướng quyết định; Experience nối toàn bộ hành trình sử dụng.
+**Architecture · Vision · Experience**
 
-Đây là frontend demo gồm một ứng dụng Next.js + React + TypeScript tại `apps/web`. Workspace phát triển hiện tại là `D:\ARVESSA`; người dùng clone có thể chọn thư mục khác, ứng dụng không phụ thuộc đường dẫn này. Logo nền tảng được kế thừa; hướng thị giác hiện tại là **Cinematic Luxury Architecture × Luminous Glass × Immersive 3D**. Bộ ảnh AI nguyên bản, ba concept so sánh và nguồn tài sản được lưu trong dự án.
+[![Production Deployment](https://img.shields.io/badge/Vercel-Live_Production-102F28?style=flat-square&logo=vercel&logoColor=white)](https://arvessa-platform.vercel.app/)
+[![GitHub Actions](https://img.shields.io/badge/CI-Frontend_Verified-123E34?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/Shuuma4869/Arvessa-real-estate-platform/actions)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3.1-20232A?style=flat-square&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Three.js](https://img.shields.io/badge/Three.js-0.187.0_WebGL2-102F28?style=flat-square&logo=threedotjs)](https://threejs.org/)
 
-Repository chính thức: [Shuuma4869/Arvessa-real-estate-platform](https://github.com/Shuuma4869/Arvessa-real-estate-platform), nhánh công bố `main`. Bắt đầu kiểm toán từ [bản bàn giao frontend](docs/frontend-handover.md) và [kiểm tra trước công bố](docs/publish-verification.md).
+[**Trải nghiệm trực tuyến**](https://arvessa-platform.vercel.app/) · [**Showroom 3D**](https://arvessa-platform.vercel.app/showroom?view=cinema&unit=A0302) · [**Tài liệu kiến trúc**](docs/README.md) · [**Kịch bản vận hành**](docs/04-operations-roles-and-demo-playbook.md)
 
-- [Ba visual directions](design/visual-concepts.html) và [lý do chọn Blue Hour](design/visual-direction.md).
-- [Visual Asset Library](assets/visual-library/catalog.html): 8 ảnh gốc, prompt và 25 bản WebP, gồm crop hero riêng cho mobile.
-- [Nguồn và phạm vi sử dụng ảnh](docs/visual-asset-library.md).
-- [Nghiệm thu nền tảng](docs/qa-report.md) và [nghiệm thu nâng cấp thị giác](docs/visual-qa-report.md).
+</div>
 
-## Chạy dự án
+---
 
-Cần Node.js 22.12+ và npm; môi trường kiểm thử dùng Node/npm ghi trong báo cáo QA. Không cần Docker, tài khoản dịch vụ hay biến môi trường bí mật.
+## 1. Tổng quan điều hành (Executive Summary)
 
-Clone và chạy:
+**ARVESSA** là nền tảng vận hành bất động sản cao cấp kết hợp liền mạch giữa **trải nghiệm trình diễn kiến trúc 3D thời gian thực** và **hệ thống CRM / Điều hành doanh nghiệp chuẩn Enterprise**. Thay vì tách rời website bán hàng khỏi phần mềm quản trị, ARVESSA hợp nhất bốn không gian làm việc trên cùng một hệ thiết kế (*Architectural Atelier*), một lõi quy tắc nghiệp vụ và một hợp đồng dịch vụ sẵn sàng tích hợp Backend & PostgreSQL:
+
+| Không gian | Đối tượng | Năng lực cốt lõi |
+|---|---|---|
+| **Public Luxury Showcase** | Khách tham quan, Nhà đầu tư | Landing điện ảnh, Coverflow 3D chiều sâu, Khám phá & So sánh 84 căn, Masterplan 3D tương tác, Mặt bằng biên tập 2D, Dự toán khoản vay & lịch 4 đợt. |
+| **Spatial 3D Showroom** | Khách mua & Tư vấn viên | Sa bàn 2 tháp The Stillwater tương tác thật, thẻ kính khói chọn tầng/căn, ánh sáng 3 thời điểm (`10:30`/`17:45`/`20:00`), cắt mái dollhouse & đi bộ A0302 tránh vật cản, Tour 360° với la bàn động. |
+| **Buyer Portal (8 module)** | Khách hàng | Tiến trình giao dịch 7 bước, theo dõi lịch hẹn, giữ căn có đếm ngược, lịch thanh toán 4 đợt, hợp đồng, bàn giao & bảo hành 24 tháng, trung tâm quyền riêng tư PDPL 91/2025. |
+| **Secure CRM & Management (22 module)** | 8 vai trò nội bộ | Leads, Customer 360°, Pipeline Kanban, Ma trận giỏ hàng, Đối soát tài chính & quỹ số dư chung (Q-04), Sổ cái bất biến & Hoa hồng 60/40, Phiên bản hợp đồng, Phê duyệt Maker-Checker, RBAC & Đa tổ chức (`Sandbox 02`). |
+
+> **Trạng thái hiện tại:** Ứng dụng vận hành hoàn chỉnh ở tầng giao diện & mô phỏng nghiệp vụ phía trình duyệt (`Dữ liệu mô phỏng vận hành`) với kiến trúc cổng **Hexagonal Gateway** (`MockGatewayAdapter` + `HttpGatewayAdapter` ánh xạ OpenAPI 3.1) để sẵn sàng kết nối Backend API và cơ sở dữ liệu PostgreSQL 17 ở giai đoạn tiếp theo.
+
+---
+
+## 2. Kiến trúc hệ thống (Backend-Ready Architecture)
+
+```mermaid
+flowchart LR
+  subgraph Client["ARVESSA Unified Web Platform (Next.js 16 + React 19)"]
+    W1["Public & Spatial 3D"]
+    W2["Buyer Portal"]
+    W3["Secure CRM (14)"]
+    W4["Management (8)"]
+  end
+
+  subgraph Domain["Enterprise Domain Engine"]
+    R1["State Machines & Hold Atomicity"]
+    R2["Maker-Checker & RBAC (9 Roles)"]
+    R3["Shared Pool Ledger & Commission"]
+    R4["Legal Gates (VN 29/2023, 48/2026, PDPL)"]
+  end
+
+  subgraph Gateway["Hexagonal Adapter Seam"]
+    G1["MockGatewayAdapter (Active)"]
+    G2["HttpGatewayAdapter (OpenAPI 3.1 Ready)"]
+  end
+
+  Client --> Domain --> Gateway
+  Gateway -.-> Future["Phase 2: API Service + PostgreSQL 17"]
+```
+
+Chi tiết kiến trúc, sơ đồ và ánh xạ endpoint: xem [docs/01-system-architecture.md](docs/01-system-architecture.md).
+
+---
+
+## 3. Trải nghiệm Không gian 3D & Kiến trúc Số
+
+- **The Stillwater Interactive Showroom (`/showroom`):** Hai tháp 6 tầng với bầu trời HDR căn theo góc nắng, phản xạ nước/kính thời gian thực, ánh đèn đô thị xa lúc chạng vạng và lớp tán cây LOD. Thẻ kính khói chọn tầng (`T6..T1`) đồng bộ trực tiếp với mã căn, giá và trạng thái giỏ hàng.
+- **Căn mẫu flagship A0302 (107 m², 2 PN):** Chuyển cảnh cắt mái dollhouse, đi bộ góc nhìn thứ nhất với lưới va chạm 5 cm (WASD hoặc chạm sàn), lớp hoàn thiện nội thất `atelier-51` (`suite.glb`, phục hồi UV bàn trà) và **8 điểm Tour 360°** kèm la bàn góc nhìn thời gian thực.
+- **Masterplan toàn khu (`/projects/stillwater?view=district#masterplan`):** Chuyển nhanh giữa `Toàn khu`, `Tháp A/B`, `Hướng Bắc`, `Bờ sông`; lọc theo tầng/hướng/giá/tình trạng và mở ngay hồ sơ hoặc showroom của căn được chọn.
+- **Mặt bằng biên tập 2D & Dự toán tài chính (`/properties/A0302`):** Bản vẽ vector SVG phóng to/thu nhỏ, bật tắt nội thất/kích thước, tải SVG kèm bảng tính trả góp & tiến độ thanh toán 4 đợt tương tác tức thì.
+
+---
+
+## 4. Quy tắc Nghiệp vụ & Tuân thủ Pháp lý Doanh nghiệp
+
+1. **Nguyên tử hóa giữ căn (`INV`/`SAL`):** Tối đa một quyền giữ hiệu lực trên mỗi căn, khoảng hiệu lực nửa mở `[start, expiresAt)`, tối đa một lần gia hạn trước hạn.
+2. **Phê duyệt độc lập Maker-Checker (`APR`):** So sánh trực tiếp bằng ID người lập ≠ người duyệt; `admin` và `platform` tuyệt đối bị tách khỏi quyền duyệt hoàn tiền, điều chỉnh sổ cái và hợp đồng.
+3. **Quỹ số dư chung & Sổ cái bất biến (`Q-04`):** Bảo đảm bất biến `allocatedTotal + refundCommitted <= confirmedAmount` với số nguyên VND chính xác; mọi điều chỉnh đều tạo bút toán `REVERSAL` tham chiếu bản gốc.
+4. **Hoa hồng & Bàn giao (`COM`/`DEL`):** Quỹ hoa hồng 1% chia 60/40 tách bước trích lập, duyệt và chi trả; quy trình bàn giao theo danh sách snag và bảo hành 24 tháng.
+5. **Khung kiểm soát pháp lý Việt Nam (thiết kế mô phỏng):**
+   - **Luật KDBĐS 29/2023/QH15 (Điều 23–25):** Kiểm tra hồ sơ dự án và trần cọc `<= 5%` đối với nhà ở hình thành trong tương lai.
+   - **Luật 48/2026/QH16 (Điều 62–63):** Cổng kiểm soát chuyển tiếp tại mốc **01/07/2027** (kiểm thử trực tiếp bằng đồng hồ mô phỏng trong header workspace).
+   - **Luật BVDLCN 91/2025/QH15 (Điều 9–10):** Lịch sử đồng ý theo kênh/mục đích và hàng chờ yêu cầu chủ thể dữ liệu (DSR) có kiểm tra nghĩa vụ lưu trữ luật định.
+
+Xem chi tiết tại [docs/02-business-rules-and-compliance.md](docs/02-business-rules-and-compliance.md).
+
+---
+
+## 5. Khởi chạy nhanh & Kiểm thử
+
+**Yêu cầu:** Node.js `>= 22.12.0` và npm.
 
 ```powershell
 git clone https://github.com/Shuuma4869/Arvessa-real-estate-platform.git ARVESSA
@@ -29,147 +100,84 @@ npm --prefix apps/web ci
 npm run dev
 ```
 
-Nếu đã có bản clone, chạy các lệnh npm từ thư mục gốc hiện có. Không cần tạo lại dự án hoặc tự tạo `.env`.
+Mở **http://127.0.0.1:3000**.
 
-Mở **http://127.0.0.1:3000**. Dừng bằng `Ctrl+C` ở terminal đang chạy server. Nếu cổng đã được dùng, dừng đúng server cũ hoặc chọn cổng khác:
+### Lệnh kiểm tra chất lượng
 
 ```powershell
-npm --prefix apps/web run dev -- --port 3001
+npm run typecheck    # TypeScript strict
+npm run lint         # ESLint 9
+npm test             # Vitest (120/120 unit & business-rule tests)
+npm run build        # Production Next.js build
 ```
 
-Bản production local:
+### Kiểm thử E2E trên Windows
+
+Sau `npm run build`, mở production server ở cửa sổ riêng rồi chạy Playwright:
 
 ```powershell
-npm run build
-npm run start
-```
+# Terminal 1
+npm --prefix apps/web run start -- --port 3050
 
-Không chạy build trong khi đang dùng cùng thư mục `.next` để demo; dừng server trước khi build lại. Root package chuyển tiếp lệnh bằng `npm --prefix`, không cần workspace symlink trên Windows.
-
-## Kiểm tra
-
-```powershell
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run test:e2e
-```
-
-Chạy `npm run test:browser` một lần để tải Chromium Headless Shell riêng vào `.agent-work/browsers/`. E2E mặc định dùng browser sạch này, không dùng hồ sơ Chrome cá nhân. Có thể đặt `ARVESSA_BROWSER=chrome` để kiểm tra thêm bằng Chrome cài trên máy. Mở production server ở terminal riêng trước khi chạy kiểm thử; xem quy trình Windows ở cuối tài liệu. Có thể trỏ bộ kiểm thử sang cổng khác:
-
-```powershell
-$env:ARVESSA_TEST_PORT = '3001'
+# Terminal 2
+$env:ARVESSA_TEST_PORT = '3050'
 npm run test:e2e
 Remove-Item Env:ARVESSA_TEST_PORT
 ```
 
-Log, trace và HTML report nằm ở `.agent-work/`, không đưa vào Git. Bằng chứng chọn lọc để bàn giao ở `docs/qa-evidence/`. Script đo lab hiệu năng nằm trong bộ E2E; chỉ phản ánh máy và môi trường local đã ghi nhận, không phải dữ liệu Core Web Vitals ngoài thực tế.
+### Tài khoản & Kịch bản **Live Ops**
 
-## Trình diễn nhanh
+- Vào `/sign-in`, chọn 1 trong **9 vai trò** (mật khẩu demo có thể để trống; OTP mô phỏng: **`246810`**).
+- Đăng nhập **Quản trị công ty**, nhấn nút **Mô phỏng** trên thanh topbar → **Vận hành đầy đủ (Live Ops)** để nạp ngay toàn bộ dữ liệu liên hoàn (giữ căn `B0302`, chênh lệch tiền `C0102`, hợp đồng v2 + lịch 4 đợt + hoa hồng `B0401`, bàn giao & snag `A0204`, yêu cầu DSR, phiếu quá hạn SLA) trong khi **A0302 vẫn sẵn sàng cho 3D Showroom**.
 
-1. Trang chủ → Khám phá → căn `A0302`; thử lọc, so sánh, gallery, tài chính và Spatial Explorer.
-2. `/sign-in` → email `minhanh@example.test`, bỏ trống mật khẩu demo → chọn Buyer. OTP của quy trình signup/reset là `246810`.
-3. Đặt lịch, thêm yêu thích, giữ căn và chọn kết quả thanh toán mô phỏng.
-4. Chuyển Finance để đối soát, Legal để tạo hợp đồng; Manager/Admin để phê duyệt. Mọi thao tác dùng cùng dữ liệu.
-5. Buyer Profile hoặc CRM Personal → **Đặt lại dữ liệu demo** → xác nhận để quay về dữ liệu ban đầu.
+---
 
-Chín vai trò: Buyer, Sales, Leader, Support, Legal, Finance, Manager, Company Admin, Platform Admin. [Routes, quyền và bốn walkthrough chi tiết](docs/routes-and-demo.md).
-
-## Phạm vi và giới hạn
-
-- Public Website, Authentication, Buyer Portal, 14 module CRM và 8 khu vực Management dùng chung layouts, components, domain và mock adapter.
-- Dữ liệu liên kết gồm 3 dự án, 84 căn ban đầu, khách hàng, cơ hội, lịch hẹn, giao dịch, hợp đồng, công việc, tickets, chiến dịch và phê duyệt.
-- Tương tác giữ căn có kiểm tra giá, xung đột, idempotency, countdown, hết hạn, hủy và gia hạn. Thanh toán có thành công, thất bại, chờ đối soát và hoàn demo.
-- Mô hình 3D procedural hỗ trợ chọn căn, xoay/pan/zoom, lọc, ngày/đêm và bảng 2D. Carousel dùng perspective và pointer/keyboard. Âm thanh mặc định tắt.
-- Authentication, phân quyền, audit, booking, thanh toán và ký hợp đồng **đều mô phỏng ở frontend**. Không thu tiền, gửi email/SMS hay lưu mật khẩu. Không có bảo mật server-side, đa tenant hoặc khóa giao dịch giữa các thiết bị.
-- Dữ liệu nằm trong browser của từng origin. Đổi cổng là một vùng dữ liệu khác. Chỉ nhập thông tin giả lập. File upload chỉ giữ tên tệp; hình kiến trúc, mặt bằng và bản đồ là nghiên cứu minh họa.
-
-[Kiến trúc và điểm tích hợp API](docs/architecture.md) · [Giới hạn và công việc tiếp theo](docs/known-limitations.md).
-
-## Công nghệ và kiến trúc
-
-Next.js 16.4.6 App Router, React 19.3.1, TypeScript 6.0.3; Zustand cho dữ liệu trình diễn, Zod cho validation, Three.js 0.187.0 cho WebGL, Lucide cho icon. Fonts Manrope/Cormorant Garamond được đóng gói qua npm và phục vụ local. Motion dùng CSS và chuyển camera trong Three.js. Kiểm thử dùng Vitest, Testing Library, Playwright và axe; phiên bản chính xác nằm trong `apps/web/package-lock.json`.
-
-Năm route groups chia Public Website, Authentication, Buyer Portal, CRM Workspace và Management Console. Các feature modules dùng chung UI, domain, typed commands và mock adapter; không tách thành nhiều frontend.
-
-## Lộ trình backend
-
-1. Auth/session thật, tenant scope và kiểm tra quyền phía server.
-2. Database transaction, giữ căn atomic, idempotency, server clock và cập nhật trạng thái qua SSE/WebSocket.
-3. Payment provider sandbox, webhook xác minh, đối soát và hoàn tiền có audit bền vững.
-4. Lưu trữ tài liệu theo quyền, versioning, ký điện tử và tích hợp CMS.
-5. Kiểm thử đa thiết bị/trình duyệt, accessibility và đo hiệu năng người dùng thật.
-
-Các mục này là công việc tiếp theo, chưa được triển khai trong bản frontend.
-
-## Cấu trúc
+## 6. Cấu trúc thư mục
 
 ```text
 ARVESSA/
 ├── README.md
-├── .gitignore
-├── package.json
-├── apps/
-│   └── web/
-│       ├── package.json, package-lock.json
-│       ├── next.config.ts, tsconfig.json
-│       ├── eslint.config.mjs, vitest.config.ts, playwright.config.ts
-│       ├── public/{brand,images}/
-│       ├── src/
-│       │   ├── app/{(public),(auth),(buyer),(crm),(management)}/
-│       │   ├── components/
-│       │   ├── design-system/
-│       │   ├── domain/
-│       │   ├── features/{marketing,discovery,spatial,auth,buyer,reservation,crm,management}/
-│       │   ├── lib/
-│       │   └── services/{contracts,mocks}/
-│       └── tests/{e2e}/
-├── brand/{brand-overview,brand-voice,naming}.md
-├── design/logo/
-│   ├── logo-brief.md, logo-directions.md, logo-usage.md
-│   ├── arvessa-primary.svg, arvessa-mark.svg, arvessa-monogram.svg
-│   ├── arvessa-primary-inverse.svg, arvessa-mark-inverse.svg
-│   └── favicon.svg
-├── docs/
-│   ├── repository-audit.md, architecture.md, routes-and-demo.md
-│   ├── design-and-research.md, asset-register.md
-│   ├── qa-report.md, visual-qa-report.md, known-limitations.md
-│   ├── frontend-handover.md, publish-verification.md
-│   └── qa-evidence/
-├── assets/
-├── packages/
-├── services/
-├── tests/
-└── .agent-work/                 # bỏ qua trong Git
+├── AGENTS.md                       # Hướng dẫn vận hành & định tuyến 23 skills
+├── .agents/skills/                 # Bộ kỹ năng UI, 3D, Blender, Business Rules & Architecture
+├── .github/workflows/frontend.yml  # CI tự động kiểm tra PR/push vào main
+├── apps/web/
+│   ├── public/                     # Brand SVG, Visual Library & Spatial GLB/WebP/HDR
+│   ├── src/
+│   │   ├── app/                    # 5 route groups: (public), (auth), (buyer), (crm), (management)
+│   │   ├── components/             # Design system UI, shells, forms, modals, tables
+│   │   ├── domain/                 # Pure enterprise business rules & state machines
+│   │   ├── features/               # Public, Spatial 3D, Discovery, Buyer, CRM, Management
+│   │   ├── lib/                    # Brand, clock hook, audio, visual manifests
+│   │   └── services/               # Gateway contracts, HTTP adapter, mock engine & Zustand store
+│   └── tests/                      # Vitest unit/business tests & Playwright E2E specs
+├── brand/                          # Tài liệu định vị thương hiệu
+├── design/                         # Hệ thống logo SVG & pipeline dựng cảnh không gian
+└── docs/                           # Bộ tài liệu doanh nghiệp chuẩn (01–05)
 ```
 
-`packages`, `services`, `tests` ở root được bảo toàn từ nền tảng ban đầu; chưa thêm package/backend vào các thư mục này. Tests hiện hành ở `apps/web/tests`, asset được phục vụ ở `apps/web/public`; ảnh gốc và catalog nằm trong `assets/visual-library`. `.agent-work/` được tạo local khi chạy công cụ, không có trong source công bố.
+---
 
-## Nhận diện và quy tắc làm việc
+## 7. Tài liệu & Lộ trình phát triển
 
-Hướng logo chính là **Cấu trúc mở**: chữ A như nhịp kết cấu có khoảng rỗng, rõ ở giao diện số; monogram A/V là hướng phụ. Xem [brand overview](brand/brand-overview.md), [brand voice](brand/brand-voice.md), [naming](brand/naming.md) và [logo usage](design/logo/logo-usage.md).
+- [docs/README.md](docs/README.md) — Cổng tra cứu tài liệu theo vai trò.
+- [01 · Kiến trúc hệ thống](docs/01-system-architecture.md)
+- [02 · Quy tắc nghiệp vụ & Pháp lý](docs/02-business-rules-and-compliance.md)
+- [03 · Không gian 3D & Hệ thiết kế](docs/03-spatial-archviz-and-design-system.md)
+- [04 · Vai trò & Kịch bản vận hành](docs/04-operations-roles-and-demo-playbook.md)
+- [05 · Kiểm thử, Hiệu năng & Triển khai](docs/05-qa-performance-and-deployment.md)
 
-Giữ tài liệu thiết kế gốc ở `design/`, ghi nguồn asset trong `docs/asset-register.md`, không commit secrets/dữ liệu thật/file tạm. `.agent-work/` dành cho nghiên cứu và kiểm tra tạm. Nhánh `main` dùng cho lần công bố đầu tiên; lịch sử triển khai từ `feat/arvessa-frontend` được bảo toàn bằng fast-forward.
+**Lộ trình giai đoạn tiếp theo (Backend & Database):**
+1. Triển khai API Modular Monolith khớp `HttpGatewayAdapter` và OpenAPI 3.1.
+2. Kích hoạt PostgreSQL 17 (46 bảng, khóa hàng `FOR UPDATE`, `clock_timestamp()`, RLS đa tổ chức).
+3. Tích hợp IdP (HttpOnly Session + MFA), cổng thanh toán sandbox có xác minh webhook, chữ ký điện tử và lưu trữ tài liệu có phiên bản.
 
-### Quy trình E2E trên Windows
+---
 
-Để kiểm soát vòng đời server rõ ràng, mặc định Playwright dùng server đã mở, không tự tắt process npm trên Windows. Sau `npm run build`:
+## 8. Quy chế nhánh Git & Chủ sở hữu
 
-Terminal 1:
+- **Nhánh phát triển chính:** `nguyen-trong-tuan/frontend-demo`
+- **Nhánh phát hành sản xuất (Vercel):** `main`
+- Trên GitHub chỉ duy trì hai nhánh `main` và `nguyen-trong-tuan/frontend-demo`.
+- **Chủ dự án:** Nguyễn Trọng Tuấn · **Repository:** [Shuuma4869/Arvessa-real-estate-platform](https://github.com/Shuuma4869/Arvessa-real-estate-platform)
 
-```powershell
-npm --prefix apps/web run start -- --port 3002
-```
-
-Terminal 2:
-
-```powershell
-$env:ARVESSA_TEST_PORT = '3002'
-npm run test:e2e
-Remove-Item Env:ARVESSA_TEST_PORT
-```
-
-Dừng Terminal 1 bằng `Ctrl+C`. Trên CI có thể đặt thêm `ARVESSA_TEST_START=1` để Playwright quản lý production server; chỉ dùng khi runner hỗ trợ dọn process con. Không cần biến này để chạy demo.
-
-Danh sách đầy đủ các file được bảo toàn và bổ sung: [file-manifest.md](docs/file-manifest.md).
+> **Tuyên bố miễn trừ:** Dữ liệu, giá bán, hồ sơ pháp lý, giao dịch và tài liệu hợp đồng trong bản trình diễn này hoàn toàn là giả lập phục vụ nghiên cứu, đánh giá thiết kế và chuẩn bị kiến trúc tích hợp. Không sử dụng để nhận tiền hoặc xác lập giao dịch thực tế.

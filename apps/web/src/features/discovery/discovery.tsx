@@ -1,4 +1,6 @@
 "use client";
+import { council } from "@/lib/council";
+import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,6 +17,7 @@ import { Property } from "@/domain/types";
 import { filterProperties } from "@/domain/discovery";
 import { money } from "@/domain/format";
 import { PropertyCard } from "./property-card";
+import "../marketing/public-spatial.css";
 import {
   Button,
   Empty,
@@ -28,21 +31,24 @@ export default function Discovery() {
   const { data, run } = useDemo(),
     router = useRouter(),
     params = useSearchParams();
-  const [view, setView] = useState("grid"),
+  const view=params.get("display")||"grid";
+  const count=Math.max(8,Math.min(data.properties.length,Number(params.get("shown"))||8));
+  const
     [mobile, setMobile] = useState(false),
-    [count, setCount] = useState(8),
+
     [quick, setQuick] = useState<Property | null>(null),
     [save, setSave] = useState(false),
     [name, setName] = useState(""),
     [error, setError] = useState(false);
   const q = new URLSearchParams(params.toString());
+  const address = data.projects.find(p=>p.published && p.id===params.get("projectId"));
   const filtered = filterProperties(data.properties, q);
   const change = (key: string, value: string) => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(location.search);
+    if(key!=="shown"&&key!=="display")next.delete("shown");
     if (value) next.set(key, value);
     else next.delete(key);
-    router.replace(`/discover?${next}`, { scroll: false });
-    setCount(8);
+    window.history.replaceState(null,"",`/discover?${next}`);
   };
   const select = (
     label: string,
@@ -68,20 +74,53 @@ export default function Discovery() {
     </Field>
   );
   return (
-    <main id="main" className="public-page container">
-      <div className="page-heading">
-        <p className="eyebrow">CURATED RESIDENCES / BỘ SƯU TẬP</p>
-        <h1>
-          Không gian phù hợp.
-          <br />
-          Lựa chọn có cơ sở.
-        </h1>
-        <p>
-          Tìm theo cách bạn muốn sống. Mọi giá và tình trạng bên dưới là dữ liệu
-          trình diễn.
-        </p>
+    <main id="main" className="public-page container curated-discovery">
+      <div className="discovery-intro">
+        <div className="page-heading">
+          <p className="eyebrow">CURATED RESIDENCES / BỘ SƯU TẬP</p>
+          <h1>
+            {address?.name ?? "Bộ sưu tập căn hộ"}
+          </h1>
+          <p>
+            {address?.location ?? "Chọn dự án, sau đó lọc theo diện tích, số phòng và khoảng giá."} Giá và tình trạng căn là dữ liệu demo.
+          </p>
+          {address && <Link className="underlined-link" href={`/projects/${address.id}#masterplan`}>Chọn trên tổng mặt bằng ↗</Link>}
+        </div>
+        <nav className="discovery-addresses" aria-label="Lọc nhanh theo dự án">
+          {data.projects
+            .filter((project) => project.published)
+            .map((project) => {
+              const units = data.properties.filter(
+                (unit) => unit.projectId === project.id,
+              );
+              const active = params.get("projectId") === project.id;
+              return (
+                <button
+                  key={project.id}
+                  aria-pressed={active}
+                  onClick={() => change("projectId", active ? "" : project.id)}
+                >
+                  <ArtImage
+                    src={project.image}
+                    projectId={project.id}
+                    alt=""
+                    width={148}
+                    height={105}
+                    sizes="(max-width:750px) 33vw, 140px"
+                  />
+                  <span>
+                    <strong>{project.name}</strong>
+                    <small>
+                      {units.filter(u=>u.availability==="AVAILABLE").length}/{units.length} căn trống
+                    </small>
+                  </span>
+                  <ArrowRight size={15} />
+                </button>
+              );
+            })}
+        </nav>
       </div>
-      <div className="discovery-layout">
+      <div className="discovery-layout" data-council={council || undefined}>
         <aside
           className={`filter-panel ${mobile ? "open" : ""}`}
           aria-label="Bộ lọc bất động sản"
@@ -164,8 +203,8 @@ export default function Discovery() {
         </aside>
         <section className="discovery-results">
           <div className="results-toolbar">
-            <p>
-              <strong>{filtered.length}</strong> không gian được tìm thấy
+            <p aria-live="polite" aria-atomic="true">
+              <strong>{filtered.length}</strong> không gian được tìm thấy · {filtered.filter(p=>p.availability==="AVAILABLE").length} căn trống
             </p>
             <Button
               className="secondary filter-mobile-button"
@@ -196,7 +235,7 @@ export default function Discovery() {
                     className="icon-button"
                     aria-label={String(label)}
                     aria-pressed={view === value}
-                    onClick={() => setView(String(value))}
+                    onClick={() => change("display",String(value))}
                   >
                     <I size={17} />
                   </button>
@@ -213,25 +252,60 @@ export default function Discovery() {
               Mở rộng ngân sách hoặc bỏ bớt bộ lọc để xem thêm lựa chọn.
             </Empty>
           ) : view === "map" ? (
-            <div className="panel">
-              <p className="eyebrow">
-                SƠ ĐỒ VỊ TRÍ MINH HỌA · KHÔNG PHẢI BẢN ĐỒ ĐỊA LÝ
-              </p>
-              <div className="inventory-grid">
-                {filtered.map((p) => (
-                  <button
-                    key={p.id}
-                    className="unit-tile"
-                    data-status={p.availability}
-                    onClick={() => setQuick(p)}
-                  >
-                    {p.id}
-                    <span>
-                      {p.area} m² · Tầng {p.floor}
-                    </span>
-                  </button>
-                ))}
-              </div>
+            <div className="panel discovery-map">
+              {data.projects.map((project) => {
+                const units = filtered.filter(
+                  (unit) => unit.projectId === project.id,
+                );
+                if (!units.length) return null;
+                return (
+                  <section key={project.id}>
+                    <header>
+                      <h2>{project.name}</h2>
+                      <Link href={`/projects/${project.id}#masterplan`}>
+                        Tổng mặt bằng ↗
+                      </Link>
+                    </header>
+                    {project.towers.map((tower) => {
+                      const towerUnits = units.filter(
+                        (unit) => unit.tower === tower,
+                      );
+                      if (!towerUnits.length) return null;
+                      return (
+                        <div key={tower}>
+                          <h3>Tháp {tower}</h3>
+                          {Array.from(
+                            new Set(towerUnits.map((unit) => unit.floor)),
+                          )
+                            .sort((a, b) => b - a)
+                            .map((floor) => (
+                              <div className="discovery-level" key={floor}>
+                                <strong>Tầng {floor}</strong>
+                                <div>
+                                  {towerUnits
+                                    .filter((unit) => unit.floor === floor)
+                                    .sort((a, b) => a.number - b.number)
+                                    .map((unit) => (
+                                      <button
+                                        type="button"
+                                        key={unit.id}
+                                        className="unit-tile"
+                                        data-status={unit.availability}
+                                        onClick={() => setQuick(unit)}
+                                      >
+                                        {unit.id}
+                                        <span>{unit.area} m²</span>
+                                      </button>
+                                    ))}
+                                </div>
+                              </div>
+                            ))}
+                        </div>
+                      );
+                    })}
+                  </section>
+                );
+              })}
             </div>
           ) : (
             <>
@@ -244,7 +318,7 @@ export default function Discovery() {
                 <div className="form-actions">
                   <Button
                     className="secondary"
-                    onClick={() => setCount(count + 8)}
+                    onClick={() => change("shown",String(count+8))}
                   >
                     Xem thêm 8 căn <ArrowRight size={16} />
                   </Button>
@@ -271,7 +345,7 @@ export default function Discovery() {
       {quick && (
         <Modal title={quick.name} onClose={() => setQuick(null)}>
           <ArtImage
-            src={quick.image}
+            src={propertyVisual(quick)}
             projectId={quick.projectId}
             alt={`Minh họa ${quick.id}`}
             width="600"

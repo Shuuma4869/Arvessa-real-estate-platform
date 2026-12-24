@@ -1,0 +1,349 @@
+/* The atlas uses WebGL world anchors. Labels follow the model, not the viewport. */
+.flagship-anchors {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #fff9eb;
+}
+.flagship-anchors [data-anchor] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.flagship-anchors [data-anchor]:not([style]),
+.flagship-anchors [hidden] {
+  display: none;
+}
+.flagship-anchors > span {
+  background: #16392eee;
+  padding: 0.32rem 0.66rem;
+  border-radius: 6rem;
+  border: 1px solid #ffedbdac;
+  font-size: 0.73rem;
+  letter-spacing: 0.08em;
+  margin-top: -2.35rem;
+}
+.flagship-anchors > span::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 1.6rem;
+  border-left: 1px solid #fffaf0;
+}
+.flagship-anchors button,
+.flagship-approach button {
+  pointer-events: auto;
+  cursor: pointer;
+  border: none;
+  color: inherit;
+  background: transparent;
+}
+.flagship-anchors > button {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+}
+.flagship-anchors > button::before {
+  content: "";
+  border: 3px solid #fff9e9;
+  background: #234135;
+  border-radius: 50%;
+  width: 1rem;
+  height: 1rem;
+  box-shadow:
+    0 0 0 5px #0f2d245e,
+    0 4px 8px #11231b73;
+}
+.flagship-anchors
+  > button:is([aria-pressed="true"], :hover, :focus-visible)::before {
+  background: #f8cf7c;
+  width: 1.2rem;
+  height: 1.2rem;
+  box-shadow:
+    0 0 0 5px #153427b8,
+    0 0 0 8px #ffdf9285;
+}
+.flagship-pin-preview {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(calc(-50% + var(--nudge)));
+  width: 162px;
+  border-radius: 14px;
+  padding: 6px 6px 9px;
+  text-align: center;
+  font-size: 0.73rem;
+  background: #152720f5;
+  box-shadow: 0 8px 24px #17282346;
+  border: 1px solid #ffefd56b;
+  pointer-events: none;
+}
+.flagship-pin-preview span {
+  width: 100%;
+  aspect-ratio: 1.85;
+  border-radius: 9px;
+  background-size: cover;
+  background-position: center;
+  margin-bottom: 6px;
+}
+.flagship-pin-preview small {
+  color: #ecd4aa;
+  margin-top: 0.2rem;
+}
+.flagship-anchors [data-below="true"] .flagship-pin-preview {
+  bottom: auto;
+  top: 100%;
+}
+.flagship-anchors > button:is(:hover, :focus) {
+  z-index: 1;
+}
+.flagship-anchors > button:is(:hover, :focus) .flagship-pin-preview {
+  display: grid;
+}
+.flagship-zoom {
+  position: absolute;
+  right: 14px;
+  bottom: 18px;
+  display: grid;
+  border-radius: 40px;
+  background: #172920e8;
+  border: 1px solid #fff6df70;
+}
+.flagship-zoom button {
+  width: 40px;
+  height: 40px;
+  font-size: 1.25rem;
+}
+.flagship-zoom button + button {
+  border-top: 1px solid #fff6df40;
+}
+.flagship-approach {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 1rem;
+  padding-bottom: 8%;
+  background: linear-gradient(transparent 60%, #14261fe3);
+  font-size: 0.84rem;
+}
+.flagship-approach button {
+  text-decoration: underline;
+}
+.flagship-workspace:fullscreen {
+  overflow-y: auto !important;
+  background-color: #f8f6ed;
+  padding: 16px;
+}
+.flagship-workspace:fullscreen .flagship-stage {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.flagship-workspace:fullscreen
+  :is(.flagship-model-shell, .flagship-tour, .flagship-photograph) {
+  flex: 1;
+  aspect-ratio: auto;
+}
+.flagship-workspace .flagship-loading {
+  color: #1b372c;
+}
+.flagship-review .flagship-workspace[data-review="false"][data-mode="model"] {
+  background: linear-gradient(145deg, #20332e, #142820);
+  border: 1px solid #e0dccd;
+  box-shadow: 0 12px 30px #27362c14;
+}
+.flagship-workspace[data-review="false"][data-mode="model"] .flagship-detail {
+  border: none;
+  background: transparent;
+  margin: 0;
+  padding: 20px;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail h2 {
+  margin: 8px 0 13px;
+  font-size: 2rem;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail .flagship-filters {
+  margin-top: 14px;
+}
+.flagship-workspace[data-mode="model"]
+  .flagship-detail
+  :is(.flagship-unit-list, .flagship-room-list) {
+  margin: 12px 0;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail .flagship-selected {
+  margin: 6px 0 4px;
+}
+.flagship-workspace[data-mode="model"] .flagship-unit-list button {
+  border-radius: 9px;
+}
+.flagship-workspace[data-mode="model"]
+  .flagship-detail
+  :is(.flagship-enter, .flagship-cta) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 28px;
+  padding: 12px 16px;
+  font-size: 0.82rem;
+}
+.flagship-workspace[data-mode="model"] .flagship-detail .flagship-enter {
+  background: #f4e4bf;
+  color: #172b21;
+}
+.flagship-workspace[data-mode="model"]
+  .flagship-detail
+  .flagship-enter
+  + .flagship-cta {
+  border: 1px solid #e5d5b27d;
+  background: transparent;
+  color: #f4e4bf;
+}
+.flagship-workspace[data-mode="model"] .flagship-room-preview {
+  margin-bottom: 14px;
+  border-color: #e4d9bd5c;
+  padding: 7px;
+  font-size: 0.8rem;
+}
+.flagship-workspace[data-mode="model"] .flagship-view-controls {
+  gap: 8px;
+  background: #142720;
+  padding: 12px;
+  font-size: 12px;
+}
+.flagship-workspace[data-mode="model"] .flagship-view-controls label {
+  display: grid;
+  gap: 2px;
+  font-size: 0.67rem;
+  color: #d9c9ac;
+}
+.flagship-workspace[data-mode="model"] .flagship-view-controls select {
+  background: transparent;
+  color: #f9f6ed;
+  border: 0;
+  font-size: 0.77rem;
+  padding: 4px 12px 4px 0;
+}
+.flagship-workspace[data-mode="model"] .flagship-view-controls option {
+  color: #192a21;
+  background: #f6f3e9;
+}
+.flagship-workspace[data-mode="model"] .flagship-view-controls > span {
+  display: none;
+}
+.flagship-workspace[data-review="false"] .flagship-model-caption {
+  inset: auto auto 14px 14px;
+  border-radius: 22px;
+  background: #172920db;
+  color: #fffbef;
+}
+@media (min-width: 1040px) {
+  .customer-showroom.flagship-review {
+    padding: 1.2rem 2vw 3rem;
+    gap: 1rem;
+  }
+  .customer-showroom.flagship-review .flagship-intro h1 {
+    font-size: clamp(2rem, 3vw, 3.5rem);
+  }
+  .flagship-review .flagship-workspace[data-review="false"][data-mode="model"] {
+    grid-template-columns: minmax(0, 1fr) clamp(290px, 24vw, 365px);
+  }
+  .flagship-review
+    .flagship-workspace[data-review="false"][data-mode="model"]
+    .flagship-model-shell {
+    aspect-ratio: auto;
+    min-height: clamp(500px, calc(100svh - 305px), 920px);
+  }
+  .flagship-review
+    .flagship-workspace[data-review="false"][data-mode="model"]
+    .flagship-toolbar {
+    background: #13261fea;
+    backdrop-filter: blur(14px);
+  }
+}
+@media (max-width: 1039px) {
+  .flagship-review .flagship-workspace[data-review="false"][data-mode="model"] {
+    padding: 0;
+    gap: 0;
+  }
+  .flagship-workspace[data-mode="model"] .flagship-stage {
+    border: 0;
+    border-radius: 0;
+  }
+  .flagship-workspace[data-mode="model"] .flagship-toolbar {
+    background: #162c23;
+  }
+  .flagship-workspace[data-mode="model"] .flagship-model-shell {
+    min-height: 45svh;
+  }
+  .flagship-workspace[data-mode="model"] .flagship-view-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flagship-workspace[data-mode="model"] .flagship-view-controls select {
+    min-width: 0;
+  }
+  .flagship-workspace[data-mode="model"] .flagship-view-controls button {
+    min-height: 38px;
+  }
+}
+@media (max-width: 760px) {
+  .customer-showroom.flagship-review {
+    padding: 16px 10px;
+  }
+  .customer-showroom .flagship-intro,
+  .customer-showroom .flagship-scene-tabs {
+    padding-inline: 6px;
+  }
+  .flagship-anchors > button {
+    width: 28px;
+    height: 28px;
+  }
+  .flagship-anchors > button::before {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .flagship-zoom {
+    right: 7px;
+    bottom: 8px;
+  }
+  .flagship-workspace[data-review="false"] .flagship-model-caption {
+    left: 6px;
+    bottom: 8px;
+    max-width: calc(100% - 60px);
+    padding: 7px 10px;
+    font-size: 9px;
+  }
+}
+
+/* Static, labelled loading state only. Remove it when the GLB is ready. */
+.flagship-loading[data-preview] {
+  justify-content: flex-end;
+  padding-bottom: 3.75rem;
+  background: #e9e8df center / contain no-repeat;
+}
+.flagship-loading[data-preview="A0302"] {
+  background-image: url("/spatial-flagships/A0302-cutaway-v3.webp");
+}
+.flagship-loading[data-preview="Stillwater"] {
+  background-image: url("/spatial-flagships/Stillwater-landscape-mobile.webp");
+  background-size: cover;
+}
+.flagship-loading[data-preview] > span {
+  border-radius: 1.5rem;
+  padding: 0.75rem 1.2rem;
+  background: #0d291ff2;
+  color: #fffbf0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.cinema-launch { display:inline-flex; background:#15392f; color:#fff7e7; border-radius:32px; padding:13px 23px; font-size:14px; text-decoration:none; align-self:center; }

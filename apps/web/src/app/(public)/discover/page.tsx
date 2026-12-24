@@ -4,7 +4,7 @@ import { Loading } from "@/components/ui";
 export const metadata = { title: "Bộ sưu tập" };
 export default function Page() {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<div style={{ minHeight: "100svh" }}><Loading /></div>}>
       <Discovery />
     </Suspense>
   );

@@ -1,0 +1,675 @@
+.cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  isolation: isolate;
+  background: #19251f;
+  color: #fffaf0;
+  font: 500 14px var(--font-body, "Manrope Variable", sans-serif);
+  height: 100dvh;
+  overflow: hidden;
+}
+.cinema h1,
+.cinema small,
+.cinema a,
+.cinema button,
+.cinema select,
+.cinema strong {
+  color: inherit;
+}
+.cinema a,
+.cinema button,
+.cinema header > div,
+.cinema footer,
+.cinema-times,
+.cinema-rooms,
+.cinema-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.cinema a,
+.cinema button,
+.cinema select {
+  background: none;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  min-height: 42px;
+}
+.cinema button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.cinema button:focus-visible,
+.cinema a:focus-visible,
+.cinema select:focus-visible {
+  outline: 3px solid #f8cc80;
+  outline-offset: 2px;
+}
+.cinema > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(#111a1cc9, transparent);
+  height: 132px;
+  padding: 0 3.4vw 42px;
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+.cinema > header > * {
+  pointer-events: auto;
+}
+.cinema .cinema-brand {
+  font:
+    500 26px "Cormorant Garamond Variable",
+    Georgia,
+    serif;
+  letter-spacing: 0.19em;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cinema-frame,
+.cinema-layer,
+.cinema-frame .flagship-model-shell {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  height: 100%;
+  width: 100%;
+}
+.cinema-frame::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 60%, #0a15191c 68%, #081013e3 100%);
+  z-index: 1;
+}
+.cinema .flagship-model-caption,
+.cinema .flagship-zoom {
+  display: none;
+}
+.cinema-layer[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.cinema[data-motion="full"] .cinema-layer {
+  transition: opacity 0.32s ease;
+}
+.cinema[data-motion="full"] .tower[aria-hidden="true"] {
+  transition-delay: 0.32s;
+}
+.cinema[data-motion="full"] .apartment[aria-hidden="false"] {
+  transition-duration: 0.45s;
+}
+.cinema .flagship-anchors > span {
+  font-size: 13px;
+  background: #161d1cc9;
+  color: #fffaeb;
+  backdrop-filter: blur(18px);
+  padding: 9px 20px;
+  border-radius: 24px;
+  margin-top: -42px;
+}
+.cinema .flagship-anchors > button::before {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #f9f6ed;
+  background: #20322e;
+  box-shadow:
+    0 0 0 6px #1a251f59,
+    0 3px 10px #0006;
+}
+.cinema-caption {
+  position: absolute;
+  bottom: 5vh;
+  left: 3.5vw;
+  z-index: 2;
+  pointer-events: none;
+  text-shadow: 0 2px 18px #0007;
+}
+.cinema small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+.cinema h1 {
+  font:
+    400 clamp(42px, 5vw, 96px)/1.06 "Cormorant Garamond Variable",
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 0.15em 0;
+}
+.cinema footer,
+.cinema-times,
+.cinema-rooms {
+  position: absolute;
+  z-index: 2;
+  right: 3.5vw;
+  border-radius: 40px;
+  border: 1px solid #f7eed44d;
+  background: #14201d9c;
+  backdrop-filter: blur(18px);
+  padding: 5px;
+  gap: 2px;
+}
+.cinema footer {
+  bottom: 5vh;
+}
+.cinema footer > *,
+.cinema-times button,
+.cinema-rooms > * {
+  border-radius: 36px;
+  padding: 0 18px;
+  transition: background 0.22s;
+}
+.cinema .cinema-primary,
+.cinema button[aria-pressed="true"],
+.cinema footer > a:hover {
+  color: #172c24;
+  background: #fcf5e6;
+}
+.cinema-times {
+  top: 102px;
+}
+.cinema-times button {
+  width: 42px;
+  padding: 0;
+}
+.cinema-rooms {
+  top: 102px;
+  right: auto;
+  left: 3.5vw;
+}
+.cinema-rooms select {
+  max-width: 190px;
+  padding-right: 4px;
+}
+.cinema-rooms option {
+  color: #132a23;
+  background: #fcf5e6;
+}
+.cinema dialog {
+  width: min(78vw, 1230px);
+  max-width: none;
+  max-height: 95dvh;
+  box-shadow: 0 38px 140px #05080980;
+  background: #1b1c19;
+  color: #fff9ed;
+  border: 1px solid #fff4;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 0;
+  margin: auto;
+}
+.cinema dialog::backdrop {
+  background: #0f15176b;
+  backdrop-filter: blur(16px) saturate(0.72);
+}
+.cinema .cinema-close {
+  position: absolute;
+  z-index: 5;
+  right: 20px;
+  top: 20px;
+  border-radius: 50%;
+  background: #16221db8;
+  width: 42px;
+}
+.cinema-view,
+.cinema-view .panorama-canvas {
+  position: relative;
+  width: 100%;
+  height: min(66dvh, 46vw);
+  min-height: 0;
+  overflow: hidden;
+}
+.cinema-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.cinema-band {
+  padding: 18px 28px;
+  gap: 14px;
+}
+.cinema-band span {
+  margin-right: auto;
+  display: grid;
+  gap: 3px;
+}
+.cinema-band strong {
+  font:
+    500 30px/1.06 "Cormorant Garamond Variable",
+    Georgia,
+    serif;
+}
+.cinema-band button,
+.cinema-band a {
+  border: 1px solid #fff4;
+  border-radius: 32px;
+  min-width: 42px;
+}
+.cinema-band a,
+.cinema-band button:last-child {
+  background: #fff9ed;
+  color: #162821;
+  padding: 0 18px;
+}
+.cinema-failure {
+  text-align: center;
+  margin-top: 25vh;
+}
+@keyframes cinema-open {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cinema-light {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.cinema[data-motion="full"] dialog[open] {
+  animation: cinema-open 0.46s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cinema[data-motion="full"] dialog[open]::backdrop {
+  animation: cinema-light 0.36s ease;
+}
+.cinema[data-motion="full"][data-inside="true"] .flagship-anchors {
+  animation: cinema-light 0.6s 0.26s both;
+}
+@media (max-width: 940px) {
+  .cinema {
+    font-size: 12px;
+  }
+  .cinema > header {
+    height: 92px;
+    padding-bottom: 22px;
+  }
+  .cinema > header > a:first-child span {
+    display: none;
+  }
+  .cinema .cinema-brand {
+    font-size: 19px;
+  }
+  .cinema > header > div {
+    gap: 2px;
+  }
+  .cinema > header > div a {
+    font-size: 10px;
+  }
+  .cinema footer {
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    width: max-content;
+    max-width: 98%;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    white-space: nowrap;
+  }
+  .cinema footer > * {
+    padding: 0 clamp(7px, 2.5vw, 19px);
+    gap: 6px;
+    font-size: clamp(10px, 3vw, 13px);
+  }
+  .cinema-caption {
+    left: 6vw;
+    bottom: 94px;
+  }
+  .cinema h1 {
+    font-size: 46px;
+  }
+  .cinema-rooms,
+  .cinema-times {
+    top: 76px;
+  }
+  .cinema-rooms select {
+    max-width: 104px;
+    padding-left: 7px;
+  }
+  .cinema-rooms button {
+    padding: 0 6px;
+  }
+  .cinema-times button {
+    width: 33px;
+    min-height: 36px;
+  }
+  .cinema dialog {
+    width: 94vw;
+    border-radius: 19px;
+  }
+  .cinema-view,
+  .cinema-view .panorama-canvas {
+    height: 54dvh;
+  }
+  .cinema-band {
+    padding: 14px 10px;
+    gap: 5px;
+  }
+  .cinema-band button,
+  .cinema-band a {
+    min-width: 34px;
+    min-height: 38px;
+  }
+  .cinema .cinema-band button:last-child,
+  .cinema-band a {
+    padding: 0 10px;
+  }
+  .cinema-band strong {
+    font-size: 21px;
+  }
+  .cinema-band small {
+    font-size: 9px;
+  }
+}
+@media (max-height: 520px) {
+  .cinema-caption {
+    display: none;
+  }
+  .cinema-times,
+  .cinema-rooms {
+    top: 62px;
+  }
+  .cinema footer {
+    bottom: 8px;
+  }
+  .cinema-view,
+  .cinema-view .panorama-canvas {
+    height: 61dvh;
+  }
+}
+
+.cinema button,
+.cinema select,
+.cinema a {
+  min-height: 44px;
+}
+.cinema select {
+  color: inherit;
+  padding: 0 10px;
+}
+.cinema select option {
+  background: #fffaf0;
+  color: #142824;
+}
+.cinema-times button,
+.cinema-band button,
+.cinema-close {
+  min-width: 44px;
+}
+.cinema .inventory-bar select {
+  max-width: 164px;
+}
+.cinema .inventory-bar select:last-child {
+  max-width: 198px;
+}
+.cinema footer > span {
+  padding: 0 14px;
+}
+.cinema dialog {
+  overflow: auto;
+}
+.cinema-band select {
+  max-width: 146px;
+}
+.cinema-failure {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  margin-top: 20dvh;
+}
+.cinema-failure h1 {
+  font-size: clamp(26px, 4vw, 52px);
+}
+.cinema-failure a,
+.cinema-failure button {
+  border: 1px solid #fff6;
+  border-radius: 30px;
+  padding-inline: 24px;
+}
+.cinema .room-card {
+  position: absolute;
+  z-index: 4;
+  top: 180px;
+  left: 3.5vw;
+  max-width: 300px;
+  overflow: hidden;
+  border: 1px solid #fff5;
+  border-radius: 22px;
+  background: #132924ee;
+  box-shadow: 0 18px 60px #0003;
+  backdrop-filter: blur(20px);
+}
+.room-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+.cinema .room-card button:first-of-type {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  border-radius: 50%;
+  width: 44px;
+  background: #132924cc;
+}
+.cinema .room-card strong {
+  display: block;
+  padding: 14px 20px;
+  font-weight: 500;
+  font-size: 17px;
+}
+.cinema .room-card button:last-child {
+  background: #fff7e7;
+  color: #162821;
+  border-radius: 30px;
+  margin: 0 14px 14px;
+  padding-inline: 18px;
+}
+.cinema .flagship-anchors button {
+  width: 44px;
+  height: 44px;
+}
+.cinema .cinema-rooms select:focus-visible {
+  outline-offset: -3px;
+}
+.cinema[data-inside="true"] .cinema-caption {
+  font-size: 13px;
+}
+@media (max-width: 940px) {
+  .cinema .inventory-bar {
+    top: 136px;
+    max-width: 96vw;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+  .cinema .inventory-bar select,
+  .cinema .inventory-bar select:last-child {
+    max-width: 28vw;
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  .cinema .inventory-bar select:last-child {
+    max-width: 34vw;
+  }
+  .cinema .cinema-times {
+    top: 74px;
+  }
+  .cinema .cinema-rooms:not(.inventory-bar) select {
+    max-width: 36vw;
+    font-size: 14px;
+  }
+  .cinema .cinema-caption h1 {
+    font-size: 36px;
+  }
+  .cinema .room-card {
+    top: auto;
+    bottom: 88px;
+    width: min(300px, 90vw);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .cinema .room-card img {
+    height: clamp(68px, 16dvh, 140px);
+  }
+  .cinema-band {
+    flex-wrap: wrap;
+  }
+  .cinema .cinema-band a {
+    width: 100%;
+    font-size: 15px;
+  }
+  .cinema .cinema-band select {
+    display: none;
+  }
+  .cinema .cinema-band small {
+    letter-spacing: 0.04em;
+    font-size: 10px;
+  }
+  .cinema .cinema-band strong {
+    font-size: 24px;
+  }
+  .cinema footer {
+    font-size: 14px;
+  }
+  .cinema .cinema-failure {
+    margin-top: 24dvh;
+  }
+  .cinema-view .cinema-failure {
+    margin-top: 5dvh;
+  }
+}
+@media (max-height: 540px) {
+  .cinema .inventory-bar {
+    top: 72px;
+    left: 2vw;
+    transform: none;
+  }
+  .cinema .cinema-caption {
+    display: none;
+  }
+  .cinema .room-card {
+    top: 60px;
+    left: 2vw;
+    bottom: auto;
+    transform: none;
+  }
+  .cinema-view,
+  .cinema-view .panorama-canvas {
+    height: 48dvh;
+  }
+}
+
+@media (max-width: 620px) {
+  .cinema-band span {
+    width: 100%;
+    text-align: center;
+  }
+  .cinema-band button {
+    flex: 1;
+    max-width: 64px;
+  }
+  .cinema .cinema-band select {
+    display: block;
+    max-width: 110px;
+  }
+  .cinema-view,
+  .cinema-view .panorama-canvas {
+    height: 50dvh;
+  }
+}
+
+.cinema .flagship-anchors button[hidden] {
+  display: none;
+}
+.cinema .cinema-locator {
+  position: absolute;
+  right: 3.5vw;
+  bottom: 17dvh;
+  z-index: 3;
+  background: #101c298c;
+  border: 1px solid #ffffff38;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  min-width: 126px;
+  border-radius: 16px;
+  font-size: 12px;
+  backdrop-filter: blur(16px);
+}
+.cinema-locator svg {
+  width: clamp(74px, 7vw, 114px);
+}
+@media (max-width: 900px), (max-height: 600px) {
+  .cinema .cinema-locator {
+    display: none;
+  }
+}
+
+.cinema:has(.room-card) .flagship-anchors button .flagship-pin-preview {
+  display: none;
+}
+
+.cinema.council[data-motion="full"] .apartment[aria-hidden="false"] {
+  transition-duration: .17s;
+}
+/* Let the layer fade bring in the pins at the same time. A second animation
+   left invisible buttons intercepting input well after the camera arrived. */
+.cinema.council[data-motion="full"][data-inside="true"] .flagship-anchors {
+  animation: none;
+}
+.cinema.council[data-motion="full"] .tower[aria-hidden="true"] {
+  transition-delay: .16s;
+}
+
+.cinema[data-walk=true] .cinema-caption {display:none}
+.cinema .walk-note{position:absolute;bottom:32px;left:28px;color:#fff;font-size:14px;padding:13px 19px;background:#102323d9;border-radius:26px;pointer-events:none;z-index:4}
+.cinema .room-index{position:absolute;left:20px;top:82px;z-index:7;background:#101c21ed;color:#fff;border-radius:22px;font-size:13px}
+.cinema .room-index summary{padding:12px 16px;cursor:pointer;min-height:44px}
+.cinema .room-index>div{position:relative;margin:0 14px;width:min(238px,56vw,42vh);aspect-ratio:1}
+.cinema .room-index>span{display:block;padding:12px 16px}
+.cinema .room-index>div>button{position:absolute;border:1px solid #b2c3bb;border-radius:3px;background:#344949;color:white;display:grid;place-content:center;font:500 13px var(--font-sans,sans-serif);margin:0;padding:0;min-width:0;min-height:0}
+.cinema .room-index>div>button:is([aria-current=true],:hover,:focus-visible){background:#f6ecd9;color:#142b24}
+@media(max-width:760px){
+ .cinema .walk-note{left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;bottom:96px;padding:9px 12px}
+ .cinema .room-index{left:12px;top:72px}
+}
+@media(max-height:480px){
+ .cinema .room-index{max-height:calc(100dvh - 88px);overflow:auto;top:62px}
+}
+
+.cinema .walk-pad {position:absolute;right:24px;bottom:112px;z-index:5;display:flex;gap:6px}
+.cinema .walk-pad button {background:#102323de;color:white;border:1px solid #ffffff52;font-size:20px;width:48px;height:48px;border-radius:50%;padding:0;cursor:pointer}
+.cinema .walk-pad button:active {background:#f6f2e9;color:#102f28}
+.cinema:has(.apartment canvas[data-walk-blocked=true]) .walk-note {font-size:0}
+.cinema:has(.apartment canvas[data-walk-blocked=true]) .walk-note::after {content:"Có vật cản · Hãy đổi hướng";font-size:13px}
+.cinema .room-index>div {display:grid;grid-template-columns:4fr 4fr minmax(44px,2fr);grid-template-rows:44px 44px 44px 74px 44px;aspect-ratio:auto;width:min(242px,70vw)}
+.cinema .room-index>div>button {position:static;min-height:44px}
+.cinema .room-index>div>button[data-place^="bedroom"] {grid-row:span 2}
+.cinema .room-index>div>button:is([data-place=hall],[data-place=balcony]) {grid-column:1/-1}
+.cinema .room-index>div>button[data-place=kitchen] {grid-column:span 2}
+@media(max-width:760px) {
+ .cinema .walk-pad{right:14px;bottom:144px}
+}
+@media(max-height:480px) {
+ .cinema .walk-note{display:none}
+ .cinema .walk-pad{right:14px;bottom:82px}
+}

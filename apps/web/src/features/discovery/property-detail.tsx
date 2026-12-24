@@ -1,7 +1,19 @@
 "use client";
+import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
-import { projectGallery } from "@/lib/visual-assets";
-import { useState, useEffect } from "react";
+import { ResidenceExperience } from "../spatial/residence-experience";
+import { PropertyValuationCard } from "./valuation-card";
+import { residenceVisualProfile } from "@/lib/visual-assets";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Expand,
+  Layers,
+  Share2,
+} from "lucide-react";
+import "./folio.css";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useDemo } from "@/services/store";
 import { money } from "@/domain/format";
@@ -14,11 +26,19 @@ import {
 } from "@/components/ui";
 import { PropertyCard } from "./property-card";
 export default function PropertyDetail({ id }: { id: string }) {
-  const { data, run, ready } = useDemo();
+  const thumbs = useRef<HTMLDivElement>(null);
+  const { data, run, ready, notify } = useDemo();
   const p = data.properties.find((p) => p.id === id);
   const [picture, setPicture] = useState(0),
     [lightbox, setLightbox] = useState(false);
   const exists = !!p;
+  useEffect(() => {
+    const strip = thumbs.current;
+    const active = strip?.children[picture] as HTMLElement | undefined;
+    if (strip && active)
+      strip.scrollLeft =
+        active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+  }, [picture]);
   useEffect(() => {
     if (ready && exists) void run({ type: "view", id });
   }, [ready, id, run, exists]);
@@ -30,135 +50,193 @@ export default function PropertyDetail({ id }: { id: string }) {
       </main>
     );
   const project = data.projects.find((x) => x.id === p.projectId)!;
-  const images = projectGallery(project.id, p.image);
+  const profile = residenceVisualProfile(p, project.image);
+  const authored = profile.representationType === "dedicated-residence";
+  const images = [
+    ...new Set([
+      profile.heroImage,
+      ...profile.interiorGallery,
+      ...profile.renderGallery,
+      ...profile.exteriorGallery,
+      ...profile.lifestyleGallery,
+    ]),
+  ];
+  const current = images[Math.min(picture, images.length - 1)];
+  const caption = profile.renderGallery.includes(current)
+    ? "Phối cảnh từ mô hình căn hộ"
+    : profile.exteriorGallery.includes(current)
+      ? "Ngoại thất dự án"
+      : profile.lifestyleGallery.includes(current)
+        ? "Tiện ích dự án"
+        : "Minh họa nội thất";
+  const cycle = (delta: number) =>
+    setPicture((i) => (i + delta + images.length) % images.length);
+  const share = async () => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("view")) url.hash = "residence";
+    try {
+      if (navigator.share)
+        await navigator.share({ title: p.name, url: url.href });
+      else {
+        await navigator.clipboard.writeText(url.href);
+        notify("Đã sao chép liên kết căn hộ.");
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError"))
+        window.prompt("Sao chép liên kết căn hộ", url.href);
+    }
+  };
   return (
-    <main id="main" className="public-page container">
-      <div className="page-heading">
-        <p className="eyebrow">
-          <Link href={`/projects/${project.id}`}>{project.name}</Link> / {p.id}
-        </p>
-        <h1>{p.name}</h1>
-        <p>
-          {project.location} · Tháp {p.tower}, tầng {p.floor}
-        </p>
-      </div>
-      <div className="detail-grid">
-        <div>
-          <div className="detail-gallery">
-            <button
-              style={{ padding: 0, width: "100%" }}
-              onClick={() => setLightbox(true)}
-              aria-label="Mở bộ ảnh lớn"
-            >
-              <ArtImage
-                key={picture}
-                src={images[Math.min(picture, images.length - 1)]}
-                alt={`Ảnh minh họa ${picture + 1} cho ${project.name}`}
-                width="1600"
-                height="1000"
-              />
-            </button>
-            <div className="gallery-thumbs">
-              {images.map((src, i) => (
-                <button
-                  key={src}
-                  aria-label={`Xem ảnh ${i + 1}`}
-                  aria-pressed={i === picture}
-                  onClick={() => setPicture(i)}
-                >
-                  <ArtImage src={src} alt="" width="240" height="150" />
-                </button>
-              ))}
-            </div>
+    <main id="main" className="public-page container property-folio">
+      <div className="folio-cover">
+        <section className="folio-identity">
+          <div className="folio-project">
+            <Link href={`/projects/${project.id}`}>
+              {project.name} <ArrowUpRight size={15} />
+            </Link>
+            <Badge>{p.availability}</Badge>
           </div>
-          <div className="spec-grid">
+          <h1 aria-label={p.name}>
+            <span>{p.name.replace(p.id, "").trim()}</span>
+            {p.id}
+          </h1>
+          <p>
+            {project.location} · Tháp {p.tower}, tầng {p.floor}
+          </p>
+          <dl>
             {[
-              ["Diện tích", `${p.area} m²`],
+              ["Diện tích công bố", `${p.area} m²`],
               ["Phòng ngủ", p.beds],
               ["Phòng tắm", p.baths],
+              ["Loại hình", p.type],
               ["Hướng", p.direction],
               ["Tầm nhìn", p.view],
-              ["Loại hình", p.type],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <small>{k}</small>
-                <strong>{v}</strong>
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
               </div>
             ))}
+          </dl>
+          <div className="folio-price">
+            {money(p.price)}
+            <small>Giá minh họa · Không phải chào bán</small>
           </div>
-          <section className="detail-section">
-            <h2>Không gian, trong từng chi tiết.</h2>
-            <p>{project.story}</p>
-            <p>
-              Hình ảnh là nghiên cứu không gian của cùng concept dự án; không mô
-              tả hoàn thiện bàn giao của căn cụ thể.
-            </p>
-            <ArtImage
-              className="plan"
-              src="/images/residence-plan.svg"
-              alt="Mặt bằng minh họa loại căn hai phòng ngủ"
-              width="1200"
-              height="900"
+          <div className="folio-appointments">
+            <Link href={`/appointments?property=${id}`}>
+              Đặt lịch tham quan <ArrowUpRight size={16} />
+            </Link>
+            <Link href={`/contact?property=${id}`}>Đăng ký tư vấn</Link>
+          </div>
+          <div className="folio-tools">
+            <Action
+              label={data.favorites.includes(id) ? "Bỏ yêu thích" : "Yêu thích"}
+              action={() => run({ type: "favorite", id })}
             />
-            <p className="fine-print">
-              Mặt bằng tham khảo loại căn 2 phòng ngủ; căn {p.id} có {p.beds}{" "}
-              phòng ngủ. Dùng mô hình 3D để kiểm tra vị trí căn trong tòa.
-            </p>
-            <LinkButton href={`/explorer?project=${project.id}&unit=${p.id}`}>
-              Xem vị trí căn trong 3D
-            </LinkButton>
-          </section>
-          <section className="detail-section">
-            <h2>Một nhịp sống cân bằng.</h2>
-            <p>
-              Sân vườn, hồ cảnh quan và không gian cộng đồng là các tiện ích
-              nghiên cứu trong concept. Kết nối đô thị xung quanh được trình bày
-              ở trang dự án.
-            </p>
-          </section>
-        </div>
-        <aside className="detail-summary">
-          <Badge>{p.availability}</Badge>
-          <span className="price">{money(p.price)}</span>
-          <p className="fine-print">Giá minh họa · Không phải chào bán</p>
-          <h2>Để lựa chọn thêm rõ ràng.</h2>
-          <p>
-            Hẹn tham quan hoặc trải nghiệm quy trình giữ căn trong môi trường mô
-            phỏng.
-          </p>
-          <div className="form-stack">
-            <LinkButton href={`/reserve/${id}`}>
-              Yêu cầu giữ căn demo
-            </LinkButton>
-            <LinkButton href={`/appointments?property=${id}`} secondary>
-              Đặt lịch tham quan
-            </LinkButton>
-            <div className="actions">
-              <Action
-                label={
-                  data.favorites.includes(id) ? "Bỏ yêu thích" : "Yêu thích"
-                }
-                action={() => run({ type: "favorite", id })}
-              />
-              <Action
-                label={data.comparisons.includes(id) ? "Bỏ so sánh" : "So sánh"}
-                action={() => run({ type: "compare", id })}
-              />
-            </div>
+            <Action
+              label={data.comparisons.includes(id) ? "Bỏ so sánh" : "So sánh"}
+              action={() => run({ type: "compare", id })}
+            />
+            <button onClick={share}>
+              <Share2 size={14} /> Chia sẻ
+            </button>
           </div>
-          <hr />
-          <p className="fine-print">
-            Linh Trần · Chuyên viên demo
-            <br />
-            Không có cuộc gọi hay tin nhắn thật được gửi.
-          </p>
-          <Link className="underlined-link" href={`/finance?price=${p.price}`}>
-            Dự tính phương án tài chính
-          </Link>
-        </aside>
+        </section>
+        <div className="folio-gallery">
+          <button
+            className="folio-photo"
+            onClick={() => setLightbox(true)}
+            aria-label="Mở bộ ảnh lớn"
+          >
+            <ArtImage
+              key={current}
+              src={current}
+              alt={`${caption} · ${project.name}`}
+              width={1600}
+              height={1000}
+              sizes="(max-width: 800px) 100vw, 62vw"
+              fetchPriority="high"
+            />
+            <Expand size={18} />
+          </button>
+          <a className="folio-view" href="#residence">
+            <Layers size={17} /> Mặt bằng & nội thất <ArrowUpRight size={16} />
+          </a>
+          {images.length > 1 && (
+            <div className="folio-carousel">
+              <div className="folio-counter">
+                <span aria-live="polite">{caption}</span>
+                <button aria-label="Lùi một ảnh" onClick={() => cycle(-1)}>
+                  <ArrowLeft size={17} />
+                </button>
+                <span>
+                  {String(picture + 1).padStart(2, "0")} /{" "}
+                  {String(images.length).padStart(2, "0")}
+                </span>
+                <button aria-label="Tiến một ảnh" onClick={() => cycle(1)}>
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+              <div className="folio-thumbs" ref={thumbs}>
+                {images.map((src, i) => (
+                  <button
+                    key={src}
+                    aria-label={`Xem ảnh ${i + 1}`}
+                    aria-pressed={i === picture}
+                    onClick={() => setPicture(i)}
+                  >
+                    <ArtImage
+                      src={src}
+                      alt=""
+                      width={120}
+                      height={75}
+                      sizes="76px"
+                      loading="lazy"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
+      <nav className="folio-links" aria-label="Thông tin và giao dịch căn hộ">
+        <Link href={`/explorer?project=${project.id}&unit=${p.id}`}>
+          Xem vị trí căn trong 3D <ArrowUpRight size={16} />
+        </Link>
+        <Link href={`/finance?price=${p.price}`}>
+          Dự tính phương án tài chính <ArrowUpRight size={16} />
+        </Link>
+        {council && p.availability !== "AVAILABLE" ? (
+          <Link href={`/projects/${project.id}?view=district#masterplan`}>
+            Xem các căn khác <ArrowUpRight size={16} />
+          </Link>
+        ) : (
+          <Link href={`/reserve/${id}`}>
+            Yêu cầu giữ căn demo <ArrowUpRight size={16} />
+          </Link>
+        )}
+      </nav>
+      <ResidenceExperience key={p.id} property={p} />
+      <PropertyValuationCard
+        propertyId={p.id}
+        price={p.price}
+        depositAmount={project.policy.eligible ? project.policy.amount : 0}
+      />
+      <section className="folio-story">
+        <h2>{project.name}</h2>
+        <div>
+          <p>{project.story}</p>
+          <p className="fine-print">
+            {authored
+              ? "Ảnh đầu minh họa phong cách căn hai phòng ngủ. Các phối cảnh tiếp theo dùng chung mô hình với tour căn hộ. Ngoại thất và tiện ích là hình minh họa dự án."
+              : "Hình ảnh minh họa không gian dự án."}{" "}
+            Mọi yêu cầu đặt lịch, tư vấn và giữ căn chỉ được lưu trong bản demo.
+          </p>
+        </div>
+      </section>
       <section className="detail-section">
-        <SectionTitle title="Những lựa chọn gần với bạn." />
+        <SectionTitle title={`Cùng số phòng ngủ tại ${project.name}`} />
         <div className="property-grid">
           {data.properties
             .filter(
@@ -180,22 +258,17 @@ export default function PropertyDetail({ id }: { id: string }) {
           <ArtImage
             className="gallery-lightbox"
             key={picture}
-            src={images[Math.min(picture, images.length - 1)]}
+            src={current}
+            sizes="96vw"
             alt={`Minh họa ${project.name}`}
             width="1600"
             height="1000"
           />
           <div className="form-actions">
-            <button
-              className="button secondary"
-              onClick={() => setPicture((picture + 2) % 3)}
-            >
+            <button className="button secondary" onClick={() => cycle(-1)}>
               Ảnh trước
             </button>
-            <button
-              className="button secondary"
-              onClick={() => setPicture((picture + 1) % 3)}
-            >
+            <button className="button secondary" onClick={() => cycle(1)}>
               Ảnh sau
             </button>
           </div>
