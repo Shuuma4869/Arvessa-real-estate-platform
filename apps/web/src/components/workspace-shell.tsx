@@ -1,6 +1,7 @@
 "use client";
 import {council} from "@/lib/council";
 import {CouncilBoard} from "@/features/council-board";
+import "@/features/council-board.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {statusNames} from "@/domain/reservation";
 import Link from "next/link";
@@ -90,7 +91,18 @@ export function WorkspaceShell({
     [mobile, setMobile] = useState(false),
     [search, setSearch] = useState(false),
     [notifications, setNotifications] = useState(false),
+    [opsOpen, setOpsOpen] = useState(false),
     [q, setQ] = useState("");
+  const { run, notify } = useDemo();
+  const pendingApprovalsCount = data.approvals.filter((a) => a.status === "PENDING").length;
+  const activeHoldsCount = data.reservations.filter((r) => ["TEMPORARILY_HELD", "EXTENSION_REQUESTED", "PAYMENT_PENDING"].includes(r.status)).length;
+  const activeTicketsCount = data.tickets.filter((t) => t.status !== "Đã giải quyết").length;
+  const navCounts: Record<string, number> = {
+    approvals: pendingApprovalsCount,
+    reservations: activeHoldsCount,
+    support: activeTicketsCount,
+    payments: data.payments.filter((p) => p.status === "VERIFICATION" || p.status === "REFUND_REQUESTED").length,
+  };
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -265,6 +277,7 @@ export function WorkspaceShell({
         <nav aria-label="Điều hướng workspace">
           {modules.map((m) => {
             const Icon = icons[m] || Settings;
+            const badgeCount = navCounts[m] || 0;
             return (
               <Link
                 key={m}
@@ -276,6 +289,11 @@ export function WorkspaceShell({
               >
                 <Icon />
                 <span className="nav-label">{moduleNames[m]}</span>
+                {badgeCount > 0 && (
+                  <span className="nav-badge" aria-label={`${badgeCount} mục cần xử lý`}>
+                    {badgeCount}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -330,7 +348,15 @@ export function WorkspaceShell({
             </button>
           </div>
           <div className="actions">
-            <span className="demo-label">DEMO</span>
+            <button
+              type="button"
+              className="ops-trigger"
+              aria-expanded={opsOpen}
+              onClick={() => setOpsOpen((v) => !v)}
+              title="Điều khiển kịch bản vận hành & đồng hồ mô phỏng"
+            >
+              <span>{data.demoClock?.preset && data.demoClock.preset !== "realtime" ? data.demoClock.label : "Mô phỏng"}</span>
+            </button>
             <select
               aria-label="Chuyển vai trò demo"
               value={session.role}
@@ -393,9 +419,60 @@ export function WorkspaceShell({
               <h1>{moduleNames[moduleKey]}</h1>
             </div>
             <span className="demo-label">
-              CHẾ ĐỘ TRÌNH DIỄN · FRONTEND ONLY
+              {data.rehearsal ? data.rehearsal : "DỮ LIỆU MÔ PHỎNG VẬN HÀNH"}
             </span>
           </div>
+          {opsOpen && (
+            <div className="ops-panel" role="region" aria-label="Bảng điều khiển kịch bản vận hành và đồng hồ mô phỏng">
+              <div>
+                <small>Đồng hồ hệ thống mô phỏng</small>
+                <div className="ops-pills">
+                  {([
+                    ["realtime", "Thời gian thực"],
+                    ["hold-expired", "+16 phút"],
+                    ["sla-overdue", "+25 giờ"],
+                    ["law-2027", "02/07/2027"],
+                  ] as const).map(([preset, label]) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      aria-pressed={(data.demoClock?.preset ?? "realtime") === preset}
+                      onClick={() => {
+                        void run({ type: "clock", preset }).catch((e) =>
+                          notify(e instanceof Error ? e.message : "Không đổi được đồng hồ."),
+                        );
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {session.role === "admin" && (
+                <div>
+                  <small>Nạp bộ dữ liệu vận hành mẫu</small>
+                  <div className="ops-pills">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void run({ type: "reset", confirmed: true, sample: "live-ops" }).then(() => setOpsOpen(false));
+                      }}
+                    >
+                      Vận hành đầy đủ (Live Ops)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void run({ type: "reset", confirmed: true }).then(() => setOpsOpen(false));
+                      }}
+                    >
+                      Khôi phục gốc
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           {council&&(moduleKey==="dashboard"||moduleKey==="profile"||session.role==="platform")&&<CouncilBoard module={moduleKey} key={session.id+moduleKey}/>}
           {(!council||session.role!=="platform")&&<div key={session.id} style={{display:"contents"}}>{children}</div>}
         </main>

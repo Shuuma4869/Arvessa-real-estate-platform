@@ -1,5 +1,9 @@
 import { advance, checkTicketRevision, deadline, overdue, serviceWindow } from "@/domain/support";
 import { initialPrice, unitType, checkedVnd } from "@/domain/inventory";
+import { resolveDemoClock } from "@/domain/clock";
+import { assertPoolCapacity, buildInstallmentSchedule, refreshInstallmentStatus } from "@/domain/receivables";
+import { calculateCommission } from "@/domain/commission";
+import { computeWarrantyUntil } from "@/domain/handover";
 import {
   DemoState,
   Reservation,
@@ -17,7 +21,7 @@ import {
 import { canApprove, canWrite, isPrivileged } from "@/domain/permissions";
 import { createSeed } from "./seed";
 import { balance } from "@/domain/payment-balance";
-import { checkDeposit, quoteState } from "@/domain/council";
+import { checkDeposit, demoFile, quoteState } from "@/domain/council";
 import { council } from "@/lib/council";
 import { z } from "zod";
 import { repeated } from "@/domain/settlement";
@@ -56,8 +60,14 @@ export function executeCommand(
   input: DemoState,
   c: Command,
   actor: Actor,
-  now = Date.now(),
+  rawNow?: number,
 ): { state: DemoState; result: CommandResult } {
+  const now =
+    rawNow !== undefined
+      ? rawNow
+      : c.type === "clock"
+        ? Date.now()
+        : input.demoClock?.overrideAt ?? Date.now() + (input.demoClock?.offsetMs ?? 0);
   if (
     !council &&
     ["lab-service", "cms-restore", "triage", "file", "choice", "quote", "answer", "support-access", "settle"].includes(
@@ -68,7 +78,7 @@ export function executeCommand(
   if (
     council &&
     actor.role === "platform" &&
-    !["lab-service","support-access", "preferences", "view"].includes(c.type)
+    !["lab-service", "support-access", "preferences", "view", "clock"].includes(c.type)
   )
     throw Error("403 · Ngoài phạm vi hỗ trợ kỹ thuật.");
   // Revalidate before handling a replay key, even if the UI has not yet received a storage event.
@@ -195,13 +205,215 @@ export function executeCommand(
       (state.choices ??= []).unshift({
         buyer: actor.id,
         at: now,
-        purpose: "marketing",
-        channel: "email",
+        purpose: c.purpose ?? "marketing",
+        channel: c.channel ?? "email",
         notice: "v5.1",
         method: "profile",
         allow: c.allow,
       });
       id = actor.id;
+      message = c.allow ? "Đã ghi nhận đồng ý theo Nghị định/Luật PDPL 91/2025." : "Đã rút lại đồng ý xử lý dữ liệu.";
+      break;
+    }
+    case "clock": {
+      if (!["admin", "manager", "platform", "buyer", "sales", "leader", "finance", "legal", "support"].includes(actor.role))
+        throw Error("403 · Không có quyền điều chỉnh đồng hồ mô phỏng.");
+      const nextClock = resolveDemoClock(c.preset);
+      state.demoClock = nextClock;
+      const clockNow = nextClock.overrideAt ?? now + nextClock.offsetMs;
+      expireHolds(state, clockNow);
+      for (const item of state.receivables ?? []) {
+        item.status = refreshInstallmentStatus(item, clockNow);
+      }
+      id = nextClock.preset ?? "realtime";
+      message = `Đồng hồ mô phỏng: ${nextClock.label}.`;
+      break;
+    }
+    case "allocate": {
+      assert(actor.role === "finance", "403 · Chỉ Tài chính được phân bổ khoản thu.");
+      const payment = state.payments.find((p) => p.id === c.paymentId);
+      assert(payment && ["CONFIRMED", "REFUND_REQUESTED", "REFUND_APPROVED"].includes(payment.status), "422 · Chỉ phân bổ từ khoản thu đã xác nhận.");
+      const installment = (state.receivables ?? []).find((r) => r.id === c.installmentId);
+      assert(installment, "404 · Không tìm thấy kỳ thanh toán.");
+      assert(installment!.allocatedAmount + c.amount <= installment!.plannedAmount, "422 · Phân bổ vượt số phải thu của kỳ này.");
+      state.ledger ??= [];
+      assertPoolCapacity(payment!, state.ledger, c.amount, "allocation");
+      const entryId = newId("ledger");
+      state.ledger.unshift({
+        id: entryId,
+        paymentId: payment!.id,
+        installmentId: installment!.id,
+        kind: "ALLOCATION",
+        amount: c.amount,
+        reason: required(c.reason, "lý do phân bổ"),
+        actorId: actor.id,
+        at: now,
+      });
+      installment!.allocatedAmount += c.amount;
+      installment!.status = refreshInstallmentStatus(installment!, now);
+      id = entryId;
+      message = `Đã phân bổ ${c.amount.toLocaleString("vi-VN")} ₫ vào ${installment!.label}.`;
+      break;
+    }
+    case "reverse-ledger": {
+      assert(actor.role === "finance", "403 · Chỉ Tài chính độc lập được đảo bút toán.");
+      const ledger = (state.ledger ??= []);
+      const original = ledger.find((e) => e.id === c.entryId);
+      assert(original && original.kind === "ALLOCATION", "404 · Không tìm thấy bút toán phân bổ gốc.");
+      assert(!original!.reversed, "409 · Bút toán này đã được đảo trước đó.");
+      assert(original!.actorId !== actor.id, "403 · Người lập không được tự đảo bút toán (Maker-Checker).");
+      const reversalReason = required(c.reason, "lý do đảo bút toán");
+      const reversalId = newId("reversal");
+      original!.reversed = true;
+      ledger.unshift({
+        id: reversalId,
+        paymentId: original!.paymentId,
+        installmentId: original!.installmentId,
+        kind: "REVERSAL",
+        amount: original!.amount,
+        referenceId: original!.id,
+        reason: reversalReason,
+        actorId: actor.id,
+        approvedById: actor.id,
+        at: now,
+      });
+      if (original!.installmentId) {
+        const installment = (state.receivables ?? []).find((r) => r.id === original!.installmentId);
+        if (installment) {
+          installment.allocatedAmount = Math.max(0, installment.allocatedAmount - original!.amount);
+          installment.status = refreshInstallmentStatus(installment, now);
+        }
+      }
+      id = reversalId;
+      message = `Đã lập bút toán đảo ${reversalId} liên kết ${original!.id}.`;
+      break;
+    }
+    case "commission": {
+      const commissions = (state.commissions ??= []);
+      const rec = commissions.find((x) => x.id === c.id);
+      assert(rec, "404 · Không tìm thấy hồ sơ hoa hồng.");
+      assert(actor.role === "finance", "403 · Chỉ Tài chính quản lý duyệt/chi hoa hồng.");
+      if (c.action === "approve") {
+        assert(rec!.status === "ACCRUED", "409 · Chỉ duyệt hoa hồng đã đủ điều kiện trích lập.");
+        assert(rec!.splits.every((s) => s.employeeId !== actor.id), "403 · Không được tự duyệt hoa hồng của mình.");
+        rec!.status = "APPROVED";
+        rec!.approvedById = actor.id;
+        message = `Đã duyệt quỹ hoa hồng ${rec!.totalPool.toLocaleString("vi-VN")} ₫ cho căn ${rec!.propertyId}.`;
+      } else if (c.action === "pay") {
+        assert(rec!.status === "APPROVED", "409 · Cần duyệt hoa hồng trước khi chi.");
+        assert(rec!.approvedById !== actor.id, "403 · Tách người duyệt và người xác nhận chi trả.");
+        rec!.status = "PAID";
+        rec!.payoutRef = required(c.payoutRef, "mã chứng từ chi");
+        message = `Đã ghi nhận chi hoa hồng mô phỏng (${rec!.payoutRef}).`;
+      } else {
+        assert(rec!.status === "PAID", "409 · Chỉ lập thu hồi cho hoa hồng đã chi.");
+        rec!.status = "CLAWBACK";
+        rec!.clawbackReason = required(c.reason, "lý do thu hồi");
+        message = "Đã lập bút toán thu hồi hoa hồng liên kết.";
+      }
+      id = rec!.id;
+      break;
+    }
+    case "handover": {
+      const handovers = (state.handovers ??= []);
+      if (c.action === "schedule") {
+        assert(["support", "manager", "legal"].includes(actor.role), "403 · Không có quyền lập lịch bàn giao.");
+        const contract = state.contracts.find((ct) => ct.id === c.contractId);
+        assert(contract && contract.status === "Đã ký demo", "422 · Chỉ hẹn bàn giao sau khi hợp đồng đã ký demo.");
+        const res = state.reservations.find((r) => r.id === contract!.reservationId);
+        assert(res, "404 · Không tìm thấy giữ căn liên kết.");
+        const existing = handovers.find((h) => h.contractId === contract!.id);
+        if (existing) {
+          existing.scheduledDate = required(c.date, "ngày bàn giao");
+          existing.status = "SCHEDULED";
+          id = existing.id;
+        } else {
+          id = newId("handover");
+          handovers.unshift({
+            id,
+            reservationId: res!.id,
+            contractId: contract!.id,
+            propertyId: res!.propertyId,
+            buyerId: res!.buyerId,
+            scheduledDate: required(c.date, "ngày bàn giao"),
+            status: "SCHEDULED",
+            snags: [],
+          });
+        }
+        message = "Đã cập nhật lịch bàn giao căn hộ mô phỏng.";
+      } else {
+        const record = handovers.find((h) => h.id === c.id);
+        assert(record, "404 · Không tìm thấy hồ sơ bàn giao.");
+        if (c.action === "add-snag") {
+          assert(
+            (actor.role === "buyer" && actor.id === record!.buyerId) ||
+              ["support", "manager"].includes(actor.role),
+            "403 · Không có quyền ghi nhận tồn tại bàn giao.",
+          );
+          record!.snags.unshift({
+            id: newId("snag"),
+            room: required(c.room, "khu vực/phòng"),
+            note: required(c.note, "mô tả tồn tại"),
+            severity: c.severity ?? "MEDIUM",
+            status: "OPEN",
+            reportedById: actor.id,
+            reportedAt: now,
+          });
+          if (record!.status === "SCHEDULED") record!.status = "INSPECTED";
+          message = "Đã ghi nhận hạng mục cần khắc phục bàn giao.";
+        } else if (c.action === "resolve-snag") {
+          assert(["support", "manager"].includes(actor.role), "403 · Chỉ CSKH hoặc Quản lý xác nhận khắc phục.");
+          const snag = record!.snags.find((s) => s.id === c.snagId);
+          assert(snag, "404 · Không tìm thấy hạng mục tồn tại.");
+          snag!.status = "RESOLVED";
+          snag!.resolvedById = actor.id;
+          snag!.resolvedAt = now;
+          message = "Đã đánh dấu hoàn tất khắc phục tồn tại.";
+        } else if (c.action === "complete-delivery") {
+          assert(["support", "manager"].includes(actor.role), "403 · Chỉ CSKH hoặc Quản lý hoàn tất bàn giao.");
+          const openHigh = record!.snags.some((s) => s.status === "OPEN" && s.severity === "HIGH");
+          assert(!openHigh, "422 · Còn hạng mục mức Cao chưa khắc phục trước khi bàn giao.");
+          record!.status = "DELIVERED";
+          record!.deliveredAt = now;
+          record!.warrantyUntil = computeWarrantyUntil(now);
+          message = "Đã hoàn tất bàn giao căn hộ và kích hoạt bảo hành 24 tháng (mô phỏng).";
+        }
+        id = record!.id;
+      }
+      break;
+    }
+    case "privacy-request": {
+      const queue = (state.privacyRequests ??= []);
+      if (c.action === "submit") {
+        assert(actor.role === "buyer", "403 · Chỉ khách hàng gửi yêu cầu chủ thể dữ liệu.");
+        assert(c.kind && ["ACCESS", "RECTIFY", "RESTRICT", "ERASURE"].includes(c.kind), "422 · Loại yêu cầu không hợp lệ.");
+        id = newId("dsr");
+        queue.unshift({
+          id,
+          buyerId: actor.id,
+          kind: c.kind!,
+          reason: required(c.reason, "lý do yêu cầu"),
+          status: "OPEN",
+          createdAt: now,
+          updatedAt: now,
+        });
+        message = "Đã tiếp nhận yêu cầu quyền dữ liệu cá nhân (PDPL 91/2025).";
+      } else {
+        assert(["admin", "legal"].includes(actor.role), "403 · Chỉ Quản trị hoặc Pháp chế xử lý yêu cầu PDPL.");
+        const req = queue.find((r) => r.id === c.id);
+        assert(req, "404 · Không tìm thấy yêu cầu PDPL.");
+        const hasActiveContract = state.contracts.some((ct) => ct.customerId === req!.buyerId);
+        const nextStatus = c.status ?? "FULFILLED";
+        if (req!.kind === "ERASURE" && hasActiveContract && nextStatus === "FULFILLED") {
+          throw Error("422 · Khách hàng có hồ sơ hợp đồng/giao dịch phải lưu trữ. Hãy chọn trạng thái RETAINED_BY_LAW.");
+        }
+        req!.status = nextStatus;
+        req!.resolutionNote = required(c.resolutionNote, "ghi chú giải quyết");
+        req!.reviewerId = actor.id;
+        req!.updatedAt = now;
+        id = req!.id;
+        message = "Đã cập nhật kết quả xử lý yêu cầu PDPL.";
+      }
       break;
     }
     case "lab-service": {
@@ -846,6 +1058,9 @@ export function executeCommand(
           throw Error("409 · Số còn lại đã thay đổi.");
         if (!Number.isSafeInteger(amount) || amount <= 0 || amount > balance(p!))
           throw Error("422 · Khoản hoàn không hợp lệ.");
+        if ((state.ledger ?? []).some(e => e.paymentId === p!.id && e.kind === "ALLOCATION" && !e.reversed)) {
+          assertPoolCapacity(p!, state.ledger ?? [], amount, "refund");
+        }
         if (amount < balance(p!) && r.status !== "DEPOSIT_CONFIRMED")
           throw Error("409 · Chỉ hoàn một phần trước khi lập hợp đồng.");
         if (state.approvals.some(a => a.recordId === p!.id && a.kind === "adjustment" && a.status === "PENDING"))
@@ -1705,7 +1920,7 @@ export function executeCommand(
         actor.role === "admin" && c.confirmed === true,
         "Cần quản trị viên xác nhận đặt lại dữ liệu.",
       );
-      if (c.sample !== undefined && (!council || !["missing","difference","refund","support"].includes(c.sample)))
+      if (c.sample !== undefined && (!council || !["missing","difference","refund","support","live-ops"].includes(c.sample)))
         throw Error("422 · Không có tình huống mẫu này.");
       state = createSeed(now);
       message = "Đã khôi phục dữ liệu demo ban đầu.";
@@ -1729,6 +1944,177 @@ export function executeCommand(
           issue.slaAt = issue.createdAt + serviceWindow;
           issue.messages = [{actor:buyer.id,at:issue.createdAt,text:"Xin hẹn kiểm tra tay nắm cửa ban công căn A0302."}];
           state.rehearsal = "A0302 · Phiếu hỗ trợ mẫu";
+        } else if (c.sample === "live-ops") {
+          // Populate realistic multi-stage enterprise operations on secondary units
+          // while leaving flagship A0302 AVAILABLE for live 3D showroom walkthroughs.
+          const unitB302 = state.properties.find((p) => p.id === "B0302")!;
+          const unitB401 = state.properties.find((p) => p.id === "B0401")!;
+          const unitA204 = state.properties.find((p) => p.id === "A0204")!;
+          const unitC102 = state.properties.find((p) => p.id === "C0102")!;
+          unitA204.availability = "AVAILABLE";
+
+          // 1. Active hold with live countdown on B0302
+          apply({ type: "hold", propertyId: unitB302.id, buyerId: buyer.id, price: unitB302.price, key: "ops-hold-b302", scenario: "normal", accepted: true });
+
+          // 2. Payment variance awaiting finance reconciliation on C0102 (ensure Cedar House has sample legal file)
+          const cedarProject = state.projects.find((p) => p.id === "cedar");
+          if (cedarProject && !cedarProject.file) cedarProject.file = demoFile("cedar");
+          const buyer2: Actor = { role: "buyer", id: "customer-2" };
+          const heldC102 = apply({ type: "hold", propertyId: unitC102.id, buyerId: buyer2.id, price: unitC102.price, key: "ops-hold-c102", scenario: "normal", accepted: true }, buyer2);
+          const payC102 = apply({ type: "pay", id: heldC102, key: "ops-pay-c102", method: "Chuyển khoản mô phỏng", result: "pending", accepted: true }, buyer2);
+          const payC102Row = state.payments.find((p) => p.id === payC102);
+          if (payC102Row) {
+            payC102Row.reportedAmount = payC102Row.amount - 1_500_000;
+            payC102Row.history.push(event("Chênh lệch báo có mô phỏng 1.500.000 ₫"));
+          }
+
+          // 3. Confirmed deposit + 4-installment schedule + contract v2 + accrued commission on B0401
+          const heldB401 = apply({ type: "hold", propertyId: unitB401.id, buyerId: buyer.id, price: unitB401.price, key: "ops-hold-b401", scenario: "normal", accepted: true });
+          const payB401 = apply({ type: "pay", id: heldB401, key: "ops-pay-b401", method: "Chuyển khoản mô phỏng", result: "success", accepted: true });
+          const contractB401Id = apply({ type: "contract", id: heldB401, action: "draft" }, { role: "legal", id: "staff-legal" });
+          const contractB401 = state.contracts.find((c) => c.id === contractB401Id);
+          if (contractB401) {
+            contractB401.comment = "Hợp đồng mua bán dự thảo v2 · đã cập nhật tiến độ thanh toán 4 đợt.";
+            contractB401.version = 2;
+            contractB401.versions = [{
+              version: 1,
+              at: now - 3_600_000,
+              comment: "Bản thảo khởi tạo từ cọc demo.",
+              attachment: "hdmb-b0401-v1.pdf",
+              checklist: ["CMND/CCCD", "Hồ sơ pháp lý dự án"],
+              dueDate: new Date(now + 7 * 86_400_000).toISOString().slice(0, 10),
+              editedBy: "staff-legal",
+              status: "Bản nháp",
+            }];
+            contractB401.checklist = ["CMND/CCCD", "Hồ sơ pháp lý dự án", "Xác nhận cọc demo", "Biểu tiến độ 4 đợt"];
+          }
+          state.receivables = buildInstallmentSchedule(heldB401, unitB401.price, 100_000_000, now, contractB401Id);
+          state.ledger = [
+            {
+              id: newId("ledger-credit"),
+              paymentId: payB401,
+              kind: "CREDIT",
+              amount: 100_000_000,
+              reason: "Ghi có đặt cọc mô phỏng B0401",
+              actorId: "staff-finance",
+              at: now - 1_800_000,
+            },
+            {
+              id: newId("ledger-alloc"),
+              paymentId: payB401,
+              installmentId: state.receivables[0].id,
+              kind: "ALLOCATION",
+              amount: 100_000_000,
+              reason: "Cấn trừ cọc một lần vào Đợt 1",
+              actorId: "staff-finance",
+              at: now - 1_200_000,
+            },
+          ];
+          const commB401 = calculateCommission(unitB401.price, "staff-sales", "staff-leader", 100);
+          state.commissions = [
+            {
+              id: `comm-${heldB401}`,
+              reservationId: heldB401,
+              contractId: contractB401Id,
+              propertyId: unitB401.id,
+              basePrice: unitB401.price,
+              rateBps: 100,
+              totalPool: commB401.totalPool,
+              splits: commB401.splits,
+              status: "ACCRUED",
+              at: now - 600_000,
+            },
+          ];
+
+          // 4. Completed contract + Handover with snag list on A0204
+          const heldA204 = apply({ type: "hold", propertyId: unitA204.id, buyerId: buyer.id, price: unitA204.price, key: "ops-hold-a204", scenario: "normal", accepted: true });
+          apply({ type: "pay", id: heldA204, key: "ops-pay-a204", method: "Chuyển khoản mô phỏng", result: "success", accepted: true });
+          const contractA204Id = apply({ type: "contract", id: heldA204, action: "draft" }, { role: "legal", id: "staff-legal" });
+          const contractA204 = state.contracts.find((c) => c.id === contractA204Id);
+          if (contractA204) {
+            contractA204.status = "Đã ký demo";
+            contractA204.approvedVersion = 1;
+            contractA204.attachment = "hdmb-a0204-signed-demo.pdf";
+            contractA204.checklist = ["CMND/CCCD", "Hồ sơ pháp lý dự án", "Xác nhận cọc demo", "Biểu tiến độ 4 đợt"];
+          }
+          state.handovers = [
+            {
+              id: "handover-A0204",
+              reservationId: heldA204,
+              contractId: contractA204Id,
+              propertyId: unitA204.id,
+              buyerId: buyer.id,
+              scheduledDate: new Date(now + 2 * 86_400_000).toISOString().slice(0, 10),
+              status: "INSPECTED",
+              snags: [
+                {
+                  id: "snag-1",
+                  room: "Ban công",
+                  note: "Điều chỉnh khe hở gioăng cửa lùa kính",
+                  severity: "MEDIUM",
+                  status: "OPEN",
+                  reportedById: buyer.id,
+                  reportedAt: now - 7_200_000,
+                },
+                {
+                  id: "snag-2",
+                  room: "Bếp",
+                  note: "Đã cân chỉnh bản lề tủ bếp trên",
+                  severity: "LOW",
+                  status: "RESOLVED",
+                  reportedById: buyer.id,
+                  reportedAt: now - 14_400_000,
+                  resolvedById: "staff-support",
+                  resolvedAt: now - 3_600_000,
+                },
+              ],
+            },
+          ];
+
+          // 5. Overdue SLA ticket + PDPL DSR request + richer opportunities
+          const issue = state.tickets[0];
+          issue.title = "B0401 · Xác nhận lịch thanh toán đợt 1";
+          issue.createdAt = now - serviceWindow - 2 * 3_600_000;
+          issue.slaAt = issue.createdAt + serviceWindow;
+          issue.messages = [{ actor: buyer.id, at: issue.createdAt, text: "Vui lòng gửi xác nhận cấn trừ cọc 100 triệu vào đợt 1 căn B0401." }];
+          state.privacyRequests = [
+            {
+              id: "dsr-demo-1",
+              buyerId: buyer.id,
+              kind: "ACCESS",
+              reason: "Trích xuất lịch sử đồng ý tiếp thị và hồ sơ giao dịch theo PDPL 91/2025.",
+              status: "OPEN",
+              createdAt: now - 5_400_000,
+              updatedAt: now - 5_400_000,
+            },
+          ];
+          state.opportunities.push(
+            {
+              id: "opp-2",
+              name: "Hoàng Nam · Cedar House C0102",
+              customerId: "customer-2",
+              propertyId: "C0102",
+              stage: "Đặt cọc",
+              amount: unitC102.price,
+              assignee: "staff-leader",
+              expectedDate: new Date(now + 10 * 86_400_000).toISOString().slice(0, 10),
+              nextAction: "Chờ Tài chính đối soát chênh lệch",
+              lostReason: "",
+            },
+            {
+              id: "opp-3",
+              name: "Minh Anh · The Stillwater B0401",
+              customerId: "buyer-demo",
+              propertyId: "B0401",
+              stage: "Hợp đồng",
+              amount: unitB401.price,
+              assignee: "staff-sales",
+              expectedDate: new Date(now + 5 * 86_400_000).toISOString().slice(0, 10),
+              nextAction: "Pháp chế duyệt HĐMB phiên bản 2",
+              lostReason: "",
+            },
+          );
+          state.rehearsal = "Vận hành đầy đủ · Đa phân hệ (A0302 sẵn sàng 3D)";
         } else {
           const unit = state.properties.find(p => p.id === "A0302")!;
           const held = apply({type:"hold",propertyId:unit.id,buyerId:buyer.id,price:unit.price,

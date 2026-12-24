@@ -66,8 +66,8 @@ export function checkDeposit(
 export type PreferenceEvent = {
   buyer: string;
   at: number;
-  channel: "email";
-  purpose: "marketing";
+  channel: "email" | "sms" | "analytics";
+  purpose: "marketing" | "service" | "analytics";
   notice: "v5.1";
   method: "profile";
   allow: boolean;
@@ -75,6 +75,22 @@ export type PreferenceEvent = {
 export function mayEmail(data: DemoState, id: string) {
   const event = data.choices?.find(
     (e) => e.buyer === id && e.purpose === "marketing" && e.channel === "email",
+  );
+  return (
+    event?.allow === true &&
+    event.notice === "v5.1" &&
+    event.method === "profile" &&
+    Number.isFinite(event.at)
+  );
+}
+export function mayChannel(
+  data: DemoState,
+  id: string,
+  channel: PreferenceEvent["channel"],
+  purpose: PreferenceEvent["purpose"],
+) {
+  const event = data.choices?.find(
+    (e) => e.buyer === id && e.purpose === purpose && e.channel === channel,
   );
   return (
     event?.allow === true &&

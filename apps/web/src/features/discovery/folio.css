@@ -117,6 +117,153 @@
   color: #102e25;
   background: #f5f0e7;
 }
+.valuation-card {
+  margin-top: clamp(28px, 4vw, 56px);
+  padding: clamp(22px, 3vw, 40px);
+  border-radius: 18px;
+  background: #faf7f1;
+  border: 1px solid rgba(16, 46, 37, 0.14);
+  font-variant-numeric: tabular-nums;
+}
+.valuation-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.valuation-header h2 {
+  margin: 4px 0 0;
+  font-size: clamp(24px, 2.6vw, 36px);
+}
+.valuation-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 24px;
+  background: rgba(18, 62, 52, 0.08);
+  color: #123e34;
+}
+.valuation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 860px) {
+  .valuation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.valuation-panel {
+  background: #fff;
+  border: 1px solid rgba(16, 46, 37, 0.1);
+  border-radius: 14px;
+  padding: 20px;
+}
+.valuation-panel h3 {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #102e25;
+}
+.valuation-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #344a3d;
+  margin-bottom: 14px;
+}
+.valuation-controls input[type="range"] {
+  accent-color: #123e34;
+  min-height: 28px;
+}
+.valuation-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.valuation-controls select {
+  min-height: 44px;
+  border: 1px solid rgba(16, 46, 37, 0.22);
+  border-radius: 10px;
+  padding: 0 12px;
+  background: #faf7f1;
+  color: #102e25;
+  font-size: 14px;
+}
+.valuation-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 560px) {
+  .valuation-summary {
+    grid-template-columns: 1fr;
+  }
+}
+.valuation-summary > div {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f6f2e9;
+}
+.valuation-summary small {
+  display: block;
+  font-size: 11px;
+  color: #465d50;
+  margin-bottom: 4px;
+}
+.valuation-summary strong {
+  font-size: 14px;
+  color: #102e25;
+}
+.valuation-summary .valuation-highlight {
+  background: #102e25;
+  color: #f6f2e9;
+}
+.valuation-summary .valuation-highlight small {
+  color: rgba(246, 242, 233, 0.78);
+}
+.valuation-summary .valuation-highlight strong {
+  color: #f6f2e9;
+}
+.installment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.installment-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f6f2e9;
+}
+.installment-item strong {
+  display: block;
+  font-size: 13px;
+  color: #102e25;
+}
+.installment-item small {
+  display: block;
+  font-size: 11px;
+  color: #4b6254;
+  margin-top: 2px;
+}
+.installment-amount {
+  text-align: right;
+  white-space: nowrap;
+}
+.installment-amount small {
+  color: #123e34;
+  font-weight: 600;
+}
 .folio-appointments a:hover,
 .folio-view:hover {
   background: #ebd8ae;

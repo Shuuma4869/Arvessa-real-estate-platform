@@ -91,6 +91,17 @@ export function createSeed(now = Date.now()): DemoState {
   return {
     version: 1,
     councilVersion: 1,
+    organizationId: "arvessa-premier",
+    organizations: [
+      { id: "arvessa-premier", name: "ARVESSA Premier Developments", plan: "Enterprise", status: "ACTIVE" },
+      { id: "sandbox-02", name: "ARVESSA Sandbox 02 (Cô lập)", plan: "Sandbox", status: "ACTIVE" },
+    ],
+    demoClock: { offsetMs: 0, overrideAt: null, label: "Thời gian thực", preset: "realtime" },
+    receivables: [],
+    ledger: [],
+    commissions: [],
+    handovers: [],
+    privacyRequests: [],
     projects,
     properties,
     customers: [

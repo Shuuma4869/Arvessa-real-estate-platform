@@ -334,36 +334,55 @@ export function ProjectVisuals({ project }: { project: Project }) {
           </button>
           <span className="site-entry">LỐI TIẾP CẬN ↑</span>
           {started && (
-            <div className="district-camera">
-              <select
-                aria-label="Góc nhìn khu đất"
-                value={camera}
-                onChange={(event) => setCamera(event.target.value)}
-              >
-                <option value="aerial">Phối cảnh tổng thể</option>
-                {active!=="garden"&&<option value="tower">Mặt đứng tháp {active}</option>}
-                <option value="north">Hướng Bắc · nhìn từ trên</option>
-                <option value="waterfront">
-                  {project.id === "cedar"
-                    ? "Dọc hành lang vườn"
-                    : "Dọc bờ nước"}
-                </option>
-              </select>
-              <button aria-pressed={labels} onClick={() => setLabels(!labels)}>
-                Nhãn tháp
-              </button>
-              <button
-                aria-label="Đặt lại camera"
-                title="Đặt lại camera"
-                onClick={() => {
-                  setCamera("aerial");
-                  setReset((v) => v + 1);
-                }}
-              >
-                <RotateCcw size={16} />
-              </button>
-              <button onClick={() => setStarted(false)}>Đóng 3D</button>
-            </div>
+            <>
+              <div className="district-camera">
+                <select
+                  aria-label="Góc nhìn khu đất"
+                  value={camera}
+                  onChange={(event) => setCamera(event.target.value)}
+                >
+                  <option value="aerial">Phối cảnh tổng thể</option>
+                  {active!=="garden"&&<option value="tower">Mặt đứng tháp {active}</option>}
+                  <option value="north">Hướng Bắc · nhìn từ trên</option>
+                  <option value="waterfront">
+                    {project.id === "cedar"
+                      ? "Dọc hành lang vườn"
+                      : "Dọc bờ nước"}
+                  </option>
+                </select>
+                <button aria-pressed={labels} onClick={() => setLabels(!labels)}>
+                  Nhãn tháp
+                </button>
+                <button
+                  aria-label="Đặt lại camera"
+                  title="Đặt lại camera"
+                  onClick={() => {
+                    setCamera("aerial");
+                    setReset((v) => v + 1);
+                  }}
+                >
+                  <RotateCcw size={16} />
+                </button>
+                <button onClick={() => setStarted(false)}>Đóng 3D</button>
+              </div>
+              <div className="district-view-strip" role="group" aria-label="Góc máy nhanh">
+                {[
+                  ["aerial", "Toàn khu"],
+                  ...(active !== "garden" ? [["tower", `Tháp ${active}`]] : []),
+                  ["north", "Hướng Bắc"],
+                  ["waterfront", project.id === "cedar" ? "Hành lang vườn" : "Bờ sông"],
+                ].map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    aria-pressed={camera === val}
+                    onClick={() => setCamera(val)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </div>
         {full && <button className="district-sheet" aria-controls="district-offers" aria-expanded={!compact} onClick={()=>setCompact(v=>!v)}>

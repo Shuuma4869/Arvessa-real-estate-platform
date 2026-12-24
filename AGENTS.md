@@ -1,21 +1,63 @@
-# ARVESSA
-Read docs/reality/MASTER_PLAN.md, TASK_QUEUE.json and CHECKPOINT.json before resuming Reality work. Keep local working files under .agent-work. Preserve both packed sources in assets/spatial-sources. Keep the commercial library independent of WebGL captures. Run one Blender production job at a time. Respect the owner gate on expanding the prototype and on registering any persistent scheduler. Preserve user edits. Never merge the delivery PR.
+# ARVESSA — Engineering & Agent Operating Guide
 
-## GitHub review delivery
+**Brand:** ARVESSA — *Architecture · Vision · Experience*  
+**Repository:** `https://github.com/Shuuma4869/Arvessa-real-estate-platform.git`  
+**Live Production:** `https://arvessa-platform.vercel.app/`
 
-The owner requests a GitHub push after each completed ARVESSA change. Commit only the intended, checked work and push normally to origin/nguyen-trong-tuan/frontend-demo. Verify the remote SHA and share the branch link and immutable commit link. Keep docs/frontend-demo-v3/REVIEW.md current for visual changes, including small, publishable ARVESSA examples when helpful. Keep private references, credentials, raw captures and scratch files local. If the remote diverges or the push fails, report the blocker and preserve both histories. Never force push or merge into main.
+## 1. Branching & Release Governance
 
-## ARVESSA V5 · Project skills and approval gate
+- **Active Development Branch:** `nguyen-trong-tuan/frontend-demo` (all upgrades, fixes, and features land here first).
+- **Production Branch:** `main` (auto-deploys to Vercel on push; updated exclusively by clean merge from `nguyen-trong-tuan/frontend-demo`).
+- **GitHub Visibility Rule:** Only `main` and `nguyen-trong-tuan/frontend-demo` exist on `origin`. Do not push temporary or legacy branches (`design/*`, `frontend-v4*`, `frontend-v5*`).
+- **Asset Protection:** Never commit `.agent-work/`, raw reference images/videos, secrets, `.env`, or large `.blend` source files (`assets/spatial-sources/`).
 
-For the V5 council branch, the current owner's freeze and official V5 brief supersede the older GitHub delivery routine above. Do not push or merge. Until the owner approves resuming V5, limit work to recovery, skill setup, verification and assessment. Do not change the application, UI, backend, database, dependencies or asset pipeline during that pause.
+## 2. Project Structure
 
-Start with docs/ai/NEXT_SESSION_HANDOFF.md and docs/ai/RECOVERY_CHECKPOINT.md. Use docs/ai/SKILL_ORCHESTRATION.md for the eleven work areas and docs/ai/SKILL_REGISTRY.md for pinned paths. Select only the guidance needed for the current task. For UI choose frontend-ui-engineering. For 3D choose threejs-interaction, threejs-materials, threejs-lighting, threejs-performance or threejs-testing by issue. Read the corresponding .agents/skills/<name>/SKILL.md on demand. Project requirements and the V5 brief take precedence over external guidance. Examples do not authorize installs, external services, uploads, new renderers or automatic actions. Keep measurements, visual comparisons and independent acceptance separate.
+- `apps/web/` — Unified Next.js 16 + React 19 + TypeScript 6 application (Public Showcase, Spatial 3D Showroom, Buyer Portal, 14-module Secure CRM, 8-module Management Console).
+- `brand/` & `design/` — Brand identity system (`Architectural Aperture`), SVG marks, and spatial pipeline scripts.
+- `docs/` — Clean canonical enterprise documentation suite (`README.md`, `01`–`05`).
+- `.agents/skills/` — 23 curated project skills for UI, Spatial 3D, Blender, Business Rules, and Enterprise Architecture.
 
+## 3. Skill Routing (`.agents/skills/`)
 
-## V5 · Owner-approved tool validation only (round 1)
+Load only the 1–2 skills relevant to the current task:
 
-This addendum supersedes only the earlier UI skill selection and the read-only Blender tool policy. Keep the application, dependencies, data, index and real scenes frozen. No publication or further implementation until owner approval. Read docs/ai/NEXT_SESSION_HANDOFF.md through its latest entry.
+| Area | Skill |
+|---|---|
+| Business rules, legal gates, maker-checker, ledger invariants | `arvessa-business-rules` |
+| Service adapters, API contracts, Vitest/state architecture | `enterprise-frontend-architecture` |
+| Task flow, states, density, tables, accessibility | `ui-ux-pro-max` |
+| Visual hierarchy, composition, Vietnamese microcopy | `design-taste-frontend` |
+| React/Next.js implementation, WCAG 2.1 AA, responsive polish | `frontend-ui-engineering` |
+| Three.js lighting, HDR/PMREM, shadows, dusk balance | `threejs-lighting` |
+| Three.js PBR, transparency, glass, color space, UV | `threejs-materials` |
+| Three.js camera, raycasting, controls, transitions | `threejs-interaction` |
+| Three.js frame pacing, disposal, LOD, memory | `threejs-performance` |
+| Three.js / WebGL verification across GPUs & fallback | `threejs-testing` |
+| Blender source modeling/baking/QA (offline only, disabled autoexec) | `blender-core` + specialist `blender-*` |
 
-Load at most one or two relevant guides per step. Use $ui-ux-pro-max for task order and states, $design-taste-frontend for visual hierarchy and Vietnamese copy, then $frontend-ui-engineering for implementation and accessibility checks when authorized. Retain the existing component system. Use the five existing Three.js guides for runtime work. For source assets choose $blender-core plus one verified specialist from docs/ai/BLENDER_CAPABILITIES.md. UI guides may review the HUD and journey. Preserve data, role boundaries, readability and ARVESSA identity.
+## 4. Standard Verification Commands
 
-Round 1 allowed isolated synthetic Blender tests only. The pinned runner lacks --disable-autoexec. Use it only for --list or --which. Review any code and output paths before running. Use Blender directly with --factory-startup --disable-autoexec before any file and --python-exit-code 1 for approved tests. Do not load the two production sources. Keep Blender checks, WebGL evidence and visual acceptance separate.
+Run from `D:\ARVESSA` (PowerShell 5.1; use `;` instead of `&&`):
+
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+For Playwright E2E against a production server (start server in a separate terminal first; never build over a live `.next` directory):
+
+```powershell
+$env:ARVESSA_TEST_PORT = '3050'
+npm run test:e2e
+Remove-Item Env:ARVESSA_TEST_PORT
+```
+
+## 5. Non-Negotiable Quality Standards
+
+- Preserve zero regressions across all existing unit and E2E tests.
+- Keep default seed (`createSeed()`) counts compatible with existing automated tests; expose full operational datasets via the `live-ops` rehearsal preset.
+- Keep simulation honesty visible (`Dữ liệu mô phỏng vận hành`) — never claim real bank transfers, real e-signatures, or server-side security until the backend phase is deployed.
+- Keep `main` and `nguyen-trong-tuan/frontend-demo` cleanly synchronized and verified on Vercel before declaring work complete.

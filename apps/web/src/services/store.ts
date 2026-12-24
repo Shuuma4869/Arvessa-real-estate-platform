@@ -3,6 +3,9 @@ import { create } from "zustand";
 import { DemoState, Role, Session } from "@/domain/types";
 import { Command, CommandResult } from "./contracts/commands";
 import { currentActor, executeCommand, expireHolds } from "./mocks/engine";
+import { effectiveNow } from "@/domain/clock";
+import { createCorrelationId, ApiError } from "./contracts/gateway";
+import { HttpGatewayAdapter, isHttpApiEnabled, getApiBaseUrl } from "./adapters";
 import { unitType, initialPrice } from "@/domain/inventory";
 import { council } from "@/lib/council";
 import { createSeed } from "./mocks/seed";
@@ -99,7 +102,7 @@ export const useDemo = create<Store>((set, get) => ({
   storageWarning: "",
   initialize: () => {
     const data = read() || createSeed();
-    expireHolds(data, Date.now());
+    expireHolds(data, effectiveNow(data.demoClock));
     let session: Session | null = null;
     try {
       session = JSON.parse(
@@ -136,12 +139,12 @@ export const useDemo = create<Store>((set, get) => ({
               "EXTENSION_REQUESTED",
               "PAYMENT_PENDING",
               "PAYMENT_FAILED",
-            ].includes(r.status) && r.expiresAt <= Date.now(),
+            ].includes(r.status) && r.expiresAt <= effectiveNow(current.data.demoClock),
         )
       ) {
         const expire = () => {
           const next = read() || structuredClone(get().data);
-          expireHolds(next, Date.now());
+          expireHolds(next, effectiveNow(next.demoClock));
           set({ data: next, storageWarning: persist(next) });
         };
         if (navigator.locks)
@@ -217,11 +220,28 @@ export const useDemo = create<Store>((set, get) => ({
           get().expireSession();
           throw Error("403 · Quyền đã thay đổi. Vui lòng đăng nhập lại.");
         }
-        const { state, result } = executeCommand(
-          latest,
-          command,
-          session || { role: "buyer", id: "buyer-demo" },
-        );
+        const actor = session || { role: "buyer" as Role, id: "buyer-demo" };
+        if (isHttpApiEnabled()) {
+          const adapter = new HttpGatewayAdapter(getApiBaseUrl());
+          const idempotencyKey =
+            "key" in command && typeof command.key === "string"
+              ? command.key
+              : createCorrelationId("idem");
+          return adapter.execute({
+            organizationId: latest.organizationId || "arvessa-premier",
+            correlationId: createCorrelationId("corr"),
+            idempotencyKey,
+            actor,
+            command,
+          });
+        }
+        let state: DemoState;
+        let result: CommandResult;
+        try {
+          ({ state, result } = executeCommand(latest, command, actor));
+        } catch (error) {
+          throw ApiError.fromMessage(error instanceof Error ? error.message : "Lỗi xử lý mô phỏng.");
+        }
         if (session && !currentActor(state, session)) get().logout();
         set({
           data: state,

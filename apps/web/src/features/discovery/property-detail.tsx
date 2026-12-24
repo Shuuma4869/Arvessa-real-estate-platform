@@ -2,6 +2,7 @@
 import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
 import { ResidenceExperience } from "../spatial/residence-experience";
+import { PropertyValuationCard } from "./valuation-card";
 import { residenceVisualProfile } from "@/lib/visual-assets";
 import {
   ArrowLeft,
@@ -217,6 +218,11 @@ export default function PropertyDetail({ id }: { id: string }) {
         )}
       </nav>
       <ResidenceExperience key={p.id} property={p} />
+      <PropertyValuationCard
+        propertyId={p.id}
+        price={p.price}
+        depositAmount={project.policy.eligible ? project.policy.amount : 0}
+      />
       <section className="folio-story">
         <h2>{project.name}</h2>
         <div>

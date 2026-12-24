@@ -12,6 +12,7 @@ export function estuaryHorizon() {
     sky: { value: new T.Color() },
     haze: { value: new T.Color() },
     glint: { value: new T.Color() },
+    duskGlow: { value: 0 },
   };
   const material = new T.ShaderMaterial({
     uniforms,
@@ -26,7 +27,7 @@ export function estuaryHorizon() {
     fragmentShader: `varying vec3 positionWS;
  uniform vec3 sun,sky,haze,glint;
  uniform sampler2D radiance;
- uniform float azimuth, stops;
+ uniform float azimuth, stops, duskGlow;
  vec3 probe(vec3 ray){
   vec2 q=vec2(fract(atan(ray.z,ray.x)*.15915494+.5+azimuth),asin(clamp(ray.y,-1.,1.))*.31830989+.5);
   return min(texture2D(radiance,q).rgb*stops,vec3(12.));
@@ -49,6 +50,10 @@ export function estuaryHorizon() {
  float farRidge=.012+.032*noise(d.xz*7.)+.007*noise(d.xz*34.);
  if(d.y<farRidge)c=mix(c,sky*.56,.38);
  if(d.y<ridge)c=mix(haze*.58,sky*.19,.47+.15*noise(d.xz*55.));
+ if(duskGlow>0. && d.y>-.002 && d.y<.028){
+  float city=step(.62,noise(d.xz*vec2(88.,14.)))*step(.002,d.y)*smoothstep(.028,.006,d.y);
+  c+=vec3(1.,.78,.52)*city*duskGlow*.42;
+ }
  if(d.y<.0){
  vec2 w=cameraPosition.xz+(cameraPosition.y+.75)*d.xz/(-d.y);
  float n=noise(w*vec2(.61,4.))-.5;
@@ -73,9 +78,10 @@ export function estuaryHorizon() {
     const dusk = period === "evening",
       gold = period === "golden";
     uniforms.sun.value.fromArray(solarPresets[period].direction).normalize();
-    uniforms.sky.value.setHex(dusk ? 0x394b79 : gold ? 0x668ba9 : 0x639fcc);
-    uniforms.haze.value.setHex(dusk ? 0xe39474 : gold ? 0xffdbac : 0xe3f2ff);
-    uniforms.glint.value.setHex(dusk ? 0xff8456 : gold ? 0xffc286 : 0xfff5df);
+    uniforms.sky.value.setHex(dusk ? 0x2c3c68 : gold ? 0x5c82a3 : 0x639fcc);
+    uniforms.haze.value.setHex(dusk ? 0xd98768 : gold ? 0xf8d2a2 : 0xe3f2ff);
+    uniforms.glint.value.setHex(dusk ? 0xff925e : gold ? 0xffc68c : 0xfff5df);
+    uniforms.duskGlow.value = dusk ? 1.0 : gold ? 0.35 : 0.0;
   }
   // Align the measured solar azimuth of each map with the key light.
   // Elevation remains illustrative, never a georeferenced solar study.

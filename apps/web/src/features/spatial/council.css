@@ -463,3 +463,295 @@
 @media(max-width:620px) {
   .cinema.council:has(.room-card) :is(.cinema-caption,.cinema-locator) {visibility:hidden}
 }
+
+/* Enterprise Visual Polish — Tower Glass Card, Solar Time Bar, Quality Popover, 360 Compass */
+.cinema.council .cinema-spec-line {
+  display: block;
+  font-size: 13px;
+  color: rgba(246, 242, 233, 0.9);
+  margin-top: 2px;
+}
+.cinema.council .cinema-price {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: #f6f2e9;
+  letter-spacing: 0.01em;
+  margin-top: 6px;
+}
+.cinema.council .cinema-caption span.context-caption {
+  display: block;
+  font-size: 11px;
+  color: rgba(246, 242, 233, 0.68);
+  margin-top: 4px;
+}
+.cinema.council .cinema-times {
+  gap: 2px;
+}
+.cinema.council .cinema-times button {
+  width: auto;
+  min-width: 44px;
+  padding: 0 11px;
+  border-radius: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.cinema.council .cinema-times button .solar-label {
+  display: inline;
+  white-space: nowrap;
+}
+@media (max-width: 1080px) {
+  .cinema.council .cinema-times button .solar-label {
+    display: none;
+  }
+  .cinema.council .cinema-times button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+.cinema.council .scene-options {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 5;
+  top: 163px;
+  left: var(--margin);
+  right: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--smoke);
+  color: var(--paper);
+  border: 1px solid #fff4;
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+}
+.cinema.council > .shore {
+  left: calc(var(--margin) + 52px);
+}
+.cinema.council .scene-options[aria-expanded="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.cinema.council .quality-popover {
+  position: absolute;
+  top: 215px;
+  left: var(--margin);
+  right: auto;
+  z-index: 6;
+  background: rgba(14, 30, 29, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 12px 14px;
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 190px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.cinema.council .quality-popover label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(246, 242, 233, 0.72);
+}
+.cinema.council .quality-popover .render-tier {
+  position: static;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--paper);
+  border-radius: 10px;
+  padding: 0 12px;
+}
+.cinema.council .tower-glass-card {
+  position: absolute;
+  right: var(--margin);
+  top: 162px;
+  transform: none;
+  z-index: 4;
+  width: 256px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(22, 34, 32, 0.84), rgba(11, 22, 20, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(20px);
+  color: var(--paper);
+}
+.cinema.council .tgc-eyebrow {
+  margin: 0 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(227, 189, 114, 0.92);
+  font-weight: 600;
+}
+.cinema.council .tgc-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cinema.council .tgc-title strong {
+  font-family: var(--font-display, "Cormorant Garamond Variable", Georgia, serif);
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+}
+.cinema.council .tgc-title span {
+  font-size: 12px;
+  color: rgba(246, 242, 233, 0.72);
+}
+.cinema.council .tgc-meta {
+  margin: 8px 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(246, 242, 233, 0.82);
+}
+.cinema.council .tgc-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+}
+.cinema.council .tgc-status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cinema.council .tgc-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ee7b7;
+}
+.cinema.council .tgc-status i[data-state="HELD"] { background: #fbbf24; }
+.cinema.council .tgc-status i[data-state="RESERVED"] { background: #60a5fa; }
+.cinema.council .tgc-status i[data-state="SOLD"] { background: #f87171; }
+.cinema.council .tgc-status b {
+  margin-left: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f6f2e9;
+  letter-spacing: 0.01em;
+}
+.cinema.council .tgc-actions {
+  margin-top: 12px;
+}
+.cinema.council .tgc-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 40px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+.cinema.council .tgc-cta:hover {
+  background: #e3d5be;
+}
+.cinema.council .tgc-floors {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-top: 14px;
+}
+.cinema.council .tgc-floors button {
+  min-height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(246, 242, 233, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cinema.council .tgc-floors button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+@media (max-width: 1080px) {
+  .cinema.council .tower-glass-card {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .cinema.council .quality-popover {
+    top: 192px;
+    left: 14px;
+    right: auto;
+  }
+  .cinema.council .scene-options {
+    top: 78px;
+    left: 14px;
+    right: auto;
+  }
+  .cinema.council > .shore {
+    left: 70px;
+  }
+}
+.cinema.council .compass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 8px;
+}
+.cinema.council .compass-readout {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.cinema.council .compass-readout span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  min-width: 3.5ch;
+  text-align: left;
+}
+.cinema.council .compass-readout small {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(227, 189, 114, 0.9);
+  font-weight: 600;
+}
+.cinema.council .pano-hint {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 8px 16px;
+  border-radius: 40px;
+  background: rgba(14, 30, 29, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  color: rgba(246, 242, 233, 0.92);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .cinema.council .pano-hint {
+    display: none;
+  }
+}

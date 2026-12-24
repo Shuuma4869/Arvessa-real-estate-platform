@@ -96,7 +96,7 @@ export function CouncilBoard({ module }: { module: string }) {
           <summary>Tình huống trình diễn · {data.rehearsal ?? "Dữ liệu ban đầu"}</summary>
           <p>Chỉ dùng trong phiên demo riêng. Xác nhận sẽ thay toàn bộ dữ liệu mô phỏng của trình duyệt, kể cả thay đổi ở các thẻ khác cùng địa chỉ.</p>
           <div className="case-row">
-            {([["missing","Thiếu hồ sơ"],["difference","Lệch 1 triệu đồng"],["refund","Chờ duyệt hoàn"],["support","Phiếu hỗ trợ A0302"]] as const).map(([sample, label]) =>
+            {([["live-ops","Vận hành đầy đủ"],["missing","Thiếu hồ sơ"],["difference","Lệch 1 triệu đồng"],["refund","Chờ duyệt hoàn"],["support","Phiếu hỗ trợ A0302"]] as const).map(([sample, label]) =>
               <Action key={sample} confirm label={"Nạp mẫu · " + label} action={() => run({type:"reset", confirmed:true, sample})} />
             )}
             <Action confirm label="Trở về dữ liệu ban đầu" action={()=>run({type:"reset",confirmed:true})}/>

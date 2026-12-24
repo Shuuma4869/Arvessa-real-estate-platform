@@ -270,7 +270,21 @@ export interface Preferences {
   notifications: boolean;
   widgets: string[];
 }
+export interface DemoOrganization {
+  id: string;
+  name: string;
+  plan: string;
+  status: "ACTIVE" | "PAUSED";
+}
 export interface DemoState {
+  organizationId?: string;
+  organizations?: DemoOrganization[];
+  demoClock?: import("./clock").DemoClock;
+  receivables?: import("./receivables").ReceivableInstallment[];
+  ledger?: import("./receivables").LedgerEntry[];
+  commissions?: import("./commission").CommissionRecord[];
+  handovers?: import("./handover").HandoverRecord[];
+  privacyRequests?: import("./privacy").PrivacyRequest[];
   councilVersion?:1;
   rehearsal?: string;
   visits?:Record<string,import("./council").VisitStep[]>;

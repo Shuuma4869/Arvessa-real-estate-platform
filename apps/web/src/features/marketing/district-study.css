@@ -216,6 +216,46 @@ body:has(.masterplan-layout[data-full="true"]) {
 .district-plate {
   display: none;
 }
+.district-view-strip {
+  position: absolute;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 40px;
+  background: rgba(14, 30, 29, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(14px);
+}
+.district-view-strip button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 32px;
+  background: transparent;
+  color: rgba(246, 242, 233, 0.88);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.district-view-strip button[aria-pressed="true"] {
+  background: #f6f2e9;
+  color: #102f28;
+  font-weight: 600;
+}
+@media (max-width: 780px) {
+  .district-plate {
+  display: none;
+}
+.district-view-strip {
+    display: none;
+  }
+}
 @media (min-width: 1000px) {
   .project-visuals
     .masterplan-layout[data-full="true"][data-project="stillwater"] {

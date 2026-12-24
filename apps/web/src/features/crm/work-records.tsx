@@ -578,7 +578,9 @@ export function Contracts() {
       {!rows.length && (
         <p className="fine-print">
           Hợp đồng được tạo từ đặt cọc đã xác nhận, không tạo hồ sơ độc lập mất
-          liên kết.
+          liên kết. Để trải nghiệm ngay hợp đồng v2, tiến độ 4 đợt, sổ cái quỹ
+          chung và bàn giao, hãy đăng nhập <strong>Quản trị công ty</strong> →{" "}
+          <strong>Mô phỏng</strong> → <strong>Vận hành đầy đủ (Live Ops)</strong>.
         </p>
       )}
       {c && (

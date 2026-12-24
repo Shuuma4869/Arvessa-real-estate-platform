@@ -29,9 +29,9 @@ import { council } from "@/lib/council";
 import { useShore } from "./shore-sound";
 import "./council.css";
 const times = [
-  ["midday", "Ban ngày", Sun],
-  ["golden", "Giờ vàng", Sunset],
-  ["evening", "Chạng vạng", Moon],
+  ["midday", "Ban ngày", "10:30", Sun],
+  ["golden", "Giờ vàng", "17:45", Sunset],
+  ["evening", "Chạng vạng", "20:00", Moon],
 ] as const;
 type Stage = "outside" | "loading" | "ready" | "inside" | "returning";
 type Fields = Record<string, string | undefined>;
@@ -128,7 +128,10 @@ export default function ResidenceCinema() {
   const [optionsOpen,setOptionsOpen]=useState(false);
   const [sheet, setSheet] = useState(false);
   const [prepared, setPrepared] = useState(false);
+  const [headingDeg, setHeadingDeg] = useState(0);
+  const [hintDismissed, setHintDismissed] = useState(false);
   const bearing = useRef<HTMLSpanElement>(null);
+  const compassCone = useRef<SVGGElement>(null);
   const inventory = useRef<HTMLSelectElement>(null);
   const sound = useShore(
     council && !failed && (!unit || unit === sample),
@@ -501,47 +504,61 @@ export default function ResidenceCinema() {
               </div>
             )}
           </div>
-          {council && !presenting && <button className="scene-options" aria-label="Ánh sáng và chất lượng" aria-expanded={optionsOpen}
-            onClick={()=>setOptionsOpen(!optionsOpen)}><SlidersHorizontal size={19}/></button>}
-          {!presenting && sound}
-          {council && !interior && !returning && (
-            <select
-              aria-label="Chất lượng mô hình"
-              className="render-tier"
-              value={quality ?? ""}
-              onChange={(e) => {
-                setPrepared(false);
-                setPreloadError(false);
-                setTowerReady(false);
-                setQuality(
-                  (e.target.value || undefined) as ModelQuality | undefined,
-                );
-              }}
+          {council && !presenting && (
+            <button
+              className="scene-options"
+              aria-label="Ánh sáng và chất lượng"
+              aria-expanded={optionsOpen}
+              onClick={() => setOptionsOpen(!optionsOpen)}
             >
-              <option value="">Tự động</option>
-              <option value="light">Nhẹ</option>
-              <option value="balanced">Cân bằng</option>
-              <option value="high">Chi tiết cao</option>
-            </select>
+              <SlidersHorizontal size={18} />
+            </button>
+          )}
+          {!presenting && sound}
+          {council && !interior && !returning && optionsOpen && (
+            <div className="quality-popover" role="region" aria-label="Tùy chọn chất lượng mô hình">
+              <label htmlFor="showroom-quality-select">Chất lượng dựng hình</label>
+              <select
+                id="showroom-quality-select"
+                aria-label="Chất lượng mô hình"
+                className="render-tier"
+                value={quality ?? ""}
+                onChange={(e) => {
+                  setPrepared(false);
+                  setPreloadError(false);
+                  setTowerReady(false);
+                  setQuality(
+                    (e.target.value || undefined) as ModelQuality | undefined,
+                  );
+                }}
+              >
+                <option value="">Tự động</option>
+                <option value="light">Nhẹ</option>
+                <option value="balanced">Cân bằng</option>
+                <option value="high">Chi tiết cao</option>
+              </select>
+            </div>
           )}
           <div
             className="cinema-times"
             aria-label="Ánh sáng mô hình"
             role="group"
           >
-            {times.map(([key, label, Icon]) => (
+            {times.map(([key, label, clockLabel, Icon]) => (
               <button
                 key={key}
-                title={label}
+                title={`${label} (${clockLabel})`}
                 aria-label={label}
                 aria-pressed={period === key}
                 onClick={() => update({ light: key }, true)}
               >
-                <Icon size={17} />
+                <Icon size={16} />
+                <span className="solar-label">{clockLabel}</span>
               </button>
             ))}
             <button
               aria-label="Đặt lại góc nhìn"
+              title="Đặt lại góc nhìn"
               onClick={() => setReframe((v) => v + 1)}
             >
               <RotateCcw size={16} />
@@ -689,17 +706,78 @@ export default function ResidenceCinema() {
           <button onClick={() => open(card.id)}>{council ? "Xem 360° ↗" : "Vào phòng ↗"}</button>
         </section>
       )}
+      {council && !inside && !returning && !pending && (
+        <aside className="tower-glass-card" aria-label="Chọn tầng và xem nhanh căn hộ">
+          <p className="tgc-eyebrow">
+            {unit ? `CHỌN TẦNG & CĂN · THÁP ${tower}` : "KHÁM PHÁ THÁP"}
+          </p>
+          <div className="tgc-title">
+            <strong>{unit ? unit.id : tower ? `Tháp ${tower}` : "The Stillwater"}</strong>
+            <span>{unit ? unit.type : `${allowed.length} căn`}</span>
+          </div>
+          {unit ? (
+            <>
+              <p className="tgc-meta">
+                {unit.area} m² · {unit.beds} PN · Tầng {unit.floor} · {unit.view}
+              </p>
+              <div className="tgc-status">
+                <span className="tgc-status-row">
+                  <i data-state={unit.availability} aria-hidden="true" />
+                  <span>{statusNames[unit.availability]}</span>
+                </span>
+                <b>{unit.price.toLocaleString("vi-VN")} ₫</b>
+              </div>
+              <div className="tgc-actions">
+                {sample && unit === sample && !failed ? (
+                  <button className="tgc-cta" onClick={enter}>
+                    Mở mặt cắt 3D ↗
+                  </button>
+                ) : (
+                  <Link className="tgc-cta" href={"/properties/" + unit.id}>
+                    Xem hồ sơ {unit.id} ↗
+                  </Link>
+                )}
+              </div>
+            </>
+          ) : (
+            <p className="tgc-meta">
+              Chọn tầng bên dưới hoặc rê trực tiếp trên mặt đứng để xem chi tiết từng căn hộ.
+            </p>
+          )}
+          <div className="tgc-floors" role="group" aria-label="Chọn nhanh tầng">
+            {[...new Set(options.map((p) => p.floor))]
+              .sort((a, b) => b - a)
+              .map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={floor === String(f)}
+                  onClick={() =>
+                    update({
+                      ...clearRoom,
+                      tower: tower || "A",
+                      floor: String(f),
+                      unit: undefined,
+                    })
+                  }
+                >
+                  T{f}
+                </button>
+              ))}
+          </div>
+        </aside>
+      )}
       {walk && <div className="walk-note" role="status">Kéo để xoay · Chạm sàn để đi{council && <small>Cảnh ngoài cửa minh họa</small>}</div>}
       <div className="cinema-caption" aria-live="polite">
         <small>
           {unit
-            ? "THE STILLWATER　 /　 THÁP " + tower + " · TẦNG " + floor
-            : "THE STILLWATER　 /　 SA BÀN"}
+            ? "THE STILLWATER  /  THÁP " + tower + " · TẦNG " + floor
+            : "THE STILLWATER  /  SA BÀN"}
         </small>
         <h1>
           {unit ? "Căn " + unit.id : tower ? "Tháp " + tower : "The Stillwater"}
         </h1>
-        <span>
+        <span className="cinema-spec-line">
           {unit
             ? unit.area +
               " m² · " +
@@ -711,8 +789,10 @@ export default function ResidenceCinema() {
               allowed.filter((p) => p.availability === "AVAILABLE").length +
               " còn trống"}
         </span>
-        {council && unit === sample && unit && !inside && !pending && !returning && <span className="context-caption">Các căn xung quanh chỉ để minh họa</span>}
-        {council && unit && <b>{unit.price.toLocaleString("vi-VN")} ₫</b>}
+        {council && unit && <b className="cinema-price">{unit.price.toLocaleString("vi-VN")} ₫</b>}
+        {council && unit === sample && unit && !inside && !pending && !returning && (
+          <span className="context-caption">Các căn xung quanh chỉ để minh họa</span>
+        )}
       </div>
       <footer>
         {params.get("available") === "1" &&
@@ -815,14 +895,30 @@ export default function ResidenceCinema() {
             {council && (
               <>
                 {!tourError && (
-                  <div className="heading">
-                    <span ref={bearing} />{" "}
+                  <div className="heading compass-pill">
+                    <svg className="compass-dial" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+                      <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="1" />
+                      <g ref={compassCone} transform={`rotate(${headingDeg} 18 18)`}>
+                        <path d="M18 18 L12 6 A14 14 0 0 1 24 6 Z" fill="rgba(227,189,114,0.38)" />
+                        <line x1="18" y1="18" x2="18" y2="4" stroke="#f6f2e9" strokeWidth="1.4" />
+                      </g>
+                      <circle cx="18" cy="18" r="2" fill="#f6f2e9" />
+                    </svg>
+                    <div className="compass-readout">
+                      <span ref={bearing}>{headingDeg}°</span>
+                      <small>3D 360° LIVE</small>
+                    </div>
                     <button
                       aria-label="Đặt lại góc phòng"
                       onClick={() => setAttempt((v) => v + 1)}
                     >
-                      <RotateCcw size={16} />
+                      <RotateCcw size={15} />
                     </button>
+                  </div>
+                )}
+                {!tourError && !hintDismissed && (
+                  <div className="pano-hint" role="status">
+                    Kéo ngang hoặc dùng phím ← → để xoay
                   </div>
                 )}
                 <button
@@ -856,7 +952,11 @@ export default function ResidenceCinema() {
             >
               <X size={20} />
             </button>
-            <div className="cinema-view">
+            <div
+              className="cinema-view"
+              onPointerDown={() => { if (!hintDismissed) setHintDismissed(true); }}
+              onKeyDown={() => { if (!hintDismissed) setHintDismissed(true); }}
+            >
               {tourError ? (
                 <div className="cinema-failure">
                   <p>Chưa tải được ảnh 360°.</p>
@@ -874,9 +974,10 @@ export default function ResidenceCinema() {
                 <PanoramaCanvas
                   key={attempt}
                   onHeading={(degrees) => {
-                    if (bearing.current)
-                      bearing.current.textContent =
-                        (((Math.round(degrees) % 360) + 360) % 360) + "°";
+                    const normalized = (((Math.round(degrees) % 360) + 360) % 360);
+                    if (bearing.current) bearing.current.textContent = normalized + "°";
+                    if (compassCone.current) compassCone.current.setAttribute("transform", `rotate(${normalized} 18 18)`);
+                    setHeadingDeg(normalized);
                   }}
                   layout={layout}
                   room={tour}

@@ -300,10 +300,13 @@ export function Inventory() {
             </div>
           </div>
           <div className="actions">
+            <Link href={`/showroom?view=cinema&unit=${p.id}`} className="button">
+              Mở Showroom 3D ↗
+            </Link>
             <Link href={`/properties/${p.id}`} className="button secondary">
               Xem chi tiết
             </Link>
-            <Link href={`/reserve/${p.id}`} className="button">
+            <Link href={`/reserve/${p.id}`} className="button secondary">
               Yêu cầu giữ căn
             </Link>
             <Action
