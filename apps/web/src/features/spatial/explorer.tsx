@@ -2,12 +2,13 @@
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Rotate3D, Sun, Moon, Grid2X2 } from "lucide-react";
+import { Rotate3D, Sun, Moon, Grid2X2, Map as MapIcon } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { Button, Field, Badge, LinkButton } from "@/components/ui";
 import { compactMoney } from "@/domain/format";
 import { sound } from "@/lib/sound";
 import { Columns2, Heart } from "lucide-react";
+import { DistrictMasterplan } from "../marketing/district-masterplan";
 import "../marketing/public-spatial.css";
 const BuildingCanvas = dynamic(() => import("./building-canvas"), {
   ssr: false,
@@ -25,7 +26,13 @@ export default function Explorer() {
     [floor, setFloor] = useState(Number(params.get("floor")) || 0),
     [tower, setTower] = useState(params.get("tower") || ""),
     [cameraView, setCameraView] = useState("perspective"),
-    [mode, setMode] = useState(params.get("mode") === "2d" ? "2d" : "3d"),
+    [mode, setMode] = useState<"3d" | "2d" | "aerial">(
+      params.get("mode") === "2d"
+        ? "2d"
+        : params.get("mode") === "aerial"
+          ? "aerial"
+          : "3d",
+    ),
     [night, setNight] = useState(false),
     [available, setAvailable] = useState(params.get("available") === "1"),
     [detail, setDetail] = useState("auto"),
@@ -51,7 +58,7 @@ export default function Explorer() {
     if (nextFloor) query.set("floor", String(nextFloor));
     if (unit) query.set("unit", unit);
     if (onlyAvailable) query.set("available", "1");
-    if (nextMode === "2d") query.set("mode", "2d");
+    if (nextMode === "2d" || nextMode === "aerial") query.set("mode", nextMode);
     window.history.replaceState(null, "", `/explorer?${query}`);
   };
   const selectUnit = (id: string) => {
@@ -70,6 +77,19 @@ export default function Explorer() {
     setMode("2d");
   }, []);
   const onProgress = useCallback((n: number) => setProgress(n), []);
+  if (mode === "aerial") {
+    return (
+      <main id="main" className="explorer-aerial-page">
+        <DistrictMasterplan
+          onSwitchWebGL={() => {
+            setMode("3d");
+            sound("selection");
+            updateLocation(selected, tower, floor, project.id, available, "3d");
+          }}
+        />
+      </main>
+    );
+  }
   const shown = properties.filter(
     (p) =>
       (!floor || p.floor === floor) &&
@@ -153,6 +173,24 @@ export default function Explorer() {
             >
               {mode === "3d" ? <Grid2X2 size={15} /> : <Rotate3D size={15} />}
               Chế độ {mode === "3d" ? "2D" : "3D"}
+            </Button>
+            <Button
+              className="secondary"
+              onClick={() => {
+                setMode("aerial");
+                sound("selection");
+                updateLocation(
+                  selected,
+                  tower,
+                  floor,
+                  project.id,
+                  available,
+                  "aerial",
+                );
+              }}
+            >
+              <MapIcon size={15} />
+              Tổng mặt bằng
             </Button>
             {mode === "3d" && (
               <Button className="secondary" onClick={() => setNight(!night)}>

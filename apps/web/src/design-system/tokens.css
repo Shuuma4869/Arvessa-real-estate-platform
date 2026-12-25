@@ -1,67 +1,68 @@
 :root {
-  /* Primary Brand & Architectural Palette — Luminous Pearl, Coastal Emerald & Midnight Sapphire */
-  --solar: #ffd43b;
-  --solar-hover: #f5b700;
-  --solar-pressed: #e9ae00;
-  --solar-soft: #e6f4f6;
-  --carbon: #0a2028;
-  --graphite: #1b3440;
-  --ivory: #f4f7fa;
+  /* Authoritative ARVESSA Brand System — Obsidian · Warm Alabaster · Burnished Champagne Gold */
+  --solar: #c6a15b;
+  --solar-hover: #b58f48;
+  --solar-pressed: #9f7c3a;
+  --solar-soft: #f7f1e3;
+
+  --carbon: #0e1116;
+  --graphite: #1c2128;
+  --obsidian: #111418;
+  --ivory: #f8f7f4;
   --paper: #ffffff;
-  --sand: #e7eff3;
-  --forest: #0a242c;
-  --ink: #0d2229;
-  --muted: #4c6470;
-  --bronze: #0d5c54;
-  --line: rgba(15, 42, 54, 0.11);
-  --teal: #0d7a7f;
-  --azure: #2a8fc4;
-  --champagne: #c9a461;
+  --sand: #efede7;
+  --forest: #111418;
+  --ink: #14171b;
+  --muted: #555c68;
+  --bronze: #7c5e24;
+  --line: #e5e3dd;
+  --teal: #0f5132;
+  --azure: #1d4ed8;
+  --champagne: #c6a15b;
+  --champagne-light: #dfc080;
 
   /* Editorial & Spatial Surface Tokens */
-  --v3-dark: #081c24;
-  --v3-forest: #0b2d34;
-  --v3-ivory: #f2f7f9;
-  --v3-paper: #f7fafc;
-  --v3-sand: #c9d8df;
-  --v3-gold: #c9a461;
-  --v3-ink: #0d2229;
-  --v3-rule: rgba(15, 42, 54, 0.12);
-  --v3-available: #0b6e4f;
+  --v3-dark: #0c0f12;
+  --v3-forest: #14181f;
+  --v3-ivory: #f8f7f4;
+  --v3-paper: #ffffff;
+  --v3-sand: #e7dfd0;
+  --v3-gold: #c6a15b;
+  --v3-ink: #14171b;
+  --v3-rule: #e5e3dd;
+  --v3-available: #15803d;
   --v3-pending: #b45309;
-  --v3-closed: #b91c1c;
-  --v3-info: #0369a1;
-  --v3-overlay: rgba(8, 26, 34, 0.62);
+  --v3-closed: #b42318;
+  --v3-info: #1d4ed8;
+  --v3-overlay: rgba(12, 15, 18, 0.72);
 
-  /* Atmospheric Mesh & Refractive Glassmorphism System */
-  --canvas-mesh:
-    radial-gradient(ellipse 80% 55% at 8% -5%, rgba(13, 148, 136, 0.085), transparent 58%),
-    radial-gradient(ellipse 70% 50% at 96% 0%, rgba(37, 132, 198, 0.095), transparent 55%),
-    radial-gradient(ellipse 65% 55% at 50% 100%, rgba(15, 118, 110, 0.05), transparent 60%),
-    #f3f7fa;
-  --glass-light: rgba(255, 255, 255, 0.74);
-  --glass-light-strong: rgba(255, 255, 255, 0.88);
-  --glass-dark: linear-gradient(155deg, rgba(12, 32, 42, 0.66), rgba(7, 20, 28, 0.82));
-  --glass-blur: blur(22px) saturate(180%);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.72);
-  --glass-outline: 1px solid rgba(15, 42, 54, 0.09);
-  --glass-dark-border: 1px solid rgba(255, 255, 255, 0.22);
-  --glass-shadow:
-    0 14px 36px -10px rgba(8, 28, 36, 0.11),
-    0 2px 6px rgba(8, 28, 36, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  --glass-shadow-hover:
-    0 22px 48px -12px rgba(8, 28, 36, 0.17),
-    0 4px 14px rgba(13, 122, 127, 0.09),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  --glass-dark-shadow:
-    0 22px 54px -10px rgba(3, 12, 18, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  /* Smoked Architectural Glass & Elevation Tokens */
+  --canvas-mesh: #f8f7f4;
+  --glass-light: rgba(255, 255, 255, 0.88);
+  --glass-light-strong: rgba(255, 255, 255, 0.96);
+  --glass-dark: linear-gradient(155deg, rgba(20, 23, 28, 0.78), rgba(10, 12, 16, 0.9));
+  --glass-blur: blur(22px) saturate(160%);
+  --glass-border: 1px solid #e5e3dd;
+  --glass-outline: 1px solid rgba(20, 23, 27, 0.08);
+  --glass-dark-border: 1px solid rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 12px 32px -10px rgba(17, 20, 24, 0.09), 0 1px 3px rgba(17, 20, 24, 0.05);
+  --glass-shadow-hover: 0 20px 44px -12px rgba(17, 20, 24, 0.15), 0 4px 12px rgba(198, 161, 91, 0.12);
+  --glass-dark-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  /* Status Semantics */
+  --status-success: #15803d;
+  --status-success-bg: #e8f5eb;
+  --status-warning: #a16207;
+  --status-warning-bg: #fff4d5;
+  --status-danger: #b42318;
+  --status-danger-bg: #fdece9;
+  --status-info: #1d4ed8;
+  --status-info-bg: #edf2fe;
 
   /* Motion Timing */
   --fast: 160ms;
   --medium: 260ms;
   --slow: 650ms;
-  --v3-enter: 950ms;
+  --v3-enter: 900ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }

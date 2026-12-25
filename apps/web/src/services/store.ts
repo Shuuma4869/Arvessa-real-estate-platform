@@ -8,6 +8,7 @@ import { createCorrelationId, ApiError } from "./contracts/gateway";
 import { HttpGatewayAdapter, isHttpApiEnabled, getApiBaseUrl } from "./adapters";
 import { unitType, initialPrice } from "@/domain/inventory";
 import { council } from "@/lib/council";
+import { sound } from "@/lib/sound";
 import { createSeed } from "./mocks/seed";
 const DATA_KEY = "arvessa.demo.v1",
   SESSION_KEY = "arvessa.session.v1";
@@ -240,12 +241,20 @@ export const useDemo = create<Store>((set, get) => ({
         try {
           ({ state, result } = executeCommand(latest, command, actor));
         } catch (error) {
+          sound("action.error");
           throw ApiError.fromMessage(error instanceof Error ? error.message : "Lỗi xử lý mô phỏng.");
         }
         if (session && !currentActor(state, session)) get().logout();
+        if (!["view", "preferences", "search"].includes(command.type)) {
+          sound(
+            ["hold", "pay", "reconcile", "approve", "contract", "deposit"].includes(command.type)
+              ? "success"
+              : "selection",
+          );
+        }
         set({
           data: state,
-          notice: command.type === "view" ? get().notice : result.message,
+          notice: command.type === "view" || command.type === "preferences" ? get().notice : result.message,
           storageWarning: persist(state),
         });
         return result;

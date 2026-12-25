@@ -23,34 +23,46 @@ export type Media = {
     }
 );
 
-function concept(
-  id: string,
-  alt: string,
-  height: number,
-  mobilePoster?: string,
-): Media {
+function signatureImage(id: string, alt: string): Media {
   return {
     id,
     projectId: "stillwater",
     type: "image",
-    poster: `/images/library/${id}-1600.webp`,
-    mobilePoster,
-    fallback: `/images/library/${id}-800.webp`,
-    height,
-    aspectRatio: `1600:${height}`,
-    alt: `Phối cảnh ý tưởng The Stillwater · ${alt}`,
-    license: "ARVESSA · image_gen · assets/visual-library/catalog.json",
+    poster: `/images/signature/${id}.webp`,
+    fallback: `/images/signature/${id}.webp`,
+    height: 900,
+    aspectRatio: "1600:900",
+    alt: `The Stillwater · ${alt}`,
+    license: "ARVESSA Architectural Studio",
     quality: "editorial",
     preload: "none",
   };
 }
+
 export const arrival: Record<"lake" | "home" | "pool", Media> = {
-  lake: concept(
-    "stillwater-blue-hour",
-    "Hai tháp bên hồ lúc chiều muộn",
-    763,
-    "/images/library/stillwater-blue-hour-mobile.webp",
-  ),
-  home: concept("stillwater-two-bedroom", "Phòng khách mở ra hàng cây", 1067),
-  pool: concept("stillwater-pool", "Hồ bơi và khoảng hiên", 900),
+  lake: {
+    id: "stillwater-orbit-film",
+    projectId: "stillwater",
+    type: "video",
+    desktopSource: {
+      mp4: "/media/stillwater-hero-orbit.mp4",
+      webm: "/media/stillwater-hero-orbit.webm",
+    },
+    mobileSource: {
+      mp4: "/media/stillwater-hero-orbit.mp4",
+      webm: "/media/stillwater-hero-orbit.webm",
+    },
+    duration: 12,
+    poster: "/images/signature/stillwater-aerial-masterplan.webp",
+    mobilePoster: "/images/signature/stillwater-aerial-masterplan.webp",
+    fallback: "/images/signature/stillwater-tower-elevation.webp",
+    height: 900,
+    aspectRatio: "1600:900",
+    alt: "Toàn cảnh kiến trúc ven sông The Stillwater — chuyển động quỹ đạo",
+    license: "ARVESSA Architectural Studio",
+    quality: "editorial",
+    preload: "metadata",
+  },
+  home: signatureImage("stillwater-360-living", "Không gian phòng khách hoàng hôn"),
+  pool: signatureImage("stillwater-arrival", "Sảnh đón và đài phun nước lúc chạng vạng"),
 };

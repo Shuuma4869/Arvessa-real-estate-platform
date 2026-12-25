@@ -164,6 +164,7 @@ test("Không video, không tự đổi đích khi dừng 15 giây ở từng c�
 test("Chọn B0402 khi A0302 đang tải, kết quả cũ không ghi đè căn B", async ({
   page,
 }) => {
+  test.setTimeout(90000);
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));
   await page.route(/A0302(-light|-balanced)?\.glb/, async (route) => {

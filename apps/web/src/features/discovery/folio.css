@@ -1,6 +1,6 @@
 .public-page.property-folio {
   padding-top: clamp(1rem, 2.3vw, 2.8rem);
-  color: #0a242c;
+  color: #111418;
 }
 .folio-cover {
   display: grid;
@@ -16,7 +16,7 @@
     radial-gradient(ellipse at 86% -12%, rgba(20, 184, 166, 0.34), transparent 48%),
     radial-gradient(ellipse at 14% 0%, rgba(56, 189, 248, 0.22), transparent 55%),
     linear-gradient(155deg, #0b2632, #071822 65%, #0d363c);
-  color: #f4f9fb;
+  color: #f8f7f4;
 }
 .folio-identity {
   padding: clamp(24px, 3vw, 58px);
@@ -116,8 +116,8 @@
 }
 .folio-appointments a:first-child,
 .folio-view {
-  color: #0a242c;
-  background: #f4f9fb;
+  color: #111418;
+  background: #f8f7f4;
 }
 .valuation-card {
   margin-top: clamp(28px, 4vw, 56px);
@@ -149,7 +149,7 @@
   padding: 6px 12px;
   border-radius: 24px;
   background: rgba(13, 122, 127, 0.10);
-  color: #0d5c54;
+  color: #7c5e24;
 }
 .valuation-grid {
   display: grid;
@@ -171,7 +171,7 @@
   margin: 0 0 16px;
   font-size: 15px;
   font-weight: 600;
-  color: #0a242c;
+  color: #111418;
 }
 .valuation-controls label {
   display: flex;
@@ -182,7 +182,7 @@
   margin-bottom: 14px;
 }
 .valuation-controls input[type="range"] {
-  accent-color: #0d7a7f;
+  accent-color: #c6a15b;
   min-height: 28px;
 }
 .valuation-row {
@@ -196,7 +196,7 @@
   border-radius: 10px;
   padding: 0 12px;
   background: #ffffff;
-  color: #0a242c;
+  color: #111418;
   font-size: 14px;
 }
 .valuation-summary {
@@ -224,12 +224,12 @@
 }
 .valuation-summary strong {
   font-size: 14px;
-  color: #0a242c;
+  color: #111418;
 }
 .valuation-summary .valuation-highlight {
-  background: linear-gradient(135deg, #0d625a, #0a2a36);
+  background: linear-gradient(135deg, #1c2128, #111418);
   border-color: transparent;
-  color: #f4f9fb;
+  color: #f8f7f4;
 }
 .valuation-summary .valuation-highlight small {
   color: rgba(244, 249, 251, 0.8);
@@ -255,7 +255,7 @@
 .installment-item strong {
   display: block;
   font-size: 13px;
-  color: #0a242c;
+  color: #111418;
 }
 .installment-item small {
   display: block;
@@ -268,13 +268,13 @@
   white-space: nowrap;
 }
 .installment-amount small {
-  color: #0d625a;
+  color: #1c2128;
   font-weight: 600;
 }
 .folio-appointments a:hover,
 .folio-view:hover {
   background: #dff0f4;
-  color: #0a242c;
+  color: #111418;
 }
 .folio-tools {
   justify-content: space-between;

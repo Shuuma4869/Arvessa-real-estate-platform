@@ -1,17 +1,17 @@
 /* Architectural Atelier: shared identity; cinematic styles are scoped to public features. */
-/* Luminous Pearl, Coastal Emerald & Midnight Sapphire tokens inherit from tokens.css */
+/* Authoritative ARVESSA Identity: Obsidian · Warm Alabaster · Burnished Champagne Gold */
 :root {
-  --ivory: #f4f7fa;
-  --forest: #0a242c;
-  --ink: #0d2229;
-  --muted: #4c6470;
-  --bronze: #0d5c54;
-  --line: rgba(15, 42, 54, 0.11);
-  --sand: #e7eff3;
-  --champagne: #c9a461;
+  --ivory: #f8f7f4;
+  --forest: #111418;
+  --ink: #14171b;
+  --muted: #555c68;
+  --bronze: #7c5e24;
+  --line: #e5e3dd;
+  --sand: #efede7;
+  --champagne: #c6a15b;
   --atelier-paper: #ffffff;
-  --atelier-moss: #0a242c;
-  --atelier-gold: #0d7a7f;
+  --atelier-moss: #111418;
+  --atelier-gold: #c6a15b;
 }
 .brand-specimen {
   margin: 64px 0;
@@ -121,13 +121,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.74);
   border: 1px solid rgba(255, 255, 255, 0.82);
-  color: #0a242c;
+  color: #111418;
   box-shadow: 0 14px 38px -12px rgba(8, 28, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(22px) saturate(180%);
 }
 .public-header.on-hero a,
 .public-header.on-hero button {
-  color: #0a242c;
+  color: #111418;
 }
 .public-header.on-hero .header-account {
   border-color: rgba(13, 92, 84, 0.25);
@@ -406,7 +406,7 @@
   width: 100%;
   border: 0;
   background: transparent;
-  color: #0a242c;
+  color: #111418;
   cursor: pointer;
   font-size: 13px;
   padding: 5px 0;
@@ -451,17 +451,17 @@
 .atelier-collection {
   padding: 82px 0 42px;
   background: radial-gradient(
-    ellipse 80% 65% at 50% 38%,
-    #17525e 0%,
-    #0d2f3a 48%,
-    #071922 100%
+    ellipse 76% 62% at 50% 34%,
+    #22262c 0%,
+    #14171b 52%,
+    #0c0f12 100%
   );
-  color: #fff;
+  color: #f8f7f4;
   position: relative;
   isolation: isolate;
 }
 .atelier-collection .eyebrow {
-  color: #8ee3df;
+  color: #dfc080;
 }
 .atelier-section-heading {
   display: flex;
@@ -830,7 +830,7 @@
   background:
     radial-gradient(ellipse 70% 55% at 50% 0%, rgba(20, 184, 166, 0.22), transparent 60%),
     linear-gradient(165deg, #0b2430, #07161e);
-  color: #f4f9fb;
+  color: #f8f7f4;
   text-align: center;
   padding: 88px 25px;
 }
@@ -838,16 +838,16 @@
   margin: 0 auto 24px;
 }
 .atelier-invitation .eyebrow {
-  color: #8ee3df;
+  color: #dfc080;
 }
 .atelier-invitation h2 {
   font-size: clamp(46px, 5.5vw, 80px);
   line-height: 1.07;
 }
 .atelier-invitation .button {
-  background: #f4f9fb;
-  color: #0a242c;
-  border-color: #f4f9fb;
+  background: #f8f7f4;
+  color: #111418;
+  border-color: #f8f7f4;
 }
 .atelier-invitation .fine-print {
   font-size: 9px;
@@ -1908,3 +1908,415 @@
 .workspace .command-results a:has(small){display:flex;justify-content:space-between;align-items:center;gap:14px}
 .workspace .command-results small{white-space:nowrap}
 .workspace .table-toolbar{flex-wrap:wrap}
+
+/* ==========================================================================
+   ARVESSA Studio SoundBar (Light + Dark Variants)
+   ========================================================================== */
+.sound-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(17, 20, 24, 0.05);
+  border: 1px solid rgba(17, 20, 24, 0.1);
+}
+.sound-bar.is-dark {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.sound-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+.sound-toggle-btn:hover {
+  background: rgba(198, 161, 91, 0.16);
+}
+.sound-toggle-btn.is-on {
+  background: #111418;
+  color: #dfc080;
+}
+.sound-bar.is-dark .sound-toggle-btn.is-on {
+  background: #c6a15b;
+  color: #111418;
+}
+.sound-controls-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 6px;
+}
+.sound-controls-inline input[type="range"] {
+  width: 64px;
+  height: 4px;
+  accent-color: #c6a15b;
+  cursor: pointer;
+}
+.sound-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 20, 24, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: #111418;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sound-bar.is-dark .sound-mini-btn {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8f7f4;
+}
+.sound-mini-btn.is-on {
+  background: #c6a15b;
+  color: #111418;
+  border-color: #c6a15b;
+}
+@media (max-width: 1160px) {
+  .sound-label,
+  .sound-controls-inline {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Landing Sections 07 (Perspectives), 08 (FAQ + CRM Inquiry), 09 (Invitation)
+   ========================================================================== */
+.atelier-perspectives {
+  padding-block: 96px;
+}
+.perspective-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.perspective-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e5e3dd;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px -16px rgba(17, 20, 24, 0.18);
+  transition: transform 280ms var(--ease), box-shadow 280ms var(--ease), border-color 280ms var(--ease);
+}
+.perspective-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(198, 161, 91, 0.55);
+  box-shadow: 0 22px 44px -16px rgba(17, 20, 24, 0.22);
+}
+.perspective-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #111418;
+}
+.perspective-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 520ms var(--ease);
+}
+.perspective-card:hover .perspective-media img {
+  transform: scale(1.04);
+}
+.perspective-icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(14, 17, 22, 0.72);
+  border: 1px solid rgba(223, 192, 128, 0.45);
+  color: #dfc080;
+  backdrop-filter: blur(12px);
+}
+.perspective-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 24px 26px;
+  flex: 1;
+}
+.perspective-body .eyebrow {
+  color: #7c5e24;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+}
+.perspective-body h3 {
+  font-family: "Cormorant Garamond Variable", serif;
+  font-size: 28px;
+  line-height: 1.12;
+  color: #111418;
+  margin: 0;
+}
+.perspective-body p:not(.eyebrow) {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #4f5662;
+  margin: 0 0 8px;
+}
+.perspective-body .underlined-link {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111418;
+}
+
+.atelier-faq-band {
+  background: #f1efe9;
+  border-block: 1px solid #e5e3dd;
+  padding-block: 88px;
+}
+.atelier-faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 56px;
+  align-items: start;
+}
+.faq-column h2 {
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1.08;
+  margin-bottom: 28px;
+  color: #111418;
+}
+.faq-accordion {
+  border-top: 1px solid #d7d2c6;
+}
+.faq-row {
+  border-bottom: 1px solid #d7d2c6;
+}
+.faq-row button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: #111418;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.faq-row button svg {
+  flex-shrink: 0;
+  color: #7c5e24;
+  transition: transform 220ms var(--ease);
+}
+.faq-row.is-open button svg {
+  transform: rotate(180deg);
+}
+.faq-answer {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.72;
+  color: #4a515d;
+  max-width: 62ch;
+}
+.inquiry-elevated-card {
+  background: #ffffff;
+  border: 1px solid #e5e3dd;
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 24px 52px -20px rgba(17, 20, 24, 0.16);
+}
+.inquiry-elevated-card .eyebrow {
+  color: #7c5e24;
+  margin-bottom: 8px;
+}
+.inquiry-elevated-card h3 {
+  font-family: "Cormorant Garamond Variable", serif;
+  font-size: 32px;
+  line-height: 1.1;
+  color: #111418;
+  margin: 0 0 8px;
+}
+.inquiry-elevated-card .form-stack {
+  margin-top: 18px;
+}
+.inquiry-elevated-card .button {
+  width: 100%;
+  justify-content: center;
+  background: #111418;
+  color: #f8f7f4;
+  border: 1px solid rgba(198, 161, 91, 0.35);
+}
+.inquiry-elevated-card .button:hover {
+  background: #1c2128;
+  border-color: #c6a15b;
+}
+
+.atelier-invitation {
+  text-align: center;
+  padding: 96px 5% 88px;
+}
+.atelier-invitation .eyebrow {
+  color: #dfc080;
+}
+.atelier-invitation h2 {
+  color: #f8f7f4;
+  margin-bottom: 18px;
+}
+.invitation-lead {
+  max-width: 58ch;
+  margin: 0 auto 30px;
+  color: rgba(248, 247, 244, 0.8);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.invitation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.invitation-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8f7f4;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 200ms var(--ease);
+}
+.invitation-ghost-btn:hover {
+  background: rgba(198, 161, 91, 0.18);
+  border-color: #dfc080;
+  color: #fff;
+}
+.atelier-invitation .fine-print {
+  color: rgba(248, 247, 244, 0.56);
+}
+
+/* ==========================================================================
+   Rich 12-Column Obsidian Footer
+   ========================================================================== */
+.arvessa-obsidian-footer {
+  background: #0c0f12;
+  color: #f8f7f4;
+  border-top: 1px solid rgba(198, 161, 91, 0.24);
+  padding: 72px 5% 32px;
+}
+.arvessa-obsidian-footer .footer-top {
+  display: grid;
+  grid-template-columns: 1.75fr repeat(3, 1fr);
+  gap: 48px;
+  max-width: 1400px;
+  margin: 0 auto 48px;
+}
+.footer-brand-col .logo,
+.footer-brand-col img {
+  display: block;
+  margin-bottom: 14px;
+}
+.footer-brand-col .brand-line {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #dfc080;
+  margin: 0 0 14px;
+}
+.footer-manifesto {
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(248, 247, 244, 0.72);
+  max-width: 40ch;
+  margin: 0 0 20px;
+}
+.footer-meta-list {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(248, 247, 244, 0.68);
+}
+.footer-meta-list span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer-meta-list svg {
+  color: #c6a15b;
+  flex-shrink: 0;
+}
+.arvessa-obsidian-footer h3 {
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #dfc080;
+  margin: 0 0 18px;
+}
+.arvessa-obsidian-footer a {
+  display: block;
+  color: rgba(248, 247, 244, 0.78);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 6px 0;
+  transition: color 160ms ease, transform 160ms ease;
+}
+.arvessa-obsidian-footer a:hover {
+  color: #ffffff;
+  transform: translateX(3px);
+}
+.arvessa-obsidian-footer .footer-bottom {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: rgba(248, 247, 244, 0.56);
+}
+
+@media (max-width: 1000px) {
+  .perspective-grid {
+    grid-template-columns: 1fr;
+  }
+  .atelier-faq-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .arvessa-obsidian-footer .footer-top {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+}
+@media (max-width: 640px) {
+  .arvessa-obsidian-footer .footer-top {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}

@@ -265,8 +265,8 @@
 }
 .flagship-cta {
   display: block;
-  background: #0d625a;
-  color: #f4f9fb;
+  background: #1c2128;
+  color: #f8f7f4;
   padding: 14px 17px;
   border-radius: 10px;
   font-size: 12px;
@@ -290,9 +290,9 @@
   font-size: 11px;
 }
 .flagship-room-list button[aria-pressed="true"] {
-  background: #f4f9fb;
-  color: #0a242c;
-  border-color: #f4f9fb;
+  background: #f8f7f4;
+  color: #111418;
+  border-color: #f8f7f4;
 }
 .flagship-tour .panorama-canvas {
   position: absolute;
@@ -430,12 +430,12 @@
 
 /* The showroom surrounds the table and inventory rail with one gallery wall. */
 .flagship-workspace[data-mode="model"] {
-  background: linear-gradient(135deg, #0b2632, #0d363f 68%, #071922);
+  background: linear-gradient(135deg, #0b2632, #0d363f 68%, #0c0f12);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 22px;
   padding: clamp(12px, 1.6vw, 27px);
   gap: clamp(14px, 1.7vw, 30px);
-  color: #f4f9fb;
+  color: #f8f7f4;
 }
 .flagship-workspace[data-mode="model"] .flagship-stage {
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -453,19 +453,19 @@
 .flagship-workspace[data-mode="model"]
   :is(.flagship-view-controls, .flagship-toolbar)
   button {
-  color: #f4f9fb;
+  color: #f8f7f4;
   border-color: rgba(255, 255, 255, 0.24);
 }
 .flagship-workspace[data-mode="model"]
   :is(.flagship-view-controls, .flagship-toolbar)
   button[aria-pressed="true"] {
-  background: #f4f9fb;
-  color: #0a242c;
-  border-color: #f4f9fb;
+  background: #f8f7f4;
+  color: #111418;
+  border-color: #f8f7f4;
 }
 .flagship-workspace[data-mode="model"] .flagship-view-controls select {
   background: rgba(255, 255, 255, 0.9);
-  color: #0a242c;
+  color: #111418;
   border-radius: 8px;
   padding: 5px;
 }
