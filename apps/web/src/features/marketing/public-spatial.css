@@ -425,3 +425,293 @@ body:has(.discovery-layout[data-council]) .public-header a,
 @media(max-width:700px){
   .discovery-layout[data-council] .results-toolbar .actions {gap:3px}
 }
+
+/* ==========================================================================
+   ROUND 5 — Flagship Collection (/discover), Floor Tiers & Stacking Plan
+   ========================================================================== */
+.r5-discover-hero {
+  margin-bottom: 34px;
+}
+.r5-project-showcase {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+.r5-proj-card {
+  position: relative;
+  height: 214px;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid transparent;
+  background: #14171b;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 18px 40px -20px rgba(17, 20, 24, 0.28);
+  transition: transform 240ms ease, border-color 220ms ease, box-shadow 240ms ease;
+}
+.r5-proj-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 48px -20px rgba(17, 20, 24, 0.36);
+}
+.r5-proj-card.is-active {
+  border-color: #c6a15b;
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.28), 0 22px 48px -18px rgba(17, 20, 24, 0.34);
+}
+.r5-proj-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms ease;
+}
+.r5-proj-card:hover img {
+  transform: scale(1.05);
+}
+.r5-proj-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, rgba(12, 15, 18, 0.14) 0%, rgba(12, 15, 18, 0.42) 48%, rgba(12, 15, 18, 0.90) 100%);
+  color: #f8f7f4;
+}
+.r5-proj-avail {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(12, 15, 18, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #86efac;
+  font-size: 11px;
+  font-weight: 700;
+}
+.r5-proj-overlay strong {
+  font-family: "Cormorant Garamond Variable", serif;
+  font-size: 30px;
+  line-height: 1.05;
+  color: #ffffff;
+}
+.r5-proj-overlay small {
+  font-size: 12.5px;
+  color: rgba(248, 247, 244, 0.8);
+  margin: 3px 0 10px;
+}
+.r5-proj-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.r5-proj-meta b {
+  color: #dfc080;
+  font-variant-numeric: tabular-nums;
+}
+.r5-discover .discovery-layout {
+  grid-template-columns: minmax(276px, 300px) minmax(0, 1fr);
+  gap: 28px;
+}
+.r5-filter-panel {
+  position: sticky;
+  top: 102px;
+  min-width: 0;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(22px);
+  border: 1px solid #e7e2d7;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 48px -28px rgba(17, 20, 24, 0.18);
+}
+.r5-filter-panel input,
+.r5-filter-panel .field {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.r5-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ede8de;
+}
+.r5-filter-head h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond Variable", serif;
+  font-size: 22px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.r5-filter-head .text-button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (max-width: 960px) {
+  .r5-discover .discovery-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.r5-results-toolbar {
+  background: #ffffff;
+  border: 1px solid #e7e2d7;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 28px -20px rgba(17, 20, 24, 0.14);
+}
+.r5-avail-text {
+  color: #15803d;
+  font-weight: 700;
+}
+.r5-sort-box {
+  min-width: 190px;
+}
+.r5-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.r5-filter-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #ddd6c9;
+  background: #ffffff;
+  color: #111418;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.r5-filter-chips button span { color: #6b7280; }
+.r5-filter-chips .r5-chip-clear {
+  background: #111418;
+  color: #f8f7f4;
+  border-color: #111418;
+}
+.r5-property-grid { gap: 20px !important; }
+.r5-property-card {
+  background: #ffffff;
+  border: 1px solid #eae5dc;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 0 !important;
+  box-shadow: 0 12px 32px -22px rgba(17, 20, 24, 0.18);
+  transition: transform 240ms ease, box-shadow 240ms ease, border-color 220ms ease;
+}
+.r5-property-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(198, 161, 91, 0.65);
+  box-shadow: 0 24px 48px -22px rgba(17, 20, 24, 0.24);
+}
+.r5-property-card .property-image {
+  border-radius: 0 !important;
+  aspect-ratio: 16 / 10;
+}
+.r5-tier-chip {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(14, 17, 22, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(223, 192, 128, 0.45);
+  color: #f3dca3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.r5-status-chip {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111418;
+  font-size: 11px;
+  font-weight: 700;
+}
+.r5-status-chip i { width: 7px; height: 7px; border-radius: 50%; background: #15803d; }
+.r5-status-chip.is-held i { background: #d97706; }
+.r5-status-chip.is-reserved i { background: #2563eb; }
+.r5-status-chip.is-sold i { background: #dc2626; }
+.r5-card-body { padding: 16px 18px 18px; }
+.r5-card-body h3 { margin: 6px 0 10px; font-size: 22px; }
+.r5-unit-code { display: block; font-size: 11px; color: #6b7280; }
+.r5-quick-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #111418;
+  background: #111418;
+  color: #f8f7f4;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.r5-quick-btn:hover { background: #8f6b29; border-color: #8f6b29; }
+.r5-stacking-wrap { display: grid; gap: 20px; }
+.r5-stack-legend {
+  display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 16px;
+  background: #ffffff; border: 1px solid #e7e2d7; border-radius: 14px;
+  font-size: 12.5px; font-weight: 600;
+}
+.r5-stack-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.r5-stack-legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.r5-stack-legend i.is-available { background: #15803d; }
+.r5-stack-legend i.is-held { background: #d97706; }
+.r5-stack-legend i.is-reserved { background: #2563eb; }
+.r5-stack-legend i.is-sold { background: #6b7280; }
+.r5-stack-project { background: #ffffff; border: 1px solid #e7e2d7; border-radius: 20px; padding: 22px; }
+.r5-stack-project > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.r5-stack-project h2 { margin: 0; font-size: 30px; }
+.r5-stack-tower { margin-top: 16px; }
+.r5-stack-tower h3 { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: #7c5e24; margin: 0 0 10px; }
+.r5-stack-row { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #f0ece3; }
+.r5-stack-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.r5-stack-cell {
+  padding: 10px 12px; border-radius: 12px; border: 1px solid #dcd6c9; background: #f8f7f4;
+  text-align: left; cursor: pointer; display: grid; gap: 2px;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.r5-stack-cell:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -14px rgba(17, 20, 24, 0.35); }
+.r5-stack-cell[data-status="AVAILABLE"] { background: #ecfdf3; border-color: #86efac; color: #14532d; }
+.r5-stack-cell[data-status="HELD"] { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+.r5-stack-cell[data-status="RESERVED"] { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+.r5-stack-cell[data-status="SOLD"] { background: #f3f4f6; border-color: #d1d5db; color: #4b5563; }
+.r5-stack-cell b { font-size: 13.5px; }
+.r5-stack-cell span { font-size: 11px; opacity: 0.85; }
+.r5-stack-cell em { font-style: normal; font-size: 12px; font-weight: 700; }
+.r5-quick-modal-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+.r5-quick-media img { width: 100%; border-radius: 14px; object-fit: cover; }
+.r5-quick-plan { margin-top: 12px; padding: 10px; border-radius: 12px; background: #faf8f4; border: 1px solid #e7e2d7; text-align: center; }
+.r5-quick-plan img { max-height: 150px; object-fit: contain; border-radius: 8px; }
+.r5-quick-plan small { display: block; margin-top: 4px; color: #555c68; }
+.r5-quick-info h3 { font-size: 32px; margin: 12px 0; color: #111418; }
+.r5-quick-info dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.r5-quick-info dl div { padding: 10px 12px; border-radius: 10px; background: #faf8f4; border: 1px solid #ece7dc; }
+.r5-quick-info dt { font-size: 11px; color: #6b7280; }
+.r5-quick-info dd { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: #111418; }
+.r5-quick-actions { display: grid; gap: 10px; }
+@media (max-width: 960px) {
+  .r5-project-showcase { grid-template-columns: 1fr; }
+  .r5-filter-panel { position: static; }
+  .r5-quick-modal-grid { grid-template-columns: 1fr; }
+}

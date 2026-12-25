@@ -22,6 +22,7 @@ import { Badge, Empty } from "@/components/ui";
 import { Scope } from "@/domain/types";
 import { canModule } from "@/domain/permissions";
 import { RoleExecutiveDeck } from "../role-dashboards";
+import { LuxurySelect } from "@/components/luxury-select";
 export default function Dashboard({ scope }: { scope: Scope }) {
   const now = useNow();
   const { data, session } = useDemo();
@@ -233,16 +234,33 @@ export default function Dashboard({ scope }: { scope: Scope }) {
               : "Một góc nhìn rõ hơn để bắt đầu ngày làm việc."}
           </p>
         </div>
-        <select
-          aria-label="Khoảng thời gian dashboard"
-          value={days}
-          onChange={(e) => setDays(Number(e.target.value))}
-        >
-          <option value="7">7 ngày tới</option>
-          <option value="30">30 ngày tới</option>
-          <option value="90">90 ngày tới</option>
-        </select>
+        <div style={{ minWidth: 160 }}>
+          <LuxurySelect
+            ariaLabel="Khoảng thời gian dashboard"
+            value={String(days)}
+            onChange={(v) => setDays(Number(v))}
+            options={[
+              { value: "7", label: "7 ngày tới" },
+              { value: "30", label: "30 ngày tới" },
+              { value: "90", label: "90 ngày tới" },
+            ]}
+          />
+        </div>
       </div>
+      {data.reservations.length === 0 && (
+        <div className="r5-liveops-banner" role="region" aria-label="Nạp dữ liệu vận hành mẫu">
+          <div>
+            <strong>Đang xem phiên khởi tạo trống</strong>
+            <small>Nạp ngay bộ dữ liệu doanh nghiệp đầy đủ (Lead, Cơ hội, Hợp đồng v2, Quỹ Q-04, Bàn giao &amp; PDPL) cho cả 9 vai trò.</small>
+          </div>
+          <button
+            type="button"
+            onClick={() => void useDemo.getState().run({ type: "reset", confirmed: true, sample: "live-ops" })}
+          >
+            Nạp Live Ops
+          </button>
+        </div>
+      )}
       <RoleExecutiveDeck scope={scope} />
       {buyer && (
         <Link

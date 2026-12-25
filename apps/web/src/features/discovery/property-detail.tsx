@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   Expand,
   Layers,
+  Printer,
   Share2,
 } from "lucide-react";
 import "./folio.css";
@@ -143,6 +144,9 @@ export default function PropertyDetail({ id }: { id: string }) {
             />
             <button onClick={share}>
               <Share2 size={14} /> Chia sẻ
+            </button>
+            <button type="button" className="print-hide" onClick={() => window.print()}>
+              <Printer size={14} /> Xuất PDF
             </button>
           </div>
         </section>

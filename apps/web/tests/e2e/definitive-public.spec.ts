@@ -68,7 +68,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator(".discovery-level .unit-tile")).toHaveCount(16);
     await page.getByRole("button", { name: /C0401/ }).click();
     await expect(
-      page.getByRole("dialog").getByRole("link", { name: "Xem chi tiết căn" }),
+      page.getByRole("dialog").getByRole("link", { name: /Mở hồ sơ & CAD 1:50|Xem chi tiết căn/ }),
     ).toHaveAttribute("href", "/properties/C0401");
     expect(
       await page.evaluate(

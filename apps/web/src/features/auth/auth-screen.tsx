@@ -406,6 +406,31 @@ export default function AuthScreen({ mode }: { mode: string }) {
                       ? "Xác minh và tiếp tục"
                       : "Tiếp tục"}
             </Button>
+            {mode === "sign-in" && (
+              <button
+                type="button"
+                className="auth-liveops-btn"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setError("");
+                  try {
+                    // Reset fixture requires admin privileges; seed live-ops safely then switch to chosen role.
+                    login("admin");
+                    await run({ type: "reset", confirmed: true, sample: "live-ops" });
+                    login(role);
+                    router.push(
+                      role === "buyer" ? "/buyer/dashboard" : "/crm/dashboard",
+                    );
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "Không thể khởi tạo dữ liệu.");
+                    setBusy(false);
+                  }
+                }}
+              >
+                Vào với dữ liệu Doanh nghiệp đầy đủ (Live Ops)
+              </button>
+            )}
           </form>
 
           <div className="auth-links">

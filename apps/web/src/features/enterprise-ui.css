@@ -1700,3 +1700,85 @@ a.metric:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   ROUND 5 — Live-Ops Auth CTA, Banner, Top-Right Toast & Dark Mode Polish
+   ========================================================================== */
+.auth-liveops-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #c6a15b;
+  background: rgba(198, 161, 91, 0.14);
+  color: #5f4514;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+.auth-liveops-btn:hover {
+  background: #c6a15b;
+  color: #111418;
+}
+.r5-liveops-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(198, 161, 91, 0.16), rgba(255, 255, 255, 0.92));
+  border: 1px solid rgba(198, 161, 91, 0.45);
+}
+.r5-liveops-banner strong {
+  display: block;
+  font-size: 14px;
+  color: #111418;
+}
+.r5-liveops-banner small {
+  font-size: 12.5px;
+  color: #4b525e;
+}
+.r5-liveops-banner button {
+  white-space: nowrap;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: #111418;
+  color: #dfc080;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.r5-liveops-banner button:hover {
+  background: #8f6b29;
+  color: #ffffff;
+}
+.toast {
+  top: 84px !important;
+  bottom: auto !important;
+  right: 24px !important;
+}
+[data-theme="dark"] .r5-liveops-banner {
+  background: rgba(198, 161, 91, 0.12);
+  border-color: rgba(223, 192, 128, 0.35);
+}
+[data-theme="dark"] .r5-liveops-banner strong { color: #f8f7f4; }
+[data-theme="dark"] .r5-liveops-banner small { color: #c9cdd4; }
+[data-theme="dark"] .data-table th,
+[data-theme="dark"] .data-table td {
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f1f3f5;
+}
+[data-theme="dark"] .kanban-column {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+[data-theme="dark"] .deal-card {
+  background: #181c22;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f8f7f4;
+}

@@ -17,7 +17,7 @@ function MotionLayer({ item }: { item: Extract<Media, { type: "video" }> }) {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const mobile = matchMedia("(max-width: 700px)");
     const device = navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
+      connection?: { saveData?: boolean; effectiveType?: string; downlink?: number };
       deviceMemory?: number;
     };
     let visible = false;
@@ -25,6 +25,10 @@ function MotionLayer({ item }: { item: Extract<Media, { type: "video" }> }) {
       const low =
         device.connection?.saveData ||
         device.connection?.effectiveType?.includes("2g") ||
+        device.connection?.effectiveType === "3g" ||
+        (typeof device.connection?.downlink === "number" &&
+          device.connection.downlink > 0 &&
+          device.connection.downlink < 2.2) ||
         (device.deviceMemory ?? 8) <= 2;
       if (!visible || document.hidden || motion.matches || paused || low) {
         video.pause();
@@ -70,7 +74,6 @@ function MotionLayer({ item }: { item: Extract<Media, { type: "video" }> }) {
         aria-hidden="true"
         ref={ref}
         preload={item.preload}
-        poster={item.poster}
         muted
         loop
         playsInline

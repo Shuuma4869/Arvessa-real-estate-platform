@@ -1,8 +1,9 @@
 "use client";
 import { council } from "@/lib/council";
-import { propertyVisual } from "@/lib/visual-assets";
+import { floorTierLabel, propertyVisual, resolveVisual, unitFloorplanThumb } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { BackButton } from "@/components/back-button";
+import { LuxurySelect } from "@/components/luxury-select";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -12,11 +13,15 @@ import {
   SlidersHorizontal,
   Map,
   ArrowRight,
+  X,
+  ArrowUpRight,
+  Box,
 } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { Property } from "@/domain/types";
 import { filterProperties } from "@/domain/discovery";
-import { money } from "@/domain/format";
+import { compactMoney, money } from "@/domain/format";
+import { statusNames } from "@/domain/reservation";
 import { PropertyCard } from "./property-card";
 import "../marketing/public-spatial.css";
 import {
@@ -28,110 +33,138 @@ import {
   Action,
   Badge,
 } from "@/components/ui";
+
+const FILTER_LABELS: Record<string, string> = {
+  q: "Tìm kiếm",
+  projectId: "Dự án",
+  type: "Loại hình",
+  minPrice: "Giá từ",
+  maxPrice: "Giá đến",
+  minArea: "DT từ",
+  maxArea: "DT đến",
+  beds: "Phòng ngủ",
+  baths: "Phòng tắm",
+  floor: "Tầng",
+  direction: "Hướng",
+  view: "Tầm nhìn",
+  availability: "Trạng thái",
+};
+
 export default function Discovery() {
   const { data, run } = useDemo(),
     router = useRouter(),
     params = useSearchParams();
-  const view=params.get("display")||"grid";
-  const count=Math.max(8,Math.min(data.properties.length,Number(params.get("shown"))||8));
-  const
-    [mobile, setMobile] = useState(false),
-
+  const view = params.get("display") || "grid";
+  const count = Math.max(8, Math.min(data.properties.length, Number(params.get("shown")) || 8));
+  const [mobile, setMobile] = useState(false),
     [quick, setQuick] = useState<Property | null>(null),
     [save, setSave] = useState(false),
     [name, setName] = useState(""),
     [error, setError] = useState(false);
+
   const q = new URLSearchParams(params.toString());
-  const address = data.projects.find(p=>p.published && p.id===params.get("projectId"));
+  const address = data.projects.find((p) => p.published && p.id === params.get("projectId"));
   const filtered = filterProperties(data.properties, q);
+
   const change = (key: string, value: string) => {
     const next = new URLSearchParams(location.search);
-    if(key!=="shown"&&key!=="display")next.delete("shown");
+    if (key !== "shown" && key !== "display") next.delete("shown");
     if (value) next.set(key, value);
     else next.delete(key);
-    window.history.replaceState(null,"",`/discover?${next}`);
+    window.history.replaceState(null, "", `/discover?${next}`);
   };
-  const select = (
+
+  const activeChips = Object.keys(FILTER_LABELS)
+    .map((k) => ({ key: k, value: params.get(k) || "" }))
+    .filter((item) => item.value.length > 0);
+
+  const luxFilter = (
     label: string,
     key: string,
-    options: string[] | { value: string; label: string }[],
+    options: (string | { value: string; label: string })[],
   ) => (
     <Field label={label}>
-      <select
+      <LuxurySelect
+        ariaLabel={label}
         value={params.get(key) || ""}
-        onChange={(e) => change(key, e.target.value)}
-      >
-        <option value="">Tất cả</option>
-        {options.map((o) =>
-          typeof o === "string" ? (
-            <option key={o}>{o}</option>
-          ) : (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
+        onChange={(v) => change(key, v)}
+        options={[
+          { value: "", label: "Tất cả" },
+          ...options.map((o) =>
+            typeof o === "string" ? { value: o, label: o } : o,
           ),
-        )}
-      </select>
+        ]}
+      />
     </Field>
   );
+
   return (
-    <main id="main" className="public-page container curated-discovery">
+    <main id="main" className="public-page container curated-discovery r5-discover">
       <div className="page-back-row">
         <BackButton href="/" tone="light" label="Trang chủ" />
+        <Link className="underlined-link" href="/explorer?mode=aerial">
+          Mở sa bàn tổng thể River View <ArrowUpRight size={15} />
+        </Link>
       </div>
-      <div className="discovery-intro">
+
+      <section className="r5-discover-hero">
         <div className="page-heading">
-          <p className="eyebrow">CURATED RESIDENCES / BỘ SƯU TẬP</p>
-          <h1>
-            {address?.name ?? "Bộ sưu tập căn hộ"}
-          </h1>
+          <p className="eyebrow">CURATED RESIDENCES / BỘ SƯU TẬP ĐA DỰ ÁN</p>
+          <h1>{address?.name ?? "Bộ sưu tập không gian sống"}</h1>
           <p>
-            {address?.location ?? "Chọn dự án, sau đó lọc theo diện tích, số phòng và khoảng giá."} Giá và tình trạng căn là dữ liệu demo.
+            {address?.location ??
+              "Ba dấu ấn kiến trúc tại TP.HCM, Hà Nội và Đà Nẵng — phân tầng rõ rệt từ Garden Suite, River Corner đến Crown Penthouse."}
           </p>
-          {address && <Link className="underlined-link" href={`/projects/${address.id}#masterplan`}>Chọn trên tổng mặt bằng ↗</Link>}
         </div>
-        <nav className="discovery-addresses" aria-label="Lọc nhanh theo dự án">
+
+        <nav className="r5-project-showcase" aria-label="Lọc nhanh theo dự án">
           {data.projects
             .filter((project) => project.published)
             .map((project) => {
-              const units = data.properties.filter(
-                (unit) => unit.projectId === project.id,
-              );
+              const units = data.properties.filter((unit) => unit.projectId === project.id);
+              const avail = units.filter((u) => u.availability === "AVAILABLE").length;
+              const minPrice = Math.min(...units.map((u) => u.price));
               const active = params.get("projectId") === project.id;
               return (
                 <button
                   key={project.id}
+                  type="button"
+                  className={`r5-proj-card ${active ? "is-active" : ""}`}
                   aria-pressed={active}
                   onClick={() => change("projectId", active ? "" : project.id)}
                 >
                   <ArtImage
-                    src={project.image}
+                    src={resolveVisual(project.image, project.id)}
                     projectId={project.id}
-                    alt=""
-                    width={148}
-                    height={105}
-                    sizes="(max-width:750px) 33vw, 140px"
+                    alt={project.name}
+                    width={640}
+                    height={360}
+                    sizes="(max-width:900px) 92vw, 31vw"
                   />
-                  <span>
+                  <div className="r5-proj-overlay">
+                    <span className="r5-proj-avail">{avail}/{units.length} căn trống</span>
                     <strong>{project.name}</strong>
-                    <small>
-                      {units.filter(u=>u.availability==="AVAILABLE").length}/{units.length} căn trống
-                    </small>
-                  </span>
-                  <ArrowRight size={15} />
+                    <small>{project.location}</small>
+                    <div className="r5-proj-meta">
+                      <span>{project.towers.length} tháp · {project.floors} tầng</span>
+                      <b>Từ {compactMoney(minPrice)}</b>
+                    </div>
+                  </div>
                 </button>
               );
             })}
         </nav>
-      </div>
-      <div className="discovery-layout" data-council={council || undefined}>
+      </section>
+
+      <div className="discovery-layout r5-discovery-layout" data-council={council || undefined}>
         <aside
-          className={`filter-panel ${mobile ? "open" : ""}`}
+          className={`filter-panel r5-filter-panel ${mobile ? "open" : ""}`}
           aria-label="Bộ lọc bất động sản"
         >
-          <div className="actions">
-            <h3>Bộ lọc tìm kiếm</h3>
+          <div className="r5-filter-head">
+            <h3>Bộ lọc tinh chỉnh</h3>
             <button
+              type="button"
               className="text-button"
               onClick={() => router.replace("/discover", { scroll: false })}
             >
@@ -142,18 +175,18 @@ export default function Discovery() {
             <input
               value={params.get("q") || ""}
               onChange={(e) => change("q", e.target.value)}
-              placeholder="Ví dụ A0302"
+              placeholder="Ví dụ A0302, C0102…"
             />
           </Field>
-          {select(
+          {luxFilter(
             "Dự án / Địa điểm",
             "projectId",
             data.projects.map((p) => ({
               value: p.id,
-              label: `${p.name} · ${p.location.split(" · ")[1]}`,
+              label: `${p.name} · ${p.location.split(" · ")[1] || p.location}`,
             })),
           )}
-          {select("Loại hình", "type", ["Căn hộ", "Penthouse"])}
+          {luxFilter("Loại hình", "type", ["Căn hộ", "Penthouse"])}
           <div className="range-fields">
             <Field label="Giá từ (tỷ)">
               <input
@@ -190,12 +223,12 @@ export default function Discovery() {
               />
             </Field>
           </div>
-          {select("Phòng ngủ", "beds", ["1", "2", "3"])}
-          {select("Phòng tắm", "baths", ["1", "2"])}
-          {select("Tầng", "floor", ["1", "2", "3", "4", "5", "6"])}
-          {select("Hướng", "direction", ["Đông Nam", "Tây Bắc"])}
-          {select("Tầm nhìn", "view", ["Sông", "Vườn"])}
-          {select("Tình trạng", "availability", [
+          {luxFilter("Phòng ngủ", "beds", ["1", "2", "3"])}
+          {luxFilter("Phòng tắm", "baths", ["1", "2"])}
+          {luxFilter("Tầng", "floor", ["1", "2", "3", "4", "5", "6"])}
+          {luxFilter("Hướng", "direction", ["Đông Nam", "Tây Bắc"])}
+          {luxFilter("Tầm nhìn", "view", ["Sông", "Vườn"])}
+          {luxFilter("Tình trạng", "availability", [
             { value: "AVAILABLE", label: "Còn trống" },
             { value: "HELD", label: "Đang giữ" },
             { value: "RESERVED", label: "Đã đặt cọc" },
@@ -205,10 +238,14 @@ export default function Discovery() {
             Lưu tìm kiếm
           </Button>
         </aside>
+
         <section className="discovery-results">
-          <div className="results-toolbar">
+          <div className="results-toolbar r5-results-toolbar">
             <p aria-live="polite" aria-atomic="true">
-              <strong>{filtered.length}</strong> không gian được tìm thấy · {filtered.filter(p=>p.availability==="AVAILABLE").length} căn trống
+              <strong>{filtered.length}</strong> không gian phù hợp ·{" "}
+              <span className="r5-avail-text">
+                {filtered.filter((p) => p.availability === "AVAILABLE").length} căn trống
+              </span>
             </p>
             <Button
               className="secondary filter-mobile-button"
@@ -217,16 +254,19 @@ export default function Discovery() {
               <SlidersHorizontal size={16} />
               Bộ lọc
             </Button>
-            <select
-              aria-label="Sắp xếp bất động sản"
-              value={params.get("sort") || "price-asc"}
-              onChange={(e) => change("sort", e.target.value)}
-            >
-              <option value="price-asc">Giá tăng dần</option>
-              <option value="price-desc">Giá giảm dần</option>
-              <option value="area">Diện tích lớn nhất</option>
-            </select>
-            <div className="actions">
+            <div className="r5-sort-box">
+              <LuxurySelect
+                ariaLabel="Sắp xếp bất động sản"
+                value={params.get("sort") || "price-asc"}
+                onChange={(v) => change("sort", v)}
+                options={[
+                  { value: "price-asc", label: "Giá tăng dần" },
+                  { value: "price-desc", label: "Giá giảm dần" },
+                  { value: "area", label: "Diện tích lớn nhất" },
+                ]}
+              />
+            </div>
+            <div className="actions r5-view-switcher">
               {[
                 [Grid2X2, "grid", "Dạng lưới"],
                 [List, "list", "Dạng danh sách"],
@@ -239,7 +279,7 @@ export default function Discovery() {
                     className="icon-button"
                     aria-label={String(label)}
                     aria-pressed={view === value}
-                    onClick={() => change("display",String(value))}
+                    onClick={() => change("display", String(value))}
                   >
                     <I size={17} />
                   </button>
@@ -247,6 +287,30 @@ export default function Discovery() {
               })}
             </div>
           </div>
+
+          {activeChips.length > 0 && (
+            <div className="r5-filter-chips" aria-label="Bộ lọc đang áp dụng">
+              {activeChips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => change(chip.key, "")}
+                >
+                  <span>{FILTER_LABELS[chip.key]}:</span>
+                  <b>{chip.value}</b>
+                  <X size={13} />
+                </button>
+              ))}
+              <button
+                type="button"
+                className="r5-chip-clear"
+                onClick={() => router.replace("/discover", { scroll: false })}
+              >
+                Xóa tất cả
+              </button>
+            </div>
+          )}
+
           {error ? (
             <Empty title="Chưa tải được danh sách">
               <Button onClick={() => setError(false)}>Thử lại</Button>
@@ -256,36 +320,39 @@ export default function Discovery() {
               Mở rộng ngân sách hoặc bỏ bớt bộ lọc để xem thêm lựa chọn.
             </Empty>
           ) : view === "map" ? (
-            <div className="panel discovery-map">
+            <div className="r5-stacking-wrap">
+              <div className="r5-stack-legend">
+                <span><i className="is-available" /> Còn trống</span>
+                <span><i className="is-held" /> Đang giữ</span>
+                <span><i className="is-reserved" /> Đã đặt cọc</span>
+                <span><i className="is-sold" /> Đã bán</span>
+              </div>
               {data.projects.map((project) => {
-                const units = filtered.filter(
-                  (unit) => unit.projectId === project.id,
-                );
+                const units = filtered.filter((unit) => unit.projectId === project.id);
                 if (!units.length) return null;
                 return (
-                  <section key={project.id}>
+                  <section key={project.id} className="r5-stack-project">
                     <header>
-                      <h2>{project.name}</h2>
-                      <Link href={`/projects/${project.id}#masterplan`}>
+                      <div>
+                        <h2>{project.name}</h2>
+                        <small>{project.location}</small>
+                      </div>
+                      <Link className="underlined-link" href={`/projects/${project.id}#masterplan`}>
                         Tổng mặt bằng ↗
                       </Link>
                     </header>
                     {project.towers.map((tower) => {
-                      const towerUnits = units.filter(
-                        (unit) => unit.tower === tower,
-                      );
+                      const towerUnits = units.filter((unit) => unit.tower === tower);
                       if (!towerUnits.length) return null;
                       return (
-                        <div key={tower}>
+                        <div key={tower} className="r5-stack-tower">
                           <h3>Tháp {tower}</h3>
-                          {Array.from(
-                            new Set(towerUnits.map((unit) => unit.floor)),
-                          )
+                          {Array.from(new Set(towerUnits.map((unit) => unit.floor)))
                             .sort((a, b) => b - a)
                             .map((floor) => (
-                              <div className="discovery-level" key={floor}>
+                              <div className="r5-stack-row discovery-level" key={floor}>
                                 <strong>Tầng {floor}</strong>
-                                <div>
+                                <div className="r5-stack-cells">
                                   {towerUnits
                                     .filter((unit) => unit.floor === floor)
                                     .sort((a, b) => a.number - b.number)
@@ -293,12 +360,14 @@ export default function Discovery() {
                                       <button
                                         type="button"
                                         key={unit.id}
-                                        className="unit-tile"
+                                        className="r5-stack-cell unit-tile"
                                         data-status={unit.availability}
                                         onClick={() => setQuick(unit)}
+                                        title={`${unit.id} · ${floorTierLabel(unit)} · ${compactMoney(unit.price)}`}
                                       >
-                                        {unit.id}
-                                        <span>{unit.area} m²</span>
+                                        <b>{unit.id}</b>
+                                        <span>{unit.area} m² · {unit.beds}PN</span>
+                                        <em>{compactMoney(unit.price)}</em>
                                       </button>
                                     ))}
                                 </div>
@@ -313,7 +382,7 @@ export default function Discovery() {
             </div>
           ) : (
             <>
-              <div className={view === "grid" ? "property-grid" : "list-view"}>
+              <div className={view === "grid" ? "property-grid r5-property-grid" : "list-view"}>
                 {filtered.slice(0, count).map((p) => (
                   <PropertyCard key={p.id} property={p} onQuick={setQuick} />
                 ))}
@@ -322,7 +391,7 @@ export default function Discovery() {
                 <div className="form-actions">
                   <Button
                     className="secondary"
-                    onClick={() => change("shown",String(count+8))}
+                    onClick={() => change("shown", String(count + 8))}
                   >
                     Xem thêm 8 căn <ArrowRight size={16} />
                   </Button>
@@ -338,6 +407,7 @@ export default function Discovery() {
           </details>
         </section>
       </div>
+
       {data.comparisons.length > 0 && (
         <div className="compare-bar">
           <span>{data.comparisons.length} căn đang so sánh</span>
@@ -346,25 +416,48 @@ export default function Discovery() {
           </Link>
         </div>
       )}
+
       {quick && (
-        <Modal title={quick.name} onClose={() => setQuick(null)}>
-          <ArtImage
-            src={propertyVisual(quick)}
-            projectId={quick.projectId}
-            alt={`Minh họa ${quick.id}`}
-            width="600"
-            height="375"
-          />
-          <p style={{ marginTop: 20 }}>
-            <Badge>{quick.availability}</Badge> · {quick.area} m² · {quick.beds}{" "}
-            phòng ngủ
-          </p>
-          <h3>{money(quick.price)}</h3>
-          <LinkButton href={`/properties/${quick.id}`}>
-            Xem chi tiết căn
-          </LinkButton>
+        <Modal title={`${quick.name} · ${floorTierLabel(quick)}`} onClose={() => setQuick(null)}>
+          <div className="r5-quick-modal-grid">
+            <div className="r5-quick-media">
+              <ArtImage
+                src={propertyVisual(quick)}
+                projectId={quick.projectId}
+                alt={`Nội thất ${quick.id}`}
+                width={600}
+                height={375}
+              />
+              <div className="r5-quick-plan">
+                <img src={unitFloorplanThumb(quick)} alt={`Mặt bằng ${quick.beds}PN`} />
+                <small>Mặt bằng 3D điển hình {quick.beds} PN</small>
+              </div>
+            </div>
+            <div className="r5-quick-info">
+              <Badge>{statusNames[quick.availability]}</Badge>
+              <h3>{money(quick.price)}</h3>
+              <dl>
+                <div><dt>Diện tích</dt><dd>{quick.area} m²</dd></div>
+                <div><dt>Phòng ngủ / tắm</dt><dd>{quick.beds} PN · {quick.baths} PT</dd></div>
+                <div><dt>Vị trí</dt><dd>Tháp {quick.tower} · Tầng {quick.floor}</dd></div>
+                <div><dt>Hướng / View</dt><dd>{quick.direction} · {quick.view}</dd></div>
+              </dl>
+              <div className="r5-quick-actions">
+                <LinkButton href={`/properties/${quick.id}`}>
+                  Mở hồ sơ &amp; CAD 1:50 <ArrowUpRight size={15} />
+                </LinkButton>
+                <Link
+                  className="button secondary"
+                  href={quick.projectId === "stillwater" ? `/showroom?view=cinema&unit=${quick.id}` : `/explorer?project=${quick.projectId}&unit=${quick.id}`}
+                >
+                  <Box size={15} /> Showroom 3D
+                </Link>
+              </div>
+            </div>
+          </div>
         </Modal>
       )}
+
       {save && (
         <Modal title="Lưu bộ lọc tìm kiếm" onClose={() => setSave(false)}>
           <Field label="Tên bộ lọc">

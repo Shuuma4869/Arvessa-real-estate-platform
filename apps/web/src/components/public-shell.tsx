@@ -10,40 +10,52 @@ import { SoundBar } from "./sound-bar";
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [lang, setLang] = useState<"vi" | "en">("vi");
   const path = usePathname();
   const { session } = useDemo();
   const isHero = path === "/";
   const isShowroom = path === "/showroom";
   const isExplorer = path === "/explorer";
+  const isLightHeader = !isHero || scrolled;
 
   useEffect(() => {
-    const sync = () => setScrolled(window.scrollY > 36);
+    const sync = () => setScrolled(window.scrollY > 40);
     sync();
     window.addEventListener("scroll", sync, { passive: true });
     return () => window.removeEventListener("scroll", sync);
   }, []);
 
-  const navLinks = [
-    { href: "/discover", label: "Bộ sưu tập" },
-    { href: "/showroom", label: "Showroom 3D" },
-    { href: "/explorer?mode=aerial", label: "Tổng mặt bằng" },
-    { href: "/projects/stillwater", label: "Dự án" },
-    { href: "/journal", label: "Góc nhìn" },
-  ];
+  const navLinks =
+    lang === "en"
+      ? [
+          { href: "/discover", label: "Collection" },
+          { href: "/showroom", label: "3D Showroom" },
+          { href: "/explorer?mode=aerial", label: "Masterplan" },
+          { href: "/projects/stillwater", label: "Projects" },
+          { href: "/journal", label: "Journal" },
+        ]
+      : [
+          { href: "/discover", label: "Bộ sưu tập" },
+          { href: "/showroom", label: "Showroom 3D" },
+          { href: "/explorer?mode=aerial", label: "Tổng mặt bằng" },
+          { href: "/projects/stillwater", label: "Dự án" },
+          { href: "/journal", label: "Góc nhìn" },
+        ];
 
   return (
     <>
       <header
         data-scrolled={scrolled ? "true" : "false"}
+        data-tone={isLightHeader ? "light" : "crystal"}
         onKeyDown={(e) => {
           if (e.key === "Escape") setOpen(false);
         }}
-        className={`public-header ${isHero ? "on-hero" : ""} ${isShowroom ? "on-showroom" : ""} ${isExplorer ? "on-explorer" : ""}`}
+        className={`public-header ${isHero ? "on-hero" : ""} ${isLightHeader ? "is-light-glass" : "is-crystal-glass"} ${isShowroom ? "on-showroom" : ""} ${isExplorer ? "on-explorer" : ""}`}
       >
         <Link href="/" className="header-brand-link" aria-label="ARVESSA — Trang chủ">
           <img
             className="logo"
-            src={brand.inverse}
+            src={isLightHeader ? brand.primary : brand.inverse}
             alt="ARVESSA"
             width="220"
             height="44"
@@ -69,7 +81,15 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="header-actions">
-          <SoundBar tone="dark" />
+          <button
+            type="button"
+            className="lang-pill"
+            aria-label={lang === "vi" ? "Chuyển ngôn ngữ sang tiếng Anh" : "Switch language to Vietnamese"}
+            onClick={() => setLang((l) => (l === "vi" ? "en" : "vi"))}
+          >
+            {lang === "vi" ? "VI" : "EN"}
+          </button>
+          <SoundBar tone={isLightHeader ? "light" : "dark"} />
           <Link
             className="header-account"
             href={
@@ -78,7 +98,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
                 : "/sign-in"
             }
           >
-            {session ? "Không gian của tôi" : "Đăng nhập"}
+            {session
+              ? lang === "en" ? "Workspace" : "Không gian của tôi"
+              : lang === "en" ? "Sign in" : "Đăng nhập"}
             <ArrowUpRight size={15} />
           </Link>
           <button

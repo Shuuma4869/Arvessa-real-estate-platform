@@ -157,7 +157,7 @@ export function LuxurySelect({
                 onClick={() => choose(opt.value)}
               >
                 <span className="lux-opt-copy">
-                  <strong>{opt.label}</strong>
+                  <span className="lux-opt-label">{opt.label}</span>
                   {opt.hint && <small>{opt.hint}</small>}
                 </span>
                 {selected && <Check size={15} className="lux-opt-check" aria-hidden="true" />}

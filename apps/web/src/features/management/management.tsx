@@ -25,6 +25,7 @@ import {
   Timeline,
 } from "@/components/ui";
 import { EntityForm } from "@/components/entity-form";
+import { LuxurySelect } from "@/components/luxury-select";
 export function Approvals() {
   const { data, session, run } = useDemo();
   const [filter, setFilter] = useState("PENDING"),
@@ -37,16 +38,19 @@ export function Approvals() {
   return (
     <>
       <div className="results-toolbar">
-        <select
-          aria-label="Lọc trạng thái phê duyệt"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="PENDING">Chờ duyệt</option>
-          <option value="APPROVED">Đã duyệt</option>
-          <option value="REJECTED">Từ chối</option>
-          <option value="">Toàn bộ lịch sử</option>
-        </select>
+        <div style={{ minWidth: 190 }}>
+          <LuxurySelect
+            ariaLabel="Lọc trạng thái phê duyệt"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "PENDING", label: "Chờ duyệt" },
+              { value: "APPROVED", label: "Đã duyệt" },
+              { value: "REJECTED", label: "Từ chối" },
+              { value: "", label: "Toàn bộ lịch sử" },
+            ]}
+          />
+        </div>
         <span className="fine-print">
           {rows.length} yêu cầu · Phê duyệt tác động ngay đến hồ sơ liên quan trong demo.
         </span>

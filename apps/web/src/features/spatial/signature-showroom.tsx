@@ -42,16 +42,85 @@ interface RoomPin {
   equirect?: string;
 }
 
+const GARDEN_ROOMS: RoomPin[] = [
+  {
+    num: "01",
+    id: "living",
+    titleVi: "Phòng khách sân vườn",
+    titleEn: "Garden living salon",
+    subtitle: "Lò sưởi dài · Kính mở thẳng ra hiên gỗ",
+    x: 37,
+    y: 44,
+    image360: "/images/signature/pano-living-firepit.webp",
+    equirect: "/spatial-flagships/tour/A0302-living-v4.webp",
+  },
+  {
+    num: "02",
+    id: "plunge",
+    titleVi: "Hồ bơi sân vườn riêng",
+    titleEn: "Private plunge pool",
+    subtitle: "Bể sục nước tràn · Sàn đá travertine",
+    x: 27,
+    y: 70,
+    image360: "/images/signature/stillwater-pool-4k.webp",
+    equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
+  },
+  {
+    num: "03",
+    id: "pergola",
+    titleVi: "Giàn pergola & BBQ",
+    titleEn: "Garden pergola",
+    subtitle: "Bàn tiệc ngoài trời dưới tán cây xanh",
+    x: 15,
+    y: 54,
+    image360: "/images/signature/tier-garden-balcony.webp",
+    equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
+  },
+  {
+    num: "04",
+    id: "kitchen",
+    titleVi: "Bếp đảo & Bàn ăn gỗ óc chó",
+    titleEn: "Kitchen & dining",
+    subtitle: "Đảo bếp Calacatta · Bếp ẩn đồng bộ",
+    x: 46,
+    y: 30,
+    image360: "/images/signature/stillwater-360-dining.webp",
+    equirect: "/spatial-flagships/tour/v5/A0302-kitchen-360.webp",
+  },
+  {
+    num: "05",
+    id: "master",
+    titleVi: "Master Suite hướng hồ",
+    titleEn: "Master suite",
+    subtitle: "Cửa lùa sát sàn ra hiên lửa trại riêng",
+    x: 56,
+    y: 56,
+    image360: "/images/signature/stillwater-360-master.webp",
+    equirect: "/spatial-flagships/tour/v5/A0302-bedroom-1-360.webp",
+  },
+  {
+    num: "06",
+    id: "bath",
+    titleVi: "Phòng tắm đá cẩm thạch",
+    titleEn: "Marble spa bath",
+    subtitle: "Bồn tắm độc lập · Đôi lavabo soi gương sáng",
+    x: 74,
+    y: 28,
+    image360: "/images/signature/stillwater-360-spa.webp",
+    equirect: "/spatial-flagships/tour/A0302-bath-1-360.webp",
+  },
+];
+
 const UNIT_ROOMS: RoomPin[] = [
   {
     num: "01",
     id: "living",
     titleVi: "Phòng khách",
     titleEn: "Living room",
-    subtitle: "Không gian mở · Tầm nhìn công viên & sông",
+    subtitle: "Sofa cong âm sàn · Tầm nhìn công viên & sông",
     x: 61,
     y: 38,
-    image360: "/images/signature/stillwater-360-living.webp",
+    image360: "/images/signature/pano-living-firepit.webp",
     equirect: "/spatial-flagships/tour/A0302-living-v4.webp",
   },
   {
@@ -106,7 +175,7 @@ const UNIT_ROOMS: RoomPin[] = [
     subtitle: "Sofa cong âm sàn · Không gian tiếp khách riêng",
     x: 76,
     y: 73,
-    image360: "/images/signature/stillwater-360-spa.webp",
+    image360: "/images/signature/tier-sky-balcony.webp",
     equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
 ];
@@ -131,7 +200,7 @@ const PENTHOUSE_ROOMS: RoomPin[] = [
     subtitle: "Bể sục nước ấm · Tầm nhìn đường chân trời",
     x: 75,
     y: 27,
-    image360: "/images/signature/stillwater-360-spa.webp",
+    image360: "/images/signature/pano-penthouse-jacuzzi.webp",
     equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
   {
@@ -142,7 +211,7 @@ const PENTHOUSE_ROOMS: RoomPin[] = [
     subtitle: "Không gian tiệc tối ngoài trời riêng tư",
     x: 79,
     y: 66,
-    image360: "/images/signature/stillwater-360-spa.webp",
+    image360: "/images/signature/pano-living-firepit.webp",
     equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
   {
@@ -230,17 +299,20 @@ export default function SignatureShowroom() {
   const [arrivalIdx, setArrivalIdx] = useState(1);
   const [activeRoom, setActiveRoom] = useState<RoomPin | null>(null);
   const [panoMode, setPanoMode] = useState<"sphere" | "editorial">("editorial");
-  const [yaw, setYaw] = useState(66);
+  const [yaw, setYaw] = useState(68);
   const [pitch, setPitch] = useState(0);
   const [fov, setFov] = useState(72);
   const [hintHidden, setHintHidden] = useState(false);
+  const [flightClass, setFlightClass] = useState("sig-stage-enter");
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ active: boolean; startX: number; startYaw: number }>({
     active: false,
     startX: 0,
-    startYaw: 66,
+    startYaw: 68,
   });
 
   const activeBand = FLOOR_BANDS.find((b) => b.key === activeBandKey) ?? FLOOR_BANDS[3];
+  const isGardenTier = activeBandKey === "T1" || activeBandKey === "T2";
   const activeUnit = useMemo(() => {
     return (
       data.properties.find((p) => p.id === activeBand.unitId) ??
@@ -249,7 +321,12 @@ export default function SignatureShowroom() {
     );
   }, [data.properties, activeBand.unitId]);
 
-  const rooms = mode === "cutaway-penthouse" ? PENTHOUSE_ROOMS : UNIT_ROOMS;
+  const rooms =
+    mode === "cutaway-penthouse"
+      ? PENTHOUSE_ROOMS
+      : isGardenTier
+        ? GARDEN_ROOMS
+        : UNIT_ROOMS;
   const activePinData = rooms.find((r) => r.num === hoverPin) ?? null;
 
   useEffect(() => {
@@ -277,6 +354,17 @@ export default function SignatureShowroom() {
   }, [activeRoom]);
 
   const openMode = (next: Mode) => {
+    if (next === "cutaway-penthouse") {
+      setFlightClass("sig-fly-up");
+      setActiveBandKey("PH");
+    } else if (next === "cutaway-unit") {
+      setFlightClass(mode === "tower" ? "sig-fly-zoom-in" : "sig-fly-down");
+    } else if (next === "arrival") {
+      setFlightClass("sig-fly-descend");
+    } else {
+      setFlightClass("sig-fly-pullback");
+    }
+    setTilt({ x: 0, y: 0 });
     setMode(next);
     setHoverPin(null);
     setFloorMenuOpen(false);
@@ -289,10 +377,12 @@ export default function SignatureShowroom() {
 
   const openRoom = (pin: RoomPin) => {
     setActiveRoom(pin);
-    setYaw(66);
+    setYaw(68);
     setPitch(0);
     setFov(72);
-    setPanoMode(pin.equirect ? "sphere" : "editorial");
+    // Default to ultra-sharp photorealistic 360° Live View matching reference video,
+    // with 1-click switch to WebGL Equirectangular Sphere!
+    setPanoMode("editorial");
     setHintHidden(false);
     sound("spatial.room");
   };
@@ -310,11 +400,15 @@ export default function SignatureShowroom() {
   const dayImg =
     mode === "cutaway-penthouse"
       ? "/images/signature/stillwater-penthouse-day.webp"
-      : "/images/signature/stillwater-cutaway-day.webp";
+      : isGardenTier
+        ? "/images/signature/stillwater-cutaway-garden-day.webp"
+        : "/images/signature/stillwater-cutaway-day.webp";
   const nightImg =
     mode === "cutaway-penthouse"
       ? "/images/signature/stillwater-penthouse-night.webp"
-      : "/images/signature/stillwater-cutaway-night.webp";
+      : isGardenTier
+        ? "/images/signature/stillwater-cutaway-garden-night.webp"
+        : "/images/signature/stillwater-cutaway-night.webp";
 
   const statusColor =
     activeUnit?.availability === "AVAILABLE"
@@ -492,25 +586,46 @@ export default function SignatureShowroom() {
         </section>
       )}
 
-      {/* VIEW 2 & 3: Isometric Cutaway with Pixel-Aligned Day <-> Night Scrubber */}
+      {/* VIEW 2 & 3: Isometric Cutaway with 3D Depth Tilt, Fly-Through & Day <-> Night */}
       {(mode === "cutaway-unit" || mode === "cutaway-penthouse") && (
         <section
-          key={mode}
-          className="sig-stage sig-cutaway-stage sig-stage-enter"
-          aria-label={mode === "cutaway-penthouse" ? "Mặt cắt Penthouse PH 20" : "Mặt cắt căn hộ A0302"}
+          key={`${mode}-${isGardenTier ? "garden" : "river"}`}
+          className={`sig-stage sig-cutaway-stage ${flightClass}`}
+          aria-label={
+            mode === "cutaway-penthouse"
+              ? "Mặt cắt Penthouse PH 20"
+              : isGardenTier
+                ? `Mặt cắt Garden Suite ${activeUnit?.id ?? "A0102"}`
+                : `Mặt cắt căn hộ ${activeUnit?.id ?? "A0302"}`
+          }
+          onPointerMove={(e) => {
+            if (e.pointerType === "touch") return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            setTilt({ x: -ny * 3.2, y: nx * 3.8 });
+          }}
+          onPointerLeave={() => setTilt({ x: 0, y: 0 })}
         >
-          <img
-            src={dayImg}
-            alt="Mặt cắt kiến trúc ban ngày"
-            className="sig-bg-plate"
-          />
-          <img
-            src={nightImg}
-            alt=""
-            aria-hidden="true"
-            className="sig-bg-plate sig-night-layer"
-            style={{ opacity: solar / 100 }}
-          />
+          <div
+            className="sig-cutaway-rig"
+            style={{
+              transform: `perspective(1600px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(1.045)`,
+            }}
+          >
+            <img
+              src={dayImg}
+              alt="Mặt cắt kiến trúc ban ngày"
+              className="sig-bg-plate"
+            />
+            <img
+              src={nightImg}
+              alt=""
+              aria-hidden="true"
+              className="sig-bg-plate sig-night-layer"
+              style={{ opacity: solar / 100 }}
+            />
+          </div>
           <div className="sig-cutaway-vignette" />
 
           {/* Top-left Return Pill */}
@@ -574,8 +689,13 @@ export default function SignatureShowroom() {
             </div>
           </div>
 
-          {/* Numbered Interactive Room Hotspots */}
-          <div className="sig-pins-layer">
+          {/* Numbered Interactive Room Hotspots with 3D Parallax Depth */}
+          <div
+            className="sig-pins-layer"
+            style={{
+              transform: `translate3d(${tilt.y * 2.2}px, ${-tilt.x * 2.2}px, 0)`,
+            }}
+          >
             {rooms.map((pin) => (
               <button
                 key={pin.id}
@@ -745,7 +865,7 @@ export default function SignatureShowroom() {
               </svg>
               <div>
                 <strong>{Math.round(yaw)}°</strong>
-                <small>{panoMode === "sphere" ? "360° SPHERE · WEBGL" : "4K STUDIO · PANORAMA"}</small>
+                <small>{panoMode === "sphere" ? "360° SPHERE · WEBGL" : "360° LIVE VIEW · 4K"}</small>
               </div>
             </div>
 

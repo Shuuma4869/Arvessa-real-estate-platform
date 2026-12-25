@@ -1,120 +1,229 @@
 # ARVESSA — Nền tảng Bất động sản Cao cấp & Không gian 3D Tương tác
 
+![Next.js](https://img.shields.io/badge/Next.js-16.4.6-111418?style=flat-square&logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-111418?style=flat-square&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-111418?style=flat-square&logo=typescript)
+![Three.js](https://img.shields.io/badge/Three.js-WebGL%20%26%20HDRI-C6A15B?style=flat-square&logo=threedotjs)
+![Vitest](https://img.shields.io/badge/Vitest-120%2B%20Unit%20Tests-15803D?style=flat-square&logo=vitest)
+![Playwright](https://img.shields.io/badge/Playwright-Chromium%20%7C%20Firefox%20%7C%20WebKit-15803D?style=flat-square&logo=playwright)
+![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-C6A15B?style=flat-square)
+![Deploy](https://img.shields.io/badge/Production-Vercel%20Live-111418?style=flat-square&logo=vercel)
+
 **Architecture · Vision · Experience**
 
-ARVESSA là nền tảng trình diễn bất động sản cao cấp kết hợp **Showroom kiến trúc 3D tương tác** (phối cảnh ngày/đêm, mặt cắt căn hộ, Penthouse, góc nhìn 360° & sa bàn WebGL Three.js), **động cơ âm thanh không gian Web Audio** và **hệ thống CRM & điều hành doanh nghiệp 9 vai trò** theo chuẩn kiến trúc Hexagonal. Toàn bộ luồng nghiệp vụ vận hành theo mô hình mô phỏng có kiểm soát (operational simulation) trên trình duyệt, sẵn sàng kết nối trực tiếp với Backend API và cơ sở dữ liệu quan hệ mà không cần tái cấu trúc tầng giao diện.
+ARVESSA là nền tảng trình diễn và điều hành bất động sản cao cấp theo kiến trúc **Hexagonal (Ports & Adapters)**, kết hợp:
 
-- **Môi trường triển khai:** https://arvessa-platform.vercel.app/
-- **Kho mã nguồn:** https://github.com/Shuuma4869/Arvessa-real-estate-platform
-- **Nhánh phát triển chính:** `nguyen-trong-tuan/frontend-demo` (tích hợp định kỳ vào `main`)
+- **Showroom Kiến trúc 3D Điện ảnh (`/showroom`):** Chuyển cảnh bay camera 3D mượt từ mặt đứng tháp vào mặt cắt từng nhóm tầng (*Garden Terrace T1–T2*, *River Signature T3–T5*, *Crown Penthouse PH 20*), hiệu ứng nghiêng chiều sâu parallax theo con trỏ, thanh trượt Ngày ↔ Đêm khớp điểm ảnh, cửa sổ **360° Live View / WebGL Sphere**, sảnh đón *Arrival* 3 góc nhìn QHD và chuyển đổi 1 chạm sang WebGL GLB.
+- **Sa bàn Tổng thể River-Residence (`/explorer?mode=aerial`) & Mô hình khối 3D (`/explorer`):** 5 góc nhìn maquette độc lập (`Toàn khu`, `Hướng Bắc`, `Hướng Nam`, `Hướng Đông`, `Hướng Tây`), lọc kính mờ đa điều kiện, mặt bằng 3D từng loại căn, phản xạ bầu trời HDRI thực (`daylight.hdr`, `belfast_sunset_puresky-1024.hdr`), 3 kiến trúc khối 3D khác biệt và **Bottom Sheet tương thích di động**.
+- **Hệ thống Quản trị & CRM 9 Vai trò (`/buyer/*`, `/crm/*`, `/management/*`):** Phủ trọn chu trình từ khám phá, giữ chỗ nguyên tử, đặt cọc, **Quỹ số dư chung Q-04**, sổ cái bất biến (reversal-only), chia hoa hồng **60/40**, phê duyệt **Maker-Checker**, hợp đồng có so sánh phiên bản, bàn giao/snag đến yêu cầu quyền dữ liệu cá nhân (**PDPL 91/2025**).
+- **Nền tảng API v1 sẵn sàng ghép Backend (`/api/v1/*`):** Chuẩn hóa hợp đồng REST/OpenAPI và `Idempotency-Key` để kết nối trực tiếp PostgreSQL & JWT/RBAC server-side mà không phải viết lại tầng giao diện.
+
+| Liên kết nhanh | Địa chỉ |
+| --- | --- |
+| **Môi trường Production** | https://arvessa-platform.vercel.app/ |
+| **Kho mã nguồn GitHub** | https://github.com/Shuuma4869/Arvessa-real-estate-platform |
+| **Nhánh phát triển chính** | `nguyen-trong-tuan/frontend-demo` (tích hợp định kỳ vào `main`) |
+| **Kiểm tra API Gateway** | https://arvessa-platform.vercel.app/api/v1/health |
+
+> **Phạm vi vận hành:** Phiên bản hiện tại là bản **mô phỏng vận hành toàn diện phía frontend** (`operational simulation`). Dữ liệu nghiệp vụ, tài khoản và giao dịch được lưu cục bộ trên trình duyệt (`localStorage` / `sessionStorage`) và không xử lý thanh toán hay gửi email/SMS thật.
 
 ---
 
-## 1. Kiến trúc hệ thống & Công nghệ
+## 1. Tổng quan nghiệp vụ & Quy mô danh mục
 
-| Tầng | Công nghệ & Chuẩn thiết kế | Trách nhiệm chính |
-| --- | --- | --- |
-| **Giao diện & Định tuyến** | Next.js 16.4.6 (App Router, Turbopack), React 19, TypeScript | Thanh điều hướng kính mờ cố định, BackButton toàn cục, LuxurySelect chuyển động mượt, Landing Page biên tập đầy đủ |
-| **Hệ thống thiết kế** | Obsidian `#111418` · Warm Alabaster `#F8F7F4` · Champagne `#C6A15B` · Bright Pearlescent Coverflow | Kính mờ đa lớp (smoked & luminous glass), tương phản WCAG 2.1 AA, sáng/tối đồng bộ |
-| **Không gian 3D & Media** | QHD/4K WebP, Video Orbit `2560×1440`, Three.js `SphereGeometry` 360°, WebGL `high` | Mặt đứng tháp chọn tầng, mặt cắt ngày/đêm mượt, 3 ảnh Arrival 4K riêng biệt, tổng mặt bằng River-Residence & CAD 1:50 |
-| **Backend-Ready API v1** | `/api/v1/health`, `/api/v1/projects`, `/api/v1/properties`, `/api/v1/commands` | Chuẩn hóa hợp đồng REST/OpenAPI và header idempotency sẵn sàng kết nối PostgreSQL |
-| **Âm thanh không gian** | Web Audio API (`ArvessaSoundEngine` + `SoundBar`) | Hợp âm phản hồi UI/Spatial/Outcome, giới hạn đa âm, slider âm lượng & âm thanh nền sảnh kiến trúc |
-| **Nghiệp vụ & Miền dữ liệu** | Pure TypeScript Domain Modules (`apps/web/src/domain/*`) | Giữ căn nguyên tử, maker-checker, quỹ số dư chung Q-04, lịch 4 đợt, hoa hồng 60/40, bàn giao, PDPL |
-| **Cổng tích hợp (Hexagonal)** | `gateway.ts` + `http-adapter.ts` + `store.ts` | Tách biệt hoàn toàn UI với tầng dữ liệu mô phỏng / HTTP API tương lai |
-| **Kiểm thử & Đảm bảo chất lượng** | Vitest (120 unit tests), Playwright E2E, axe-core WCAG | Kiểm chứng quy tắc nghiệp vụ, tương thích đa trình duyệt, GitHub Actions CI & khả năng tiếp cận |
+| Dự án | Vị trí | Kiến trúc đặc trưng | Tháp / Tầng / Quy mô | Phân khúc tầng điển hình |
+| --- | --- | --- | --- | --- |
+| **The Stillwater** | Thảo Điền · TP.HCM | Tháp đôi ven sông, đá travertine Ý & đồng xước | 2 tháp (A, B) · 6 tầng · **48 căn** | Garden Terrace, Park View, River Signature, River Corner, Sky Duplex, Crown Penthouse |
+| **Cedar House** | Tây Hồ · Hà Nội | Biệt thự thấp tầng mái đua gỗ óc chó ôm sân thiền | 1 tháp (C) · 4 tầng · **16 căn** | Zen Garden Villa, Courtyard Suite, Courtyard Corner, Canopy Penthouse |
+| **Horizon Bay** | Sơn Trà · Đà Nẵng | Tháp ven biển ban công sóng cong kính ngọc | 1 tháp (D) · 5 tầng · **20 căn** | Beach Terrace, Oceanfront Residence, Panoramic Wave, Ocean Crown Penthouse |
 
-### Sơ đồ phân lớp ứng dụng
+**Tuân thủ pháp lý & chuẩn nghiệp vụ tích hợp:**
+- **Luật Kinh doanh Bất động sản 29/2023/QH15** và lộ trình **Luật 48/2026/QH15** (hỗ trợ kiểm thử mốc `02/07/2027` qua bộ điều khiển Đồng hồ mô phỏng).
+- **Nghị định/Luật Bảo vệ Dữ liệu Cá nhân (PDPL 91/2025/QH15):** Quản lý chấp thuận tiếp thị theo phiên bản thông báo, tách biệt quyền chăm sóc giao dịch và quy trình xử lý yêu cầu chủ thể dữ liệu (DSR).
+- **Kiểm soát nội bộ tài chính & pháp lý:** Giữ căn nguyên tử có đếm ngược hết hạn, kiểm soát hạn mức **Quỹ hoàn tiền dùng chung Q-04**, sổ cái bất biến chỉ ghi bút toán đảo, phân tách nhiệm vụ **Maker-Checker** (người tạo không tự phê duyệt).
 
-```text
-Public / Video Hero / Showroom 3D / Masterplan / Buyer Portal / CRM / Management
-                                    │
-                                    ▼
-                     Application Gateway Interface (gateway.ts)
-                       ├── Demo Local Engine (mặc định, có kịch bản Live Ops)
-                       └── HTTP API Adapter (http-adapter.ts, sẵn sàng kết nối REST/OpenAPI)
-                                    │
-                                    ▼
-      Domain Rules: clock · receivables · commission · handover · privacy · council
+---
+
+## 2. Kiến trúc hệ thống
+
+### 2.1 Kiến trúc phân lớp Hexagonal (Ports & Adapters)
+
+```mermaid
+flowchart TB
+  subgraph UI["Tầng Trình diễn & Không gian 3D (Next.js App Router)"]
+    PUB["Trang công khai: /, /discover, /projects/*, /properties/*, /compare, /finance, /journal"]
+    SP["Showroom 3D, WebGL HDRI, Dollhouse 3D & Sa bàn River-Residence"]
+    WS["Cổng 9 vai trò: /buyer/*, /crm/*, /management/*"]
+  end
+
+  subgraph GW["Application Gateway Port (src/services/contracts)"]
+    IF["Gateway Interface & Command Envelope (Idempotency-Key + Correlation ID)"]
+  end
+
+  subgraph AD["Adapters (src/services/adapters & mocks)"]
+    DEMO["Demo Local Engine (engine.ts + live-ops seed)"]
+    HTTP["HTTP API Adapter (http-adapter.ts)"]
+  end
+
+  subgraph API["Next.js Route Handlers (Phase 4 API v1)"]
+    REST["/api/v1/health · /projects · /properties · /commands"]
+  end
+
+  subgraph DOM["Pure Domain Modules (src/domain/*)"]
+    RULES["inventory · reservation · receivables (Q-04) · commission (60/40) · handover · privacy · permissions · clock"]
+  end
+
+  PUB & SP & WS --> IF
+  IF --> DEMO
+  IF --> HTTP --> REST
+  DEMO --> RULES
+  REST -.-> DB[("PostgreSQL / Auth JWT (Giai đoạn Backend)")]
+```
+
+### 2.2 Pipeline Không gian 3D, CAD `1:50` & Đa phương tiện
+
+```mermaid
+flowchart LR
+  SRC["Bộ ảnh 4K/QHD & HDRI (daylight, sunset)"] --> MEDIA["Media Pipeline (WebP QHD + Video Orbit 1080p MP4/VP9)"]
+  MEDIA --> HERO["Cinematic Hero (Zoom-in + Glide đa góc)"]
+  MEDIA --> SHOW["Signature Showroom (Tower -> Garden/River/PH -> 360° Live View)"]
+  MEDIA --> MP["River-Residence Masterplan (5 góc maquette + 3 mặt bằng studio)"]
+  GLB["GLB + Meshopt + HDRI PMREM"] --> WEBGL["WebGL 3D Explorer & Dollhouse 3 gói vật liệu"]
+  PLAN["residence-layout.ts (6 kiểu tầng)"] --> CAD["Bản vẽ CAD 1:50 (La bàn Bắc + Kích thước + Bảng diện tích + In PDF)"]
+```
+
+### 2.3 Chu trình giao dịch bất động sản End-to-End
+
+```mermaid
+sequenceDiagram
+  actor KH as Khách hàng (Buyer)
+  actor KD as Kinh doanh (Sales)
+  actor TC as Tài chính (Finance)
+  actor PC as Pháp chế (Legal)
+  actor CS as CSKH (Support)
+
+  KH->>KD: Khám phá 3D/CAD & đặt lịch tham quan
+  KH->>TC: Yêu cầu giữ chỗ nguyên tử & đặt cọc mô phỏng
+  TC-->>KH: Đối soát ghi có Quỹ Q-04 & cấn trừ Đợt 1/4
+  TC->>KD: Ghi nhận hoa hồng 60/40 (accrued)
+  PC->>PC: Soạn HĐMB v1 -> v2 (Maker-Checker duyệt độc lập)
+  PC-->>KH: Ký kết & hoàn tất hợp đồng
+  CS->>KH: Nghiệm thu bàn giao, theo dõi Snag & bảo hành
 ```
 
 ---
 
-## 2. Trải nghiệm thị giác, Âm thanh & Không gian 3D
+## 3. Hệ thống 9 vai trò & Ma trận phân quyền (RBAC)
 
-- **Bảng màu doanh nghiệp sang trọng:** Kết hợp **Obsidian (`#111418`)**, **Warm Alabaster (`#F8F7F4`)**, **Pure White (`#FFFFFF`)**, điểm nhấn **Burnished Champagne Gold (`#C6A15B` / `#DFC080`)** và **Emerald (`#15803D`)**, tạo chiều sâu kiến trúc rõ ràng và độ tương phản đạt chuẩn WCAG 2.1 AA.
-- **Trang chủ điện ảnh (`/`)**:
-  - Header kính mờ tối dạng viên thuốc tích hợp thanh điều khiển âm thanh **`SoundBar`**.
-  - Mở màn toàn màn hình với video kiến trúc xoay tròn lặp mượt (`stillwater-hero-orbit.{mp4,webm}`), điểm chạm kiến trúc tương tác và bộ chuyển chương *Kiến trúc / Không gian / Tiện ích*.
-  - Kết trang trọn vẹn với mục **07 (Ba góc nhìn & chuẩn mực vận hành)**, **08 (FAQ tương tác & Biểu mẫu tư vấn đồng bộ CRM)**, **09 (Thư mời Obsidian)** và **Footer 12 cột**.
-- **Signature Showroom 3D (`/showroom`)**:
-  - **Residences (Tháp 9B):** Rê chuột/chọn tầng trực tiếp trên mặt đứng hoàng hôn, hiển thị thẻ kính chọn tầng.
-  - **Cutaway Day ↔ Night:** Thanh trượt chuyển đổi thời gian ngày/đêm khớp điểm ảnh kèm ghim phòng `01–06` mở chế độ **360° Live View** (kéo xoay ngang, phím mũi tên, la bàn SVG).
-  - **Penthouse PH 20 & Arrival:** Mặt cắt tầng mái hồ bơi spa và sảnh đón hoàng hôn 3 góc nhìn.
-  - **Chuyển nhanh WebGL GLB:** Mở trực tiếp `/showroom?view=cinema&unit=A0302` để đi bộ trong căn hộ và điều chỉnh 4 khung giờ nắng thời gian thực.
-- **Tổng mặt bằng trên cao (`/explorer?mode=aerial`)**: Thanh lọc kính mờ bên trái, huy hiệu tháp A/B, góc nhìn đa hướng và nút chuyển đổi 1 chạm sang mô hình khối 3D WebGL (`/explorer`).
+Trang **`/sign-in`** tích hợp cổng kính mờ toàn màn hình, lưới chọn nhanh 9 vai trò và nút **1 chạm nạp bộ dữ liệu doanh nghiệp đầy đủ (Live Ops)** gồm 6 cơ hội đủ cột Kanban, 6 lead, 4 ticket SLA, hợp đồng v2 có diff, sổ cái Q-04, bàn giao có snag và yêu cầu DSR PDPL.
+
+| Vai trò | Định tuyến | Tổng quan | Leads / KH 360° | Giỏ hàng & Kanban | Đặt cọc & Q-04 | Hợp đồng & Diff | CSKH / Snag | Phê duyệt | CMS / RBAC | Tenant & API |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Buyer** (Khách hàng) | `/buyer/*` | Cá nhân | — | Yêu thích / So sánh | 4 đợt + cọc | Xem bản ký | Tạo ticket | — | — | — |
+| **Sales** (Kinh doanh) | `/crm/*` | Phễu SVG | Phụ trách | Ghi / kéo Kanban | Xem theo KH | — | — | Gửi đề xuất | — | — |
+| **Leader** (Trưởng nhóm) | `/crm/*`, `/management/*` | Tải SLA | Toàn nhóm | Toàn nhóm | Xem | — | Giám sát | Duyệt cấp nhóm | — | — |
+| **Support** (CSKH) | `/crm/*` | Gauge SLA | Xem KH | — | — | — | Hộp thư + Snag | — | — | — |
+| **Legal** (Pháp chế) | `/crm/*`, `/management/*` | Tuân thủ | Xem KH | — | Xem | Soạn & Diff | DSR PDPL | Duyệt Maker-Checker | — | — |
+| **Finance** (Tài chính) | `/crm/*`, `/management/*` | Thác Q-04 | Xem KH | — | Đối soát / Hoàn | Xem | — | Duyệt hoàn / điều chỉnh | — | — |
+| **Manager** (Điều hành) | `/crm/*`, `/management/*` | Tồn kho 3 DA | Xem toàn bộ | Quản lý giá/trạng thái | Báo cáo | Xem | Báo cáo | Duyệt điều hành | — | — |
+| **Admin** (Quản trị) | `/crm/*`, `/management/*` | RBAC & Audit | Toàn quyền | Toàn quyền | Toàn quyền | Toàn quyền | Toàn quyền | Giám sát | CMS & Nhân sự | — |
+| **Platform** (Nền tảng) | `/crm/*` | API Ping trực tiếp | — | — | — | — | Hỗ trợ 15p | — | — | Cô lập 2 Tenant |
 
 ---
 
-## 3. Chín vai trò nghiệp vụ & Executive Dashboards
+## 4. Bản đồ định tuyến & Hợp đồng API v1
 
-Trang **Đăng nhập (`/sign-in`)** sử dụng bối cảnh sảnh Arrival kèm thanh thông số và **danh bạ truy cập nhanh 9 vai trò**. Mỗi vai trò sở hữu **sidebar Obsidian** phân nhóm rõ ràng và **Executive Deck trực quan bằng SVG** riêng biệt:
+### Định tuyến ứng dụng (Next.js App Router)
 
-| Vai trò | Không gian | Chức năng & Trực quan hóa trọng tâm |
+| Nhóm | Routes |
+| --- | --- |
+| **Tiếp thị & Thương hiệu** | `/`, `/about`, `/brand`, `/journal`, `/journal/[id]`, `/faq`, `/contact`, `/privacy`, `/terms`, `/deposit-policy` |
+| **Khám phá & Tài chính** | `/discover`, `/projects/[id]`, `/properties/[id]`, `/compare`, `/finance`, `/appointments`, `/reserve/[id]` |
+| **Không gian 3D / ArchViz** | `/showroom` (Signature + `?view=cinema`), `/explorer` (WebGL + `?mode=aerial`), `/spatial-review` |
+| **Xác thực mô phỏng** | `/sign-in`, `/sign-up`, `/verify`, `/forgot-password`, `/reset-password` |
+| **Không gian vai trò** | `/buyer/[module]`, `/crm/[module]`, `/management/[module]` |
+
+### Nền tảng REST API v1 (`apps/web/src/app/api/v1/`)
+
+| Method | Endpoint | Chức năng & Header hỗ trợ |
 | --- | --- | --- |
-| **Buyer** (Khách hàng) | `/buyer/*` | Thẻ căn hộ nổi bật + vòng tròn tiến độ SVG, hành trình 7 bước, đặt cọc, 4 đợt thanh toán & PDPL |
-| **Sales** (Kinh doanh) | `/crm/*` | Biểu đồ phễu chuyển đổi SVG, quản lý lead, Kanban cơ hội, bảng hàng tháp và lịch xem |
-| **Leader** (Trưởng nhóm) | `/crm/*`, `/management/*` | Biểu đồ tải công việc theo nhân sự, giám sát SLA đội ngũ, phê duyệt cấp nhóm |
-| **Support** (CSKH) | `/crm/*` | Đồng hồ SLA dạng vòng tròn SVG, hàng đợi hỗ trợ cảnh báo quá hạn, theo dõi tồn tại bàn giao |
-| **Legal** (Pháp chế) | `/crm/*`, `/management/*` | Ma trận tuân thủ (Luật 29/2023, 48/2026 & PDPL 91/2025), so sánh diff hợp đồng |
-| **Finance** (Tài chính) | `/crm/*`, `/management/*` | Biểu đồ đối soát thu/hoàn **Quỹ số dư chung Q-04**, sổ cái bất biến & hoa hồng 60/40 |
-| **Manager** (Điều hành) | `/crm/*`, `/management/*` | Thanh phân bổ tồn kho đa dự án, 4 KPI điều hành, phê duyệt giá/trạng thái, xuất CSV |
-| **Admin** (Quản trị) | `/crm/*`, `/management/*` | Bảng quản trị 9 vai trò RBAC, phiên bản CMS, đồng hồ mô phỏng & nạp kịch bản **Live Ops** |
-| **Platform** (Nền tảng) | `/crm/*` | Sơ đồ cấu trúc đa tenant (`arvessa-premier` & `sandbox-02`), hỗ trợ kỹ thuật tạm thời |
-
-> **Chú ý phạm vi:** Hệ thống đang ở pha **trình diễn vận hành phía frontend**. Mọi dữ liệu tài chính, pháp lý và tài khoản là dữ liệu mô phỏng lưu trên trình duyệt; không xử lý thanh toán thật và không thay thế kiểm soát bảo mật server-side.
+| `GET` | `/api/v1/health` | Kiểm tra tình trạng cổng API v4.0.0, năng lực Spatial/RBAC/PDPL và độ trễ |
+| `GET` | `/api/v1/projects` | Trả về danh mục 3 dự án kèm tổng hợp tồn kho & chính sách đặt cọc |
+| `GET` | `/api/v1/properties` | Hỗ trợ truy vấn lọc theo `projectId`, `tower`, `floor`, `beds`, `availability` |
+| `POST` | `/api/v1/commands` | Tiếp nhận command envelope chuẩn idempotent (`Idempotency-Key`, `X-Correlation-Id`) sẵn sàng nối tầng persistence |
 
 ---
 
-## 4. Tuân thủ & Quy tắc nghiệp vụ cốt lõi
+## 5. Thiết kế, Âm thanh & Tiêu chuẩn chất lượng
 
-- **Luật Kinh doanh Bất động sản 29/2023/QH15** và lộ trình **Luật 48/2026/QH15** (hỗ trợ kiểm thử mốc `02/07/2027` qua bộ điều khiển đồng hồ mô phỏng).
-- **Bảo vệ dữ liệu cá nhân (PDPL 91/2025/QH15):** Quản lý đồng ý tiếp thị theo phiên bản thông báo, tách biệt quyền chăm sóc giao dịch, hàng đợi xử lý yêu cầu chủ thể dữ liệu (DSR).
-- **Toàn vẹn giao dịch:** Giữ căn nguyên tử, kiểm soát hạn mức quỹ hoàn tiền dùng chung (Q-04), bất biến sổ cái tài chính (reversal-only), kiểm soát **Maker-Checker**.
+- **Hệ nhận diện:** Luminous Crystal Glass Header (trắng sáng trên Hero, Alabaster pha lê khi cuộn), **Obsidian `#111418`**, **Warm Alabaster `#F8F7F4`**, **Warm Ivory Limestone `#F8F5EE`**, **Burnished Champagne Gold `#C6A15B` / `#DFC080`**, **Warm Espresso Slate Footer `#171A21`**, **Emerald `#15803D`**.
+- **Typography:** `Cormorant Garamond Variable` (display serif) kết hợp `Manrope Variable` (UI & số liệu tabular).
+- **Âm thanh (`ArvessaSoundEngine` + `SoundBar`):** Tổng hợp bằng Web Audio API (UI, chuyển tầng, mở phòng 360°, thanh trượt nắng và âm thanh nền sảnh kiến trúc), giới hạn đa âm chống chồng tiếng.
+- **Đa ngôn ngữ & Xuất bản:** Nút chuyển đổi `VI | EN` trên thanh điều hướng và tính năng **Xuất Hồ sơ căn hộ / Dự toán PDF** (`@media print` layout chuẩn ARVESSA).
+- **Kiểm thử & Truy cập:** Đạt **WCAG 2.1 AA** (axe-core trên desktop & mobile `360px`/`390px`), `prefers-reduced-motion`, fallback WebGL an toàn sang bản vẽ CAD `1:50` điều khiển bằng bàn phím.
 
 ---
 
-## 5. Cấu trúc thư mục
+## 6. Cấu trúc thư mục
 
 ```text
 Arvessa-real-estate-platform/
-├── apps/web/                   # Ứng dụng Next.js chính, domain logic, services, 3D, audio & tests
-├── assets/                     # Thư viện phối cảnh và tư liệu tham chiếu
-├── brand/                      # Quy chuẩn nhận diện thương hiệu ARVESSA
-├── design/                     # Bảng định hướng thị giác và script pipeline không gian 3D
-├── docs/                       # Bộ tài liệu kỹ thuật, BRD/SRS/FRS, SOP và biên bản nghiệm thu
-└── README.md                   # Tài liệu tổng quan dự án
+├── apps/web/
+│   ├── public/
+│   │   ├── brand/                 # Logo, monogram & favicon ARVESSA
+│   │   ├── images/signature/      # Ảnh QHD 2560×1440 cho 3 dự án, maquette, mặt cắt & 360°
+│   │   ├── media/                 # Video hero orbit 1080p MP4 & VP9 WebM
+│   │   └── spatial-flagships/     # Mô hình GLB, HDRI bầu trời, tour panorama & textures PBR
+│   ├── src/
+│   │   ├── app/                   # App Router pages & /api/v1/* route handlers
+│   │   ├── components/            # PublicShell, WorkspaceShell, BackButton, LuxurySelect, SoundBar
+│   │   ├── design-system/         # Hệ thống token & stylesheet chính (flagship.css, tokens)
+│   │   ├── domain/                # 17 module quy tắc nghiệp vụ thuần TypeScript
+│   │   ├── features/              # Landing, Discovery, Showroom 3D, Masterplan, Auth, CRM, Management
+│   │   ├── lib/                   # Media manifest, Visual assets, Brand, Sound & Council helpers
+│   │   └── services/              # Hexagonal gateway, HTTP adapter, mock engine, seed & Zustand store
+│   └── tests/                     # 120+ unit tests (Vitest) & 94+ E2E tests (Playwright)
+├── assets/                        # Thư viện ảnh gốc & nguồn mô hình .blend
+├── brand/                         # Quy chuẩn thương hiệu
+├── design/                        # Định hướng thị giác & pipeline 3D
+├── docs/                          # Bộ tài liệu kỹ thuật, nghiệp vụ & nghiệm thu
+└── README.md
 ```
 
 ---
 
-## 6. Cài đặt & Kiểm thử
+## 7. Cài đặt, Phát triển & CI/CD
 
 ```bash
 cd apps/web
 npm ci
-npm run dev          # Môi trường phát triển cục bộ
-npm run typecheck    # Kiểm tra kiểu TypeScript
+npm run dev          # Phát triển cục bộ tại http://localhost:3000
+npm run typecheck    # Kiểm tra kiểu TypeScript nghiêm ngặt
 npm run lint         # Kiểm tra ESLint
-npm test             # Chạy 120 bài kiểm thử đơn vị (Vitest)
-npm run build        # Đóng gói bản sản xuất Next.js
-npm run test:e2e     # Chạy kiểm thử đầu-cuối Playwright & WCAG
+npm test             # Bộ kiểm thử đơn vị Vitest (120+ bài)
+npm run build        # Build bản sản xuất Next.js (Turbopack)
+npm run test:e2e     # Kiểm thử E2E Playwright + axe-core WCAG
 ```
+
+**Biến môi trường tùy chọn khi kết nối backend thật:**
+- `NEXT_PUBLIC_ARVESSA_API_URL`: Địa chỉ cổng API backend (`/api/v1` hoặc dịch vụ ngoài).
+- `NEXT_PUBLIC_ARVESSA_USE_HTTP`: Đặt `1` để chuyển từ Demo Local Engine sang `HttpGatewayAdapter`.
+
+**Quy trình Git & CI/CD:** Mọi tính năng được phát triển trên `nguyen-trong-tuan/frontend-demo`, kiểm tra tự động qua GitHub Actions (`Frontend demo verification`: `typegen` → `typecheck` → `lint` → `unit` → `build` → **Chromium E2E** → **Firefox** → **WebKit**), sau đó merge `--no-ff` vào `main` để Vercel tự động triển khai production.
 
 ---
 
-## 7. Tài liệu dự án chi tiết
+## 8. Lộ trình tích hợp Backend & BIM thực tế
 
-Xem danh mục đầy đủ tại [docs/README.md](docs/README.md):
+1. **Tầng lưu trữ & Xác thực:** Kết nối PostgreSQL (`schema.sql`), di trú giao dịch nguyên tử / sổ cái Q-04 / audit log sang bảng quan hệ có constraint và JWT/RBAC server-side.
+2. **Tích hợp thanh toán & thông báo:** Ghép cổng thanh toán sandbox (webhook ký số) và dịch vụ gửi email/SMS thật với hàng đợi retry.
+3. **Nâng cấp BIM / ArchViz studio:** Xuất trực tiếp phim drone 4K 12s từ hồ sơ Revit/BIM thương mại, baked lightmap + Draco GLB và bộ chụp Matterport `2:1` 8K cho toàn bộ phòng mẫu.
+
+---
+
+## 9. Tài liệu dự án chi tiết
+
+Xem mục lục tại [docs/README.md](docs/README.md):
 
 1. [Kiến trúc hệ thống & Hexagonal Gateway](docs/01-system-architecture.md)
 2. [Quy tắc nghiệp vụ & Tuân thủ pháp lý](docs/02-business-rules-and-compliance.md)

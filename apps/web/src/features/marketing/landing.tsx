@@ -157,8 +157,8 @@ export default function Landing() {
       </form>
 
       <section className="atelier-story container">
-        <p className="eyebrow">01 / THE ARVESSA PERSPECTIVE</p>
-        <div>
+        <div className="story-copy-col">
+          <p className="eyebrow">01 / THE ARVESSA PERSPECTIVE</p>
           <h2>
             Từ bờ hồ
             <br />
@@ -210,11 +210,12 @@ export default function Landing() {
             src="/images/signature/stillwater-arrival-lobby-4k.webp"
             alt="Sảnh đón thông tầng đá travertine và gỗ óc chó tại The Stillwater"
             width={1600}
-            height={900}
+            height={1000}
             loading="lazy"
-            sizes="(max-width:700px) 90vw, 28vw"
+            fetchPriority="low"
+            sizes="(max-width:900px) 92vw, 54vw"
           />
-          <figcaption>Sảnh đón Welcome Pavilion · ARVESSA</figcaption>
+          <figcaption>Sảnh đón Welcome Pavilion · Đá travertine Ý &amp; gỗ óc chó Bắc Mỹ</figcaption>
         </figure>
       </section>
 
@@ -547,38 +548,65 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="atelier-invitation">
-        <img
-          loading="lazy"
-          src="/brand/arvessa-mark-inverse.svg"
-          alt=""
-          width={64}
-          height={64}
-        />
-        <p className="eyebrow">09 / YOUR NEXT PERSPECTIVE</p>
-        <h2>
-          Ghé xem
-          <br />
-          <em>The Stillwater.</em>
-        </h2>
-        <p className="invitation-lead">
-          Khám phá sảnh đón Arrival, mặt cắt ánh sáng tầng 3 &amp; Penthouse PH 20, tổng mặt bằng
-          River View và hệ thống điều hành 9 vai trò trong một không gian thống nhất.
-        </p>
-        <div className="invitation-actions">
-          <LinkButton href="/appointments?property=A0302">
-            Đặt lịch tư vấn
-          </LinkButton>
-          <Link className="invitation-ghost-btn" href="/showroom">
-            Mở Showroom 3D <ArrowUpRight size={16} />
-          </Link>
-          <Link className="invitation-ghost-btn" href="/sign-in">
-            Đăng nhập 9 vai trò <ArrowUpRight size={16} />
-          </Link>
+      <section className="atelier-invitation atelier-invitation-split">
+        <div className="invitation-bg" aria-hidden="true">
+          <img
+            loading="lazy"
+            src="/images/signature/stillwater-arrival-portecochere-4k.webp"
+            alt=""
+          />
         </div>
-        <p className="fine-print">
-          Trải nghiệm trình diễn · Không gửi email/SMS hoặc thực hiện giao dịch thật.
-        </p>
+        <div className="container invitation-grid">
+          <div className="invitation-left">
+            <img
+              loading="lazy"
+              src="/brand/arvessa-mark-inverse.svg"
+              alt=""
+              width={48}
+              height={48}
+            />
+            <p className="eyebrow">09 / PRIVATE VIEWING INVITATION</p>
+            <h2>
+              Ghé xem
+              <br />
+              <em>The Stillwater.</em>
+            </h2>
+            <p className="invitation-lead">
+              Khám phá sảnh đón Arrival, mặt cắt ánh sáng tầng vườn, tầng sông &amp; Penthouse PH 20,
+              tổng mặt bằng River View và hệ thống điều hành 9 vai trò trong một không gian thống nhất.
+            </p>
+            <div className="invitation-actions">
+              <LinkButton href="/appointments?property=A0302">
+                Đặt lịch tư vấn
+              </LinkButton>
+              <Link className="invitation-ghost-btn" href="/showroom">
+                Mở Showroom 3D <ArrowUpRight size={16} />
+              </Link>
+              <Link className="invitation-ghost-btn" href="/sign-in">
+                Đăng nhập 9 vai trò <ArrowUpRight size={16} />
+              </Link>
+            </div>
+            <p className="fine-print">
+              Trải nghiệm trình diễn · Không gửi email/SMS hoặc thực hiện giao dịch thật.
+            </p>
+          </div>
+          <aside className="invitation-gallery-card" aria-label="Thông tin Private Sales Gallery">
+            <span className="gallery-tag">PRIVATE SALES GALLERY</span>
+            <h3>Thảo Điền Waterfront Pavilion</h3>
+            <p>
+              Trải nghiệm riêng tư 1:1 cùng chuyên viên kiến trúc &amp; tư vấn trên sa bàn 3D và mô hình căn hộ mẫu thực tế.
+            </p>
+            <div className="gallery-meta">
+              <div><small>GIỜ MỞ CỬA</small><strong>08:30 – 20:00</strong></div>
+              <div><small>ĐÓN KHÁCH</small><strong>Theo lịch hẹn riêng</strong></div>
+              <div><small>DỰ ÁN MỞ BÁN</small><strong>3 địa chỉ · 84 căn</strong></div>
+              <div><small>HOTLINE DEMO</small><strong>1900 0000</strong></div>
+            </div>
+            <Link href="/explorer?mode=aerial" className="gallery-cta-link">
+              Xem vị trí trên sa bàn ven sông <ArrowUpRight size={15} />
+            </Link>
+          </aside>
+        </div>
       </section>
     </main>
   );

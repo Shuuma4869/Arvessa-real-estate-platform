@@ -68,6 +68,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
   const map = useRef<HTMLDivElement>(null);
   const [zoomSignal, zoomBy] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const [palette, setPalette] = useState<"travertine" | "walnut" | "obsidian">("travertine");
   const [mapVisible, setMapVisible] = useState(true);
   const updateHeading = useCallback((degrees: number) => {
     map.current?.style.setProperty("--look-angle", degrees + "deg");
@@ -166,7 +167,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
           ))}
         </div>
       </div>
-      <div className={`residence-stage mode-${mode}`}>
+      <div className={`residence-stage mode-${mode}`} data-palette={palette}>
         <aside className="residence-info">
           <p className="eyebrow">CĂN HỘ</p>
           <strong className="residence-number">{p.id}</strong>
@@ -202,6 +203,24 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
           )}
         </aside>
         <div className="residence-view">
+          {mode === "dollhouse" && (
+            <div className="dollhouse-palette-bar" role="group" aria-label="Gói vật liệu hoàn thiện">
+              {([
+                ["travertine", "Travertine"],
+                ["walnut", "Óc chó"],
+                ["obsidian", "Đá tối"],
+              ] as const).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={palette === id}
+                  onClick={() => setPalette(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           {mode === "plan" ? (
             <ResidencePlan layout={layout} selected={room} onSelect={choose} registered={apartmentTour} sheet={{id:p.id, expanded, toggleFullscreen}} />
           ) : mode === "dollhouse" && apartmentTour ? (

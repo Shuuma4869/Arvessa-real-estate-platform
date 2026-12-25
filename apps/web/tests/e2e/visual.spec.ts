@@ -65,9 +65,9 @@ test("legacy project imagery remains distinct without resetting saved buyer data
     page.getByRole("button", { name: "Bỏ yêu thích A0101", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   for (const [project, asset] of [
-    ["stillwater", "stillwater-blue-hour"],
-    ["cedar", "cedar-courtyard"],
-    ["horizon", "horizon-coast"],
+    ["stillwater", "stillwater-aerial-masterplan"],
+    ["cedar", "cedar-exterior-4k"],
+    ["horizon", "horizon-exterior-4k"],
   ]) {
     await page.goto(`/projects/${project}`);
     const image = page.locator(".project-hero img");

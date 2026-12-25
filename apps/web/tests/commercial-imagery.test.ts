@@ -10,16 +10,20 @@ describe("commercial imagery coverage", () => {
     for (const unit of seed.properties) {
       const project = seed.projects.find(project => project.id === unit.projectId)!;
       const profile = residenceVisualProfile(unit, project.image);
-      expect(profile.cardImage).toMatch(/^\/images\/library\//);
-      for (const src of [...profile.interiorGallery, ...profile.exteriorGallery, ...profile.renderGallery, ...profile.lifestyleGallery]) {
+      expect(profile.cardImage).toMatch(/^\/images\/(library|signature)\//);
+      for (const src of [profile.cardImage, ...profile.interiorGallery, ...profile.exteriorGallery, ...profile.renderGallery, ...profile.lifestyleGallery]) {
         expect(existsSync("public" + src)).toBe(true);
       }
       if (unit.projectId !== "stillwater") {
         expect(profile.cardImage).toContain(unit.projectId);
-        expect(profile.interiorGallery).toHaveLength(0);
       }
+      expect(profile.interiorGallery.length).toBeGreaterThanOrEqual(1);
       expect(profile.panorama).toContain("/properties/" + unit.id + "?");
-      expect(profile.renderGallery.length).toBe(unit.id === "A0302" ? 8 : 0);
+      if (unit.id === "A0302") {
+        expect(profile.renderGallery).toHaveLength(8);
+      } else {
+        expect(profile.renderGallery.length).toBeGreaterThanOrEqual(4);
+      }
     }
   });
   it("keeps a custom image supplied by the inventory editor", () => {
