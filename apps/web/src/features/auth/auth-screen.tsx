@@ -9,6 +9,17 @@ import { roles, Role, roleNames } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { brand } from "@/lib/brand";
 import { Button, Field } from "@/components/ui";
+const roleSummary: Record<Role, string> = {
+  buyer: "Cổng khách hàng: tiến trình 7 bước, đặt cọc, tiến độ 4 đợt, bàn giao & PDPL.",
+  sales: "Không gian kinh doanh: lead, cơ hội Kanban, bảng hàng tháp và lịch xem.",
+  leader: "Điều phối đội ngũ: phân bổ lịch hẹn, giám sát SLA và chuyển giao hồ sơ.",
+  support: "Chăm sóc khách hàng: hàng đợi hỗ trợ theo SLA, hội thoại & bàn giao tồn tại.",
+  legal: "Pháp chế: rà soát điều kiện Luật 29/2023 & 48/2026, diff hợp đồng & PDPL.",
+  finance: "Tài chính: đối soát, quỹ số dư chung Q-04, sổ cái bất biến & hoa hồng 60/40.",
+  manager: "Điều hành: KPI toàn dự án, phân tích tồn kho, phê duyệt & báo cáo.",
+  admin: "Quản trị: phân quyền 9 vai trò, phiên bản CMS, Live Ops & đồng hồ mô phỏng.",
+  platform: "Nền tảng đa tổ chức: giám sát workspace chính, Sandbox 02 & hỗ trợ kỹ thuật.",
+};
 const titles: Record<string, string> = {
   "sign-in": "Chào mừng trở lại.",
   "sign-up": "Bắt đầu hành trình.",
@@ -220,18 +231,36 @@ export default function AuthScreen({ mode }: { mode: string }) {
             </Field>
           )}
           {mode === "sign-in" && (
-            <Field label="Vai trò trình diễn">
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as Role)}
-              >
-                {roles.map((r) => (
-                  <option key={r} value={r}>
-                    {roleNames[r]}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <>
+              <Field label="Vai trò trình diễn">
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as Role)}
+                >
+                  {roles.map((r) => (
+                    <option key={r} value={r}>
+                      {roleNames[r]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <div className="auth-role-preview" role="status">
+                <strong>{roleNames[role]}</strong>
+                <p>{roleSummary[role]}</p>
+                <div className="auth-role-chips" aria-label="Chọn nhanh vai trò">
+                  {(["buyer", "sales", "finance", "legal", "manager", "admin"] as Role[]).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      aria-pressed={role === r}
+                      onClick={() => setRole(r)}
+                    >
+                      {roleNames[r]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
           {error && (
             <p className="error-text" role="alert">

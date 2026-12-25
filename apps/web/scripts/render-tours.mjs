@@ -106,7 +106,7 @@ for (const { beds, family } of studies.filter(study => !requestedFamily || reque
       raw: { width: 4096, height: 2048, channels: 4 },
     }).flip();
     const name = `${beds}br${family === "open" ? "" : "-" + family}-${room}`;
-    const pngDir = path.resolve(app,"../../.agent-work/arch-experience/panorama");
+    const pngDir = path.resolve(app,"../../.cache/e2e/arch-experience/panorama");
     await mkdir(pngDir, { recursive: true });
     await source
       .clone()

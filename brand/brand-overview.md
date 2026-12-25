@@ -40,7 +40,7 @@ Lời hứa này định hướng quyết định sản phẩm: thông tin dễ 
 
 Sự cao cấp đến từ chất lượng và tính nhất quán. Ưu tiên bố cục kiến trúc, chữ dễ đọc, màu có chiều sâu và chuyển động tiết chế. Trong CRM, mật độ thông tin và khả năng thao tác được ưu tiên; tinh thần thương hiệu thể hiện qua trật tự, độ rõ và chi tiết.
 
-Tránh lời hứa đầu tư thiếu cơ sở, hình ảnh phô trương, biểu tượng mái nhà đại trà và ngôn ngữ công nghệ khó hiểu. Không tự nhận dẫn đầu, độc quyền hoặc có năng lực AI khi chưa có căn cứ.
+Tránh lời hứa đầu tư thiếu cơ sở, hình ảnh phô trương, biểu tượng mái nhà đại trà và ngôn ngữ công nghệ khó hiểu. Không tự nhận dẫn đầu, độc quyền hoặc có năng lực tự động hóa khi chưa có căn cứ.
 
 ## Định hướng thị giác hiện tại
 

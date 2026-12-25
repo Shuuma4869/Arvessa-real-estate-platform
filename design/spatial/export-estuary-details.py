@@ -6,7 +6,7 @@ light = "--light" in sys.argv
 from pathlib import Path
 from mathutils import Vector
 root=Path(__file__).resolve().parents[2]
-out=root/".agent-work/premium-93329f9/exterior"
+out=root/".cache/spatial/premium-93329f9/exterior"
 bpy.ops.wm.open_mainfile(filepath=str(out/"Stillwater.blend"))
 scene=bpy.context.scene
 for obj in list(scene.objects):

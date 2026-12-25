@@ -3,7 +3,7 @@ import json
 import hashlib
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]
-src=root/".agent-work/architectural-c182217/exterior/Stillwater.blend"
+src=root/".cache/spatial/architectural-c182217/exterior/Stillwater.blend"
 bpy.ops.wm.open_mainfile(filepath=str(src))
 external=[i.name for i in bpy.data.images if i.source=="FILE" and i.filepath and not i.packed_file]
 assert not external and not list(bpy.data.libraries)

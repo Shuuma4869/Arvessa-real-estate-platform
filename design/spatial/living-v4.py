@@ -18,7 +18,7 @@ with path.open("rb") as stream:
         raise ValueError("A0302 source changed")
 mode = sys.argv[sys.argv.index("--")+1]
 width, samples = {"proof": (1200, 5), "final": (4096, 32)}[mode]
-out = root/".agent-work/v4"/mode
+out = root/".cache/spatial/v4"/mode
 out.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.open_mainfile(filepath=str(path), use_scripts=False)
 s = bpy.context.scene

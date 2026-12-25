@@ -15,7 +15,7 @@ import bpy
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CACHE = ROOT / ".agent-work"
+CACHE = ROOT / ".cache/spatial"
 SOURCE = CACHE / "photoreal/flagships/Stillwater.blend"
 BASE = CACHE / "definitive/source-baseline/Stillwater.blend"
 OUT = CACHE / "definitive/exterior-v2"

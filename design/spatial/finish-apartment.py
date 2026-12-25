@@ -7,8 +7,8 @@ import bpy
 
 directory = pathlib.Path(__file__).resolve().parent
 root = directory.parents[1]
-source = root / '.agent-work/photoreal/flagships/A0302.blend'
-target = root / '.agent-work/definitive/interior-v2/A0302.blend'
+source = root / '.cache/spatial/photoreal/flagships/A0302.blend'
+target = root / '.cache/spatial/definitive/interior-v2/A0302.blend'
 target.parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=str(source))
 sys.path.insert(0, str(directory))

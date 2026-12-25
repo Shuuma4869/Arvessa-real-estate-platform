@@ -2,7 +2,7 @@
 from PIL import Image, ImageStat
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]
-out=root/".agent-work/premium-93329f9/exterior/canopies"
+out=root/".cache/spatial/premium-93329f9/exterior/canopies"
 atlas=Image.new("RGBA",(960,640))
 for row,name in enumerate(["tree_small_02","island_tree_02"]):
     for col,angle in enumerate(["0","90","crown"]):

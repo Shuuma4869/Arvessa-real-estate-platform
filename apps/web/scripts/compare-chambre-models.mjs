@@ -6,9 +6,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(repo, ".agent-work/browsers");
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(repo, ".cache/e2e/browsers");
 const { chromium } = await import("@playwright/test");
-const work = path.join(repo, ".agent-work/archviz-c182217/interior");
+const work = path.join(repo, ".cache/e2e/archviz-c182217/interior");
 const evidence = path.join(repo, "docs/architectural-excellence/evidence/interior");
 const origin = "http://127.0.0.1:" + (process.env.ARVESSA_TEST_PORT || "3079");
 const variants = {

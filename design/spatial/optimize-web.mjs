@@ -10,7 +10,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 const here = dirname(fileURLToPath(import.meta.url)),
   root = resolve(here, "../..");
 const option = (name) => process.argv.find((arg) => arg.startsWith(name + "="))?.slice(name.length + 1);
-const source = resolve(root, option("--source-dir") || ".agent-work/photoreal/flagships");
+const source = resolve(root, option("--source-dir") || ".cache/spatial/photoreal/flagships");
 const selected = option("--scene");
 if (selected && !["A0302", "Stillwater"].includes(selected)) throw Error("Unknown source scene");
 const scenes = selected ? [selected] : ["A0302", "Stillwater"];

@@ -265,10 +265,10 @@
 }
 .flagship-cta {
   display: block;
-  background: #173d2e;
-  color: #faf5e8;
+  background: #0d625a;
+  color: #f4f9fb;
   padding: 14px 17px;
-  border-radius: 3px;
+  border-radius: 10px;
   font-size: 12px;
 }
 .flagship-note {
@@ -290,9 +290,9 @@
   font-size: 11px;
 }
 .flagship-room-list button[aria-pressed="true"] {
-  background: #244532;
-  color: #fff;
-  border-color: #244532;
+  background: #f4f9fb;
+  color: #0a242c;
+  border-color: #f4f9fb;
 }
 .flagship-tour .panorama-canvas {
   position: absolute;
@@ -430,53 +430,55 @@
 
 /* The showroom surrounds the table and inventory rail with one gallery wall. */
 .flagship-workspace[data-mode="model"] {
-  background: linear-gradient(118deg, #1b2421, #2e3028 73%, #43372c);
-  border: 1px solid #534e40;
+  background: linear-gradient(135deg, #0b2632, #0d363f 68%, #071922);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 22px;
   padding: clamp(12px, 1.6vw, 27px);
   gap: clamp(14px, 1.7vw, 30px);
-  color: #f3efdf;
+  color: #f4f9fb;
 }
 .flagship-workspace[data-mode="model"] .flagship-stage {
-  border: 1px solid #777367;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 15px;
-  background: #252825;
+  background: #0d212c;
 }
 .flagship-workspace[data-mode="model"] .flagship-toolbar {
-  background: #222722;
-  border-bottom: 1px solid #5c5b50;
+  background: rgba(10, 30, 42, 0.78);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
 }
 .flagship-workspace[data-mode="model"] .flagship-view-controls {
-  background: #252923;
+  background: #0b202b;
 }
 .flagship-workspace[data-mode="model"]
   :is(.flagship-view-controls, .flagship-toolbar)
   button {
-  color: #f6f2e8;
-  border-color: #76756a;
+  color: #f4f9fb;
+  border-color: rgba(255, 255, 255, 0.24);
 }
 .flagship-workspace[data-mode="model"]
   :is(.flagship-view-controls, .flagship-toolbar)
   button[aria-pressed="true"] {
-  background: #dfd4ba;
-  color: #24342b;
-  border-color: #dfd4ba;
+  background: #f4f9fb;
+  color: #0a242c;
+  border-color: #f4f9fb;
 }
 .flagship-workspace[data-mode="model"] .flagship-view-controls select {
-  background: #e7e4d7;
-  color: #18342a;
-  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #0a242c;
+  border-radius: 8px;
   padding: 5px;
 }
 .flagship-workspace[data-mode="model"] .flagship-view-controls span {
-  color: #d1ccbc;
+  color: #b7d7e2;
 }
 .flagship-workspace[data-mode="model"] .flagship-detail {
   align-self: start;
   padding: clamp(16px, 1.5vw, 25px);
-  background: linear-gradient(142deg, #f9f5df13, #c7a5820c);
-  border: 1px solid #666052;
-  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08), rgba(20, 184, 166, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px);
+  border-radius: 16px;
 }
 .flagship-workspace[data-mode="model"]
   .flagship-detail

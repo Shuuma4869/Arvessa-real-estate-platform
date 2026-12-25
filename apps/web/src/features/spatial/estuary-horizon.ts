@@ -59,11 +59,11 @@ export function estuaryHorizon() {
  float n=noise(w*vec2(.61,4.))-.5;
  vec3 refl=reflect(d,normalize(vec3(.08*n,1.,.14*n)));
  float gloss=pow(max(dot(refl,sun),0.),46.);
- vec3 water=mix(sky*vec3(.16,.32,.32),haze,.37*pow(1.+d.y,5.));
+ vec3 water=mix(sky*vec3(.11,.36,.44),haze,.37*pow(1.+d.y,5.));
  float ripples=noise(w*vec2(1.6,12.))-.5;
  refl=reflect(d,normalize(vec3(.042*n,1.,.11*n+.04*ripples)));
  float fresnel=.023+.977*pow(1.-abs(d.y),5.);
- if(stops>0.)water=mix(sky*vec3(.07,.14,.15),probe(refl),fresnel*.86);
+ if(stops>0.)water=mix(sky*vec3(.06,.18,.24),probe(refl),fresnel*.88);
  c=mix(haze*.61,water*(1.+.19*n)+glint*gloss*.72,smoothstep(.0,.045,-d.y));
  }
  gl_FragColor=vec4(c,1.);
@@ -78,9 +78,9 @@ export function estuaryHorizon() {
     const dusk = period === "evening",
       gold = period === "golden";
     uniforms.sun.value.fromArray(solarPresets[period].direction).normalize();
-    uniforms.sky.value.setHex(dusk ? 0x2c3c68 : gold ? 0x5c82a3 : 0x639fcc);
-    uniforms.haze.value.setHex(dusk ? 0xd98768 : gold ? 0xf8d2a2 : 0xe3f2ff);
-    uniforms.glint.value.setHex(dusk ? 0xff925e : gold ? 0xffc68c : 0xfff5df);
+    uniforms.sky.value.setHex(dusk ? 0x1b3362 : gold ? 0x4b7cb2 : 0x4d9de0);
+    uniforms.haze.value.setHex(dusk ? 0xd97d6a : gold ? 0xffcfa0 : 0xdef2ff);
+    uniforms.glint.value.setHex(dusk ? 0xff9466 : gold ? 0xffbc78 : 0xfff8e6);
     uniforms.duskGlow.value = dusk ? 1.0 : gold ? 0.35 : 0.0;
   }
   // Align the measured solar azimuth of each map with the key light.

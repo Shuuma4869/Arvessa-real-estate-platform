@@ -10,9 +10,9 @@ import bpy
 
 here = pathlib.Path(__file__).resolve().parent
 root = here.parents[1]
-edition = root / ".agent-work/closure-eebc5b8/exterior"
+edition = root / ".cache/spatial/closure-eebc5b8/exterior"
 edition.mkdir(parents=True, exist_ok=True)
-source = root / ".agent-work/definitive/exterior-v2/Stillwater.blend"
+source = root / ".cache/spatial/definitive/exterior-v2/Stillwater.blend"
 manifest = json.loads((root / "docs/frontend-definitive/evidence/restore-Stillwater.json").read_text())
 with source.open("rb") as stream:
     assert hashlib.file_digest(stream, "sha256").hexdigest() == manifest["sourceSha256"]
@@ -82,7 +82,7 @@ def bed(name,cx,cy,a,b,z,rotation):
     top=ribbon(name+" soil",[(cx+(x-cx)*.972,cy+(y-cy)*.91) for x,y in contour],.035,foliage_soil,.005)
     top.location.z=z+.35
 
-library=root/".agent-work/photoreal/library"
+library=root/".cache/spatial/photoreal/library"
 forms={
     "island_tree_02":["island_tree_02_LOD1"],
     "shrub_02":[f"shrub_02_{letter}_LOD2" for letter in "abcd"],

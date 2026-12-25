@@ -2,7 +2,7 @@
 from pathlib import Path
 import bpy, json, struct, hashlib
 root = Path(__file__).resolve().parents[2]
-out = root / '.agent-work/reality'
+out = root / '.cache/spatial/reality'
 out.mkdir(parents=True, exist_ok=True)
 prefs = bpy.context.preferences.addons['cycles'].preferences
 prefs.refresh_devices()

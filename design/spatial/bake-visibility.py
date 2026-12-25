@@ -8,7 +8,7 @@ import numpy as np
 from embreex.rtcore_scene import EmbreeScene
 from embreex.mesh_construction import TriangleMesh
 
-source = Path(".agent-work/v5")
+source = Path(".cache/spatial/v5")
 target = Path("apps/web/public/spatial-flagships")
 for model, dims, lo, hi, radius in [
     ("A0302", (128,40,128), (-.36,-.32,-.36), (10.76,3.16,10.76), .58),

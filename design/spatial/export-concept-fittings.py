@@ -12,7 +12,7 @@ from mathutils import Vector
 
 root = Path(__file__).resolve().parents[2]
 dest = root / "apps/web/public/spatial-flagships/library"
-work = root / ".agent-work/arch-experience/fittings"
+work = root / ".cache/spatial/arch-experience/fittings"
 work.mkdir(parents=True, exist_ok=True)
 cli = root / "design/spatial/node_modules/@gltf-transform/cli/bin/cli.js"
 

@@ -5,7 +5,7 @@ import math
 import sys
 
 root=Path(__file__).resolve().parents[2]
-out=root/".agent-work/architectural-c182217/exterior"
+out=root/".cache/spatial/architectural-c182217/exterior"
 bpy.ops.wm.open_mainfile(filepath=str(out/"Stillwater.blend"))
 scene=bpy.context.scene
 light="--light" in sys.argv

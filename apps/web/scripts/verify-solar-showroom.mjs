@@ -6,8 +6,8 @@ import sharp from "sharp";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const out = path.join(root, "docs/solar-architecture/evidence/walkthrough");
-const work = path.join(root, ".agent-work/solar-recordings");
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(root, ".agent-work/browsers");
+const work = path.join(root, ".cache/e2e/solar-recordings");
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(root, ".cache/e2e/browsers");
 const { chromium } = await import("playwright");
 const port = process.env.ARVESSA_TEST_PORT || "3095";
 assert.match(port, /^\d+$/);

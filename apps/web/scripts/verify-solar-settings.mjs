@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 const root = new URL("../../../", import.meta.url);
 const folder = new URL("docs/solar-architecture/evidence/walkthrough/", root);
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers", root));
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".cache/e2e/browsers", root));
 const { chromium } = await import("playwright");
 const accelerated = process.platform === "win32" && process.env.ARVESSA_SOFTWARE_GL !== "1";
 const browser = await chromium.launch({

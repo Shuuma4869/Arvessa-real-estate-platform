@@ -78,12 +78,67 @@ export function CouncilBoard({ module }: { module: string }) {
         ? ["adjustment", "refund"].includes(a.kind)
         : a.kind === "contract"),
   );
+  const roleFocusMap: Record<typeof role, [string, string][]> = {
+    buyer: [
+      ["Yêu thích", `${data.favorites.length} căn`],
+      ["Lịch mở", `${pending.length}`],
+      ["Báo giá", `${deals.length}`],
+    ],
+    sales: [
+      ["Lịch hôm nay", `${pending.filter((a) => day(Date.parse(a.date)) === day(now)).length}`],
+      ["Cơ hội mở", `${data.opportunities.filter((o) => o.assignee === id && o.stage !== "Không thành công").length}`],
+      ["Báo giá", `${deals.length}`],
+    ],
+    leader: [
+      ["Lịch đội ngũ", `${pending.length}`],
+      ["Chờ duyệt", `${data.approvals.filter((a) => a.status === "PENDING").length}`],
+      ["Nhân sự Sales", `${data.employees.filter((e) => e.role === "sales").length}`],
+    ],
+    support: [
+      ["Phiếu mở", `${visibleTickets(data.tickets, session).filter((t) => t.status !== "Đã giải quyết").length}`],
+      ["Quá hạn SLA", `${late.length}`],
+      ["Bàn giao", `${(data.handovers ?? []).length}`],
+    ],
+    legal: [
+      ["Dự án đủ mẫu", `${data.projects.filter((p) => p.file?.eligibility === "sample").length}/${data.projects.length}`],
+      ["Hợp đồng duyệt", `${approvals.length}`],
+      ["DSR mở", `${(data.privacyRequests ?? []).filter((r) => r.status === "OPEN").length}`],
+    ],
+    finance: [
+      ["Chờ đối soát", `${cases.length}`],
+      ["Chờ duyệt", `${approvals.length}`],
+      ["Hoa hồng", `${(data.commissions ?? []).length}`],
+    ],
+    manager: [
+      ["Căn trống", `${units.filter((u) => u.availability === "AVAILABLE").length}/${units.length}`],
+      ["Chờ duyệt", `${data.approvals.filter((a) => a.status === "PENDING").length}`],
+      ["SLA trễ", `${late.length}`],
+    ],
+    admin: [
+      ["Chế độ", data.rehearsal ?? "Chuẩn"],
+      ["Đồng hồ", data.demoClock?.label ?? "Thực"],
+      ["Nhật ký", `${data.audit.length}`],
+    ],
+    platform: [
+      ["Chính", "Hoạt động"],
+      ["Sandbox 02", data.labWorkspace?.paused ? "Tạm dừng" : "Hoạt động"],
+      ["Hỗ trợ 15p", access ? "Đang mở" : tech?.state === "pending" ? "Chờ duyệt" : "Đóng"],
+    ],
+  };
+  const roleFocus = roleFocusMap[role];
   return (
-    <section className="casebook">
+    <section className="casebook" data-role={role}>
       <header>
         <div>
-          <small>ARVESSA　/　MÔ PHỎNG</small>
+          <small>ARVESSA　/　VẬN HÀNH MÔ PHỎNG</small>
           <h2>{module === "profile" ? "Quyền riêng tư" : title}</h2>
+          <div className="role-focus-pills" aria-label="Tóm tắt vai trò">
+            {roleFocus.map(([k, v]) => (
+              <span key={k}>
+                {k}: <b>{v}</b>
+              </span>
+            ))}
+          </div>
         </div>
         {["finance", "legal", "sales"].includes(role) && (
           <button onClick={() => login(role, !id.endsWith("-2"))}>

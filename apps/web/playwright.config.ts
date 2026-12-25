@@ -14,13 +14,13 @@ export default defineConfig({
   retries: 0,
   reporter: [
     ["list"],
-    ["json", { outputFile: `../../.agent-work/e2e-results${suffix}.json` }],
+    ["json", { outputFile: `../../.cache/e2e/e2e-results${suffix}.json` }],
     [
       "html",
-      { outputFolder: `../../.agent-work/playwright-report${suffix}`, open: "never" },
+      { outputFolder: `../../.cache/e2e/playwright-report${suffix}`, open: "never" },
     ],
   ],
-  outputDir: `../../.agent-work/test-results${suffix}`,
+  outputDir: `../../.cache/e2e/test-results${suffix}`,
   use: {
     baseURL,
     headless: true,

@@ -3,7 +3,7 @@ import bpy, hashlib, pathlib, sys
 directory = pathlib.Path(__file__).resolve().parent
 root = directory.parents[1]
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-source = root / (args[0] if args else '.agent-work/photoreal/flagships/A0302.blend')
+source = root / (args[0] if args else '.cache/spatial/photoreal/flagships/A0302.blend')
 bpy.ops.wm.open_mainfile(filepath=str(source))
 sys.path.insert(0, str(directory))
 from production import *

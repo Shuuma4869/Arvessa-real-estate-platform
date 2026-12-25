@@ -4,12 +4,12 @@ import subprocess
 import bpy
 
 root = Path(__file__).resolve().parents[2]
-cache = root / '.agent-work/quality-spatial/furniture'
+cache = root / '.cache/spatial/quality-spatial/furniture'
 cache.mkdir(parents=True, exist_ok=True)
 cli = root / 'design/spatial/node_modules/@gltf-transform/cli/bin/cli.js'
 destination = root / 'apps/web/public/spatial-flagships/library'
 for name in ['potted_plant_02', 'modern_arm_chair_01', 'dining_chair_02']:
-    lib = root / '.agent-work/photoreal/library' / name
+    lib = root / '.cache/spatial/photoreal/library' / name
     bpy.ops.wm.read_factory_settings(use_empty=True)
     with bpy.data.libraries.load(str(lib / (name + '.blend'))) as (available, imported):
         imported.objects = available.objects

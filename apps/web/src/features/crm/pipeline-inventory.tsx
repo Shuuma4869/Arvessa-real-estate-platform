@@ -94,6 +94,13 @@ export function Pipeline() {
                 {stage}
                 <span>{rows.filter((o) => o.stage === stage).length}</span>
               </h3>
+              <p className="kanban-stage-total">
+                {compactMoney(
+                  rows
+                    .filter((o) => o.stage === stage)
+                    .reduce((sum, o) => sum + o.amount, 0),
+                )}
+              </p>
               {rows
                 .filter((o) => o.stage === stage)
                 .map((o) => (
@@ -237,6 +244,19 @@ export function Inventory() {
               {pr.name} · {rows.length} căn
             </h2>
             <Link href={`/explorer?project=${pr.id}`}>Xem 3D ↗</Link>
+          </div>
+          <div className="inventory-legend" aria-label="Chú giải tình trạng căn">
+            {([
+              ["AVAILABLE", "Còn trống", "#10b981"],
+              ["HELD", "Đang giữ", "#f59e0b"],
+              ["RESERVED", "Đã cọc", "#0ea5e9"],
+              ["SOLD", "Đã bán", "#94a3b8"],
+            ] as const).map(([st, label, color]) => (
+              <span key={st}>
+                <i style={{ background: color }} aria-hidden="true" />
+                {label}: <b>{rows.filter((u) => u.availability === st).length}</b>
+              </span>
+            ))}
           </div>
           <div className="inventory-grid">
             {rows.map((p) => (

@@ -1,6 +1,6 @@
 """Install a hash-pinned portable Blender into the ignored production cache."""
 import pathlib, hashlib, urllib.request, zipfile
-ROOT = pathlib.Path(__file__).resolve().parents[2] / '.agent-work/photoreal'
+ROOT = pathlib.Path(__file__).resolve().parents[2] / '.cache/spatial/photoreal'
 ROOT.mkdir(parents=True, exist_ok=True)
 NAME = 'blender-4.5.9-windows-x64'
 SHA256 = '41da973b9bf95bb312cbeff4d1982feb13259b43c821686b9bafea4dfe5477cf'

@@ -555,8 +555,8 @@ export function ProjectVisuals({ project }: { project: Project }) {
       </div>
       <p className="fine-print">
         {districtStudy
-          ? "Ảnh sa bàn và mặt đứng trích từ mô hình ARVESSA. Ảnh kiến trúc thể hiện ý tưởng bằng AI."
-          : "Ảnh thương mại minh họa bằng AI. Xem sa bàn để đối chiếu vị trí căn trên mô hình."}{" "}
+          ? "Ảnh sa bàn và mặt đứng trích từ mô hình ARVESSA. Ảnh kiến trúc minh họa ý tưởng không gian."
+          : "Ảnh phối cảnh kiến trúc minh họa không gian. Xem sa bàn để đối chiếu vị trí căn trên mô hình."}{" "}
         Mặt bằng khu đất minh họa cho dự án demo.
       </p>
       {photo !== null && (

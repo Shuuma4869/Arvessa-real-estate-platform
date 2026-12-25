@@ -7,7 +7,7 @@ const [label, port] = process.argv.slice(2);
 assert.match(label ?? "", /^[a-z0-9-]+$/);
 assert.match(port ?? "", /^\d+$/);
 const root = new URL("../../../", import.meta.url);
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers", root));
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".cache/e2e/browsers", root));
 const { chromium } = await import("playwright");
 const browser = await chromium.launch();
 const records = [];

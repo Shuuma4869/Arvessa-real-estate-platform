@@ -15,7 +15,7 @@ const out = resolve(
     "docs/premium-upgrade/evidence/realtime",
 );
 const base = "http://127.0.0.1:" + (process.env.ARVESSA_TEST_PORT || "3000");
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root, ".agent-work/browsers");
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root, ".cache/e2e/browsers");
 const { chromium } = await import("@playwright/test");
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
@@ -483,7 +483,7 @@ async function recordInteraction() {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     recordVideo: {
-      dir: resolve(root, ".agent-work/closure-eebc5b8/video"),
+      dir: resolve(root, ".cache/e2e/closure-eebc5b8/video"),
       size: { width: 960, height: 600 },
     },
   });

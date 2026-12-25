@@ -10,9 +10,9 @@ from mathutils import Matrix, Vector
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
-work = root / '.agent-work/premium-93329f9/interior'
+work = root / '.cache/spatial/premium-93329f9/interior'
 work.mkdir(parents=True, exist_ok=True)
-source = root / '.agent-work/quality-closure/interior-v3/A0302.blend'
+source = root / '.cache/spatial/quality-closure/interior-v3/A0302.blend'
 with source.open('rb') as stream:
     fingerprint = hashlib.file_digest(stream, 'sha256').hexdigest()
 restore = json.loads((root / 'docs/quality-closure/evidence/restore-A0302.json').read_text())

@@ -10,7 +10,7 @@ from mathutils import Vector
 
 ROOT = Path.cwd()
 SOURCES = ROOT / 'assets/spatial-sources'
-OUT = ROOT / '.agent-work/v3/art'
+OUT = ROOT / '.cache/spatial/v3/art'
 OUT.mkdir(parents=True, exist_ok=True)
 key = sys.argv[sys.argv.index('--') + 1]
 if key not in {'draft', 'final', 'top'}:

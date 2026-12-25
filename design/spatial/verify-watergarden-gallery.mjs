@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
 const root = process.cwd();
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root,".agent-work/browsers");
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root,".cache/spatial/browsers");
 const require = createRequire(resolve(root,"apps/web/package.json"));
 const { chromium } = require("@playwright/test");
 const out = resolve(root,"docs/quality-closure/evidence");

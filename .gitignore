@@ -1,5 +1,5 @@
-# Local research, AI drafts and temporary checks
-/.agent-work/
+# Local build cache, test artifacts, and offline production assets
+/.cache/
 
 # Secrets and machine-specific configuration
 .env

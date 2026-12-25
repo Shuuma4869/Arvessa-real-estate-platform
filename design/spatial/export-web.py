@@ -1,7 +1,7 @@
 """Export a separate balanced web derivative; the Cycles source stays intact."""
 import bpy, pathlib, sys, json, time
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CACHE = ROOT / '.agent-work/photoreal/flagships'
+CACHE = ROOT / '.cache/spatial/photoreal/flagships'
 args = sys.argv[sys.argv.index('--') + 1:]
 name = args[0]
 assert name in ['A0302', 'Stillwater']

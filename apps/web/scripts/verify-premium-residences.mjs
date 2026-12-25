@@ -6,7 +6,7 @@ import path from "node:path";
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(
   root,
-  ".agent-work/browsers",
+  ".cache/e2e/browsers",
 );
 const { chromium } = await import("@playwright/test");
 const base = process.env.ARVESSA_TEST_URL || "http://127.0.0.1:3063";

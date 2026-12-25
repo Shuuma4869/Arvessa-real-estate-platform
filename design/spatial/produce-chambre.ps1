@@ -5,8 +5,8 @@ $ErrorActionPreference='Stop'
 $repo=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 Push-Location $repo
 try {
-    $b=(Resolve-Path '.agent-work/photoreal/tools/blender-4.5.9-windows-x64/blender.exe').Path
-    $work='.agent-work/archviz-c182217/interior'
+    $b=(Resolve-Path '.cache/spatial/photoreal/tools/blender-4.5.9-windows-x64/blender.exe').Path
+    $work='.cache/spatial/archviz-c182217/interior'
     $source="$work/A0302.blend"
     $evidence='docs/architectural-excellence/evidence/interior'
     $sha=(Get-FileHash -LiteralPath $source).Hash.ToLowerInvariant()
@@ -36,7 +36,7 @@ try {
         $high=@('living','bedroom-1') | Where-Object {!(IsCurrent "$work/tour-4k/$_.json")}
         if ($high) {RunJob 'detail-tour' $b ($blenderArgs+@('design/spatial/render-room-tour.py','--','--source',$source,'--output',"$work/tour-4k",'--width','4096','--samples','64','--reuse-scene')+@($high))}
         RunJob 'publish-web-photos' 'python' @('design/spatial/publish-room-tour.py','--source-dir',$work,'--evidence-dir',$evidence,'--editorial')
-        RunJob 'publish-detail' 'python' @('design/spatial/publish-premium-apartment.py','panoramas','--source-dir',$work,'--evidence-dir',$evidence,'--previous-plates','.agent-work/premium-93329f9/interior','--previous-label','c182217','--current-label','Chambre et Bain')
+        RunJob 'publish-detail' 'python' @('design/spatial/publish-premium-apartment.py','panoramas','--source-dir',$work,'--evidence-dir',$evidence,'--previous-plates','.cache/spatial/premium-93329f9/interior','--previous-label','c182217','--current-label','Chambre et Bain')
     }
     if ($Stage -eq 'models') {
         $output="$work/delivery"

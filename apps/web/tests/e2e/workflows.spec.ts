@@ -339,7 +339,7 @@ test("responsive widths, keyboard, sound off and reduced-motion", async ({
         () => document.documentElement.scrollWidth <= window.innerWidth + 1,
       ),
     ).toBe(true);
-    await page.screenshot({ path: `../../.agent-work/landing-${width}.png` });
+    await page.screenshot({ path: `../../.cache/e2e/landing-${width}.png` });
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Mở điều hướng" }).click();

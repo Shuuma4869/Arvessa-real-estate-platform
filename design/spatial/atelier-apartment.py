@@ -11,8 +11,8 @@ from mathutils import Vector
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
-source = root / '.agent-work/definitive/interior-v2/A0302.blend'
-target = root / '.agent-work/quality-closure/interior-v3/A0302.blend'
+source = root / '.cache/spatial/definitive/interior-v2/A0302.blend'
+target = root / '.cache/spatial/quality-closure/interior-v3/A0302.blend'
 target.parent.mkdir(parents=True, exist_ok=True)
 previous = json.loads((root / 'docs/frontend-definitive/evidence/restore-A0302.json').read_text())
 with source.open('rb') as stream:
@@ -304,7 +304,7 @@ for dx in (-.18,.20):
 # Position individually from the imported world-space bounds, including asset scale.
 def collector_piece(asset_id, xyz, width, rotation, variant=None):
     old_objects = set(bpy.data.objects)
-    path = root/'.agent-work/photoreal/library'/asset_id/(asset_id+'.gltf')
+    path = root/'.cache/spatial/photoreal/library'/asset_id/(asset_id+'.gltf')
     bpy.ops.import_scene.gltf(filepath=str(path))
     imported = set(bpy.data.objects)-old_objects
     meshes = [o for o in imported if o.type=='MESH' and (not variant or variant in o.name)]

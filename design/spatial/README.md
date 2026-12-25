@@ -16,7 +16,7 @@ npm --prefix design/spatial ci
 python design/spatial/setup-blender.py
 python design/spatial/fetch-assets.py
 node design/spatial/export-contract.mjs
-$blender = '.agent-work/photoreal/tools/blender-4.5.9-windows-x64/blender.exe'
+$blender = '.cache/spatial/photoreal/tools/blender-4.5.9-windows-x64/blender.exe'
 & $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python design/spatial/verify-geometry.py
 & $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python design/spatial/build-exterior.py -- day golden aerial
 & $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python design/spatial/build-interior.py -- living kitchen dollhouse panorama
@@ -64,7 +64,7 @@ Chế độ cân bằng dùng alpha blending có phản xạ môi trường cho 
 - `export-web.py`: tạo bản cutaway và LOD cho web, giữ source Cycles; texture tối đa 1024 px, batch kiến trúc theo vật liệu, chia sẻ mesh cho cây.
 - `optimize-web.mjs`: kiểm tra GLB nguồn bằng Khronos Validator; dedup, GPU instancing, WebP quality 95 và Meshopt; sinh và sửa tangent suy biến, kiểm tra lại bản giải nén bằng `verify-web.mjs`. Ảnh render chuyển WebP quality 92. WebP giảm dung lượng truyền, **không** phải nén texture GPU như KTX2.
 
-File `.blend`, PNG gốc, HDRI/model nguồn và log ở `.agent-work/photoreal/`, được giữ local và Git ignore. Hai source scene nằm tại `flagships/Stillwater.blend` và `flagships/A0302.blend`; texture ngoài nằm trong `library/`. Cần giữ cả thư mục library hoặc chạy fetch trước khi mở source. Không commit các bản render thử hoặc bộ cài Blender. Bản clone sạch có GLB/ảnh web; source offline được tái lập bằng các lệnh trên.
+File `.blend`, PNG gốc, HDRI/model nguồn và log ở `.cache/spatial/photoreal/`, được giữ local và Git ignore. Hai source scene nằm tại `flagships/Stillwater.blend` và `flagships/A0302.blend`; texture ngoài nằm trong `library/`. Cần giữ cả thư mục library hoặc chạy fetch trước khi mở source. Không commit các bản render thử hoặc bộ cài Blender. Bản clone sạch có GLB/ảnh web; source offline được tái lập bằng các lệnh trên.
 
 Hệ tọa độ: Blender `(x, -z, height)` từ layout; GLB xuất Y-up thành `(x, height, z)`. Tỷ lệ đồng nhất `sqrt(107/(11.2×11.4))`. Đây là diện tích và mặt bằng minh họa, không phải BIM/CAD đã đo đạc. Các ảnh và panorama dùng cùng scene; dollhouse bỏ trần và hai tường ngoài để nhìn vào phòng. Light bổ trợ cutaway chỉ dùng cho ảnh dollhouse, không tồn tại trong panorama.
 

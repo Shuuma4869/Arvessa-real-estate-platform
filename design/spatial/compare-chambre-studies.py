@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 root=Path(__file__).resolve().parents[2]
-work=root/'.agent-work/archviz-c182217/interior'
+work=root/'.cache/spatial/archviz-c182217/interior'
 evidence=root/'docs/architectural-excellence/evidence/interior'
 evidence.mkdir(parents=True,exist_ok=True)
 with (work/'A0302.blend').open('rb') as f:

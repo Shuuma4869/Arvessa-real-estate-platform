@@ -17,7 +17,7 @@ root = directory.parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--width', type=int, default=2048)
 parser.add_argument('--samples', type=int, default=64)
-parser.add_argument('--source', type=pathlib.Path, default=root / '.agent-work/definitive/interior-v2/A0302.blend')
+parser.add_argument('--source', type=pathlib.Path, default=root / '.cache/spatial/definitive/interior-v2/A0302.blend')
 parser.add_argument('--output', type=pathlib.Path)
 parser.add_argument('--cpu', action='store_true')
 parser.add_argument('--reuse-scene', action='store_true', help='Retain Cycles scene data between registered views.')

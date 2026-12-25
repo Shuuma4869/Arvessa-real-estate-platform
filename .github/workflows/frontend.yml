@@ -20,7 +20,7 @@ jobs:
       ARVESSA_TEST_PORT: 3037
       ARVESSA_TEST_START: '1'
       NEXT_TELEMETRY_DISABLED: '1'
-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.agent-work/browsers
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/e2e/browsers
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -50,8 +50,8 @@ jobs:
         with:
           name: frontend-browser-evidence
           path: |
-            .agent-work/e2e-results*.json
-            .agent-work/playwright-report*
-            .agent-work/test-results*
+            .cache/e2e/e2e-results*.json
+            .cache/e2e/playwright-report*
+            .cache/e2e/test-results*
           include-hidden-files: true
           retention-days: 7

@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 root=Path(__file__).resolve().parents[2]
-lib=root/".agent-work/photoreal/library"
+lib=root/".cache/spatial/photoreal/library"
 out=root/"apps/web/public/images/district-studies/materials"
 out.mkdir(exist_ok=True,parents=True)
 sources=json.loads((Path(__file__).parent/"assets.lock.json").read_text())

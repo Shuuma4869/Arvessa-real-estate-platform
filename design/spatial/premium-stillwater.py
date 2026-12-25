@@ -8,8 +8,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = ROOT / ".agent-work/premium-93329f9/exterior"
-BASE = ROOT / ".agent-work/closure-eebc5b8/exterior/Stillwater.blend"
+OUT = ROOT / ".cache/spatial/premium-93329f9/exterior"
+BASE = ROOT / ".cache/spatial/closure-eebc5b8/exterior/Stillwater.blend"
 assert hashlib.file_digest(BASE.open("rb"), "sha256").hexdigest() == "7fb07ad1c34a00639bcadbdc929a7d7481780d3ec0a391fc67efd4fe04027349"
 bpy.ops.wm.open_mainfile(filepath=str(BASE))
 sys.path.insert(0,str(HERE))
@@ -63,7 +63,7 @@ for tx, ty, sign in [(-16.5,0,-1),(16.5,1.5,1)]:
         box("Terrace return / riveted flashing",(tx-7.0,ty-11.95,zz+.075),(8.48,.09,.07),copper,.01)
 
 def specimen(asset, mesh):
-    library=ROOT/".agent-work/photoreal/library"/asset
+    library=ROOT/".cache/spatial/photoreal/library"/asset
     with bpy.data.libraries.load(str(library/(asset+".blend")),link=False) as (_,loaded):
         loaded.objects=[mesh]
     data=loaded.objects[0].data

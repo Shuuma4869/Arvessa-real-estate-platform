@@ -26,7 +26,7 @@ import {
 import sharp from "sharp";
 import validator from "gltf-validator";
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const out = path.join(root, ".agent-work/architectural-c182217/exterior");
+const out = path.join(root, ".cache/spatial/architectural-c182217/exterior");
 const dir = "apps/web/public/spatial-flagships";
 const light = process.argv.includes("--light");
 const target = "estuary-details" + (light ? "-light" : "") + ".glb";

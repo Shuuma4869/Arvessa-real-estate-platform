@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess, bpy
 root = Path(__file__).resolve().parents[2]
-cache = root / '.agent-work/photoreal/library'
+cache = root / '.cache/spatial/photoreal/library'
 output = root / 'apps/web/public/spatial-flagships/library'
 cli = root / 'design/spatial/node_modules/@gltf-transform/cli/bin/cli.js'
 for name, extension in [('modern_coffee_table_01', 'blend'), ('antique_ceramic_vase_01', 'gltf')]:
@@ -22,7 +22,7 @@ for name, extension in [('modern_coffee_table_01', 'blend'), ('antique_ceramic_v
                 if images:
                     image.filepath = str(images[0])
                     image.reload()
-    raw = root / '.agent-work' / (name+'-concept-raw.glb')
+    raw = root / '.cache/spatial' / (name+'-concept-raw.glb')
     bpy.ops.export_scene.gltf(filepath=str(raw), export_cameras=False, export_lights=False, export_animations=False)
     subprocess.run(['node',str(cli),'optimize',str(raw),str(output/(name+'.glb')),
                     '--compress','quantize','--texture-compress','webp','--texture-size','512',

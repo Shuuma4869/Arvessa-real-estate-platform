@@ -222,15 +222,19 @@ main.flagship-landing {
 }
 .flagship-landing .atelier-search .button,
 .flagship-landing .atelier-invitation .button {
-  background: var(--v3-forest);
+  background: linear-gradient(135deg, #0d625a, #0a2a36);
   color: white;
+  border: 0;
+  box-shadow: 0 10px 24px -8px rgba(10, 42, 54, 0.35);
 }
 .flagship-landing .atelier-invitation {
-  background: var(--v3-dark);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(20, 184, 166, 0.24), transparent 58%),
+    linear-gradient(165deg, #0b2430, #07161e);
 }
 .flagship-landing .atelier-invitation .button {
-  background: var(--v3-ivory);
-  color: var(--v3-forest);
+  background: #f4f9fb;
+  color: #0a242c;
 }
 .flagship-landing .atelier-invitation .form-stack {
   max-width: 600px;
@@ -443,35 +447,43 @@ main.flagship-landing {
 .arrival[data-edition=v4] .arrival-links a:last-child{border-color:transparent;padding-inline:4px}
 @media(min-width:1001px){
  body:has(.arrival[data-edition=v4]) .public-header.on-hero{
-   inset:0 4% auto;color:#102e24;border:0;height:90px;
-   & .logo{filter:brightness(0) saturate(100%) invert(17%) sepia(12%) saturate(1471%) hue-rotate(110deg)}
-   & :is(a,button){color:#153d31}
-   & .header-account{border-color:#25463550}
+   inset:14px 3.5% auto;color:#0a242c;height:72px;padding-inline:26px;
+   border-radius:999px;
+   background:rgba(255,255,255,.74);
+   backdrop-filter:blur(22px) saturate(180%);
+   border:1px solid rgba(255,255,255,.84);
+   box-shadow:0 12px 34px -10px rgba(8,28,36,.14),inset 0 1px 0 rgba(255,255,255,.94);
+   & .logo{filter:brightness(0) saturate(100%) invert(13%) sepia(24%) saturate(1350%) hue-rotate(148deg)}
+   & :is(a,button){color:#0d2c36}
+   & .header-account{border-color:rgba(13,92,84,.26);background:rgba(13,92,84,.08);border-radius:999px;padding:8px 16px}
  }
  .arrival[data-edition=v4]{
-    color:#133c30;background:#f9f6ee;padding:115px 4% 96px;
-    & .hero-scene-image{inset:90px 1.6% 2.5% 49%;width:auto;height:auto;border-radius:28px;overflow:hidden;animation:none}
+    color:#0a242c;background:var(--canvas-mesh);padding:118px 4% 96px;
+    & .hero-scene-image{inset:96px 1.8% 2.8% 49%;width:auto;height:auto;border-radius:30px;overflow:hidden;animation:none;border:1px solid rgba(255,255,255,.78);box-shadow:0 32px 72px -18px rgba(8,28,36,.28)}
     & .hero-scene-image img{object-position:64% 50%}
-    & .hero-scene-image:after{background:linear-gradient(transparent 70%,#04191399)}
+    & .hero-scene-image:after{background:linear-gradient(transparent 66%,rgba(5,22,32,.66))}
     & .arrival-copy{width:46%;max-width:none;text-shadow:none}
     & h1{font-size:clamp(44px,4.35vw,96px);line-height:1.09}
-    & .arrival-summary{color:#43584c;margin:22px 0 28px}
+    & .arrival-summary{color:#3f5866;margin:22px 0 28px}
     & .arrival-links{font-size:clamp(13px,1.03vw,18px)}
-    & .arrival-links a{border-color:#14352b55}
-    & .arrival-links a:first-child{background:#12382d;color:white}
-    & .arrival-links a:hover{background:#e7dfca;color:#153e32}
+    & .arrival-links a{border-color:rgba(13,44,54,.2);background:rgba(255,255,255,.68);backdrop-filter:blur(14px)}
+    & .arrival-links a:first-child{background:linear-gradient(135deg,#0d625a,#0a2a36);color:white;border-color:transparent;box-shadow:0 12px 28px -8px rgba(10,42,54,.38)}
+    & .arrival-links a:hover{background:#e4f1f5;color:#0a242c}
+    & .arrival-links a:first-child:hover{background:linear-gradient(135deg,#107a70,#0e3848);color:white}
     & .arrival-pin{color:white;right:15%;top:52%}
+    & .arrival-pin button{background:rgba(8,26,36,.62);backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.32);box-shadow:0 10px 28px rgba(3,14,22,.34)}
     & .arrival-pin button:not([aria-expanded=true]):after{content:"";position:absolute;top:100%;height:58px;left:50%;border-left:1px solid #fffe}
     & .arrival-pin button:not([aria-expanded=true]):before{content:"";position:absolute;top:calc(100% + 58px);left:50%;transform:translateX(-50%);background:white;width:10px;height:10px;box-shadow:0 0 0 4px #0006,0 0 0 6px white;border-radius:50%}
     & .arrival-studies{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(24px,5vh,76px);gap:18px}
-    & .arrival-studies button{position:relative;overflow:hidden;border-radius:18px;padding:0;isolation:isolate}
-    & .arrival-studies img{object-fit:cover;display:block;height:clamp(126px,21vh,300px);width:100%}
-    & .arrival-studies span{position:absolute;inset:auto 0 0;padding:40px 15px 15px;display:flex;align-items:center;justify-content:space-between;font-size:13px;text-align:left;color:white;background:linear-gradient(transparent,#061712db)}
+    & .arrival-studies button{position:relative;overflow:hidden;border-radius:20px;padding:0;isolation:isolate;border:1px solid rgba(255,255,255,.85);box-shadow:0 16px 38px -12px rgba(8,28,36,.18)}
+    & .arrival-studies img{object-fit:cover;display:block;height:clamp(126px,21vh,300px);width:100%;transition:transform 420ms var(--ease)}
+    & .arrival-studies button:hover img{transform:scale(1.04)}
+    & .arrival-studies span{position:absolute;inset:auto 0 0;padding:42px 16px 15px;display:flex;align-items:center;justify-content:space-between;font-size:13px;text-align:left;color:white;background:linear-gradient(transparent,rgba(6,22,32,.86))}
     & .arrival-footer{inset:auto 4% 5% 4%;padding:0;border:0;color:white}
-    & .arrival-footer a{color:#143629}
-    & .arrival-chapters{gap:2px;border-radius:36px;background:#fbf7edee;padding:4px;color:#16382f}
-    & .arrival-chapters button{padding:0 16px;border-radius:30px}
-    & .arrival-chapters button:is(:hover,[aria-pressed=true]){background:#133c30;color:white}
+    & .arrival-footer a{color:#0d2c36}
+    & .arrival-chapters{gap:2px;border-radius:999px;background:rgba(255,255,255,.80);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 32px rgba(6,22,30,.20);padding:4px;color:#0d2c36}
+    & .arrival-chapters button{padding:0 16px;border-radius:999px}
+    & .arrival-chapters button:is(:hover,[aria-pressed=true]){background:linear-gradient(135deg,#0d625a,#0a2a36);color:white}
     & .arrival-arrows{gap:10px}
  }
 }

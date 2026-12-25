@@ -5,10 +5,10 @@ from pathlib import Path
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / ".agent-work/premium-93329f9/exterior/canopies"
+OUT = ROOT / ".cache/spatial/premium-93329f9/exterior/canopies"
 OUT.mkdir(parents=True, exist_ok=True)
 for specimen in ["tree_small_02", "island_tree_02"]:
-    asset = ROOT / ".agent-work/photoreal/library" / specimen / (specimen+".blend")
+    asset = ROOT / ".cache/spatial/photoreal/library" / specimen / (specimen+".blend")
     bpy.ops.wm.open_mainfile(filepath=str(asset))
     tree = bpy.data.objects[specimen+"_LOD1"]
     # The vendor files carry multiple LODs at the same origin.
