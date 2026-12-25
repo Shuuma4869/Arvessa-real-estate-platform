@@ -18,6 +18,7 @@ import {
 import { useDemo } from "@/services/store";
 import { compactMoney } from "@/domain/format";
 import { balance, confirmed } from "@/domain/payment-balance";
+import { statusNames } from "@/domain/reservation";
 import { roleNames, roles, Scope } from "@/domain/types";
 
 function HealthPingBadge() {
@@ -101,7 +102,11 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
               <text x="42" y="47" textAnchor="middle" className="exec-ring-label">{progressPct}%</text>
             </svg>
             <div className="exec-buyer-actions">
-              <strong>{res ? `Hồ sơ giữ chỗ: ${res.status}` : "Sẵn sàng đặt lịch tham quan riêng"}</strong>
+              <strong>
+                {res
+                  ? `Hồ sơ giữ chỗ: ${statusNames[res.status] ?? res.status}`
+                  : "Sẵn sàng đặt lịch tham quan riêng"}
+              </strong>
               <div className="exec-link-row">
                 <Link href="/showroom">Mở Showroom 3D <ArrowUpRight size={14} /></Link>
                 <Link href={`/properties/${unit?.id || "A0302"}`}>Bản vẽ CAD &amp; 360° <ArrowUpRight size={14} /></Link>
@@ -116,13 +121,14 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
 
   if (role === "sales") {
     const stages = ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Thành công"];
-    const counts = stages.map((st) => data.opportunities.filter((o) => o.stage === st).length);
+    const myOpps = data.opportunities.filter((o) => o.assignee === session?.id);
+    const counts = stages.map((st) => myOpps.filter((o) => o.stage === st).length);
     const maxC = Math.max(1, ...counts);
-    const openVal = data.opportunities
+    const openVal = myOpps
       .filter((o) => o.stage !== "Không thành công")
       .reduce((s, o) => s + o.amount, 0);
     const estComm = Math.round(openVal * 0.01 * 0.6);
-    const hotLeads = data.leads.slice(0, 3);
+    const hotLeads = data.leads.filter((l) => l.assignee === session?.id).slice(0, 3);
     return (
       <section className="exec-deck exec-double" aria-label="Phễu chuyển đổi kinh doanh">
         <div className="exec-split">
@@ -199,7 +205,7 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
           <span className="exec-icon-box"><Layers size={18} /></span>
           <small>Tỷ lệ giữ SLA (demo)</small>
           <strong>96%</strong>
-          <Link href="/crm/teams">Điều phối đội ngũ <ArrowUpRight size={14} /></Link>
+          <Link href="/management/teams">Điều phối đội ngũ <ArrowUpRight size={14} /></Link>
         </div>
       </section>
     );

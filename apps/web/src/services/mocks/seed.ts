@@ -68,20 +68,39 @@ export function createSeed(now = Date.now()): DemoState {
       for (let floor = 1; floor <= p.floors; floor++)
         for (let number = 1; number <= 4; number++) {
           const id = `${tower}${String(floor).padStart(2, "0")}0${number}`;
+          const isCedar = p.id === "cedar";
+          const isHorizon = p.id === "horizon";
+          const unitName = isCedar
+            ? `${number === 4 ? "Canopy villa" : "Courtyard residence"} ${id}`
+            : isHorizon
+              ? `${number === 4 ? "Ocean penthouse" : "Bayfront residence"} ${id}`
+              : `${number === 4 ? "Sky residence" : "Garden residence"} ${id}`;
+          const pricePremium = isCedar ? 1_670_000_000 : isHorizon ? 2_420_000_000 : 0;
+          const unitView = isCedar
+            ? number % 2
+              ? "Hồ Tây"
+              : "Vườn thiền"
+            : isHorizon
+              ? number % 2
+                ? "Biển Sơn Trà"
+                : "Vịnh biển"
+              : number % 2
+                ? "Sông"
+                : "Vườn";
           properties.push({
             id,
             projectId: p.id,
             tower,
             floor,
             number,
-            name: `${number === 4 ? "Sky residence" : "Garden residence"} ${id}`,
+            name: unitName,
             type: unitType(number, floor, p.floors),
             beds: number === 1 ? 1 : number === 4 ? 3 : 2,
             baths: number === 1 ? 1 : 2,
             area: 65 + number * 18 + floor * 2,
-            price: initialPrice(number, floor),
+            price: initialPrice(number, floor) + pricePremium,
             direction: number % 2 ? "Đông Nam" : "Tây Bắc",
-            view: number % 2 ? "Sông" : "Vườn",
+            view: unitView,
             availability: floor === 2 && number === 4 ? "SOLD" : "AVAILABLE",
             image: p.image,
           });

@@ -49,9 +49,9 @@ const GARDEN_ROOMS: RoomPin[] = [
     titleVi: "Phòng khách sân vườn",
     titleEn: "Garden living salon",
     subtitle: "Lò sưởi dài · Kính mở thẳng ra hiên gỗ",
-    x: 37,
+    x: 36,
     y: 44,
-    image360: "/images/signature/pano-living-firepit.webp",
+    image360: "/images/signature/tier-garden-living.webp",
     equirect: "/spatial-flagships/tour/A0302-living-v4.webp",
   },
   {
@@ -60,8 +60,8 @@ const GARDEN_ROOMS: RoomPin[] = [
     titleVi: "Hồ bơi sân vườn riêng",
     titleEn: "Private plunge pool",
     subtitle: "Bể sục nước tràn · Sàn đá travertine",
-    x: 27,
-    y: 70,
+    x: 24,
+    y: 72,
     image360: "/images/signature/stillwater-pool-4k.webp",
     equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
@@ -71,8 +71,8 @@ const GARDEN_ROOMS: RoomPin[] = [
     titleVi: "Giàn pergola & BBQ",
     titleEn: "Garden pergola",
     subtitle: "Bàn tiệc ngoài trời dưới tán cây xanh",
-    x: 15,
-    y: 54,
+    x: 13,
+    y: 50,
     image360: "/images/signature/tier-garden-balcony.webp",
     equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
@@ -82,8 +82,8 @@ const GARDEN_ROOMS: RoomPin[] = [
     titleVi: "Bếp đảo & Bàn ăn gỗ óc chó",
     titleEn: "Kitchen & dining",
     subtitle: "Đảo bếp Calacatta · Bếp ẩn đồng bộ",
-    x: 46,
-    y: 30,
+    x: 47,
+    y: 31,
     image360: "/images/signature/stillwater-360-dining.webp",
     equirect: "/spatial-flagships/tour/v5/A0302-kitchen-360.webp",
   },
@@ -94,7 +94,7 @@ const GARDEN_ROOMS: RoomPin[] = [
     titleEn: "Master suite",
     subtitle: "Cửa lùa sát sàn ra hiên lửa trại riêng",
     x: 56,
-    y: 56,
+    y: 57,
     image360: "/images/signature/stillwater-360-master.webp",
     equirect: "/spatial-flagships/tour/v5/A0302-bedroom-1-360.webp",
   },
@@ -104,8 +104,8 @@ const GARDEN_ROOMS: RoomPin[] = [
     titleVi: "Phòng tắm đá cẩm thạch",
     titleEn: "Marble spa bath",
     subtitle: "Bồn tắm độc lập · Đôi lavabo soi gương sáng",
-    x: 74,
-    y: 28,
+    x: 78,
+    y: 36,
     image360: "/images/signature/stillwater-360-spa.webp",
     equirect: "/spatial-flagships/tour/A0302-bath-1-360.webp",
   },
@@ -272,7 +272,7 @@ const ARRIVAL_SPOTS = [
 ];
 
 const FLOOR_BANDS = [
-  { key: "PH", unitId: "A0601", label: "PH 20", title: "The Crown", top: 13, height: 11, hint: "Tầng mái · Sky Spa" },
+  { key: "PH", unitId: "A0604", label: "PH 20", title: "The Crown", top: 13, height: 11, hint: "Tầng mái · Sky Spa" },
   { key: "T5", unitId: "A0502", label: "Tầng 5", title: "Horizon Suite", top: 24, height: 10, hint: "Tầm nhìn toàn sông" },
   { key: "T4", unitId: "A0402", label: "Tầng 4", title: "Garden Gallery", top: 34, height: 10, hint: "Ban công sâu thoáng" },
   { key: "T3", unitId: "A0302", label: "Tầng 3", title: "The Lantern", top: 44, height: 11, hint: "Căn mẫu 107 m²" },
@@ -303,7 +303,7 @@ export default function SignatureShowroom() {
   const [pitch, setPitch] = useState(0);
   const [fov, setFov] = useState(72);
   const [hintHidden, setHintHidden] = useState(false);
-  const [flightClass, setFlightClass] = useState("sig-stage-enter");
+  const [flightClass, setFlightClass] = useState("");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ active: boolean; startX: number; startYaw: number }>({
     active: false,
@@ -493,11 +493,13 @@ export default function SignatureShowroom() {
 
       {/* VIEW 1: Tower Elevation with Interactive Floor Bands */}
       {mode === "tower" && (
-        <section className="sig-stage sig-tower-stage sig-stage-enter" aria-label="Mặt đứng tháp The Stillwater">
+        <section className={`sig-stage sig-tower-stage ${flightClass}`.trim()} aria-label="Mặt đứng tháp The Stillwater">
           <img
             src="/images/signature/stillwater-tower-elevation.webp"
             alt="Phối cảnh mặt đứng The Stillwater lúc hoàng hôn"
             className="sig-bg-plate"
+            fetchPriority="high"
+            decoding="sync"
           />
           <div className="sig-tower-scrim" />
 

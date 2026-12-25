@@ -14,6 +14,7 @@ import { Property } from "@/domain/types";
 import { compactMoney } from "@/domain/format";
 import { statusNames } from "@/domain/reservation";
 import { useDemo } from "@/services/store";
+import "../marketing/public-spatial.css";
 
 export function PropertyCard({
   property: p,

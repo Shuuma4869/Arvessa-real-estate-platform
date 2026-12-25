@@ -10,7 +10,6 @@ import { SoundBar } from "./sound-bar";
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [lang, setLang] = useState<"vi" | "en">("vi");
   const path = usePathname();
   const { session } = useDemo();
   const isHero = path === "/";
@@ -25,22 +24,13 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("scroll", sync);
   }, []);
 
-  const navLinks =
-    lang === "en"
-      ? [
-          { href: "/discover", label: "Collection" },
-          { href: "/showroom", label: "3D Showroom" },
-          { href: "/explorer?mode=aerial", label: "Masterplan" },
-          { href: "/projects/stillwater", label: "Projects" },
-          { href: "/journal", label: "Journal" },
-        ]
-      : [
-          { href: "/discover", label: "Bộ sưu tập" },
-          { href: "/showroom", label: "Showroom 3D" },
-          { href: "/explorer?mode=aerial", label: "Tổng mặt bằng" },
-          { href: "/projects/stillwater", label: "Dự án" },
-          { href: "/journal", label: "Góc nhìn" },
-        ];
+  const navLinks = [
+    { href: "/discover", label: "Bộ sưu tập" },
+    { href: "/showroom", label: "Showroom 3D" },
+    { href: "/explorer?mode=aerial", label: "Tổng mặt bằng" },
+    { href: "/projects/stillwater", label: "Dự án" },
+    { href: "/journal", label: "Góc nhìn" },
+  ];
 
   return (
     <>
@@ -81,14 +71,6 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="header-actions">
-          <button
-            type="button"
-            className="lang-pill"
-            aria-label={lang === "vi" ? "Chuyển ngôn ngữ sang tiếng Anh" : "Switch language to Vietnamese"}
-            onClick={() => setLang((l) => (l === "vi" ? "en" : "vi"))}
-          >
-            {lang === "vi" ? "VI" : "EN"}
-          </button>
           <SoundBar tone={isLightHeader ? "light" : "dark"} />
           <Link
             className="header-account"
@@ -98,9 +80,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
                 : "/sign-in"
             }
           >
-            {session
-              ? lang === "en" ? "Workspace" : "Không gian của tôi"
-              : lang === "en" ? "Sign in" : "Đăng nhập"}
+            {session ? "Không gian của tôi" : "Đăng nhập"}
             <ArrowUpRight size={15} />
           </Link>
           <button

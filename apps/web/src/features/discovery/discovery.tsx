@@ -227,7 +227,7 @@ export default function Discovery() {
           {luxFilter("Phòng tắm", "baths", ["1", "2"])}
           {luxFilter("Tầng", "floor", ["1", "2", "3", "4", "5", "6"])}
           {luxFilter("Hướng", "direction", ["Đông Nam", "Tây Bắc"])}
-          {luxFilter("Tầm nhìn", "view", ["Sông", "Vườn"])}
+          {luxFilter("Tầm nhìn", "view", ["Sông", "Vườn", "Hồ Tây", "Vườn thiền", "Biển Sơn Trà", "Vịnh biển"])}
           {luxFilter("Tình trạng", "availability", [
             { value: "AVAILABLE", label: "Còn trống" },
             { value: "HELD", label: "Đang giữ" },

@@ -9,6 +9,35 @@ import { handoverStatusNames } from "@/domain/handover";
 import { privacyKindNames, privacyStatusNames, type PrivacyRequestKind, type PrivacyRequestStatus } from "@/domain/privacy";
 import { Badge, Button, Field } from "@/components/ui";
 
+const INSTALLMENT_LABELS: Record<string, string> = {
+  PLANNED: "Kế hoạch",
+  OPEN: "Đến hạn",
+  PARTIAL: "Thu một phần",
+  SETTLED: "Đã tất toán",
+  OVERDUE: "Quá hạn",
+};
+const LEDGER_LABELS: Record<string, string> = {
+  CREDIT: "Ghi có",
+  ALLOCATION: "Phân bổ kỳ",
+  REFUND: "Hoàn tiền",
+  REVERSAL: "Bút toán đảo",
+};
+const COMMISSION_LABELS: Record<string, string> = {
+  ACCRUED: "Tạm tính",
+  APPROVED: "Đã duyệt",
+  PAID: "Đã chi",
+};
+const SEVERITY_LABELS: Record<string, string> = {
+  LOW: "Nhẹ",
+  MEDIUM: "Trung bình",
+  HIGH: "Cao",
+};
+function shortRef(id: string, prefix: string): string {
+  const parts = id.split("-");
+  const tail = parts[parts.length - 1];
+  return id.length > 16 ? `${prefix}-${tail.padStart(2, "0")}` : id;
+}
+
 export function BuyerTransactionStepper() {
   const { data, session } = useDemo();
   if (!session || session.role !== "buyer") return null;
@@ -66,7 +95,7 @@ export function FinanceReceivablesWorkbench() {
     <section className="panel" style={{ marginTop: 24 }} aria-label="Sổ công nợ, quỹ số dư chung và hoa hồng">
       <div className="panel-header">
         <div>
-          <small className="eyebrow">ENTERPRISE LEDGER · QA Q-04</small>
+          <small className="eyebrow">QUẢN TRỊ CÔNG NỢ &amp; SỔ CÁI</small>
           <h2>Quỹ số dư chung, tiến độ 4 đợt &amp; hoa hồng</h2>
         </div>
         <Badge>{receivables.length} kỳ thu</Badge>
@@ -80,7 +109,7 @@ export function FinanceReceivablesWorkbench() {
         return (
           <div key={payment.id} className="pool-meter">
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-              <strong>Giao dịch {payment.id}</strong>
+              <strong title={payment.id}>Giao dịch {shortRef(payment.id, "GD")}</strong>
               <span>Tổng xác nhận: <b>{money(pool.confirmedAmount)}</b></span>
             </div>
             <div className="pool-bar" role="img" aria-label={`Đã phân bổ ${allocPct}%, Đang hoàn ${refundPct}%`}>
@@ -102,7 +131,7 @@ export function FinanceReceivablesWorkbench() {
             <div key={item.id} className="installment-item">
               <div>
                 <strong>{item.label}</strong>
-                <small>{item.percent}% · Hạn {item.dueDate} · {item.status}</small>
+                <small>{item.percent}% · Hạn {item.dueDate} · {INSTALLMENT_LABELS[item.status] ?? item.status}</small>
               </div>
               <div className="installment-amount">
                 <strong>{money(item.plannedAmount)}</strong>
@@ -125,7 +154,9 @@ export function FinanceReceivablesWorkbench() {
             {ledger.map((entry) => (
               <div key={entry.id} className="installment-item">
                 <div>
-                  <strong>{entry.kind} · {entry.id}</strong>
+                  <strong title={entry.id}>
+                    {LEDGER_LABELS[entry.kind] ?? entry.kind} · {shortRef(entry.id, "BT")}
+                  </strong>
                   <small>
                     {entry.reason} · {entry.actorId} · {dateTime(entry.at)}
                     {entry.referenceId ? ` · Liên kết ${entry.referenceId}` : ""}
@@ -177,7 +208,7 @@ export function FinanceReceivablesWorkbench() {
                   </small>
                 </div>
                 <div className="actions">
-                  <Badge>{comm.status}</Badge>
+                  <Badge>{COMMISSION_LABELS[comm.status] ?? comm.status}</Badge>
                   {session?.role === "finance" && comm.status === "ACCRUED" && (
                     <Button
                       className="secondary"
@@ -256,7 +287,7 @@ export function HandoverWarrantyPanel() {
             {h.snags.map((s) => (
               <div key={s.id} className="installment-item">
                 <div>
-                  <strong>{s.room} · {s.severity}</strong>
+                  <strong>{s.room} · Mức độ: {SEVERITY_LABELS[s.severity] ?? s.severity}</strong>
                   <small>{s.note}</small>
                 </div>
                 <div className="actions">

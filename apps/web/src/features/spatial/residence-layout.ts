@@ -14,7 +14,7 @@ export function registeredLayout(){
 export function residenceCoverage(p: ResidenceRecord) {
   const registered = p.id === stillwaterResidence.id && p.projectId === stillwaterResidence.projectId && p.beds === stillwaterResidence.beds && p.baths === stillwaterResidence.baths && p.area === stillwaterResidence.area;
   const family: PlanFamily = p.type === "Penthouse" && p.beds === 3 ? "terrace"
-    : p.beds === 2 && p.view === "Sông" && p.direction === "Đông Nam" ? "gallery" : "open";
+    : p.beds === 2 && ["Sông", "Hồ Tây", "Biển Sơn Trà"].includes(p.view) && p.direction === "Đông Nam" ? "gallery" : "open";
   const layout = residenceLayout(p.beds, p.area, family, p.baths);
   const match = p.beds === layout.beds && p.baths === (p.beds === 1 ? 1 : 2);
   const tourAsset = registered ? "A0302" : !match ? null
