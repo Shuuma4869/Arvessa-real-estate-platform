@@ -1,4 +1,4 @@
-# ARVESSA — Nền tảng Bất động sản Cao cấp & Không gian 3D Tương tác
+# ARVESSA — Hệ thống quản trị và điều hành kinh doanh bất động sản tích hợp và trực quan hóa 3D
 
 ![Next.js](https://img.shields.io/badge/Next.js-16.4.6-111418?style=flat-square&logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-111418?style=flat-square&logo=react)
