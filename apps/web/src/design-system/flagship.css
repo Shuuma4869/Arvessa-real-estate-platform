@@ -2443,7 +2443,8 @@ body:has(.river-mp) .public-footer {
   color: #f8f7f4 !important;
 }
 .public-page,
-.explorer-page {
+.explorer-page,
+.flagship-review {
   padding-top: 112px !important;
 }
 .page-back-row {
@@ -2481,7 +2482,8 @@ body:has(.river-mp) .public-footer {
   .public-header .logo {
     height: 22px !important;
   }
-  .public-header nav.open {
+  .public-header nav.open,
+  .public-header.on-hero nav.open {
     display: flex;
     position: fixed;
     top: 82px;
@@ -2489,9 +2491,9 @@ body:has(.river-mp) .public-footer {
     right: 12px;
     padding: 18px;
     border-radius: 22px;
-    background: rgba(14, 17, 22, 0.94);
+    background: rgba(14, 17, 22, 0.96) !important;
     backdrop-filter: blur(28px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
