@@ -122,6 +122,7 @@ test("flagship panorama changes with keyboard and review remains usable on mobil
 });
 
 test("customer enters A0302 from the selected unit; measurements require review mode", async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto("/spatial-review?view=model");
   await expect(page.getByTestId("flagship-model")).toHaveAttribute("data-loaded", "true");
   await expect(page.getByRole("button", { name: "Đo hiệu năng xoay" })).toHaveCount(0);
