@@ -64,19 +64,19 @@
   background: radial-gradient(ellipse at 50% 24%, #f1e3ce, #d4bc9b 68%, #b99b74);
 }
 .residence-stage.mode-dollhouse[data-palette="walnut"] .residence-view canvas {
-  filter: sepia(0.24) saturate(1.18) brightness(0.96);
+  filter: sepia(0.18) saturate(1.14);
 }
 .residence-stage.mode-dollhouse[data-palette="obsidian"] .residence-view {
   background: radial-gradient(ellipse at 50% 24%, #353c48, #1d222a 68%, #101318);
 }
 .residence-stage.mode-dollhouse[data-palette="obsidian"] .residence-view canvas {
-  filter: brightness(0.84) contrast(1.14) saturate(0.82);
+  filter: contrast(1.12) brightness(0.92);
 }
 .dollhouse-palette-bar {
   position: absolute;
   bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 18px;
+  transform: none;
   z-index: 14;
   display: inline-flex;
   gap: 5px;
@@ -102,6 +102,18 @@
 .dollhouse-palette-bar button[aria-pressed="true"] {
   background: #111418;
   color: #f8f7f4;
+}
+@media (max-width: 700px) {
+  .dollhouse-palette-bar {
+    bottom: 10px;
+    left: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .dollhouse-palette-bar button {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
 }
 .plan-key { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; font-size:.72rem; color:#344a3d; }
 .plan-key span { display:inline-flex; align-items:center; gap:7px; }

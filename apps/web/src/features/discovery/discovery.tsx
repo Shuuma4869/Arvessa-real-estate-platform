@@ -139,6 +139,8 @@ export default function Discovery() {
                     alt={project.name}
                     width={640}
                     height={360}
+                    loading="eager"
+                    fetchPriority="high"
                     sizes="(max-width:900px) 92vw, 31vw"
                   />
                   <div className="r5-proj-overlay">

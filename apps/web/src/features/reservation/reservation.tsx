@@ -617,7 +617,10 @@ export function PaymentList() {
               <Badge>{p.status}</Badge>
             </header>
             <p className="fine-print">
-              {p.id} · Căn{" "}
+              <span title={p.id}>
+                {p.id.length > 12 ? `GD-${p.id.slice(-6)}` : p.id}
+              </span>{" "}
+              · Căn{" "}
               {
                 data.reservations.find((r) => r.id === p.reservationId)
                   ?.propertyId

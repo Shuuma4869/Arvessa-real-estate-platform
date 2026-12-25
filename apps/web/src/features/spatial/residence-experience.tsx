@@ -231,6 +231,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
               onFallback={fallback}
               reset={reset}
               view={camera}
+              palette={palette}
               journey={{memory, entering:false, arrive:()=>changeView("dollhouse",room),tour:openTour}}
             />
           ) : mode === "dollhouse" ? (
