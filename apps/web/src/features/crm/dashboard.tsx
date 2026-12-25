@@ -223,7 +223,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
             ];
   const stages = buyer
     ? ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Thành công"]
-    : ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Đặt cọc", "Thành công"];
+    : ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Đặt cọc", "Hợp đồng", "Thành công"];
   return (
     <>
       <div className="dashboard-welcome">

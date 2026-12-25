@@ -120,7 +120,7 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
   }
 
   if (role === "sales") {
-    const stages = ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Đặt cọc", "Thành công"];
+    const stages = ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Đặt cọc", "Hợp đồng", "Thành công"];
     const myOpps = data.opportunities.filter((o) => o.assignee === session?.id);
     const counts = stages.map((st) => myOpps.filter((o) => o.stage === st).length);
     const maxC = Math.max(1, ...counts);
@@ -135,11 +135,11 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
           <div>
             <p className="eyebrow">PHỄU CHUYỂN ĐỔI · SALES PIPELINE</p>
             <h3>Hiệu suất cơ hội theo giai đoạn</h3>
-            <svg viewBox="0 0 420 184" className="exec-svg" role="img" aria-label="Biểu đồ phễu cơ hội">
+            <svg viewBox="0 0 420 212" className="exec-svg" role="img" aria-label="Biểu đồ phễu cơ hội">
               {stages.map((st, idx) => {
                 const y = 10 + idx * 28;
                 const w = Math.max(54, (counts[idx] / maxC) * 280);
-                const fill = idx === stages.length - 1 ? "#15803d" : idx >= 2 ? "#c6a15b" : "#111418";
+                const fill = idx === stages.length - 1 ? "#15803d" : idx >= 2 ? "#c6a15b" : "#52657a";
                 return (
                   <g key={st}>
                     <text x="0" y={y + 15} className="svg-label">{st}</text>
