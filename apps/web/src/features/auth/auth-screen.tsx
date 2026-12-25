@@ -3,12 +3,25 @@ import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ChevronDown, ShieldCheck, Building2, Sparkles } from "lucide-react";
 import { z } from "zod";
 import { roles, Role, roleNames } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { brand } from "@/lib/brand";
+import { sound } from "@/lib/sound";
 import { Button, Field } from "@/components/ui";
+
+const roleEmails: Record<Role, string> = {
+  buyer: "minhanh@example.test",
+  sales: "sales.demo@example.test",
+  leader: "leader.demo@example.test",
+  support: "support.demo@example.test",
+  legal: "legal.demo@example.test",
+  finance: "finance.demo@example.test",
+  manager: "manager.demo@example.test",
+  admin: "admin.demo@example.test",
+  platform: "platform.demo@example.test",
+};
 const roleSummary: Record<Role, string> = {
   buyer: "Cổng khách hàng: tiến trình 7 bước, đặt cọc, tiến độ 4 đợt, bàn giao & PDPL.",
   sales: "Không gian kinh doanh: lead, cơ hội Kanban, bảng hàng tháp và lịch xem.",
@@ -39,7 +52,8 @@ export default function AuthScreen({ mode }: { mode: string }) {
     [name, setName] = useState("Minh Anh"),
     [code, setCode] = useState(""),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [dirOpen, setDirOpen] = useState(true);
   const nextPage=params.get("next")??"";
   const targetId=nextPage.startsWith("/appointments?")?new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property"):null;
   const destination=useDemo(state=>state.data.properties.find(p=>p.id===targetId));
@@ -123,20 +137,37 @@ export default function AuthScreen({ mode }: { mode: string }) {
     <main id="main" className="auth-layout">
       <aside className="auth-art">
         <ArtImage
-          src="/images/residence-exterior.svg"
-          sizes="1600px"
-          alt="Minh họa không gian kiến trúc The Stillwater"
+          src="/images/signature/stillwater-arrival.webp"
+          sizes="(max-width:960px) 100vw, 55vw"
+          alt="Sảnh đón Arrival The Stillwater lúc hoàng hôn"
           width="1600"
-          height="1000"
+          height="900"
         />
-        <div>
-          <p className="eyebrow">YOUR NEXT PERSPECTIVE</p>
+        <div className="auth-art-content">
+          <p className="eyebrow">THE STILLWATER · ENTERPRISE PORTAL</p>
           <h1>
             Một không gian riêng.
             <br />
-            Một hành trình rõ ràng.
+            <em>Một hành trình rõ ràng.</em>
           </h1>
           <p className="brand-line">{brand.line}</p>
+          <div className="auth-telemetry-strip" aria-label="Thông số hệ thống mô phỏng">
+            <div>
+              <Building2 size={15} />
+              <strong>48</strong>
+              <span>Căn hộ mẫu</span>
+            </div>
+            <div>
+              <ShieldCheck size={15} />
+              <strong>9</strong>
+              <span>Vai trò RBAC</span>
+            </div>
+            <div>
+              <Sparkles size={15} />
+              <strong>360°</strong>
+              <span>Showroom 3D</span>
+            </div>
+          </div>
         </div>
       </aside>
       <section className="auth-panel">
@@ -247,18 +278,36 @@ export default function AuthScreen({ mode }: { mode: string }) {
               <div className="auth-role-preview" role="status">
                 <strong>{roleNames[role]}</strong>
                 <p>{roleSummary[role]}</p>
-                <div className="auth-role-chips" aria-label="Chọn nhanh vai trò">
-                  {(["buyer", "sales", "finance", "legal", "manager", "admin"] as Role[]).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      aria-pressed={role === r}
-                      onClick={() => setRole(r)}
-                    >
-                      {roleNames[r]}
-                    </button>
-                  ))}
-                </div>
+                <button
+                  type="button"
+                  className="auth-dir-toggle"
+                  aria-expanded={dirOpen}
+                  onClick={() => {
+                    setDirOpen((v) => !v);
+                    sound("ui.tap");
+                  }}
+                >
+                  <span>Danh bạ truy cập nhanh 9 vai trò</span>
+                  <ChevronDown size={15} />
+                </button>
+                {dirOpen && (
+                  <div className="auth-role-chips" aria-label="Chọn nhanh vai trò">
+                    {roles.map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-pressed={role === r}
+                        onClick={() => {
+                          setRole(r);
+                          setEmail(roleEmails[r]);
+                          sound("selection");
+                        }}
+                      >
+                        {roleNames[r]}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </>
           )}

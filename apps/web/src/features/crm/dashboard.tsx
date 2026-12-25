@@ -21,6 +21,7 @@ import { compactMoney, dateTime } from "@/domain/format";
 import { Badge, Empty } from "@/components/ui";
 import { Scope } from "@/domain/types";
 import { canModule } from "@/domain/permissions";
+import { RoleExecutiveDeck } from "../role-dashboards";
 export default function Dashboard({ scope }: { scope: Scope }) {
   const now = useNow();
   const { data, session } = useDemo();
@@ -242,6 +243,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
           <option value="90">90 ngày tới</option>
         </select>
       </div>
+      <RoleExecutiveDeck scope={scope} />
       {buyer && (
         <Link
           className="buyer-preview"

@@ -9,11 +9,11 @@ import {
   Plus,
   Box,
 } from "lucide-react";
-import {ArtImage} from "@/components/art-image";
 import {interactive} from "../spatial/visit";
 import { brand } from "@/lib/brand";
 import { arrival } from "@/lib/media-manifest";
 import { useDemo } from "@/services/store";
+import { sound } from "@/lib/sound";
 import { CinematicMedia } from "./cinematic-media";
 import "./arrival.css";
 
@@ -53,6 +53,7 @@ export function CinematicHero() {
   function go(i: number) {
     setOpen(false);
     setIndex((i + chapters.length) % chapters.length);
+    sound("ui.tap");
   }
   return (
     <section
@@ -86,15 +87,16 @@ export function CinematicHero() {
             <Box size={18} /> {interactive?"Sa bàn 3D":"Trình diễn 3D"}
           </Link>
         </div>
-        {interactive&&<div className="arrival-studies">
-        {chapters.map((chapter,i)=>i===index?null:<button key={chapter.label} onClick={()=>go(i)} aria-label={"Xem ảnh "+chapter.spot}>
-          <ArtImage src={chapter.media.poster} alt="" width={480} height={270} sizes="(max-width:960px) 0px,20vw" loading="lazy"/>
-          <span>{chapter.spot} <ArrowUpRight size={16}/></span>
-        </button>)}
-        </div>}
       </div>
       <div className="arrival-pin">
-        <button ref={pin} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button
+          ref={pin}
+          aria-expanded={open}
+          onClick={() => {
+            setOpen(!open);
+            sound("selection");
+          }}
+        >
           <Plus size={17} />
           {current.spot}
         </button>

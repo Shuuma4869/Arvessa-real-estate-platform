@@ -70,18 +70,18 @@
   }
 }
 
-.workspace[data-council] {--pine:#0d625a; font-variant-numeric:tabular-nums}
-.workspace[data-council] .visit-focus {border-radius:14px;border-inline-start:4px solid #0d7a7f}
+.workspace[data-council] {--pine:#1c2128; font-variant-numeric:tabular-nums}
+.workspace[data-council] .visit-focus {border-radius:14px;border-inline-start:4px solid #c6a15b}
 .visit-focus details {margin-top:16px;border-top:1px solid #8886}
 .visit-focus summary {font-weight:700}
 .visit-focus p {overflow-wrap:anywhere}
 .ledger-tools {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .ledger-tools .field {margin:0;flex:1 1 185px}
-.workspace .ledger {width:100%; min-width:0;table-layout:fixed;color:#0d2229;background:#f4f9fb;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.ledger caption {background:linear-gradient(135deg,#0d625a,#0a2a36);color:white;text-align:left;padding:12px;overflow-wrap:anywhere}
+.workspace .ledger {width:100%; min-width:0;table-layout:fixed;color:#0d2229;background:#f8f7f4;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ledger caption {background:linear-gradient(135deg,#1c2128,#111418);color:white;text-align:left;padding:12px;overflow-wrap:anywhere}
 .workspace .ledger :is(td,th) {font-size:14px;white-space:normal;background:none;color:inherit;padding:12px;overflow-wrap:anywhere}
 .workspace .ledger td {text-align:right}
-.workspace .ledger tr:last-child {font-weight:700;border-top:1px solid #0d7a7f}
+.workspace .ledger tr:last-child {font-weight:700;border-top:1px solid #c6a15b}
 @media(max-width:700px){
  .workspace[data-council] :is(.icon-button, .text-button, .table-toolbar input,.table-toolbar select,.button,summary,.workspace-topbar select){min-height:44px}
  .workspace[data-council] .icon-button {min-width:44px}
@@ -261,7 +261,7 @@ table.merge-grid :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:8p
   border-color: transparent;
 }
 .buyer-step[data-state="done"] strong {
-  color: #f4f9fb;
+  color: #f8f7f4;
 }
 .buyer-step[data-state="done"] small {
   color: #99f6e4;
@@ -272,7 +272,7 @@ table.merge-grid :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:8p
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
 }
 .buyer-step[data-state="current"] strong {
-  color: #0a242c;
+  color: #111418;
 }
 .pool-meter {
   margin: 14px 0;

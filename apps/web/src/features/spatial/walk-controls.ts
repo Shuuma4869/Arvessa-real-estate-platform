@@ -61,7 +61,7 @@ export function walkControls(canvas: HTMLCanvasElement, camera:T.PerspectiveCame
       if (travel) {
         // A software frame may take several hundred ms. Keep the same collision-checked
         // path and duration while bounding how far a single presented frame can advance.
-        if (previous) elapsed += Math.min(software ? Math.min(320, travel.duration / 6) : 55, now-previous);
+        if (previous) elapsed += Math.min(software ? Math.min(480, travel.duration / 3) : 55, now-previous);
         previous=now;
         const t=elapsed/travel.duration;
         travel.sample(t,p,aim);

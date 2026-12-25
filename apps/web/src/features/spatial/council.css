@@ -237,7 +237,7 @@
     bottom: calc(110px + env(safe-area-inset-bottom));
     padding: 10px 6px;
     border-radius: 22px;
-    background: #0a242c;
+    background: #111418;
     z-index: 5;
   }
   .council[data-sheet="false"] .inventory-bar {
@@ -323,7 +323,7 @@
 }
 @media (prefers-reduced-transparency: reduce), (update: slow) {
   .cinema.council {
-    --smoke: #0a242c;
+    --smoke: #111418;
   }
   .council *,
   .council dialog::backdrop {
@@ -343,7 +343,7 @@
   border: 1px solid #fff4;
 }
 .council .render-tier option {
-  background: #0a242c;
+  background: #111418;
   color: #fff;
 }
 @media (max-width: 940px) {
@@ -402,7 +402,7 @@
   background:rgba(10,36,46,.86);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px);color:#fff;pointer-events:none;border-radius:8px;
   margin-top:-12px;box-shadow:0 6px 20px rgba(3,14,22,.35);
 }
-.council .bay-tag::after {content:"";position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #0d7a7f;box-shadow:0 0 0 4px #fff7}
+.council .bay-tag::after {content:"";position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #c6a15b;box-shadow:0 0 0 4px #fff7}
 @media(max-width:940px) and (min-height:541px) {
   .cinema.council[data-inside=true] .cinema-times {top:136px;bottom:auto;left:14px;transform:none}
   .cinema.council > .shore input {position:absolute;top:60px;left:-62px;width:132px;margin:0;background:#123d32;height:44px}
@@ -479,7 +479,7 @@
   display: block;
   font-size: 18px;
   font-weight: 600;
-  color: #f4f9fb;
+  color: #f8f7f4;
   letter-spacing: 0.01em;
   margin-top: 6px;
 }

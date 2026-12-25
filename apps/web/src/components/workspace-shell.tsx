@@ -41,6 +41,8 @@ import {
 } from "@/domain/permissions";
 import { brand } from "@/lib/brand";
 import { workspaceActivity } from "@/domain/workspace-activity";
+import { sound } from "@/lib/sound";
+import { SoundBar } from "./sound-bar";
 import { Modal, Loading, LinkButton, Timeline } from "./ui";
 const icons: Record<string, typeof Users> = {
   dashboard: LayoutDashboard,
@@ -250,13 +252,9 @@ export function WorkspaceShell({
         <Link href="/" aria-label="ARVESSA — Trang chủ">
           <img
             src={
-              data.preferences.theme === "dark"
-                ? collapsed
-                  ? "/brand/arvessa-mark-inverse.svg"
-                  : brand.inverse
-                : collapsed
-                  ? brand.mark
-                  : brand.primary
+              collapsed
+                ? "/brand/arvessa-mark-inverse.svg"
+                : brand.inverse
             }
             className="logo"
             alt="ARVESSA"
@@ -276,26 +274,47 @@ export function WorkspaceShell({
           </button>
         </div>
         <nav aria-label="Điều hướng workspace">
-          {modules.map((m) => {
+          {modules.map((m, idx) => {
             const Icon = icons[m] || Settings;
             const badgeCount = navCounts[m] || 0;
+            const sectionLabel =
+              idx === 0
+                ? "TỔNG QUAN"
+                : m === "leads" || m === "properties"
+                  ? "KHÁCH HÀNG & GIỎ HÀNG"
+                  : m === "reservations"
+                    ? "GIAO DỊCH"
+                    : m === "payments" || m === "finance"
+                      ? "TÀI CHÍNH & PHÁP LÝ"
+                      : m === "teams" || m === "security"
+                        ? "QUẢN TRỊ HỆ THỐNG"
+                        : null;
             return (
-              <Link
-                key={m}
-                className={moduleKey === m ? "active" : ""}
-                aria-current={moduleKey === m ? "page" : undefined}
-                href={`/${scope}/${m}`}
-                onClick={() => setMobile(false)}
-                title={moduleNames[m]}
-              >
-                <Icon />
-                <span className="nav-label">{moduleNames[m]}</span>
-                {badgeCount > 0 && (
-                  <span className="nav-badge" aria-label={`${badgeCount} mục cần xử lý`}>
-                    {badgeCount}
-                  </span>
+              <div key={m} className="nav-group-slot">
+                {sectionLabel && !collapsed && (
+                  <p className="nav-section-title" aria-hidden="true">
+                    {sectionLabel}
+                  </p>
                 )}
-              </Link>
+                <Link
+                  className={moduleKey === m ? "active" : ""}
+                  aria-current={moduleKey === m ? "page" : undefined}
+                  href={`/${scope}/${m}`}
+                  onClick={() => {
+                    setMobile(false);
+                    sound("ui.tap");
+                  }}
+                  title={moduleNames[m]}
+                >
+                  <Icon />
+                  <span className="nav-label">{moduleNames[m]}</span>
+                  {badgeCount > 0 && (
+                    <span className="nav-badge" aria-label={`${badgeCount} mục cần xử lý`}>
+                      {badgeCount}
+                    </span>
+                  )}
+                </Link>
+              </div>
             );
           })}
         </nav>
@@ -349,11 +368,15 @@ export function WorkspaceShell({
             </button>
           </div>
           <div className="actions">
+            <SoundBar compact tone="light" />
             <button
               type="button"
               className="ops-trigger"
               aria-expanded={opsOpen}
-              onClick={() => setOpsOpen((v) => !v)}
+              onClick={() => {
+                setOpsOpen((v) => !v);
+                sound("ui.tap");
+              }}
               title="Điều khiển kịch bản vận hành & đồng hồ mô phỏng"
             >
               <span>{data.demoClock?.preset && data.demoClock.preset !== "realtime" ? data.demoClock.label : "Mô phỏng"}</span>
@@ -363,6 +386,7 @@ export function WorkspaceShell({
               value={session.role}
               onChange={(e) => {
                 const role = e.target.value as Role;
+                sound("selection");
                 setNotifications(false);setSearch(false);setQ("");login(role);
                 router.push(
                   `/${role === "buyer" ? "buyer" : scope === "management" && canEnter(role, "management") ? "management" : "crm"}/dashboard`,

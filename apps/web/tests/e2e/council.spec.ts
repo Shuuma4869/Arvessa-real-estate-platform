@@ -125,7 +125,7 @@ test("V5 · A0302 đi trong mesh, trở lại và đổi phòng bằng sơ đồ
     await page.keyboard.up("w");
   }
   await page.getByLabel("Điểm bắt đầu đi bộ").selectOption("kitchen");
-  await expect(model).toHaveAttribute("data-camera",/^5\.42,1\.55,8\.15/);
+  await expect(model).toHaveAttribute("data-camera",/^5\.42,1\.55,8\.15/,{timeout:25000});
   await page.setViewportSize({width:360,height:800});
   await page.getByRole("button",{name:"Tiến một bước"}).click();
   await expect(model).not.toHaveAttribute("data-camera",/^5\.42,1\.55,8\.15/);

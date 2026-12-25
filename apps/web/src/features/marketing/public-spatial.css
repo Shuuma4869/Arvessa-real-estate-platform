@@ -37,7 +37,7 @@
   border-radius: 2rem;
   background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(16px);
-  color: #0a242c;
+  color: #111418;
   box-shadow: 0 4px 14px rgba(8, 28, 36, 0.12);
 }
 .coverflow-actions button {
@@ -47,7 +47,7 @@
 .coverflow-actions button[aria-pressed="true"],
 .explorer-unit-actions button[aria-pressed="true"],
 .district-camera button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #0d625a, #0a2a36);
+  background: linear-gradient(135deg, #1c2128, #111418);
   border-color: transparent;
   color: #fff;
 }
@@ -395,8 +395,8 @@
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 10px 26px rgba(8, 28, 36, 0.16);
 }
-.site-view-picker button { background: transparent; border: 0; border-radius: 2rem; padding: .65rem 1rem; color: #0a242c; }
-.site-view-picker button[aria-pressed="true"] { color: white; background: linear-gradient(135deg, #0d625a, #0a2a36); }
+.site-view-picker button { background: transparent; border: 0; border-radius: 2rem; padding: .65rem 1rem; color: #111418; }
+.site-view-picker button[aria-pressed="true"] { color: white; background: linear-gradient(135deg, #1c2128, #111418); }
 .amenity-note .underlined-link { margin-top: .8rem; }
 @media (max-width: 700px) {
   .hero-study-pair { display: none; }
@@ -405,10 +405,10 @@
 }
 .atelier-spatial .spatial-start img{position:absolute;inset:0;z-index:-2;object-fit:cover;width:100%;height:100%}
 .atelier-spatial .spatial-start::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 12%, #081c16cf)}
-.curated-discovery .discovery-addresses button[aria-pressed=true]{background:rgba(13,122,127,.10);box-shadow:inset 3px 0 #0d7a7f}
+.curated-discovery .discovery-addresses button[aria-pressed=true]{background:rgba(198,161,91,.14);box-shadow:inset 3px 0 #c6a15b}
 .curated-discovery .discovery-addresses button:hover{background:rgba(13,122,127,.06)}
 .property-card .card-image-note{position:absolute;left:12px;bottom:12px;background:rgba(8,28,36,.74);backdrop-filter:blur(10px);color:white;pointer-events:none;padding:5px 10px;font-size:11px;border-radius:6px}
-.property-card [aria-pressed=true][title="So sánh"]{background:#0d625a;color:white}
+.property-card [aria-pressed=true][title="So sánh"]{background:#1c2128;color:white}
 @media(min-width:751px){
   .curated-discovery .discovery-addresses button{grid-template-columns:104px 1fr auto}
   .curated-discovery .discovery-addresses img{width:104px;height:62px}

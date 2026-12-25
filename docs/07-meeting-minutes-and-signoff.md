@@ -2,7 +2,7 @@
 
 **Mã biểu mẫu:** ARV-MOM-007  
 **Dự án:** Nền tảng Bất động sản Cao cấp ARVESSA  
-**Giai đoạn:** Hoàn thiện Giao diện Glassmorphism, Không gian 3D & Nghiệp vụ 9 Vai trò
+**Giai đoạn:** Đợt 3 — Obsidian · Alabaster · Champagne Gold, Showroom 3D, Âm thanh & 9 Vai trò
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Hạng mục | Nội dung |
 | --- | --- |
-| **Chủ đề** | Rà soát nâng cấp hệ thống thị giác, trải nghiệm 9 vai trò, tài liệu doanh nghiệp và triển khai bản trình diễn |
+| **Chủ đề** | Rà soát nâng cấp hệ thống thị giác Đợt 3, video hero xoay tròn, Showroom 3D chuẩn tham chiếu, động cơ âm thanh, 9 vai trò và chuẩn hóa hồ sơ tài liệu |
 | **Ngày họp** | 25/12/2026 |
 | **Hình thức** | Trực tuyến / Phòng họp dự án |
 | **Người chủ trì** | Quản lý Dự án ARVESSA |
@@ -20,11 +20,12 @@
 
 ## II. Nội dung đã rà soát
 
-1. **Hệ thống thị giác & Glassmorphism:** Đã loại bỏ tông màu nâu/be trầm, chuyển sang bảng màu **Pearl – Coastal Emerald – Midnight Sapphire** kết hợp thanh tác vụ, sidebar, thẻ KPI và HUD 3D dạng kính mờ có chiều sâu.
-2. **Không gian 3D & Showroom:** Cân chỉnh lại 4 khung giờ nắng, bầu trời ven biển xanh trong, mặt nước phản xạ và ánh sáng mô hình cắt lớp A0302.
-3. **Nghiệp vụ 9 vai trò:** Hoàn thiện giao diện chuyên biệt cho Buyer, Sales, Leader, Support, Legal, Finance, Manager, Admin và Platform kèm kiểm chứng luồng nghiệp vụ và quy tắc maker-checker.
-4. **Hồ sơ tài liệu & Kho mã nguồn:** Chuẩn hóa toàn bộ tài liệu theo định dạng doanh nghiệp (BRD/SRS/FRS, SOP, ADR, hướng dẫn kiểm thử), loại bỏ tệp nháp và tệp cấu hình nội bộ không cần thiết.
-5. **Triển khai & nhánh mã nguồn:** Duy trì 02 nhánh chuẩn trên GitHub (`main` và `nguyen-trong-tuan/frontend-demo`), triển khai sản xuất trên Vercel tại https://arvessa-platform.vercel.app/.
+1. **Hệ thống thị giác Obsidian · Warm Alabaster · Champagne Gold:** Đã thay thế hoàn toàn bảng màu xanh nhợt cũ sang hệ màu tối sang trọng, kính mờ tối (smoked glass) trên các sân khấu kiến trúc và đảm bảo tương phản chữ chuẩn WCAG 2.1 AA.
+2. **Landing Page Video Hero & Kết trang:** Mở màn toàn màn hình với video kiến trúc xoay tròn lặp mượt (`stillwater-hero-orbit.{mp4,webm}`), hoàn thiện mục 07 (3 góc nhìn), 08 (FAQ tương tác & biểu mẫu CRM), 09 (thư mời Obsidian) và Footer 12 cột.
+3. **Showroom 3D, Tổng mặt bằng & Âm thanh:** Hoàn thiện `/showroom` (tháp 9B, mặt cắt ngày ↔ đêm khớp điểm ảnh, Penthouse PH 20, sảnh Arrival, 360° Live View + la bàn SVG), `/explorer?mode=aerial`, giữ nguyên chế độ WebGL GLB và bổ sung `ArvessaSoundEngine` + `SoundBar`.
+4. **Đăng nhập & 9 vai trò Executive Dashboards:** Sidebar Obsidian phân nhóm rõ ràng, trang đăng nhập sảnh Arrival kèm danh bạ 9 vai trò và biểu đồ SVG riêng biệt cho từng vai trò.
+5. **Hồ sơ tài liệu & Kho mã nguồn:** Chuẩn hóa bộ hồ sơ `ARVESSA_DOCUMENTATION` theo bố cục `PTTKPM_Kinetiq` (BRD, SRS, FRS, RTM, Báo cáo nghiệm thu, Mẫu biên bản họp tái sử dụng `.docx`, thư mục `Diagrams/` duy nhất).
+6. **Kiểm tra tự động & Triển khai:** Sửa lỗi timeout SwiftShader trên Ubuntu CI; duy trì 02 nhánh chuẩn trên GitHub (`main` và `nguyen-trong-tuan/frontend-demo`), triển khai sản xuất trên Vercel tại https://arvessa-platform.vercel.app/.
 
 ---
 
@@ -35,16 +36,16 @@
 | 1 | `typecheck` & `lint` | Không lỗi kiểu dữ liệu, không lỗi ESLint | ☐ Đạt / ☐ Cần sửa | Ghi mã commit khi ký |
 | 2 | Unit tests (Vitest) | 100% pass (≥ 120 bài kiểm thử) | ☐ Đạt / ☐ Cần sửa | |
 | 3 | Build sản xuất (Next.js) | Biên dịch thành công không cảnh báo nghiêm trọng | ☐ Đạt / ☐ Cần sửa | |
-| 4 | Kiểm thử E2E & WCAG | Đạt luồng chính, 0 lỗi critical/serious axe-core | ☐ Đạt / ☐ Cần sửa | |
-| 5 | Rà soát thị giác Desktop & Mobile | Glassmorphism rõ nét, không tràn khung, tương phản đạt chuẩn | ☐ Đạt / ☐ Cần sửa | |
+| 4 | Kiểm thử E2E & WCAG | Đạt toàn bộ luồng, 0 lỗi critical/serious axe-core | ☐ Đạt / ☐ Cần sửa | |
+| 5 | GitHub Actions CI | `Frontend demo verification` đạt trạng thái `success` trên `main` | ☐ Đạt / ☐ Cần sửa | |
 | 6 | Triển khai Vercel Production | Trạng thái `READY`, truy cập HTTP 200 | ☐ Đạt / ☐ Cần sửa | |
 
 ---
 
-## IV. Quyết định & Bước tiếp theo
+## IV. Quyết định & Kế hoạch tiếp theo
 
-- **Kết luận:** Chấp thuận phát hành bản trình diễn vận hành frontend để phục vụ đánh giá với các bên liên quan.
-- **Kế hoạch giai đoạn tiếp theo:** Khởi tạo Backend API (theo hợp đồng OpenAPI và `http-adapter.ts`), tích hợp PostgreSQL, SSO/JWT và kiểm thử tải.
+- **Kết luận:** Chấp thuận phát hành bản trình diễn Đợt 3; sử dụng biểu mẫu tái sử dụng `06_Mau_Bien_Ban_Cuoc_Hop_ARVESSA.docx` cho các phiên rà soát tiếp theo.
+- **Kế hoạch Giai đoạn 4:** Render panorama equirectangular 360° thực từ Blender/Unreal, video drone kiến trúc 4K thực, kết nối Backend API (`openapi.json`), PostgreSQL (`schema.sql`) và xác thực SSO/JWT server-side.
 
 ---
 

@@ -2,60 +2,54 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X, ArrowUpRight, Volume2, VolumeX } from "lucide-react";
+import { Menu, X, ArrowUpRight, Clock, MapPin, Phone } from "lucide-react";
 import { brand } from "@/lib/brand";
 import { useDemo } from "@/services/store";
-import { stopSound } from "@/lib/sound";
+import { SoundBar } from "./sound-bar";
+
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const path = usePathname(),
-    { session, data, run } = useDemo();
+  const path = usePathname();
+  const { session } = useDemo();
+  const isHero = path === "/";
+  const isShowroom = path === "/showroom";
+
   return (
     <>
-      <header onKeyDown={e=>{if(e.key==="Escape")setOpen(false)}} className={`public-header ${path === "/" ? "on-hero" : ""}`}>
+      <header
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
+        className={`public-header ${isHero ? "on-hero" : ""} ${isShowroom ? "on-showroom" : ""}`}
+      >
         <Link href="/" aria-label="ARVESSA — Trang chủ">
           <img
             className="logo"
-            src={path === "/" ? brand.inverse : brand.primary}
+            src={isHero ? brand.inverse : brand.primary}
             alt="ARVESSA"
-            width="240"
-            height="48"
+            width="220"
+            height="44"
           />
         </Link>
         <nav className={open ? "open" : ""} aria-label="Điều hướng chính">
           <Link onClick={() => setOpen(false)} href="/discover">
             Bộ sưu tập
           </Link>
+          <Link onClick={() => setOpen(false)} href="/showroom">
+            Showroom 3D
+          </Link>
+          <Link onClick={() => setOpen(false)} href="/explorer?mode=aerial">
+            Tổng mặt bằng
+          </Link>
           <Link onClick={() => setOpen(false)} href="/projects/stillwater">
             Dự án
-          </Link>
-          <Link onClick={() => setOpen(false)} href="/about">
-            Về ARVESSA
           </Link>
           <Link onClick={() => setOpen(false)} href="/journal">
             Góc nhìn
           </Link>
         </nav>
         <div className="header-actions">
-          <button
-            className="icon-button"
-            aria-label={
-              data.preferences.sound ? "Tắt âm thanh" : "Bật âm thanh"
-            }
-            onClick={() => {
-              if (data.preferences.sound) stopSound();
-              void run({
-                type: "preferences",
-                values: { sound: !data.preferences.sound },
-              });
-            }}
-          >
-            {data.preferences.sound ? (
-              <Volume2 size={17} />
-            ) : (
-              <VolumeX size={17} />
-            )}
-          </button>
+          <SoundBar tone={isHero ? "dark" : "light"} />
           <Link
             className="header-account"
             href={
@@ -78,42 +72,48 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {children}
-      <footer className="public-footer">
+      <footer className="public-footer arvessa-obsidian-footer">
         <div className="footer-top">
-          <div>
-            <img loading="lazy" src={brand.inverse} alt="ARVESSA" width="240" height="48" />
+          <div className="footer-brand-col">
+            <img loading="lazy" src={brand.inverse} alt="ARVESSA" width="220" height="44" />
             <p className="brand-line">{brand.line}</p>
-            <p>
-              Không gian tốt bắt đầu
-              <br />
-              từ một góc nhìn khác.
+            <p className="footer-manifesto">
+              Không gian kiến trúc ven sông được định hình bởi ánh sáng, vật liệu đá tự nhiên và trải nghiệm vận hành minh bạch xuyên suốt hành trình sở hữu.
             </p>
+            <div className="footer-meta-list">
+              <span><MapPin size={14} /> Thảo Điền, TP. Thủ Đức, TP.HCM (Vị trí minh họa)</span>
+              <span><Clock size={14} /> 08:30 – 20:00 · Đón khách theo lịch hẹn</span>
+              <span><Phone size={14} /> Hotline tư vấn demo: 1900 0000 (Giả lập)</span>
+            </div>
           </div>
           <div>
-            <h3>Khám phá</h3>
-            <Link href="/discover">Bất động sản</Link>
-            <Link href="/explorer">Không gian 3D</Link>
-            <Link href="/compare">So sánh căn</Link>
+            <h3>Trải nghiệm &amp; Sản phẩm</h3>
+            <Link href="/showroom">Showroom 3D Điện ảnh</Link>
+            <Link href="/explorer">Tổng mặt bằng tương tác</Link>
+            <Link href="/discover">Bộ sưu tập căn hộ</Link>
+            <Link href="/compare">So sánh căn hộ</Link>
             <Link href="/finance">Dự tính tài chính</Link>
           </div>
           <div>
-            <h3>Kết nối</h3>
-            <Link href="/contact">Liên hệ</Link>
+            <h3>Tư vấn &amp; Thương hiệu</h3>
+            <Link href="/projects/stillwater">The Stillwater</Link>
             <Link href="/appointments">Đặt lịch tham quan</Link>
+            <Link href="/contact">Liên hệ riêng tư</Link>
             <Link href="/faq">Câu hỏi thường gặp</Link>
-            <Link href="/brand">Nhận diện thương hiệu</Link>
+            <Link href="/brand">Hệ nhận diện thương hiệu</Link>
           </div>
           <div>
-            <h3>Thông tin</h3>
-            <Link href="/privacy">Quyền riêng tư</Link>
-            <Link href="/terms">Điều khoản</Link>
-            <Link href="/deposit-policy">Chính sách đặt cọc demo</Link>
-            <Link href="/sign-in">Truy cập workspace</Link>
+            <h3>Pháp lý &amp; Hệ thống</h3>
+            <Link href="/privacy">Bảo vệ dữ liệu (PDPL 91/2025)</Link>
+            <Link href="/terms">Điều khoản sử dụng</Link>
+            <Link href="/deposit-policy">Chính sách giữ căn &amp; cọc demo</Link>
+            <Link href="/sign-in">Đăng nhập 9 vai trò</Link>
+            <Link href="/showroom?view=cinema&unit=A0302">Chế độ WebGL GLB</Link>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 ARVESSA · Bản trình diễn</span>
-          <span>Dự án, hồ sơ và giao dịch đều là dữ liệu mô phỏng.</span>
+          <span>© 2026 ARVESSA · Architecture · Vision · Experience</span>
+          <span>Bản trình diễn vận hành doanh nghiệp · Dữ liệu khách hàng, pháp lý &amp; giao dịch là giả lập.</span>
         </div>
       </footer>
     </>
