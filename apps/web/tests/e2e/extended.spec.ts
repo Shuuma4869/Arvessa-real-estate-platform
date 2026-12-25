@@ -375,7 +375,7 @@ test("extended accessibility, responsive workspace and visual evidence", async (
     fullPage: true,
   });
   await writeFile(
-    "../../.agent-work/axe-extended.json",
+    "../../.cache/e2e/axe-extended.json",
     JSON.stringify(results, null, 2),
   );
 });

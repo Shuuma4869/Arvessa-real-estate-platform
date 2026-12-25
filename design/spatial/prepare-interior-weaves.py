@@ -4,8 +4,8 @@ from pathlib import Path
 from PIL import Image, ImageStat
 
 root = Path(__file__).resolve().parents[1].parent
-library = root / '.agent-work/photoreal/library'
-target = root / '.agent-work/premium-93329f9/interior/weaves'
+library = root / '.cache/spatial/photoreal/library'
+target = root / '.cache/spatial/premium-93329f9/interior/weaves'
 target.mkdir(parents=True, exist_ok=True)
 for texture, name, dye in (
     ('rough_linen','sage-flax',(143,148,119)),

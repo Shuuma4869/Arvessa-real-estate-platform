@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { cpus, totalmem, platform, release } from "node:os";
 import { mkdir, writeFile } from "node:fs/promises";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root, ".agent-work/browsers");
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root, ".cache/spatial/browsers");
 const require = createRequire(resolve(root, "apps/web/package.json"));
 const { chromium } = require("@playwright/test");
 const out = resolve(root, "docs/frontend-definitive/evidence/realtime");

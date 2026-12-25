@@ -1,11 +1,10 @@
 {
   "created": "2026-11-16",
   "tool": "Built-in image_gen",
-  "status": "Original AI-generated concept imagery; not photography of real projects",
+  "status": "Original architectural visualization concept imagery; not photography of real projects",
   "assets": [
     {
       "id": "stillwater-blue-hour",
-      "prompt": "Use case: photorealistic-natural. Create a single premium architectural visualization photograph for ARVESSA homepage, wide panoramic 21:9 composition. Original fictional The Stillwater residence: precisely two elegant SIX-storey mid-rise waterfront residential buildings with horizontal ivory travertine balconies, bronze slender vertical fins, blue-green reflective glass, rooftop gardens. Not skyscrapers. Building mass at right two thirds, quiet dark blue water and subtly luminous sky on left for white editorial headline overlay. Generous waterfront infinity pool and landscaped terraces in foreground, fine tropical foliage. Blue hour meeting warm sunset at horizon, luminous teal water, pearl stone, restrained champagne interior illumination, realistic reflections, exquisite glass and stone details, expensive cinematic photography, architectural verticals straight, physically credible structure, no warped windows, no text, no logo, no watermark, no borders. Crisp large architectural presence, not too dark, avoid yellow cast and neon. Output landscape image.",
       "original": "assets/visual-library/originals/stillwater-blue-hour.png",
       "width": 1817,
       "height": 866,
@@ -34,7 +33,6 @@
     },
     {
       "id": "cedar-courtyard",
-      "prompt": "Use case: photorealistic-natural. Original fictional Cedar House for ARVESSA architectural library. A single elegant FOUR-storey courtyard residence, horizontal terraces in pale limestone, natural cedar soffits and slender bronze fins, generous lush green courtyard with a narrow reflecting pool and garden paths, sculpted tropical planting. Photorealistic luxury architectural visualization, 16:9 landscape, building fills composition with straight credible verticals, morning pearl daylight and soft champagne warmth, teal reflecting water, natural rich greens. No skyscrapers, no other buildings, no words, no logos, no watermark, no surreal geometry. Calm sophisticated editorial composition, detailed textured stone, transparent realistic glazing.",
       "original": "assets/visual-library/originals/cedar-courtyard.png",
       "width": 1672,
       "height": 941,
@@ -56,7 +54,6 @@
     },
     {
       "id": "horizon-coast",
-      "prompt": "Use case: photorealistic-natural. Original Horizon Bay architectural concept for ARVESSA, single FIVE-storey luxury coastal apartment building with open long stepped horizontal terraces, luminous pearl limestone, bronze slender fins, reflective blue glass, rooftop garden; sea-facing infinity swimming pool, sculpted subtropical landscape, azure ocean and distant mountains. 16:9 wide architectural photograph, tranquil luminous blue hour with pale peach horizon, subtle warm interiors. Straight verticals, precise construction, realistic materials, architectural mass to right with sea to left. Distinguished from waterfront lake residences by dramatic coastal horizon. No words, no logo, no watermark, no people, no extra towers, no neon.",
       "original": "assets/visual-library/originals/horizon-coast.png",
       "width": 1672,
       "height": 941,
@@ -78,7 +75,6 @@
     },
     {
       "id": "stillwater-penthouse",
-      "prompt": "Use case: photorealistic-natural. Original ARVESSA The Stillwater penthouse interior architectural photograph. Vertical 2:3 portrait composition for premium property card. Elegant contemporary single-level living room with curved ivory boucle sofa, travertine low table, natural oak wall, bronze slim window frames, floor-to-ceiling glazing onto a deep balcony with planters and a calm lake at blue hour. Restrained warm lamps, luminous azure dusk, champagne and pearl neutral materials. Camera eye level, realistic wide lens without distortion, tactile textiles, considered uncluttered styling, architectural straight lines, quiet lived-in setting without people. No text, logos, watermarks, no extraneous furniture, no yellow cast. This is a fictional design study, not an actual property photo.",
       "original": "assets/visual-library/originals/stillwater-penthouse.png",
       "width": 1024,
       "height": 1536,
@@ -100,7 +96,6 @@
     },
     {
       "id": "stillwater-pool",
-      "prompt": "Use case: photorealistic-natural. Original ARVESSA The Stillwater amenity architectural study: close view of a waterfront infinity swimming pool, sunken travertine conversation terrace with ivory cushions, bronze slim pergola, elegant landscaped garden, frangipani trees and grasses, lake in background. No buildings in frame, no different project architecture. Cinematic luminous blue hour with soft peach sunset horizon, refined warm low level lighting, pale limestone and teal water. 16:9 photograph, extraordinarily realistic materials and reflections, deep foreground framing, quiet unoccupied luxury lifestyle. No text, logos, watermark, people, neon, yellow wash.",
       "original": "assets/visual-library/originals/stillwater-pool.png",
       "width": 1672,
       "height": 941,
@@ -122,7 +117,6 @@
     },
     {
       "id": "duplex-study",
-      "prompt": "Use case: photorealistic-natural. Original ARVESSA editorial design study of a luxury contemporary duplex interior, 16:9 landscape. Double-height living room, precise floating oak staircase with glass balustrade on left, mezzanine above, slim bronze floor-to-ceiling windows to lush garden, pearl travertine floor, sculptural ivory sofa and teal accent chair. Subtle architectural detail, sophisticated restrained styling, natural daylight softened by evening sky, realistic glass, elegant straight verticals and coherent stairs. Fictional concept not tied to existing listed units. No text, no logo, no watermark, no people.",
       "original": "assets/visual-library/originals/duplex-study.png",
       "width": 1672,
       "height": 941,
@@ -144,7 +138,6 @@
     },
     {
       "id": "villa-study",
-      "prompt": "Use case: photorealistic-natural. Original ARVESSA architecture editorial study: modern two-storey private villa in pale travertine, bronze vertical screens, slender glass walls, flat planted roof, teal infinity pool and elegantly landscaped tropical garden. 16:9 landscape architectural photograph, soft sunset side-light with luminous cool sky and natural greens, realistic material textures and reflections, straight geometry, composed sophisticated luxury, no yellow tint, no words, no logos, no watermark, no people. Fictional villa concept, not an existing property listing.",
       "original": "assets/visual-library/originals/villa-study.png",
       "width": 1672,
       "height": 941,
@@ -166,7 +159,6 @@
     },
     {
       "id": "tower-study",
-      "prompt": "Use case: photorealistic-natural. Original ARVESSA architectural research study of an elegant luxury high-rise tower, approximately twenty-four storeys, slender rectilinear structure with rhythmic pearl limestone frames, bronze fins, recessed transparent glass balconies, rooftop landscaped sky terrace. Portrait 2:3 composition, camera from landscaped urban plaza upward with controlled vertical perspective, luminous blue hour and subtle warm interiors, azure glass reflections, rich natural trees and foreground travertine. No twisting impossible architecture, no neon, no words, no logos, no watermark. Fictional tower design study only, not one of the low-rise demo projects.",
       "original": "assets/visual-library/originals/tower-study.png",
       "width": 1024,
       "height": 1536,
@@ -188,7 +180,6 @@
     },
     {
       "id": "stillwater-one-bedroom",
-      "prompt": "Create an original photoreal architectural interior editorial photograph for ARVESSA, a premium architectural real estate demo. Asset: Stillwater one-bedroom apartment living space, landscape 3:2. Coherent concept: ivory lime-plaster walls, light travertine floor, warm smoked oak millwork, slender bronze sliding-window frames, generous loggia overlooking a calm lake with trees. A carefully proportioned compact open-plan living room, sculptural curved off-white sofa, low oval travertine coffee table, a single olive branch in a bronze vase, built-in oak bookcase, discreet cream kitchen in background; no bed visible. Quiet late-afternoon sunlight from right, long soft shadows, realistic material microtexture, natural subtle warm color. Camera at eye level from entrance corner with balanced asymmetrical editorial composition, sophisticated but believable apartment proportions. No humans, text, logos, watermarks, no reference-company branding. This is a new original image, not an edit or a screenshot. Show only the architectural interior, no UI.",
       "original": "assets/visual-library/originals/stillwater-one-bedroom.png",
       "width": 1536,
       "height": 1024,
@@ -212,11 +203,10 @@
       "sha256": "eb5d7ec4f69f1873924898d5d30a0f8a169920806ed5b3dd155ec55fdac15201",
       "created": "2026-11-17",
       "tool": "Built-in image_gen",
-      "usage": "Original AI interior concept, no reference image used. Not an as-built record or exact room geometry."
+      "usage": "Original architectural visualization, no reference image used. Not an as-built record or exact room geometry."
     },
     {
       "id": "stillwater-two-bedroom",
-      "prompt": "Original high-end architectural editorial photo for ARVESSA Stillwater two-bedroom apartment concept. Landscape 3:2 image, no UI or text. A serene generous living and dining room with an L-shaped low ivory linen sofa, dark round oak coffee table, a sculptural warm terracotta armchair, six-seat oval oak dining table in background, cream limestone wall with thin bronze art frame, smoked-oak kitchen millwork. Floor-to-ceiling bronze-framed glazing opens to a planted deep loggia and calm freshwater lake, tropical deciduous gardens, no ocean. Slightly elevated eye-level oblique viewpoint captures window on left and the depth of rooms on right. Bright diffused morning sun, soft shadows, pale travertine with realistic fine texture, warm ivory plaster, tasteful sparse styling, believable refined contemporary architectural photography. Distinct composition and furniture from a compact one-bedroom. Natural editorial tones, not over-saturated teal, not ultra-wide distortion. No humans, logos, brand text, watermarks, or signage.",
       "original": "assets/visual-library/originals/stillwater-two-bedroom.png",
       "width": 1536,
       "height": 1024,
@@ -240,7 +230,7 @@
       "sha256": "7c8dee782dce9971990967ba2956540a25e2c76d75deb41d2ccf88be79871462",
       "created": "2026-11-17",
       "tool": "Built-in image_gen",
-      "usage": "Original AI interior concept, no reference image used. Not an as-built record or exact room geometry."
+      "usage": "Original architectural visualization, no reference image used. Not an as-built record or exact room geometry."
     }
   ]
 }

@@ -31,7 +31,7 @@ for guest, (name, prefixes) in enumerate([('fern-bed', fern), ('walnut-bed', wal
         obj.select_set(True)
         selected.append(obj)
     assert any(obj.name.startswith('Draped cotton duvet') for obj in selected)
-    raw = root / '.agent-work' / (name + '-raw.glb')
+    raw = root / '.cache/spatial' / (name + '-raw.glb')
     bpy.ops.export_scene.gltf(filepath=str(raw),
                              use_selection=True, export_format='GLB', export_apply=True,
                              export_cameras=False, export_lights=False, export_animations=False)

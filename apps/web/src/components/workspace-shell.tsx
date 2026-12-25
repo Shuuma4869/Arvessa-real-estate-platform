@@ -211,6 +211,7 @@ export function WorkspaceShell({
   return (
     <div
       data-council={council || undefined}
+      data-role={session.role}
       className={`workspace ${collapsed ? "collapsed" : ""} ${mobile ? "mobile-open" : ""}`}
     >
       {mobile && (
@@ -380,6 +381,9 @@ export function WorkspaceShell({
               onClick={() => setNotifications(true)}
             >
               <Bell size={18} />
+              {(pendingApprovalsCount + activeTicketsCount) > 0 && (
+                <span className="bell-dot" aria-hidden="true" />
+              )}
             </button>
             <div className="user-avatar" title={session.name}>
               {session.name
@@ -418,9 +422,12 @@ export function WorkspaceShell({
             <div>
               <h1>{moduleNames[moduleKey]}</h1>
             </div>
-            <span className="demo-label">
-              {data.rehearsal ? data.rehearsal : "DỮ LIỆU MÔ PHỎNG VẬN HÀNH"}
-            </span>
+            <div className="workspace-heading-meta">
+              <span className="role-identity-pill">{roleNames[session.role]}</span>
+              <span className="demo-label">
+                {data.rehearsal ? data.rehearsal : "DỮ LIỆU MÔ PHỎNG VẬN HÀNH"}
+              </span>
+            </div>
           </div>
           {opsOpen && (
             <div className="ops-panel" role="region" aria-label="Bảng điều khiển kịch bản vận hành và đồng hồ mô phỏng">

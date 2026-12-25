@@ -7,7 +7,7 @@ import bpy, json, math, pathlib, time
 from mathutils import Vector
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CACHE = ROOT / '.agent-work/photoreal'
+CACHE = ROOT / '.cache/spatial/photoreal'
 LIBRARY = CACHE / 'library'
 OUTPUT = CACHE / 'flagships'
 OUTPUT.mkdir(exist_ok=True)

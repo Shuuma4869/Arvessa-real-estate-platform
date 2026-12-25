@@ -18,7 +18,7 @@ const child = spawn(
       PLAYWRIGHT_BROWSERS_PATH:
         process.env.PLAYWRIGHT_BROWSERS_PATH ||
         fileURLToPath(
-          new URL("../../../.agent-work/browsers", import.meta.url),
+          new URL("../../../.cache/e2e/browsers", import.meta.url),
         ),
     },
   },

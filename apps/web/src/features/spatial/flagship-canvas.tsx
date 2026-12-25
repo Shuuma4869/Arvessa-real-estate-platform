@@ -130,8 +130,8 @@ export default function FlagshipCanvas({
       frame = 0,
       dirty = true;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x242825);
-    scene.fog = new THREE.FogExp2(0x302d29, interior ? 0.006 : 0.0017);
+    scene.background = new THREE.Color(0x16242c);
+    scene.fog = new THREE.FogExp2(0x1f3542, interior ? 0.0035 : 0.0011);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
     renderer.setPixelRatio(
       Math.min(
@@ -412,7 +412,7 @@ export default function FlagshipCanvas({
       controls,
       invalidate,
     );
-    const sky = new THREE.HemisphereLight(0xe6efff, 0x745236, interior ? 0.58 : 0.28);
+    const sky = new THREE.HemisphereLight(0xdff2ff, interior ? 0xa6a49d : 0x8ba2ac, interior ? 0.64 : 0.36);
     scene.add(sky);
     const sun = new THREE.DirectionalLight(0xffe3be, 2.55);
     sun.position.set(
@@ -442,7 +442,7 @@ export default function FlagshipCanvas({
     }
     sun.target.position.copy(target);
     scene.add(sun, sun.target);
-    const rim = new THREE.DirectionalLight(0xbacfe5, 0.78);
+    const rim = new THREE.DirectionalLight(0xc4e2f8, 0.85);
     rim.position.set(30, 22, -35);
     scene.add(rim);
     const practicals: THREE.PointLight[] = [];
@@ -560,8 +560,8 @@ export default function FlagshipCanvas({
     const wallDetails: THREE.Mesh[] = [];
     let walkSky: THREE.Texture | undefined;
     let contactPlane: THREE.Mesh | undefined;
-    if (inShowroom && interior) scene.background = new THREE.Color(0xeceae4);
-    if (trip.current?.cinema && interior) scene.background = new THREE.Color(0x27283f);
+    if (inShowroom && interior) scene.background = new THREE.Color(0xeef3f6);
+    if (trip.current?.cinema && interior) scene.background = new THREE.Color(0x122332);
     const studioColor = scene.background;
     setWalkState("waiting");
     const updateShell = () => {

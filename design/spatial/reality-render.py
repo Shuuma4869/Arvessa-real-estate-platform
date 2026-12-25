@@ -13,7 +13,7 @@ FILES = ROOT / 'assets/spatial-sources'
 EVIDENCE = ROOT / 'docs/reality/evidence'
 args = sys.argv[sys.argv.index('--')+1:]
 draft = '--draft' in args
-out = ROOT / '.agent-work/reality' if draft else EVIDENCE
+out = ROOT / '.cache/spatial/reality' if draft else EVIDENCE
 manifest = json.loads((FILES/'manifest.json').read_text())
 shots = {
     'exterior': ((28,-78,13), (0,-3,9), 42),

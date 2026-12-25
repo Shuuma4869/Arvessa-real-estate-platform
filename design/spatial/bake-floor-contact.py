@@ -11,7 +11,7 @@ from scipy.ndimage import gaussian_filter
 scene = EmbreeScene()
 meshes = []
 for asset in ("A0302-balanced","A0302-shell"):
-    prefix = Path(".agent-work/v5") / asset
+    prefix = Path(".cache/spatial/v5") / asset
     meshes.append(TriangleMesh(scene, np.fromfile(prefix.with_suffix(".v"), "<f4").reshape(-1,3),
                                np.fromfile(prefix.with_suffix(".i"), "<i4").reshape(-1,3)))
 side = 768

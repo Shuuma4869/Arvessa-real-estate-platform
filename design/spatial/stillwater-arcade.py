@@ -15,8 +15,8 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = ROOT / ".agent-work/architectural-c182217/exterior"
-BASE = ROOT / ".agent-work/premium-93329f9/sources/Stillwater-9649df0f4adf.blend"
+OUT = ROOT / ".cache/spatial/architectural-c182217/exterior"
+BASE = ROOT / ".cache/spatial/premium-93329f9/sources/Stillwater-9649df0f4adf.blend"
 EXPECTED = "958754b2139b2d9abd54a6ce5f1681fb20edd7f360e74a371e437a66af4a5b36"
 with BASE.open("rb") as source:
     assert hashlib.file_digest(source, "sha256").hexdigest() == EXPECTED

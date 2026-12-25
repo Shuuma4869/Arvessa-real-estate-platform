@@ -11,7 +11,7 @@ import validator from "gltf-validator";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
-const folder = resolve(root, ".agent-work/closure-eebc5b8/exterior/mobile-raw");
+const folder = resolve(root, ".cache/spatial/closure-eebc5b8/exterior/mobile-raw");
 const published = resolve(root, "apps/web/public/spatial-flagships/Stillwater-light.glb");
 const cli = resolve(here, "node_modules/@gltf-transform/cli/bin/cli.js");
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);

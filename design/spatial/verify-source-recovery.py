@@ -12,11 +12,11 @@ parser = argparse.ArgumentParser()
 parser.add_argument('scene', choices=('A0302','Stillwater'))
 parser.add_argument('--source', type=pathlib.Path)
 parser.add_argument('--evidence-dir', type=pathlib.Path, default=root/'docs/frontend-definitive/evidence')
-parser.add_argument('--archive-dir', type=pathlib.Path, default=root/'.agent-work/definitive/portable-sources')
+parser.add_argument('--archive-dir', type=pathlib.Path, default=root/'.cache/spatial/definitive/portable-sources')
 options = parser.parse_args(sys.argv[sys.argv.index('--')+1:])
 scene_id = options.scene
 folders = {'A0302': 'interior-v2', 'Stillwater': 'exterior-v2'}
-edition = root / '.agent-work/definitive'
+edition = root / '.cache/spatial/definitive'
 source = (options.source or edition / folders[scene_id] / (scene_id+'.blend')).resolve()
 def digest(path):
     with path.open('rb') as stream:

@@ -9,7 +9,7 @@ import bpy
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
-edition = root / '.agent-work/quality-closure/interior-v3'
+edition = root / '.cache/spatial/quality-closure/interior-v3'
 parser = argparse.ArgumentParser()
 parser.add_argument('--source', type=Path, default=edition / 'A0302.blend')
 parser.add_argument('--output', type=Path)

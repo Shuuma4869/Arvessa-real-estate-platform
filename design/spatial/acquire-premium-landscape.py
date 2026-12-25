@@ -6,7 +6,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-LIBRARY = ROOT / ".agent-work/photoreal/library"
+LIBRARY = ROOT / ".cache/spatial/photoreal/library"
 MANIFEST = ROOT / "design/spatial/premium-landscape.lock.json"
 ASSETS = ["tree_small_02", "coast_rocks_03"]
 

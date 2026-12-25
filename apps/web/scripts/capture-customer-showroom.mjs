@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root, ".agent-work/browsers");
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= resolve(root, ".cache/e2e/browsers");
 const { chromium, expect } = await import("@playwright/test");
 const out = resolve(root, process.env.ARVESSA_CUSTOMER_EVIDENCE || "docs/premium-upgrade/evidence/customer");
 await mkdir(out, { recursive: true });

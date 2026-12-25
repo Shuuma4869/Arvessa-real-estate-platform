@@ -51,6 +51,6 @@ export function stillwaterGarden(invalidate: () => void, layered = false) {
   }
   const garden = createScannedCanopies(sites, invalidate);
   garden.mesh.material.emissiveMap = garden.mesh.material.map;
-  garden.mesh.material.emissive.setHex(0x827c67);
+  garden.mesh.material.emissive.setHex(0x4d7458);
   return garden;
 }

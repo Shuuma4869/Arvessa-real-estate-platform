@@ -8,7 +8,7 @@ import sharp from "sharp";
 import validator from "gltf-validator";
 
 const root = new URL("../../", import.meta.url);
-const folder = new URL(".agent-work/premium-93329f9/exterior/", root);
+const folder = new URL(".cache/spatial/premium-93329f9/exterior/", root);
 const light = process.argv.includes("--light");
 const target = new URL(`apps/web/public/spatial-flagships/estuary-details${light ? "-light" : ""}.glb`, root);
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);

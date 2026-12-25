@@ -10,7 +10,7 @@ import sharp from "sharp";
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(
   repo,
-  ".agent-work/browsers",
+  ".cache/e2e/browsers",
 );
 const { chromium } = await import("@playwright/test");
 const origin = "http://127.0.0.1:" + (process.env.ARVESSA_TEST_PORT || "3079");

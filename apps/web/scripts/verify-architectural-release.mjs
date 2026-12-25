@@ -6,7 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import sharp from "sharp";
 
 const root = new URL("../../../", import.meta.url);
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers", root));
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".cache/e2e/browsers", root));
 const { chromium } = await import("playwright");
 const port = process.env.ARVESSA_TEST_PORT || "3078";
 assert.match(port, /^\d+$/);

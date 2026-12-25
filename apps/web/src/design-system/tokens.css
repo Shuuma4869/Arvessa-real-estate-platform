@@ -1,39 +1,67 @@
 :root {
+  /* Primary Brand & Architectural Palette — Luminous Pearl, Coastal Emerald & Midnight Sapphire */
   --solar: #ffd43b;
   --solar-hover: #f5b700;
   --solar-pressed: #e9ae00;
-  --solar-soft: #fff7d6;
-  --carbon: #17181c;
-  --graphite: #25272c;
-  --ivory: #f7f8f7;
+  --solar-soft: #e6f4f6;
+  --carbon: #0a2028;
+  --graphite: #1b3440;
+  --ivory: #f4f7fa;
   --paper: #ffffff;
-  --sand: #e6ecee;
-  --forest: #102633;
-  --ink: #102633;
-  --muted: #50626b;
-  --bronze: #79562c;
-  --line: #d9e2e6;
-  --teal: #087c83;
-  --azure: #4daecb;
-  --champagne: #d1a46b;
+  --sand: #e7eff3;
+  --forest: #0a242c;
+  --ink: #0d2229;
+  --muted: #4c6470;
+  --bronze: #0d5c54;
+  --line: rgba(15, 42, 54, 0.11);
+  --teal: #0d7a7f;
+  --azure: #2a8fc4;
+  --champagne: #c9a461;
+
+  /* Editorial & Spatial Surface Tokens */
+  --v3-dark: #081c24;
+  --v3-forest: #0b2d34;
+  --v3-ivory: #f2f7f9;
+  --v3-paper: #f7fafc;
+  --v3-sand: #c9d8df;
+  --v3-gold: #c9a461;
+  --v3-ink: #0d2229;
+  --v3-rule: rgba(15, 42, 54, 0.12);
+  --v3-available: #0b6e4f;
+  --v3-pending: #b45309;
+  --v3-closed: #b91c1c;
+  --v3-info: #0369a1;
+  --v3-overlay: rgba(8, 26, 34, 0.62);
+
+  /* Atmospheric Mesh & Refractive Glassmorphism System */
+  --canvas-mesh:
+    radial-gradient(ellipse 80% 55% at 8% -5%, rgba(13, 148, 136, 0.085), transparent 58%),
+    radial-gradient(ellipse 70% 50% at 96% 0%, rgba(37, 132, 198, 0.095), transparent 55%),
+    radial-gradient(ellipse 65% 55% at 50% 100%, rgba(15, 118, 110, 0.05), transparent 60%),
+    #f3f7fa;
+  --glass-light: rgba(255, 255, 255, 0.74);
+  --glass-light-strong: rgba(255, 255, 255, 0.88);
+  --glass-dark: linear-gradient(155deg, rgba(12, 32, 42, 0.66), rgba(7, 20, 28, 0.82));
+  --glass-blur: blur(22px) saturate(180%);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.72);
+  --glass-outline: 1px solid rgba(15, 42, 54, 0.09);
+  --glass-dark-border: 1px solid rgba(255, 255, 255, 0.22);
+  --glass-shadow:
+    0 14px 36px -10px rgba(8, 28, 36, 0.11),
+    0 2px 6px rgba(8, 28, 36, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --glass-shadow-hover:
+    0 22px 48px -12px rgba(8, 28, 36, 0.17),
+    0 4px 14px rgba(13, 122, 127, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --glass-dark-shadow:
+    0 22px 54px -10px rgba(3, 12, 18, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+
+  /* Motion Timing */
   --fast: 160ms;
   --medium: 260ms;
   --slow: 650ms;
+  --v3-enter: 950ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-:root {
-  --v3-dark:#0c201a;
-  --v3-forest:#102e25;
-  --v3-ivory:#f5f0e7;
-  --v3-paper:#fcfbf8;
-  --v3-sand:#d6c6ad;
-  --v3-gold:#b69b70;
-  --v3-ink:#242725;
-  --v3-rule:#d9d6ce;
-  --v3-available:#196047;
-  --v3-pending:#865407;
-  --v3-closed:#8b3027;
-  --v3-info:#235070;
-  --v3-overlay:#081b17ba;
-  --v3-enter:950ms;
 }

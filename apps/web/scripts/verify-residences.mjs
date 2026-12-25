@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 const root = new URL("../../../", import.meta.url);
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers",root));
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".cache/e2e/browsers",root));
 const { chromium } = await import("@playwright/test");
 const evidence = new URL(process.env.ARVESSA_RESIDENCE_EVIDENCE || "docs/quality-closure/evidence/spatial/",root);
 await mkdir(evidence,{recursive:true});

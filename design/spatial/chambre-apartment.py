@@ -16,8 +16,8 @@ from mathutils import Vector
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument("--source", type=Path, default=root / ".agent-work/premium-93329f9/sources/A0302-db06c2edb5da.blend")
-parser.add_argument("--out", type=Path, default=root / ".agent-work/archviz-c182217/interior/A0302.blend")
+parser.add_argument("--source", type=Path, default=root / ".cache/spatial/premium-93329f9/sources/A0302-db06c2edb5da.blend")
+parser.add_argument("--out", type=Path, default=root / ".cache/spatial/archviz-c182217/interior/A0302.blend")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 manifest = json.loads((root / "docs/premium-upgrade/evidence/restore-A0302.json").read_text())
 with args.source.open("rb") as stream:

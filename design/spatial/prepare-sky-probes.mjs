@@ -5,7 +5,7 @@ import { FloatType } from "../../apps/web/node_modules/three/build/three.module.
 import { HDRLoader } from "../../apps/web/node_modules/three/examples/jsm/loaders/HDRLoader.js";
 
 for (const id of ["belfast_sunset_puresky", "kloofendal_48d_partly_cloudy_puresky"]) {
-  const src = readFileSync(".agent-work/photoreal/library/" + id + "/environment.hdr");
+  const src = readFileSync(".cache/spatial/photoreal/library/" + id + "/environment.hdr");
   const { width, height, data } = new HDRLoader().setDataType(FloatType)
     .parse(src.buffer.slice(src.byteOffset, src.byteOffset + src.byteLength));
   for (const w of id.startsWith("belfast") ? [512,1024] : [1024]) {

@@ -10,11 +10,11 @@ const root = path.resolve(here, "../..");
 const closure = process.argv.includes("--water-garden");
 const premium = process.argv.includes("--estuary");
 const arcade = process.argv.includes("--arcade");
-const estuary = path.join(root, ".agent-work/premium-93329f9/exterior");
-const previous = path.join(root, ".agent-work/closure-eebc5b8/exterior");
-const rc = path.join(root, ".agent-work/definitive/exterior-v2");
-const source = arcade ? path.join(root,".agent-work/architectural-c182217/exterior") : premium ? estuary : closure ? path.join(root, ".agent-work/closure-eebc5b8/exterior") : rc;
-const oldSource = path.join(root, ".agent-work/photoreal/flagships");
+const estuary = path.join(root, ".cache/spatial/premium-93329f9/exterior");
+const previous = path.join(root, ".cache/spatial/closure-eebc5b8/exterior");
+const rc = path.join(root, ".cache/spatial/definitive/exterior-v2");
+const source = arcade ? path.join(root,".cache/spatial/architectural-c182217/exterior") : premium ? estuary : closure ? path.join(root, ".cache/spatial/closure-eebc5b8/exterior") : rc;
+const oldSource = path.join(root, ".cache/spatial/photoreal/flagships");
 const output = path.join(root, "apps/web/public/spatial-flagships");
 const evidence = path.join(root, arcade ? "docs/architectural-excellence/evidence/exterior" : premium ? "docs/premium-upgrade/evidence/exterior" : closure ? "docs/quality-closure/evidence" : "docs/frontend-definitive/evidence");
 await mkdir(evidence, { recursive: true });
@@ -73,7 +73,7 @@ await writeFile(reportPath + ".tmp", JSON.stringify(report, null, 2) + "\n");
 await rename(reportPath + ".tmp", reportPath);
 
 const measurements = { originalSceneSHA256: await hash(path.join(arcade ? estuary : premium ? previous : closure ? rc : oldSource, "Stillwater.blend")),
-  restoredSourceSHA256: arcade ? JSON.parse(await readFile(path.join(root,"docs/premium-upgrade/evidence/exterior/restore-Stillwater.json"),"utf8")).sourceSha256 : premium ? JSON.parse(await readFile(path.join(root,"docs/quality-closure/evidence/stillwater-render-log.json"),"utf8")).productionSceneSHA256 : closure ? JSON.parse(await readFile(path.join(root,"docs/frontend-definitive/evidence/restore-Stillwater.json"),"utf8")).sourceSha256 : await hash(path.join(root, ".agent-work/definitive/source-baseline/Stillwater.blend")),
+  restoredSourceSHA256: arcade ? JSON.parse(await readFile(path.join(root,"docs/premium-upgrade/evidence/exterior/restore-Stillwater.json"),"utf8")).sourceSha256 : premium ? JSON.parse(await readFile(path.join(root,"docs/quality-closure/evidence/stillwater-render-log.json"),"utf8")).productionSceneSHA256 : closure ? JSON.parse(await readFile(path.join(root,"docs/frontend-definitive/evidence/restore-Stillwater.json"),"utf8")).sourceSha256 : await hash(path.join(root, ".cache/spatial/definitive/source-baseline/Stillwater.blend")),
   productionSceneSHA256: sceneSHA256,
   productionSourceBytes: (await stat(path.join(source, "Stillwater.blend"))).size,
   unitCount: sourceMap.length, mappedTowers: [...new Set(sourceMap.map(unit => unit.tower))], photographs: records };

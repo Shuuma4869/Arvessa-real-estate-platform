@@ -15,7 +15,7 @@ from PIL import Image
 
 root = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--source-dir', type=Path, default=root / '.agent-work/definitive/interior-v2')
+parser.add_argument('--source-dir', type=Path, default=root / '.cache/spatial/definitive/interior-v2')
 parser.add_argument('--evidence-dir', type=Path, default=root / 'docs/frontend-definitive/evidence')
 parser.add_argument('--editorial', action='store_true', help='Publish the dedicated editorial cameras, with provenance checks for the v3 source.')
 options = parser.parse_args()

@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parents[2]
 public = root / 'apps/web/public/spatial-flagships'
 proof = root / 'docs/premium-upgrade/evidence'
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--source-dir',type=Path,default=root/'.agent-work/premium-93329f9/interior')
+parser.add_argument('--source-dir',type=Path,default=root/'.cache/spatial/premium-93329f9/interior')
 parser.add_argument('--evidence-dir',type=Path,default=proof)
 args=parser.parse_args()
 working=args.source_dir.resolve()

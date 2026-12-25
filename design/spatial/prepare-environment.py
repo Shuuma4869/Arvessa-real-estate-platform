@@ -8,8 +8,8 @@ import pathlib
 import json
 
 root = pathlib.Path(__file__).resolve().parents[2]
-source = root / '.agent-work/photoreal/library/kloofendal_48d_partly_cloudy_puresky/environment.hdr'
-target = root / '.agent-work/photoreal/flagships/daylight-web.hdr'
+source = root / '.cache/spatial/photoreal/library/kloofendal_48d_partly_cloudy_puresky/environment.hdr'
+target = root / '.cache/spatial/photoreal/flagships/daylight-web.hdr'
 image = bpy.data.images.load(str(source), check_existing=False)
 original = list(image.size)
 image.scale(512, 256)

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 const root = new URL("../../../", import.meta.url);
 const out = new URL("docs/reality/evidence/", root);
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers",root));
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".cache/e2e/browsers",root));
 const {chromium} = await import("playwright");
 const port = process.env.ARVESSA_TEST_PORT || "3098";
 assert.match(port,/^\d+$/);

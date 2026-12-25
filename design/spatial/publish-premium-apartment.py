@@ -8,14 +8,14 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 root = Path(__file__).resolve().parents[2]
-work = root / '.agent-work/premium-93329f9/interior'
+work = root / '.cache/spatial/premium-93329f9/interior'
 evidence = root / 'docs/premium-upgrade/evidence'
 public = root / 'apps/web/public/spatial-flagships'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('stage',choices=('models','panoramas'))
 parser.add_argument('--source-dir',type=Path,default=work)
 parser.add_argument('--evidence-dir',type=Path,default=evidence)
-parser.add_argument('--previous-plates',type=Path,default=root/'.agent-work/quality-closure/interior-v3')
+parser.add_argument('--previous-plates',type=Path,default=root/'.cache/spatial/quality-closure/interior-v3')
 parser.add_argument('--previous-label',default='93329f9  /  previous')
 parser.add_argument('--current-label',default='A0302  /  premium atelier')
 args = parser.parse_args()

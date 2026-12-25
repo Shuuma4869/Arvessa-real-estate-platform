@@ -1,62 +1,399 @@
-/* Enterprise Workspace & Valuation Styles */
-.workspace[data-council] .workspace-sidebar nav a.active {
-  background: rgba(18, 62, 52, 0.09);
-  color: #102f28;
-  border-left: 3px solid #123e34;
-  font-weight: 600;
+/* ARVESSA Global Glassmorphism, Public Polish & 9-Role Enterprise Workspace UI */
+
+/* =========================================================
+   1. Public Discovery, Compare, Auth & Card Depth Polish
+   ========================================================= */
+.public-header:not(.on-hero) {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid rgba(15, 42, 54, 0.08);
+  box-shadow: 0 8px 28px -14px rgba(8, 28, 36, 0.14);
+}
+.public-header:not(.on-hero) .header-account {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(13, 92, 84, 0.22);
+  background: rgba(13, 92, 84, 0.07);
+  color: #0a242c;
+}
+.public-header:not(.on-hero) .header-account:hover {
+  background: rgba(13, 92, 84, 0.14);
+}
+.public-page {
+  background: var(--canvas-mesh);
+}
+.filter-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: var(--glass-shadow);
+}
+.results-toolbar {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 16px;
+  padding: 12px 18px;
+  box-shadow: 0 8px 24px -10px rgba(8, 28, 36, 0.09);
+  margin-bottom: 18px;
+}
+.property-card {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 42, 54, 0.08);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 10px 28px -10px rgba(8, 28, 36, 0.10);
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease);
+}
+.property-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glass-shadow-hover);
+  border-color: rgba(13, 122, 127, 0.24);
+}
+.property-image {
+  border-radius: 12px;
+}
+.property-bottom strong {
+  color: #0d625a;
+}
+.compare-bar {
+  border-radius: 999px;
+  background: rgba(10, 30, 39, 0.84);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 18px 42px rgba(4, 15, 22, 0.36);
+}
+.compare-bar .button {
+  border-radius: 999px;
+  background: #f4f9fb;
+  color: #0a242c;
+}
+.detail-summary {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+}
+.finance-result {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(20, 184, 166, 0.28), transparent 55%),
+    linear-gradient(155deg, #0b2632, #071822);
+  border-radius: 20px;
+  box-shadow: 0 24px 52px -14px rgba(8, 28, 36, 0.28);
+}
+
+/* Auth Split Glass Stage */
+.auth-layout {
+  background: var(--canvas-mesh);
+}
+.auth-art {
+  background: #081c24;
+}
+.auth-art:after {
+  background:
+    linear-gradient(0deg, rgba(6, 22, 32, 0.90) 0%, rgba(6, 22, 32, 0.28) 55%, rgba(6, 22, 32, 0.14) 100%);
+}
+.auth-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-left: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: -12px 0 40px -20px rgba(8, 28, 36, 0.14);
+}
+.auth-panel .demo-callout {
+  background: rgba(13, 122, 127, 0.08);
+  border-left: 3px solid #0d7a7f;
   border-radius: 10px;
+  color: #0d363c;
 }
-.workspace[data-council] .workspace-sidebar nav a.active svg {
-  color: #123e34;
+.auth-role-preview {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(241, 247, 250, 0.9);
+  border: 1px solid rgba(15, 42, 54, 0.09);
+  font-size: 12px;
+  color: #2c4754;
 }
-.workspace[data-council] .workspace-sidebar nav a .nav-badge {
+.auth-role-preview strong {
+  display: block;
+  color: #0a242c;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.auth-role-preview p {
+  margin: 0 0 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #425e6c;
+}
+.auth-role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.auth-role-chips button {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 42, 54, 0.14);
+  background: rgba(255, 255, 255, 0.88);
+  color: #123340;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms, color 140ms, border-color 140ms;
+}
+.auth-role-chips button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #0d625a, #0a2a36);
+  color: #ffffff;
+  border-color: transparent;
+}
+.auth-role-chips button:hover:not([aria-pressed="true"]) {
+  background: #e4f1f5;
+  border-color: rgba(13, 122, 127, 0.35);
+}
+
+/* =========================================================
+   2. Enterprise Workspace — Atmospheric Canvas & Glass Chrome
+   ========================================================= */
+.workspace {
+  --role-accent: #0d7a7f;
+  --role-accent-soft: rgba(13, 122, 127, 0.12);
+  --role-gradient: linear-gradient(135deg, #0d6e68, #0f4c6c);
+  background: var(--canvas-mesh);
+  color: #0d2229;
+}
+.workspace[data-role="buyer"] {
+  --role-accent: #0d7a7f;
+  --role-accent-soft: rgba(13, 122, 127, 0.11);
+  --role-gradient: linear-gradient(135deg, #0d7a7f, #115e59);
+}
+.workspace[data-role="sales"],
+.workspace[data-role="leader"] {
+  --role-accent: #0284c7;
+  --role-accent-soft: rgba(2, 132, 199, 0.11);
+  --role-gradient: linear-gradient(135deg, #0284c7, #0d6e68);
+}
+.workspace[data-role="support"] {
+  --role-accent: #0f766e;
+  --role-accent-soft: rgba(15, 118, 110, 0.11);
+  --role-gradient: linear-gradient(135deg, #0f766e, #0369a1);
+}
+.workspace[data-role="legal"] {
+  --role-accent: #4338ca;
+  --role-accent-soft: rgba(67, 56, 202, 0.10);
+  --role-gradient: linear-gradient(135deg, #4338ca, #0f4c6c);
+}
+.workspace[data-role="finance"] {
+  --role-accent: #047857;
+  --role-accent-soft: rgba(4, 120, 87, 0.11);
+  --role-gradient: linear-gradient(135deg, #047857, #0a3c4a);
+}
+.workspace[data-role="manager"] {
+  --role-accent: #0f3e5c;
+  --role-accent-soft: rgba(15, 62, 92, 0.11);
+  --role-gradient: linear-gradient(135deg, #0f3e5c, #0d7a7f);
+}
+.workspace[data-role="admin"] {
+  --role-accent: #b45309;
+  --role-accent-soft: rgba(180, 83, 9, 0.10);
+  --role-gradient: linear-gradient(135deg, #0a2a36, #0d625a);
+}
+.workspace[data-role="platform"] {
+  --role-accent: #0369a1;
+  --role-accent-soft: rgba(3, 105, 161, 0.12);
+  --role-gradient: linear-gradient(135deg, #0369a1, #1e3a8a);
+}
+
+.workspace-sidebar {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-right: 1px solid rgba(15, 42, 54, 0.08);
+  box-shadow: 10px 0 34px -20px rgba(8, 28, 36, 0.14);
+}
+.workspace-label {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--role-accent-soft);
+  color: var(--role-accent);
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+.workspace-sidebar nav a {
+  border-radius: 12px;
+  border-left: 3px solid transparent;
+  color: #3e5866;
+  transition: background-color 150ms, color 150ms, transform 150ms;
+}
+.workspace-sidebar nav a:hover {
+  background: rgba(13, 122, 127, 0.07);
+  color: #0a242c;
+}
+.workspace[data-council] .workspace-sidebar nav a.active,
+.workspace-sidebar nav a.active {
+  background: linear-gradient(135deg, var(--role-accent-soft), rgba(42, 143, 196, 0.06));
+  color: #0a242c;
+  border-left: 3px solid var(--role-accent);
+  font-weight: 650;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.workspace[data-council] .workspace-sidebar nav a.active svg,
+.workspace-sidebar nav a.active svg {
+  color: var(--role-accent);
+}
+.workspace[data-council] .workspace-sidebar nav a .nav-badge,
+.workspace-sidebar nav a .nav-badge {
   margin-left: auto;
   min-width: 20px;
   height: 20px;
-  padding: 0 6px;
-  border-radius: 20px;
-  background: #123e34;
-  color: #f6f2e9;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--role-gradient);
+  color: #ffffff;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 650;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 8px rgba(8, 28, 36, 0.18);
 }
+
+/* Sticky Glass Top Taskbar */
+.workspace-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px) saturate(185%);
+  border-bottom: 1px solid rgba(15, 42, 54, 0.08);
+  box-shadow: 0 10px 30px -16px rgba(8, 28, 36, 0.16);
+}
+.workspace-topbar .search-trigger {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 42, 54, 0.11);
+  background: rgba(255, 255, 255, 0.80);
+  box-shadow: 0 2px 8px rgba(8, 28, 36, 0.04), inset 0 1px 0 #fff;
+  color: #46606d;
+}
+.workspace-topbar .search-trigger:hover {
+  border-color: rgba(13, 122, 127, 0.35);
+  color: #0a242c;
+}
+.workspace-topbar select {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 42, 54, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  color: #0a242c;
+  font-weight: 550;
+  box-shadow: 0 2px 8px rgba(8, 28, 36, 0.04);
+}
+.workspace-topbar .icon-button {
+  position: relative;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 42, 54, 0.09);
+  background: rgba(255, 255, 255, 0.78);
+  color: #163744;
+  transition: background-color 140ms, border-color 140ms;
+}
+.workspace-topbar .icon-button:hover {
+  background: rgba(13, 122, 127, 0.10);
+  border-color: rgba(13, 122, 127, 0.25);
+}
+.bell-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0d9488;
+  box-shadow: 0 0 0 2px #fff;
+}
+.user-avatar {
+  background: var(--role-gradient);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(8, 36, 46, 0.24);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+.demo-label {
+  background: rgba(13, 122, 127, 0.09);
+  color: #0d5c54;
+  border: 1px solid rgba(13, 122, 127, 0.18);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 650;
+}
+.workspace-heading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.role-identity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--role-accent);
+  background: var(--role-accent-soft);
+  border: 1px solid rgba(15, 42, 54, 0.08);
+}
+
+/* Ops & Clock Glass Bar */
 .ops-trigger {
   min-height: 36px;
-  padding: 0 12px;
-  border-radius: 24px;
-  border: 1px solid rgba(18, 62, 52, 0.24);
-  background: rgba(18, 62, 52, 0.08);
-  color: #102f28;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(13, 122, 127, 0.24);
+  background: rgba(13, 122, 127, 0.09);
+  color: #0a2a32;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 140ms, color 140ms;
 }
 .ops-trigger[aria-expanded="true"] {
-  background: #102f28;
-  color: #f6f2e9;
+  background: var(--role-gradient);
+  color: #f4f9fb;
+  border-color: transparent;
 }
 .ops-panel {
   display: flex;
   flex-wrap: wrap;
   gap: 16px 28px;
   align-items: flex-start;
-  padding: 14px 18px;
-  margin-bottom: 18px;
-  border-radius: 14px;
-  background: #f6f2e9;
-  border: 1px solid rgba(16, 46, 37, 0.16);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: var(--glass-shadow);
 }
 .ops-panel small {
   display: block;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #3e5548;
+  color: #355462;
   margin-bottom: 8px;
 }
 .ops-pills {
@@ -66,19 +403,181 @@
 }
 .ops-pills button {
   min-height: 36px;
-  padding: 0 12px;
-  border-radius: 20px;
-  border: 1px solid rgba(16, 46, 37, 0.2);
-  background: #fff;
-  color: #102f28;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 42, 54, 0.14);
+  background: rgba(255, 255, 255, 0.9);
+  color: #0a242c;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 550;
   cursor: pointer;
 }
 .ops-pills button[aria-pressed="true"] {
-  background: #102f28;
-  color: #f6f2e9;
-  border-color: #102f28;
+  background: var(--role-gradient);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* =========================================================
+   3. Elevated Glass Cards, Role Casebook, Metrics & Tables
+   ========================================================= */
+.casebook h2 {
+  font-family: "Cormorant Garamond Variable", "Manrope Variable", sans-serif;
+  font-size: 32px;
+  font-weight: 550;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #0a242c;
+}
+.coverflow-card {
+  background: linear-gradient(155deg, #ffffff 0%, #eef5f9 100%);
+  backface-visibility: hidden;
+}
+.workspace .kanban {
+  grid-template-columns: repeat(6, minmax(168px, 1fr));
+  gap: 12px;
+}
+.workspace .kanban-column h3 {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.workspace .deal-card {
+  padding: 13px;
+}
+@media (max-width: 700px) {
+  .workspace[data-council] .workspace-topbar select {
+    max-width: 118px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .workspace[data-council] .ops-trigger {
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+}
+.workspace .buyer-stepper .buyer-step[data-state="done"] {
+  background: linear-gradient(135deg, #0d6e68, #0b3b49);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgba(10, 59, 73, 0.4);
+}
+.workspace .buyer-stepper .buyer-step[data-state="done"] strong {
+  color: #ffffff;
+}
+.workspace .buyer-stepper .buyer-step[data-state="done"] small {
+  color: #99f6e4;
+}
+.workspace .buyer-stepper .buyer-step[data-state="current"] {
+  background: #ffffff;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+}
+.casebook {
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-top: 3px solid var(--role-accent);
+  border-radius: 20px;
+  padding: 22px clamp(18px, 2.2vw, 30px);
+  box-shadow: var(--glass-shadow);
+}
+.casebook :is(button, a) {
+  border: 1px solid rgba(15, 42, 54, 0.15);
+  background: rgba(255, 255, 255, 0.86);
+  color: #0a242c;
+  transition: background-color 140ms, color 140ms, border-color 140ms;
+}
+.casebook :is(button, a):hover {
+  background: var(--role-gradient);
+  border-color: transparent;
+  color: #ffffff;
+}
+.role-focus-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.role-focus-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(241, 247, 250, 0.9);
+  border: 1px solid rgba(15, 42, 54, 0.08);
+  color: #1c3a47;
+}
+.role-focus-pills b {
+  color: #0a242c;
+}
+
+.metric {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow);
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+a.metric:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--glass-shadow-hover);
+}
+.metric:before {
+  height: 3px;
+  background: linear-gradient(90deg, #0d9488, #14b8a6);
+}
+.metric:nth-child(2):before {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+.metric:nth-child(3):before {
+  background: linear-gradient(90deg, #4f46e5, #818cf8);
+}
+.metric:nth-child(4):before {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+.metric small svg {
+  color: var(--role-accent);
+}
+.panel,
+.table-card,
+.reservation-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+}
+.workspace th {
+  background: rgba(235, 244, 248, 0.85);
+  color: #365260;
+  font-weight: 650;
+}
+.workspace tbody tr:hover {
+  background: rgba(13, 122, 127, 0.055);
+}
+.activity-icon {
+  background: var(--role-accent-soft);
+  color: var(--role-accent);
+  border-radius: 10px;
+}
+.chart-bars button {
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #38bdf8, #0369a1);
+}
+.chart-bars button:nth-child(2n) {
+  background: linear-gradient(180deg, #14b8a6, #0d6e68);
+}
+
+/* Buyer Banner & 7-Step Stepper */
+.buyer-preview {
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(20, 184, 166, 0.30), transparent 52%),
+    linear-gradient(135deg, #0a2632, #0d3b3e);
+  box-shadow: 0 22px 48px -14px rgba(8, 28, 36, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 .buyer-stepper {
   display: grid;
@@ -86,9 +585,11 @@
   gap: 8px;
   margin-bottom: 22px;
   padding: 14px;
-  border-radius: 16px;
-  background: #f6f2e9;
-  border: 1px solid rgba(16, 46, 37, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: var(--glass-shadow);
 }
 @media (max-width: 960px) {
   .buyer-stepper {
@@ -100,50 +601,58 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(16, 46, 37, 0.1);
+  border-radius: 13px;
+  background: rgba(241, 247, 250, 0.85);
+  border: 1px solid rgba(15, 42, 54, 0.08);
   font-size: 12px;
   text-decoration: none;
-  color: #102f28;
+  color: #0d2229;
+  transition: transform 150ms, border-color 150ms;
+}
+.buyer-step:hover {
+  transform: translateY(-1px);
+  border-color: rgba(13, 122, 127, 0.35);
 }
 .buyer-step strong {
   font-size: 12px;
-  color: #2e4337;
+  color: #163744;
 }
 .buyer-step small {
   font-size: 10px;
-  color: #5c6f64;
+  color: #4c6470;
 }
 .buyer-step[data-state="done"] {
-  background: #102f28;
-  border-color: #102f28;
+  background: linear-gradient(135deg, #0d6e68, #0b3b49);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgba(10, 59, 73, 0.4);
 }
 .buyer-step[data-state="done"] strong {
-  color: #f6f2e9;
+  color: #ffffff;
 }
 .buyer-step[data-state="done"] small {
-  color: rgba(227, 189, 114, 0.95);
+  color: #99f6e4;
 }
 .buyer-step[data-state="current"] {
-  background: #fff;
-  border-color: #ae8555;
-  box-shadow: 0 0 0 2px rgba(174, 133, 85, 0.25);
+  background: #ffffff;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
 }
+
+/* Finance Pool Meter & Installments */
 .pool-meter {
   margin: 14px 0;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: #f6f2e9;
-  border: 1px solid rgba(16, 46, 37, 0.12);
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(241, 247, 250, 0.86);
+  border: 1px solid rgba(15, 42, 54, 0.08);
 }
 .pool-bar {
   display: flex;
-  height: 10px;
-  border-radius: 10px;
+  height: 11px;
+  border-radius: 999px;
   overflow: hidden;
-  background: rgba(16, 46, 37, 0.1);
-  margin: 8px 0 10px;
+  background: rgba(15, 42, 54, 0.09);
+  margin: 10px 0 12px;
 }
 .pool-bar span {
   display: block;
@@ -154,7 +663,7 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   font-size: 12px;
-  color: #344a3d;
+  color: #2f4b59;
 }
 .installment-list {
   display: flex;
@@ -167,20 +676,20 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #f6f2e9;
-  border: 1px solid rgba(16, 46, 37, 0.08);
+  padding: 13px 16px;
+  border-radius: 13px;
+  background: rgba(241, 247, 250, 0.84);
+  border: 1px solid rgba(15, 42, 54, 0.08);
 }
 .installment-item strong {
   display: block;
   font-size: 13px;
-  color: #102f28;
+  color: #0a242c;
 }
 .installment-item small {
   display: block;
   font-size: 11px;
-  color: #4b6254;
+  color: #46606e;
   margin-top: 2px;
 }
 .installment-amount {
@@ -188,6 +697,203 @@
   white-space: nowrap;
 }
 .installment-amount small {
-  color: #123e34;
+  color: #0d625a;
   font-weight: 600;
+}
+
+/* Kanban & Stacking Plan Heatmap */
+.workspace .kanban-column {
+  background: rgba(232, 241, 246, 0.72);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 18px;
+  padding: 14px;
+}
+.kanban-column h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.kanban-stage-total {
+  font-size: 11px;
+  color: #0d625a;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+.deal-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 42, 54, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 8px 20px -10px rgba(8, 28, 36, 0.14);
+  transition: transform 160ms, box-shadow 160ms, border-color 160ms;
+}
+.deal-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(13, 122, 127, 0.3);
+  box-shadow: 0 12px 24px -10px rgba(8, 28, 36, 0.18);
+}
+.inventory-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.inventory-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 550;
+  background: rgba(241, 247, 250, 0.9);
+  border: 1px solid rgba(15, 42, 54, 0.09);
+  color: #1c3a47;
+}
+.inventory-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.unit-tile {
+  background: #e6f7f2;
+  border: 1px solid #8bd5bf;
+  color: #09352b;
+  border-radius: 12px;
+  transition: transform 140ms, box-shadow 140ms;
+}
+.unit-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -6px rgba(8, 28, 36, 0.14);
+}
+.unit-tile[data-status="HELD"] {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #78350f;
+}
+.unit-tile[data-status="RESERVED"] {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0c4a6e;
+}
+.unit-tile[data-status="SOLD"] {
+  background: #e8eef2;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+/* Modals & Toasts */
+.dialog {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 32px 84px rgba(5, 18, 26, 0.34);
+}
+.dialog::backdrop {
+  background: rgba(7, 22, 32, 0.56);
+  backdrop-filter: blur(8px);
+}
+.toast {
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0a2a36, #0d5c54);
+  box-shadow: 0 18px 42px rgba(4, 15, 22, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Semantic Status Badges */
+.badge {
+  border-radius: 999px;
+  font-weight: 600;
+  background: rgba(226, 238, 244, 0.85);
+  color: #163d4f;
+}
+.badge.positive {
+  background: #dcfce7;
+  color: #14532d;
+}
+.badge.warning {
+  background: #fef3c7;
+  color: #78350f;
+}
+.badge.negative {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+/* =========================================================
+   4. Dark Mode Sapphire Glass Parity
+   ========================================================= */
+[data-theme="dark"] .workspace {
+  --paper: rgba(16, 38, 52, 0.78);
+  --ink: #ecf4f8;
+  --muted: #b0c7d3;
+  --line: rgba(255, 255, 255, 0.11);
+  --bronze: #5eead4;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(13, 148, 136, 0.18), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 95% 5%, rgba(56, 130, 210, 0.18), transparent 55%),
+    #081720;
+  color: var(--ink);
+}
+[data-theme="dark"] :is(.workspace-sidebar, .workspace-topbar) {
+  background: rgba(11, 28, 39, 0.78);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+[data-theme="dark"] :is(.metric, .panel, .table-card, .casebook, .ops-panel, .buyer-stepper, .dialog, .reservation-card) {
+  background: rgba(16, 38, 52, 0.74);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ecf4f8;
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] :is(.pool-meter, .installment-item, .buyer-step, .role-focus-pills span, .deal-card) {
+  background: rgba(22, 48, 64, 0.78);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: #e4eff5;
+}
+[data-theme="dark"] :is(.installment-item strong, .buyer-step strong, .role-focus-pills b) {
+  color: #ffffff;
+}
+[data-theme="dark"] :is(.installment-item small, .buyer-step small, .pool-legend) {
+  color: #b7cdd9;
+}
+[data-theme="dark"] .workspace-topbar :is(.search-trigger, select, .icon-button) {
+  background: rgba(20, 44, 59, 0.8);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e4eff5;
+}
+[data-theme="dark"] .workspace-sidebar nav a {
+  color: #b7cdd9;
+}
+[data-theme="dark"] .workspace-sidebar nav a.active {
+  background: rgba(20, 184, 166, 0.18);
+  color: #ffffff;
+  border-left-color: #2dd4bf;
+}
+[data-theme="dark"] .workspace :is(th, .kanban-column) {
+  background: rgba(22, 48, 64, 0.82);
+  color: #d6e6ee;
+}
+[data-theme="dark"] .ops-pills button {
+  background: rgba(22, 48, 64, 0.9);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e4eff5;
+}
+[data-theme="dark"] .ops-trigger {
+  background: rgba(20, 184, 166, 0.18);
+  border-color: rgba(94, 234, 212, 0.35);
+  color: #ccfbf1;
+}
+[data-theme="dark"] .casebook :is(button, a) {
+  background: rgba(22, 48, 64, 0.85);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e4eff5;
+}
+[data-theme="dark"] .casebook h2 {
+  color: #ecf4f8;
+}
+[data-theme="dark"] .kanban-stage-total {
+  color: #5eead4;
 }

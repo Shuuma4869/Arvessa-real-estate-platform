@@ -15,13 +15,13 @@ Xem `visual-concepts.html` để so sánh bố cục và màu trực tiếp. Ch�
 - Public: màu ocean, ảnh nguyên bản, lớp kính chỉ ở navigation và các điểm điều khiển; chữ đọc được trên lớp phủ có tương phản.
 - CRM/Management: nền pearl, bề mặt trắng đục, bảng có đường phân cách rõ; teal cho hành động, champagne chỉ là điểm nhấn.
 - Buyer: ảnh vừa đủ và trạng thái giao dịch rõ ràng. Giữ dark mode tùy chọn đã có.
-- 3D là mô hình Three.js tương tác; ảnh AI là phối cảnh concept, không thay thế mô hình hay mặt bằng.
+- 3D là mô hình Three.js tương tác; ảnh render tĩnh là phối cảnh kiến trúc minh họa, không thay thế mô hình hay mặt bằng.
 - Motion phản hồi hover, focus, chuyển ảnh, đổi góc nhìn; không trì hoãn hero/LCP, không tự phát âm thanh, không chạy hiệu ứng vô hạn.
 - `prefers-reduced-motion` và tùy chọn giảm chuyển động trong ứng dụng đều được tôn trọng.
 
 ## Tham khảo
 
-- [MotionSites AI](https://www.motionsites.ai/lesson/build-animated-website-with-ai): nhịp chuyển cảnh và phân lớp; không sao chép prompt hay bố cục.
+- [MotionSites](https://www.motionsites.ai/lesson/build-animated-website-with-ai): tham khảo nhịp chuyển cảnh và phân lớp thị giác; không sao chép bố cục.
 - [Lumé Residences trên Behance](https://www.behance.net/gallery/225936565/Lum-Residences-Real-Estate-Website-Design): cách kết hợp ảnh kiến trúc và nội dung biên tập.
 - [Santal Architecture — The First The Last](https://thefirstthelast.agency/work/santal-architecture): 3D phải giúp đọc kiến trúc và tương tác có mục đích.
 

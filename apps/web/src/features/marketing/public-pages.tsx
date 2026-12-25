@@ -626,7 +626,7 @@ export function InfoPage({ slug }: { slug: string }) {
             <h2>Architecture studies</h2>
             <p>
               Ba nghiên cứu mở rộng ngôn ngữ kiến trúc: villa, duplex và tháp
-              cao tầng. Đây là ảnh AI concept độc lập, không thuộc giỏ hàng dự
+              cao tầng. Đây là phối cảnh nghiên cứu kiến trúc độc lập, không thuộc giỏ hàng dự
               án demo.
             </p>
             <div className="brand-studies">
@@ -638,7 +638,7 @@ export function InfoPage({ slug }: { slug: string }) {
                 <figure key={id}>
                   <ArtImage
                     src={`/images/library/${id}-1600.webp`}
-                    alt={`Nghiên cứu AI ${label}`}
+                    alt={`Nghiên cứu kiến trúc ${label}`}
                     width={800}
                     height={500}
                     loading="lazy"

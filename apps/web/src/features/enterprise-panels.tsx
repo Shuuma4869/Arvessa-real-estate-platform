@@ -84,12 +84,12 @@ export function FinanceReceivablesWorkbench() {
               <span>Tổng xác nhận: <b>{money(pool.confirmedAmount)}</b></span>
             </div>
             <div className="pool-bar" role="img" aria-label={`Đã phân bổ ${allocPct}%, Đang hoàn ${refundPct}%`}>
-              <span style={{ width: `${allocPct}%`, background: "#123e34" }} />
-              <span style={{ width: `${refundPct}%`, background: "#ae8555" }} />
+              <span style={{ width: `${allocPct}%`, background: "linear-gradient(90deg, #0d9488, #14b8a6)" }} />
+              <span style={{ width: `${refundPct}%`, background: "linear-gradient(90deg, #d97706, #f59e0b)" }} />
             </div>
             <div className="pool-legend">
-              <span>Đã phân bổ kỳ: <b>{money(pool.allocatedTotal)}</b></span>
-              <span>Cam kết hoàn: <b>{money(pool.refundCommitted)}</b></span>
+              <span>Đã phân bổ kỳ: <b>{money(pool.allocatedTotal)}</b> ({allocPct}%)</span>
+              <span>Cam kết hoàn: <b>{money(pool.refundCommitted)}</b> ({refundPct}%)</span>
               <span>Khả dụng còn lại: <b>{money(pool.availablePool)}</b></span>
             </div>
           </div>

@@ -1848,7 +1848,7 @@
     }
   ],
   "environment": {
-    "source": ".agent-work\\photoreal\\library\\kloofendal_48d_partly_cloudy_puresky\\environment.hdr",
+    "source": "assets\\\\photoreal\\\\library\\kloofendal_48d_partly_cloudy_puresky\\environment.hdr",
     "sourceDimensions": [
       2048,
       1024

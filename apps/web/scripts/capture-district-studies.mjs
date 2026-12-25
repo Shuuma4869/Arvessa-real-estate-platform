@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 const root = new URL("../../../",import.meta.url);
-process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".agent-work/browsers",root));
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= fileURLToPath(new URL(".cache/e2e/browsers",root));
 const { chromium } = await import("@playwright/test");
 const base = "http://127.0.0.1:"+(process.env.ARVESSA_TEST_PORT || "3045");
 const current = process.argv.includes("--arcade");

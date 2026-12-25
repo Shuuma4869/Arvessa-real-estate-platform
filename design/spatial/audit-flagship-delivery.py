@@ -8,9 +8,9 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 output = root / 'docs/quality-closure/evidence'
 public = root / 'apps/web/public/spatial-flagships'
-library = root / '.agent-work/photoreal'
-interior = root / '.agent-work/quality-closure/interior-v3'
-exterior = root / '.agent-work/closure-eebc5b8/exterior'
+library = root / '.cache/spatial/photoreal'
+interior = root / '.cache/spatial/quality-closure/interior-v3'
+exterior = root / '.cache/spatial/closure-eebc5b8/exterior'
 
 def load(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))

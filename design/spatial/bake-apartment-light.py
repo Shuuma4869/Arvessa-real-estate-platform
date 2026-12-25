@@ -10,7 +10,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 from embreex.rtcore_scene import EmbreeScene
 from embreex.mesh_construction import TriangleMesh
 
-source = Path(".agent-work/v5")
+source = Path(".cache/spatial/v5")
 output = Path("apps/web/public/spatial-flagships/A0302-light-field.bin")
 scene = EmbreeScene()
 meshes = []

@@ -1,16 +1,17 @@
 /* Architectural Atelier: shared identity; cinematic styles are scoped to public features. */
+/* Luminous Pearl, Coastal Emerald & Midnight Sapphire tokens inherit from tokens.css */
 :root {
-  --ivory: #f7f8fa;
-  --forest: #17181c;
-  --ink: #17181c;
-  --muted: #585e68;
-  --bronze: #795634;
-  --line: #e2e4e8;
-  --sand: #f0f1f3;
-  --champagne: #c5a36b;
+  --ivory: #f4f7fa;
+  --forest: #0a242c;
+  --ink: #0d2229;
+  --muted: #4c6470;
+  --bronze: #0d5c54;
+  --line: rgba(15, 42, 54, 0.11);
+  --sand: #e7eff3;
+  --champagne: #c9a461;
   --atelier-paper: #ffffff;
-  --atelier-moss: #17181c;
-  --atelier-gold: #aa8052;
+  --atelier-moss: #0a242c;
+  --atelier-gold: #0d7a7f;
 }
 .brand-specimen {
   margin: 64px 0;
@@ -112,24 +113,26 @@
   }
 }
 .public-header.on-hero {
-  top: 22px;
-  left: 3%;
-  right: 3%;
-  height: 76px;
-  border-radius: 18px;
-  background: #ffffffed;
-  border: 1px solid #fff9;
-  color: #17181c;
-  box-shadow: 0 14px 45px #17181c0a;
-  backdrop-filter: blur(20px);
+  top: 16px;
+  left: 3.5%;
+  right: 3.5%;
+  height: 74px;
+  padding-inline: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  color: #0a242c;
+  box-shadow: 0 14px 38px -12px rgba(8, 28, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(22px) saturate(180%);
 }
 .public-header.on-hero a,
 .public-header.on-hero button {
-  color: #17181c;
+  color: #0a242c;
 }
 .public-header.on-hero .header-account {
-  border-color: #17181c33;
-  border-radius: 30px;
+  border-color: rgba(13, 92, 84, 0.25);
+  background: rgba(13, 92, 84, 0.08);
+  border-radius: 999px;
 }
 .public-header .logo {
   width: 220px;
@@ -373,10 +376,16 @@
   opacity: 0.8;
 }
 .atelier-search {
-  margin: 0 auto;
-  max-width: 1280px;
-  padding: 28px 32px;
-  border-bottom: 1px solid var(--line);
+  margin: -24px auto 0;
+  position: relative;
+  z-index: 4;
+  max-width: 1240px;
+  padding: 24px 32px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 20px 48px -14px rgba(8, 28, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.96);
   display: grid;
   grid-template-columns: 1fr 1fr 1fr auto;
   gap: 30px;
@@ -391,13 +400,13 @@
   font-size: 9px;
   letter-spacing: 0.14em;
   margin-bottom: 10px;
-  color: #596354;
+  color: #4c6470;
 }
 .atelier-search select {
   width: 100%;
   border: 0;
   background: transparent;
-  color: #17181c;
+  color: #0a242c;
   cursor: pointer;
   font-size: 13px;
   padding: 5px 0;
@@ -440,19 +449,19 @@
   font-size: 12px;
 }
 .atelier-collection {
-  padding: 75px 0 35px;
+  padding: 82px 0 42px;
   background: radial-gradient(
-    ellipse at 50% 65%,
-    #9b9780 0,
-    #697669 40%,
-    #263f37 100%
+    ellipse 80% 65% at 50% 38%,
+    #17525e 0%,
+    #0d2f3a 48%,
+    #071922 100%
   );
   color: #fff;
   position: relative;
   isolation: isolate;
 }
 .atelier-collection .eyebrow {
-  color: #f0dec0;
+  color: #8ee3df;
 }
 .atelier-section-heading {
   display: flex;
@@ -499,12 +508,12 @@
   width: 420px;
   top: 18px;
   left: 50%;
-  border: 1px solid #fff8;
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 27px;
-  background: linear-gradient(135deg, #efebdc, #f7f8fa);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(235, 245, 250, 0.92));
   box-shadow:
-    0 28px 65px #10251c50,
-    inset 0 1px #fff;
+    0 32px 72px rgba(3, 14, 22, 0.45),
+    inset 0 1px 0 #fff;
   backface-visibility: hidden;
   will-change: transform;
   transform: translateX(calc(-50% + var(--offset) * 265px))
@@ -648,10 +657,10 @@
   min-width: 0;
   height: 510px;
   border-radius: 28px;
-  background: radial-gradient(ellipse at 50% 20%, #fffdf5, #d3d5c5);
+  background: radial-gradient(ellipse at 50% 18%, #ffffff, #d9e7ee);
   overflow: hidden;
-  border: 1px solid #fff;
-  box-shadow: 0 24px 50px #17181c0d;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 26px 56px -14px rgba(8, 28, 36, 0.16);
 }
 .spatial-start {
   height: 100%;
@@ -693,7 +702,7 @@
 .atelier-living {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #e8e5db;
+  background: linear-gradient(160deg, #edf4f7, #e3edf2);
   min-height: 650px;
 }
 .atelier-living-image {
@@ -760,9 +769,10 @@
   bottom: 24px;
   left: 24px;
   padding: 26px;
-  background: #faf8f0ed;
-  backdrop-filter: blur(20px);
-  border: 1px solid #fff9;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 42px -10px rgba(8, 28, 36, 0.22);
   max-width: 340px;
   border-radius: 20px;
 }
@@ -817,34 +827,36 @@
   font-size: 10px;
 }
 .atelier-invitation {
-  background: #17181c;
-  color: #f7f8fa;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(20, 184, 166, 0.22), transparent 60%),
+    linear-gradient(165deg, #0b2430, #07161e);
+  color: #f4f9fb;
   text-align: center;
-  padding: 80px 25px;
+  padding: 88px 25px;
 }
 .atelier-invitation > img {
   margin: 0 auto 24px;
 }
 .atelier-invitation .eyebrow {
-  color: #d8c29d;
+  color: #8ee3df;
 }
 .atelier-invitation h2 {
   font-size: clamp(46px, 5.5vw, 80px);
   line-height: 1.07;
 }
 .atelier-invitation .button {
-  background: #f7f8fa;
-  color: #17181c;
-  border-color: #f7f8fa;
+  background: #f4f9fb;
+  color: #0a242c;
+  border-color: #f4f9fb;
 }
 .atelier-invitation .fine-print {
   font-size: 9px;
-  color: #d0d7ca;
+  color: #c5dce4;
   margin: 28px auto 0;
   max-width: 480px;
 }
 .flagship-landing ~ .public-footer {
-  background: #182f28;
+  background: linear-gradient(180deg, #071820, #051117);
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
