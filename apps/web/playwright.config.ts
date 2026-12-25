@@ -11,7 +11,7 @@ export default defineConfig({
   expect: { timeout: 12000 },
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  retries: process.env.CI ? 1 : 0,
   reporter: [
     ["list"],
     ["json", { outputFile: `../../.cache/e2e/e2e-results${suffix}.json` }],

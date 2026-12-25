@@ -100,7 +100,8 @@ export default function BuildingCanvas({
       return;
     }
     onProgress(20);
-    const softwareDistrict = district && graphicsAdapter(renderer).software;
+    const softwareGl = graphicsAdapter(renderer).software;
+    const softwareDistrict = district && softwareGl;
     // Keep the same pickable geometry. CPU rasterizers cannot sustain a
     // multi-frame camera tween over the entire district.
     renderer.setPixelRatio(
@@ -132,7 +133,8 @@ export default function BuildingCanvas({
     room.dispose();
     // Upgrade reflections to real architectural sky HDRI when GPU is available
     let hdrEnv: THREE.WebGLRenderTarget | null = null;
-    if (!softwareDistrict) {
+    let hdrDisposed = false;
+    if (!softwareGl) {
       const hdrLoader = new HDRLoader();
       const hdrFile = night
         ? "/spatial-flagships/belfast_sunset_puresky-1024.hdr"
@@ -140,6 +142,10 @@ export default function BuildingCanvas({
       hdrLoader.load(
         hdrFile,
         (tex) => {
+          if (hdrDisposed) {
+            tex.dispose();
+            return;
+          }
           const envPmrem = new THREE.PMREMGenerator(renderer);
           tex.mapping = THREE.EquirectangularReflectionMapping;
           hdrEnv = envPmrem.fromEquirectangular(tex);
@@ -571,6 +577,7 @@ export default function BuildingCanvas({
     if(!awaitDistrict) onProgress(100);
     return () => {
       disposed = true;
+      hdrDisposed = true;
       abort.abort();
       if (scannedSite) disposeEstuary(scannedSite);
       cancelAnimationFrame(frame);
@@ -583,6 +590,7 @@ export default function BuildingCanvas({
       horizon?.mesh.material.dispose();
       localField?.dispose();
       outdoorLight?.dispose();
+      hdrEnv?.dispose();
       environment.dispose();
       sun.shadow.map?.dispose();
       renderer.domElement.removeEventListener("pointermove", move);
