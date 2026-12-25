@@ -10,7 +10,7 @@ async function capture(page: Page, filename: string) {
   }
 }
 
-test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
+test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
   test("API v1 health, projects, and properties endpoints return valid JSON", async ({ request }) => {
     const health = await request.get("/api/v1/health");
     expect(health.status()).toBe(200);
@@ -29,7 +29,7 @@ test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
     expect(prJson.count).toBeGreaterThan(0);
   });
 
-  test("Landing page: fixed frosted header, bright AZURY coverflow, 4K Section 5 & Footer", async ({ page }) => {
+  test("Landing page: crystal header, 2-col S01, pearlescent coverflow, warm S04, 4K S05 & S08-S09-Footer", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1400);
@@ -40,18 +40,27 @@ test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
     await expect(soundBtn).toBeVisible();
     await soundBtn.click();
     await expect(page.getByRole("button", { name: "Tắt âm thanh" })).toBeVisible();
-    await capture(page, "r4-landing-hero-1440.png");
+    await capture(page, "r5-landing-hero-1440.png");
+
+    // Section 01 2-col split
+    await page.locator(".atelier-story").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await capture(page, "r5-landing-s01-1440.png");
 
     // Scroll to verify fixed frosted header sticks and updates data-scrolled
     await page.locator(".atelier-collection").scrollIntoViewIfNeeded();
     await page.waitForTimeout(600);
     await expect(page.locator(".public-header")).toHaveAttribute("data-scrolled", "true");
-    await capture(page, "r4-landing-coverflow-1440.png");
+    await capture(page, "r5-landing-coverflow-1440.png");
+
+    // Section 04 warm ivory limestone
+    await page.locator(".atelier-living").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await capture(page, "r5-landing-s04-1440.png");
 
     // Check Section 5 real 4K amenities photos & tab switching
     await page.locator(".atelier-amenities").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    await capture(page, "r4-landing-amenities-pool-1440.png");
     await page.getByRole("button", { name: "Sảnh tháp A" }).click();
     await page.waitForTimeout(400);
     await expect(page.locator(".amenity-scene img")).toHaveAttribute(
@@ -59,24 +68,44 @@ test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
       "/images/signature/stillwater-arrival-lobby-4k.webp",
     );
 
-    // Scroll to FAQ + Footer closing
+    // Scroll to FAQ + Section 09 + Espresso Footer
     await page.locator(".atelier-faq-band").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     await page.locator(".faq-row button").nth(1).click();
     await expect(page.locator(".faq-answer")).toBeVisible();
+    await capture(page, "r5-landing-s08-faq-1440.png");
     await page.locator(".arvessa-obsidian-footer").scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
-    await capture(page, "r4-landing-footer-1440.png");
+    await capture(page, "r5-landing-s08-s09-footer-1440.png");
 
     // Mobile landing hero
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
-    await capture(page, "r4-landing-mobile-390.png");
+    await capture(page, "r5-landing-mobile-390.png");
   });
 
-  test("Signature Showroom: Tower 9B, Penthouse popover no-clip, 3 distinct Arrival scenes & 360° Sphere", async ({
+  test("Discover overhaul: 3 large project showcase cards, LuxurySelect & color-coded Stacking Plan", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/discover", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".r5-project-showcase")).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
+    await capture(page, "r5-discover-1440.png");
+
+    // Filter Cedar House and switch to Stacking Plan
+    await page
+      .getByRole("navigation", { name: "Lọc nhanh theo dự án" })
+      .getByRole("button", { name: /Cedar House/ })
+      .click();
+    await page.getByRole("button", { name: "Sơ đồ vị trí" }).click();
+    await expect(page.locator(".discovery-level")).toHaveCount(4);
+    await page.waitForTimeout(500);
+    await capture(page, "r5-discover-stacking-1440.png");
+  });
+
+  test("Signature Showroom: Garden T1-T2 cutaway, Penthouse popover, 360° Live View Firepit & Jacuzzi, Arrival", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -84,53 +113,58 @@ test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
     await expect(page.locator(".sig-showroom")).toBeVisible({ timeout: 15000 });
     await page.waitForTimeout(900);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
-    await capture(page, "r4-showroom-tower-1440.png");
 
-    // Penthouse cutaway + hover pin 02 (top area) -> verify popover stays INSIDE viewport (top >= 0)
-    await page.getByRole("button", { name: /^PENTHOUSE$/i }).click();
+    // Switch to Garden tier T1 and open cutaway
+    await page.locator(".sig-floor-tabs button", { hasText: /^T1$/ }).click();
+    await page.waitForTimeout(300);
+    await page.locator(".sig-open-cutaway-btn").click();
+    await page.waitForTimeout(900);
+    await capture(page, "r5-showroom-garden-1440.png");
+
+    // Click pin 01 -> photoreal 360° Firepit Live View
+    await page.locator(".sig-room-pin", { hasText: "01" }).first().click();
     await page.waitForTimeout(700);
+    await capture(page, "r5-showroom-360-firepit-1440.png");
+    await page.locator(".sig-pano-close").click();
+    await page.waitForTimeout(250);
+
+    // Penthouse cutaway + hover pin 02 (top area) -> verify popover stays INSIDE viewport (top >= 60)
+    await page.getByRole("button", { name: /^PENTHOUSE$/i }).click();
+    await page.waitForTimeout(800);
     const pin02 = page.locator(".sig-room-pin", { hasText: "02" }).first();
     await pin02.hover();
     await page.waitForTimeout(300);
     const box = await page.locator(".sig-pin-preview").boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y).toBeGreaterThanOrEqual(60);
-    await capture(page, "r4-showroom-penthouse-popover-1440.png");
 
-    // Move slider to night and capture clean artifact-free rooftop spa
-    const slider = page.locator(".sig-showroom input[type='range']").first();
-    await slider.fill("100");
-    await slider.dispatchEvent("input");
-    await page.mouse.move(10, 10);
-    await page.waitForTimeout(500);
-    await capture(page, "r4-showroom-penthouse-night-1440.png");
-
-    // Open 360° sphere modal via room pin 01
-    await page.locator(".sig-room-pin", { hasText: "01" }).first().click();
-    await page.waitForTimeout(900);
-    await capture(page, "r4-showroom-360-sphere-1440.png");
+    // Click pin 02 -> photoreal 360° Sky Spa Jacuzzi
+    await pin02.click();
+    await page.waitForTimeout(700);
+    await capture(page, "r5-showroom-360-jacuzzi-1440.png");
     await page.locator(".sig-pano-close").click();
     await page.waitForTimeout(250);
 
-    // Arrival: verify all 3 cards swap to DISTINCT 4K images!
+    // Arrival: verify cards swap cleanly
     await page.getByRole("button", { name: /^ARRIVAL$/i }).click();
     await page.waitForTimeout(600);
     await page.getByRole("button", { name: /Sảnh đón chính/i }).click();
     await page.waitForTimeout(700);
-    await capture(page, "r4-showroom-arrival-lobby-1440.png");
-
     await page.getByRole("button", { name: /Lối đón xe riêng/i }).click();
     await page.waitForTimeout(700);
-    await capture(page, "r4-showroom-arrival-porte-1440.png");
   });
 
-  test("River-Residence Masterplan (/explorer?mode=aerial) filters, angles & WebGL switch", async ({ page }) => {
+  test("Finance page SVG chart & PDF button + River-Residence Masterplan", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/finance", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
+    await capture(page, "r5-finance-1440.png");
+
     await page.goto("/explorer?mode=aerial", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".river-mp").first()).toBeVisible({ timeout: 15000 });
     await page.waitForTimeout(800);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
-    await capture(page, "r4-masterplan-river-1440.png");
 
     // Switch angle and then to WebGL 3D explorer
     await page.getByRole("button", { name: /Hướng Bắc/i }).click();
@@ -159,7 +193,6 @@ test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
 
     await page.waitForTimeout(1400);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
-    await capture(page, "r4-webgl-tower-1440.png");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(700);
@@ -183,36 +216,29 @@ test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
       (v) => v.impact === "critical" || v.impact === "serious",
     );
     expect(serious, JSON.stringify(serious.map((v) => ({ id: v.id, nodes: v.nodes.length })))).toHaveLength(0);
-
-    await page.locator(".cad-title-strip").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(500);
-    await capture(page, "r4-property-cad-1440.png");
   });
 
-  test("Redesigned Login Portal, Live-Ops & 9-Role Executive Dashboards + axe AA", async ({ page }) => {
+  test("Redesigned Login Portal, 1-Click Live-Ops Sales & 9-Role Executive Dashboards + axe AA", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".auth-persona-grid")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Vào với dữ liệu Doanh nghiệp đầy đủ/i })).toBeVisible();
     await page.waitForTimeout(700);
-    await capture(page, "r4-signin-1440.png");
+    await capture(page, "r5-signin-1440.png");
 
-    await page.getByLabel("Vai trò trình diễn").selectOption("admin");
-    await page.getByRole("button", { name: "Vào không gian demo" }).click();
-    await expect(page.getByLabel("Chuyển vai trò demo")).toBeVisible({ timeout: 15000 });
-    await expect(page.locator(".exec-deck")).toBeVisible();
-    await capture(page, "r4-role-admin-1440.png");
+    // 1-click Live-Ops directly as Sales
+    await page.getByLabel("Vai trò trình diễn").selectOption("sales");
+    await page.getByRole("button", { name: /Vào với dữ liệu Doanh nghiệp đầy đủ/i }).click();
+    await expect(page).toHaveURL(/\/crm\/dashboard/, { timeout: 15000 });
+    await expect(page.locator(".exec-deck")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Đang xem phiên khởi tạo trống")).toHaveCount(0);
+    await page.waitForTimeout(800);
+    await capture(page, "r5-role-sales-liveops-1440.png");
 
-    // Load live-ops via topbar ops popover
-    await page.locator(".ops-trigger").click();
-    await expect(page.locator(".ops-panel")).toBeVisible();
-    await page.getByRole("button", { name: /Vận hành đầy đủ \(Live Ops\)/i }).click();
-    await page.waitForTimeout(700);
-
-    // Sales
-    await page.getByLabel("Chuyển vai trò demo").selectOption("sales");
+    // Admin
+    await page.getByLabel("Chuyển vai trò demo").selectOption("admin");
     await expect(page).toHaveURL(/\/crm\/dashboard/);
     await expect(page.locator(".exec-deck")).toBeVisible();
-    await capture(page, "r4-role-sales-1440.png");
 
     // Buyer + axe
     await page.getByLabel("Chuyển vai trò demo").selectOption("buyer");
@@ -222,20 +248,18 @@ test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
 
     const buyerAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(buyerAxe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toHaveLength(0);
-    await capture(page, "r4-role-buyer-1440.png");
 
     // Buyer PDPL DSR submission
     await page.goto("/buyer/profile", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Yêu cầu chủ thể dữ liệu")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Yêu cầu chủ thể dữ liệu" })).toBeVisible();
     await page.getByLabel("Lý do yêu cầu PDPL").fill("Kiểm thử trích xuất dữ liệu PDPL");
     await page.getByRole("button", { name: "Gửi yêu cầu" }).click();
     await expect(page.getByText("Kiểm thử trích xuất dữ liệu PDPL")).toBeVisible();
 
-    // Finance + Dark Mode + axe
+    // Finance + axe
     await page.getByLabel("Chuyển vai trò demo").selectOption("finance");
     await expect(page).toHaveURL(/\/crm\/dashboard/);
     await expect(page.locator(".exec-deck")).toBeVisible();
-    await capture(page, "r4-role-finance-1440.png");
 
     await page.goto("/crm/payments", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".pool-meter").first()).toBeVisible();
@@ -248,8 +272,6 @@ test.describe("ARVESSA Round 4 Ultra-Luxury E2E & Visual Verification", () => {
     await page.getByLabel("Chuyển vai trò demo").selectOption("platform");
     await expect(page).toHaveURL(/\/crm\/dashboard/);
     await expect(page.locator(".exec-health-pill")).toBeVisible();
-    await page.waitForTimeout(700);
-    await capture(page, "r4-role-platform-1440.png");
 
     // Legal handover panel
     await page.getByLabel("Chuyển vai trò demo").selectOption("legal");

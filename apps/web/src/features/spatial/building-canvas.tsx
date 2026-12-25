@@ -128,8 +128,32 @@ export default function BuildingCanvas({
     const room = new RoomEnvironment();
     const environment = pmrem.fromScene(room, 0.04);
     scene.environment = environment.texture;
-    scene.environmentIntensity = night ? 0.25 : 0.65;
+    scene.environmentIntensity = night ? 0.35 : 0.78;
     room.dispose();
+    // Upgrade reflections to real architectural sky HDRI when GPU is available
+    let hdrEnv: THREE.WebGLRenderTarget | null = null;
+    if (!softwareDistrict) {
+      const hdrLoader = new HDRLoader();
+      const hdrFile = night
+        ? "/spatial-flagships/belfast_sunset_puresky-1024.hdr"
+        : "/spatial-flagships/daylight.hdr";
+      hdrLoader.load(
+        hdrFile,
+        (tex) => {
+          const envPmrem = new THREE.PMREMGenerator(renderer);
+          tex.mapping = THREE.EquirectangularReflectionMapping;
+          hdrEnv = envPmrem.fromEquirectangular(tex);
+          scene.environment = hdrEnv.texture;
+          scene.environmentIntensity = night ? 0.55 : 0.92;
+          tex.dispose();
+          envPmrem.dispose();
+        },
+        undefined,
+        () => {
+          // Keep RoomEnvironment fallback cleanly
+        },
+      );
+    }
     pmrem.dispose();
     camera.position.set(45, 34, 57);
     const controls = new OrbitControls(camera, renderer.domElement);

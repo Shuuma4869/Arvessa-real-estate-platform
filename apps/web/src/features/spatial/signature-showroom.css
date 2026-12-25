@@ -919,13 +919,78 @@ body:has(.sig-showroom) .public-footer {
   from { opacity: 0; transform: scale(1.028); }
   to { opacity: 1; transform: scale(1); }
 }
+@keyframes sigFlyZoomIn {
+  from { opacity: 0; transform: perspective(1600px) scale(0.84) rotateX(8deg); filter: blur(4px); }
+  to { opacity: 1; transform: perspective(1600px) scale(1) rotateX(0deg); filter: blur(0); }
+}
+@keyframes sigFlyUp {
+  from { opacity: 0; transform: perspective(1600px) translateY(72px) scale(1.08); }
+  to { opacity: 1; transform: perspective(1600px) translateY(0) scale(1); }
+}
+@keyframes sigFlyDown {
+  from { opacity: 0; transform: perspective(1600px) translateY(-64px) scale(0.94); }
+  to { opacity: 1; transform: perspective(1600px) translateY(0) scale(1); }
+}
+@keyframes sigFlyDescend {
+  from { opacity: 0; transform: scale(1.12) translateY(-48px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes sigFlyPullback {
+  from { opacity: 0; transform: scale(1.09); }
+  to { opacity: 1; transform: scale(1); }
+}
 .sig-stage-enter {
-  animation: sigStageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sigStageEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sig-fly-zoom-in {
+  animation: sigFlyZoomIn 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sig-fly-up {
+  animation: sigFlyUp 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sig-fly-down {
+  animation: sigFlyDown 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sig-fly-descend {
+  animation: sigFlyDescend 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sig-fly-pullback {
+  animation: sigFlyPullback 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sig-cutaway-rig {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.sig-pins-layer {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.sig-pano-backdrop {
+  backdrop-filter: blur(24px) saturate(140%) !important;
+  animation: sigStageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sig-fly-zoom-in, .sig-fly-up, .sig-fly-down, .sig-fly-descend, .sig-fly-pullback {
+    animation: none;
+  }
+  .sig-cutaway-rig, .sig-pins-layer {
+    transform: none !important;
+  }
 }
 .sig-left-cluster {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+.sig-left-cluster .arv-back-btn {
+  padding: 0 14px;
+  min-height: 36px;
+  background: rgba(14, 17, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(20px) saturate(170%);
 }
 .sig-band-badge {
   display: inline-flex;

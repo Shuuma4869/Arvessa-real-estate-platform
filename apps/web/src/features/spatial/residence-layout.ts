@@ -19,11 +19,26 @@ export function residenceCoverage(p: ResidenceRecord) {
   const match = p.beds === layout.beds && p.baths === (p.beds === 1 ? 1 : 2);
   const tourAsset = registered ? "A0302" : !match ? null
     : family === "open" ? `${layout.beds}br` : `${layout.beds}br-${family}`;
+  const architecturalStyle =
+    registered ? "river-signature"
+    : p.type === "Penthouse" ? "crown-penthouse"
+    : p.projectId === "cedar" ? "courtyard-villa"
+    : p.projectId === "horizon" ? "ocean-terrace"
+    : p.id.slice(1, 3) === "01" ? "garden-suite"
+    : p.id.slice(1, 3) === "04" ? "corner-dual"
+    : p.id.slice(1, 3) === "05" ? "sky-duplex"
+    : family === "gallery" ? "river-gallery"
+    : "river-signature";
   const description = registered ? "Mặt bằng theo cảnh Blender A0302"
+    : architecturalStyle === "crown-penthouse" ? "Mặt bằng Penthouse hiên 3 mặt thoáng & Jacuzzi trên không"
+    : architecturalStyle === "courtyard-villa" ? "Mặt bằng biệt thự sân trong gỗ óc chó & vườn thiền Tây Hồ"
+    : architecturalStyle === "ocean-terrace" ? "Mặt bằng căn hộ sóng biển ban công kính cong Sơn Trà"
+    : architecturalStyle === "garden-suite" ? "Mặt bằng tầng trệt kèm sân vườn riêng tư trước hiên"
+    : architecturalStyle === "corner-dual" ? "Mặt bằng căn góc 2 mặt thoáng chữ L tối ưu ánh sáng"
+    : architecturalStyle === "sky-duplex" ? "Mặt bằng tầng cao phong cách Gallery & phòng đọc riêng"
     : family === "gallery" ? "Phương án bếp có vách và lối riêng từ sảnh"
-    : family === "terrace" ? "Phương án căn áp mái với hiên sâu"
     : "Phương án phòng khách và bếp liên thông";
-  return { layout, registered, tourAsset, description };
+  return { layout, registered, tourAsset, description, architecturalStyle };
 }
 export type RoomKind =
   "living" | "kitchen" | "bedroom" | "bath" | "hall" | "balcony";

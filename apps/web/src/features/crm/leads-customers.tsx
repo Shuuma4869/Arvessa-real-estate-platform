@@ -17,6 +17,7 @@ import {
   Action,
 } from "@/components/ui";
 import { EntityForm } from "@/components/entity-form";
+import { LuxurySelect } from "@/components/luxury-select";
 import { ReservationCard } from "../reservation/reservation";
 export function Leads() {
   const { data, session, run } = useDemo();
@@ -50,22 +51,21 @@ export function Leads() {
     <>
       <div className="results-toolbar">
         <div className="actions">
-          <select
-            aria-label="Lọc trạng thái lead"
-            value={status}
-            onChange={(e) => applyStatus(e.target.value)}
-          >
-            <option value="">Tất cả trạng thái</option>
-            {[
-              "Mới",
-              "Đã liên hệ",
-              "Đã tư vấn",
-              "Đủ điều kiện",
-              "Đã chuyển",
-            ].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+          <div style={{ minWidth: 190 }}>
+            <LuxurySelect
+              ariaLabel="Lọc trạng thái lead"
+              value={status}
+              onChange={applyStatus}
+              options={[
+                { value: "", label: "Tất cả trạng thái" },
+                { value: "Mới", label: "Mới" },
+                { value: "Đã liên hệ", label: "Đã liên hệ" },
+                { value: "Đã tư vấn", label: "Đã tư vấn" },
+                { value: "Đủ điều kiện", label: "Đủ điều kiện" },
+                { value: "Đã chuyển", label: "Đã chuyển" },
+              ]}
+            />
+          </div>
           <Action
             label="Lưu bộ lọc"
             disabled={savedFilters.some((filter) => filter.query === filterQuery)}

@@ -373,9 +373,25 @@
     margin: 100px 14px 14px;
     max-height: 460px;
   }
-  .river-tower-pin,
-  .river-view-dock {
+  .river-tower-pin {
     display: none;
+  }
+  .river-view-dock {
+    display: flex;
+    position: relative;
+    right: auto;
+    bottom: auto;
+    margin: 0 14px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .river-view-dock::-webkit-scrollbar {
+    display: none;
+  }
+  .river-view-dock button {
+    flex: 0 0 104px;
+    height: 62px;
   }
 }
 

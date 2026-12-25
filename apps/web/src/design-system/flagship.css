@@ -2828,3 +2828,400 @@ section[id],
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   ROUND 5 — Luminous Crystal Header, 2-Col Section 01, Warm Color Harmony,
+   Editorial Section 09 & Warm Espresso Slate Footer
+   ========================================================================== */
+
+/* 1. Language switcher pill inside header */
+.public-header .lang-pill {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+.public-header .lang-pill:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* 2A. Luminous Crystal Glass over dark hero (unscrolled `/`) */
+.public-header.is-crystal-glass {
+  background: rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  box-shadow: 0 16px 42px -14px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.public-header.is-crystal-glass nav a {
+  color: rgba(255, 255, 255, 0.96) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.28);
+}
+.public-header.is-crystal-glass nav a:hover,
+.public-header.is-crystal-glass nav a.is-active {
+  color: #fff3d1 !important;
+}
+.public-header.is-crystal-glass .header-account {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.56) !important;
+  color: #ffffff !important;
+}
+.public-header.is-crystal-glass .header-account:hover {
+  background: #ffffff !important;
+  color: #111418 !important;
+}
+.public-header.is-crystal-glass .sound-bar .sound-toggle-btn,
+.public-header.is-crystal-glass .sound-bar .sound-toggle-btn .sound-label {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+}
+.public-header.is-crystal-glass .sound-bar .sound-toggle-btn.is-on,
+.public-header.is-crystal-glass .sound-bar .sound-toggle-btn.is-on .sound-label {
+  background: #f3dca3 !important;
+  border-color: #f3dca3 !important;
+  color: #111418 !important;
+}
+
+/* 2B. Bright Frosted Alabaster Crystal Glass (scrolled `/` & ALL light pages) */
+.public-header.is-light-glass,
+.public-header.on-hero.is-light-glass,
+.public-header:not(.on-hero).is-light-glass {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(28px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+  border: 1px solid rgba(17, 20, 24, 0.10) !important;
+  box-shadow: 0 18px 46px -18px rgba(17, 20, 24, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+.public-header.is-light-glass nav a,
+.public-header.on-hero.is-light-glass nav a {
+  color: #1c2128 !important;
+  text-shadow: none !important;
+}
+.public-header.is-light-glass nav a:hover,
+.public-header.is-light-glass nav a.is-active,
+.public-header.on-hero.is-light-glass nav a.is-active {
+  color: #6f521a !important;
+}
+.public-header.is-light-glass nav a.is-active::after {
+  background: linear-gradient(90deg, #9c7938, #c6a15b);
+}
+.public-header.is-light-glass .lang-pill,
+.public-header.on-hero.is-light-glass .lang-pill {
+  background: rgba(17, 20, 24, 0.06) !important;
+  border-color: rgba(17, 20, 24, 0.2) !important;
+  color: #111418 !important;
+}
+.public-header.is-light-glass .lang-pill:hover,
+.public-header.on-hero.is-light-glass .lang-pill:hover {
+  background: rgba(17, 20, 24, 0.14) !important;
+  color: #111418 !important;
+}
+.public-header.is-light-glass .header-account,
+.public-header.on-hero.is-light-glass .header-account {
+  background: #111418 !important;
+  border: 1px solid #111418 !important;
+  color: #f8f7f4 !important;
+}
+.public-header.is-light-glass .header-account:hover,
+.public-header.on-hero.is-light-glass .header-account:hover {
+  background: #8f6b29 !important;
+  border-color: #8f6b29 !important;
+  color: #ffffff !important;
+}
+.public-header.is-light-glass .sound-bar .sound-toggle-btn,
+.public-header.is-light-glass .sound-bar .sound-toggle-btn .sound-label {
+  background: rgba(17, 20, 24, 0.06) !important;
+  border-color: rgba(17, 20, 24, 0.16) !important;
+  color: #111418 !important;
+}
+.public-header.is-light-glass .sound-bar .sound-toggle-btn.is-on,
+.public-header.is-light-glass .sound-bar .sound-toggle-btn.is-on .sound-label {
+  background: #111418 !important;
+  border-color: #111418 !important;
+  color: #f8f7f4 !important;
+}
+.public-header.is-light-glass .sound-mini-btn {
+  background: rgba(17, 20, 24, 0.06) !important;
+  border-color: rgba(17, 20, 24, 0.18) !important;
+  color: #111418 !important;
+}
+.public-header.is-light-glass .sound-mini-btn.is-on {
+  background: #8f6b29 !important;
+  border-color: #8f6b29 !important;
+  color: #ffffff !important;
+}
+.public-header.is-light-glass .mobile-menu {
+  background: rgba(17, 20, 24, 0.06) !important;
+  border-color: rgba(17, 20, 24, 0.18) !important;
+  color: #111418 !important;
+}
+@media (max-width: 1000px) {
+  .public-header.is-light-glass nav.open,
+  .public-header.on-hero.is-light-glass nav.open {
+    background: rgba(255, 255, 255, 0.97) !important;
+    border: 1px solid rgba(17, 20, 24, 0.12) !important;
+    box-shadow: 0 28px 60px rgba(17, 20, 24, 0.18);
+  }
+  .public-header.is-light-glass nav.open a {
+    color: #111418 !important;
+    border-bottom-color: rgba(17, 20, 24, 0.08);
+  }
+  .public-header.is-crystal-glass nav.open,
+  .public-header.on-hero.is-crystal-glass nav.open {
+    background: rgba(14, 17, 22, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  }
+}
+@media (max-width: 480px) {
+  .public-header .lang-pill {
+    display: none;
+  }
+}
+
+/* 3. Section 01 — Commanding 2-Column Editorial Split (text left, HUGE photo right) */
+@media (min-width: 901px) {
+  main.flagship-landing .atelier-story {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr) !important;
+    gap: clamp(28px, 3.6vw, 56px) !important;
+    align-items: center !important;
+    padding-block: 104px !important;
+  }
+}
+main.flagship-landing .atelier-story .story-copy-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 580px;
+}
+main.flagship-landing .atelier-story .story-copy-col .eyebrow {
+  max-width: none;
+  margin-bottom: 14px;
+  color: #7c5e24;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+main.flagship-landing .atelier-story h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: clamp(42px, 4.4vw, 68px);
+  line-height: 1.05;
+  color: #111418;
+}
+main.flagship-landing .atelier-story .arrival-study {
+  margin: 0;
+  width: 100%;
+}
+main.flagship-landing .atelier-story .arrival-study img {
+  width: 100% !important;
+  height: clamp(420px, 40vw, 620px) !important;
+  object-fit: cover;
+  border-radius: 24px;
+  box-shadow: 0 32px 72px -24px rgba(17, 20, 24, 0.24);
+}
+main.flagship-landing .atelier-story .arrival-study figcaption {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: #555c68;
+  letter-spacing: 0.02em;
+}
+
+/* 4. Color Harmony: Section 02 (Pure Pearlescent Daylight), 04 (Warm Ivory Limestone), 08 (Pure Alabaster) */
+main.flagship-landing .atelier-collection {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 8%, #ffffff 0%, #faf8f4 46%, #f0ebe2 100%) !important;
+}
+main.flagship-landing .atelier-collection .coverflow-card:not(.active) {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.90), rgba(242, 237, 229, 0.88)) !important;
+}
+main.flagship-landing .atelier-collection .coverflow-card.active {
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.96), rgba(245, 240, 231, 0.92)) !important;
+  box-shadow: 0 38px 80px -24px rgba(32, 26, 18, 0.22), inset 0 1px 0 #ffffff !important;
+}
+main.flagship-landing .atelier-living {
+  background: linear-gradient(155deg, #f8f5ee 0%, #f0ebe0 100%) !important;
+  border-block: 1px solid #e6e0d4;
+}
+main.flagship-landing .atelier-faq-band {
+  background: #faf9f6 !important;
+  border-block: 1px solid #eae4d8 !important;
+}
+main.flagship-landing .faq-accordion {
+  border-top: 0 !important;
+  display: grid;
+  gap: 10px;
+}
+main.flagship-landing .faq-row {
+  background: #ffffff;
+  border: 1px solid #e8e2d7 !important;
+  border-radius: 16px;
+  padding: 0 20px;
+  box-shadow: 0 6px 20px -16px rgba(17, 20, 24, 0.16);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+main.flagship-landing .faq-row.is-open {
+  border-color: rgba(198, 161, 91, 0.65) !important;
+  box-shadow: 0 14px 32px -18px rgba(17, 20, 24, 0.20);
+}
+main.flagship-landing .inquiry-elevated-card {
+  border: 1px solid rgba(198, 161, 91, 0.35) !important;
+  box-shadow: 0 28px 60px -24px rgba(17, 20, 24, 0.18) !important;
+}
+
+/* 5. Redesigned Editorial 2-Col Section 09 + Warm Espresso Slate Footer */
+main.flagship-landing .atelier-invitation-split {
+  position: relative;
+  overflow: hidden;
+  text-align: left !important;
+  padding: 96px 0 !important;
+  background: #1b1d23 !important;
+}
+.invitation-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.invitation-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.45) saturate(0.85);
+}
+.invitation-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgba(19, 21, 27, 0.90) 0%, rgba(19, 21, 27, 0.72) 55%, rgba(19, 21, 27, 0.84) 100%);
+}
+.invitation-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+.invitation-left > img {
+  display: block;
+  margin-bottom: 18px;
+}
+.invitation-left h2 {
+  font-size: clamp(44px, 5vw, 74px);
+  line-height: 1.03;
+  margin-bottom: 16px;
+}
+.invitation-left .invitation-lead {
+  margin: 0 0 28px !important;
+  max-width: 52ch;
+}
+.invitation-left .invitation-actions {
+  justify-content: flex-start !important;
+}
+.invitation-gallery-card {
+  padding: 32px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid rgba(223, 192, 128, 0.34);
+  box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #f8f7f4;
+}
+.gallery-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #dfc080;
+  margin-bottom: 10px;
+}
+.invitation-gallery-card h3 {
+  font-family: "Cormorant Garamond Variable", serif;
+  font-size: 32px;
+  line-height: 1.12;
+  margin: 0 0 10px;
+  color: #ffffff;
+}
+.invitation-gallery-card > p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(248, 247, 244, 0.8);
+  margin: 0 0 22px;
+}
+.gallery-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 18px 0;
+  border-block: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 18px;
+}
+.gallery-meta small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(223, 192, 128, 0.88);
+  margin-bottom: 3px;
+}
+.gallery-meta strong {
+  font-size: 14.5px;
+  color: #ffffff;
+}
+.gallery-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #dfc080;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(223, 192, 128, 0.45);
+  padding-bottom: 4px;
+}
+.gallery-cta-link:hover {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+.arvessa-obsidian-footer {
+  background: linear-gradient(180deg, #171a21 0%, #12141a 100%) !important;
+  border-top: 1px solid rgba(223, 192, 128, 0.32) !important;
+}
+@media (max-width: 900px) {
+  .invitation-grid {
+    grid-template-columns: 1fr;
+  }
+  main.flagship-landing .atelier-story .arrival-study img {
+    height: 320px !important;
+  }
+}
+
+/* 6. Global Print/PDF Architectural Dossier Layout */
+@media print {
+  .public-header,
+  .public-footer,
+  .page-back-row,
+  .compare-bar,
+  .film-toggle,
+  .print-hide {
+    display: none !important;
+  }
+  body,
+  .public-page {
+    background: #ffffff !important;
+    color: #111418 !important;
+    padding-top: 0 !important;
+  }
+  .residence-plan.cad-sheet {
+    break-inside: avoid;
+    border: 1px solid #111418 !important;
+  }
+}

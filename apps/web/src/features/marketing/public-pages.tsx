@@ -2,7 +2,8 @@
 import { canWrite } from "@/domain/permissions";
 import { layout, roomReturn } from "../spatial/visit";
 import { Inquiry } from "./inquiry";
-import { propertyVisual } from "@/lib/visual-assets";
+import { propertyVisual, unitFloorplanThumb } from "@/lib/visual-assets";
+import { BackButton } from "@/components/back-button";
 import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -25,7 +26,7 @@ export const articles = [
     id: "light-and-space",
     title: "Ánh sáng là một vật liệu kiến trúc.",
     category: "Architecture",
-    image: "/images/library/duplex-study-1600.webp",
+    image: "/images/signature/stillwater-pool-4k.webp",
     paragraphs: [
       "Một không gian có thể thay đổi hoàn toàn theo thời điểm trong ngày. Ánh sáng không chỉ giúp nhìn rõ; nó tạo nhịp, nhấn chiều sâu và gợi cảm giác về thời gian.",
       "Khi xem một căn hộ, hãy quan sát hướng cửa, chiều sâu ban công và khả năng thông gió. Một khoảng hiên phù hợp có thể làm dịu ánh nắng trực tiếp mà vẫn giữ tầm nhìn mở.",
@@ -36,7 +37,7 @@ export const articles = [
     id: "considered-living",
     title: "Khoảng thở giữa nhịp sống đô thị.",
     category: "Experience",
-    image: "/images/residence-courtyard.svg",
+    image: "/images/signature/cedar-exterior-4k.webp",
     paragraphs: [
       "Khoảng xanh không cần rộng để trở nên có ý nghĩa. Một góc sân có bóng mát, một lối đi ít tiếng ồn, một nơi có thể ngồi lại sau ngày làm việc đều góp phần vào trải nghiệm sống.",
       "Hãy xem cách các tiện ích nối với nhau thay vì chỉ đếm số lượng. Từ lối vào đến thang máy, từ khu sinh hoạt chung đến không gian riêng: sự chuyển tiếp tốt giúp mỗi ngày nhẹ nhàng hơn.",
@@ -47,7 +48,7 @@ export const articles = [
     id: "clear-decisions",
     title: "Lựa chọn bắt đầu từ thông tin rõ ràng.",
     category: "Vision",
-    image: "/images/residence-exterior.svg",
+    image: "/images/signature/horizon-exterior-4k.webp",
     paragraphs: [
       "Trước một lựa chọn lớn, một bảng thông tin rõ thường hữu ích hơn một lời hứa dài. Giá, diện tích, vị trí và tình trạng cần được trình bày cùng ngữ cảnh.",
       "Lưu những căn phù hợp, so sánh theo cùng tiêu chí và ghi lại câu hỏi cần trao đổi. Không nên xem giá minh họa hoặc công cụ tính tài chính như một đề nghị vay hay cam kết đầu tư.",
@@ -120,9 +121,18 @@ export function Finance() {
     [rate, setRate] = useState(9),
     [years, setYears] = useState(20);
   const principal = price * (1 - down / 100),
-    monthly = monthlyPayment(principal, rate, years);
+    monthly = monthlyPayment(principal, rate, years),
+    downAmt = price - principal,
+    totalInterest = Math.max(0, monthly * years * 12 - principal),
+    grandTotal = Math.max(1, downAmt + principal + totalInterest),
+    downPct = (downAmt / grandTotal) * 100,
+    prinPct = (principal / grandTotal) * 100,
+    intPct = (totalInterest / grandTotal) * 100;
   return (
     <main id="main" className="public-page container">
+      <div className="page-back-row">
+        <BackButton href="/discover" tone="light" label="Quay lại bộ sưu tập" />
+      </div>
       <div className="page-heading">
         <p className="eyebrow">FINANCIAL PERSPECTIVE</p>
         <h1>Dự tính, để chủ động.</h1>
@@ -172,17 +182,41 @@ export function Finance() {
               onChange={(e) => setYears(Number(e.target.value))}
             />
           </Field>
+          <Button type="button" className="secondary print-hide" onClick={() => window.print()}>
+            In / Xuất PDF phương án
+          </Button>
         </div>
         <div className="finance-result">
           <p className="eyebrow">KHOẢN TRẢ ƯỚC TÍNH MỖI THÁNG</p>
           <strong>{money(monthly)}</strong>
+          <div
+            role="img"
+            aria-label={`Tỷ trọng vốn tự có ${Math.round(downPct)}%, gốc vay ${Math.round(prinPct)}%, lãi vay ${Math.round(intPct)}%`}
+            style={{
+              display: "flex",
+              height: 16,
+              borderRadius: 999,
+              overflow: "hidden",
+              margin: "20px 0 12px",
+              background: "rgba(17,20,24,.08)",
+            }}
+          >
+            <i style={{ width: `${downPct}%`, background: "#15803d" }} />
+            <i style={{ width: `${prinPct}%`, background: "#111418" }} />
+            <i style={{ width: `${intPct}%`, background: "#c6a15b" }} />
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", fontSize: 12.5, marginBottom: 14 }}>
+            <span><b style={{ color: "#15803d" }}>●</b> Vốn tự có ({Math.round(downPct)}%)</span>
+            <span><b style={{ color: "#111418" }}>●</b> Gốc vay ({Math.round(prinPct)}%)</span>
+            <span><b style={{ color: "#9c7938" }}>●</b> Lãi dự kiến ({Math.round(intPct)}%)</span>
+          </div>
           <hr />
           <p>
-            Vốn tự có: {money(price - principal)}
+            Vốn tự có: {money(downAmt)}
             <br />
             Khoản vay giả định: {money(principal)}
             <br />
-            Tổng lãi ước tính: {money(monthly * years * 12 - principal)}
+            Tổng lãi ước tính: {money(totalInterest)}
           </p>
           <p className="fine-print">
             Chưa gồm phí, bảo hiểm, biến động lãi suất hoặc điều kiện cấp tín
@@ -219,9 +253,16 @@ export function Compare() {
                     <ArtImage
                       src={propertyVisual(p)}
                       projectId={p.projectId}
-                      alt={`Minh họa ${p.id}`}
+                      alt={`Nội thất ${p.id}`}
                       width="180"
                       height="112"
+                    />
+                    <img
+                      src={unitFloorplanThumb(p)}
+                      alt={`Mặt bằng ${p.beds}PN`}
+                      width="180"
+                      height="112"
+                      style={{ display: "block", margin: "8px auto", borderRadius: 8, objectFit: "cover", background: "#f5f2ea" }}
                     />
                     <Link href={`/properties/${p.id}`}>{p.name}</Link>
                   </th>
