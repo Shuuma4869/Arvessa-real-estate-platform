@@ -70,8 +70,8 @@
  .property-folio .residence-stage .room-journey{grid-column:1/-1}
 }
 .property-folio .mode-plan .residence-info{
- background:radial-gradient(ellipse at 100% -16%,#b1ab42,transparent 42%),radial-gradient(ellipse at 10% -10%,#417867,transparent 44%),linear-gradient(155deg,#102d24 35%,#143f30);
- color:#f7ecd5
+ background:radial-gradient(ellipse at 100% -10%, rgba(198,161,91,0.28), transparent 46%), linear-gradient(155deg, #161a21 20%, #0c0f12 100%);
+ color:#f8f7f4
 }
 .mode-plan .plan-offer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font:500 22px "Cormorant Garamond Variable",serif}
 .mode-plan .plan-offer a{color:inherit;font:500 12px var(--font-body,sans-serif);border-bottom:1px solid #fff7;padding-block:6px}
@@ -83,6 +83,90 @@
 .mode-plan .residence-info .eyebrow{color:inherit;margin:0 0 5px;font-size:11px}
 .mode-plan .room-navigation{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .mode-plan .room-navigation button{padding:10px 8px;gap:4px;border-radius:24px;border-color:#ffffff38}
-.mode-plan .room-navigation button[aria-pressed=true]{background:#f6ecd6;color:#103226}
+.mode-plan .room-navigation button[aria-pressed=true]{background:#dfc080;color:#111418;border-color:#dfc080}
 }
 @media(max-width:1023px){.mode-plan .plan-offer{grid-column:1/-1}}
+
+/* Round 4 — CAD-Grade Architectural Sheet Header & Area Schedule */
+.residence-plan.cad-sheet {
+  background: #fbfaf7;
+  border: 1px solid #d9d3c7;
+  border-radius: 16px;
+  padding: 16px;
+}
+.cad-title-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 12px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid #111418;
+}
+.cad-title-strip small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #7c5e24;
+}
+.cad-title-strip strong {
+  font-family: "Cormorant Garamond Variable", serif;
+  font-size: 24px;
+  color: #111418;
+}
+.cad-compass {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #111418;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.residence-plan.cad-sheet .room-footprint {
+  fill: #f5f2ea;
+}
+.residence-plan.cad-sheet g.selected .room-footprint {
+  fill: rgba(198, 161, 91, 0.24);
+}
+.residence-plan.cad-sheet .plan-cut path {
+  stroke: #111418;
+}
+.residence-plan.cad-sheet .plan-axis {
+  stroke: #9c7938;
+}
+.cad-area-schedule {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.cad-area-schedule button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid #e5e1d8;
+  background: #ffffff;
+  color: #111418;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+.cad-area-schedule button b {
+  font-variant-numeric: tabular-nums;
+  color: #7c5e24;
+}
+.cad-area-schedule button.is-active,
+.cad-area-schedule button:hover {
+  background: #111418;
+  border-color: #111418;
+  color: #f8f7f4;
+}
+.cad-area-schedule button.is-active b,
+.cad-area-schedule button:hover b {
+  color: #dfc080;
+}

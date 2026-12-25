@@ -2320,3 +2320,509 @@
     gap: 28px;
   }
 }
+
+/* ==========================================================================
+   Round 4 — Universal Fixed Frosted-Glass Navigation & Balanced Typography
+   ========================================================================== */
+.public-header,
+.public-header.on-hero,
+.public-header:not(.on-hero) {
+  position: fixed !important;
+  top: 14px !important;
+  left: 3% !important;
+  right: 3% !important;
+  inset: 14px 3% auto !important;
+  z-index: 60 !important;
+  height: 74px !important;
+  padding: 0 24px 0 28px !important;
+  border-radius: 999px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px;
+  background: rgba(14, 17, 22, 0.84) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease, top 240ms ease;
+}
+.public-header[data-scrolled="true"],
+.public-header.on-hero[data-scrolled="true"] {
+  top: 10px !important;
+  background: rgba(12, 15, 19, 0.86) !important;
+  border-color: rgba(223, 192, 128, 0.34) !important;
+  box-shadow: 0 24px 58px -14px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+body:has(.sig-showroom) .public-header.on-showroom,
+body:has(.sig-showroom) .public-footer,
+body:has(.river-mp) .public-header.on-explorer,
+body:has(.river-mp) .public-footer {
+  display: none !important;
+}
+.public-header .logo,
+.public-header.on-hero .logo {
+  filter: none !important;
+  height: 28px !important;
+  width: auto !important;
+  display: block;
+}
+.public-header nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.public-header nav a,
+.public-header.on-hero nav a {
+  color: rgba(248, 247, 244, 0.92) !important;
+  font-size: 15px !important;
+  font-weight: 560 !important;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  padding: 8px 2px;
+  position: relative;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+.public-header nav a:hover,
+.public-header nav a.is-active {
+  color: #f3dca3 !important;
+}
+.public-header .sound-bar .sound-toggle-btn,
+.public-header .sound-bar .sound-toggle-btn .sound-label {
+  color: #f8f7f4 !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+.public-header .sound-bar .sound-toggle-btn.is-on,
+.public-header .sound-bar .sound-toggle-btn.is-on .sound-label {
+  color: #111418 !important;
+  background: #dfc080 !important;
+  border-color: #dfc080 !important;
+}
+.public-header nav a.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c6a15b, #dfc080);
+}
+.public-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.public-header .header-account,
+.public-header.on-hero .header-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px !important;
+  padding: 0 20px !important;
+  border-radius: 999px !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  background: rgba(198, 161, 91, 0.16) !important;
+  border: 1px solid rgba(223, 192, 128, 0.52) !important;
+  color: #f8f7f4 !important;
+  white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.public-header .header-account:hover,
+.public-header.on-hero .header-account:hover {
+  background: #f8f7f4 !important;
+  border-color: #f8f7f4 !important;
+  color: #111418 !important;
+}
+.public-header .mobile-menu {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #f8f7f4 !important;
+}
+.public-page,
+.explorer-page {
+  padding-top: 112px !important;
+}
+.page-back-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 1000px) {
+  .public-header,
+  .public-header.on-hero,
+  .public-header:not(.on-hero) {
+    top: 10px !important;
+    left: 12px !important;
+    right: 12px !important;
+    inset: 10px 12px auto !important;
+    height: 64px !important;
+    padding: 0 14px 0 18px !important;
+    gap: 10px;
+  }
+  .public-header .header-actions {
+    gap: 8px;
+  }
+  .public-header .header-account,
+  .public-header.on-hero .header-account {
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    min-height: 36px !important;
+  }
+  .public-header nav {
+    display: none;
+  }
+  .public-header .logo {
+    height: 22px !important;
+  }
+  .public-header nav.open {
+    display: flex;
+    position: fixed;
+    top: 82px;
+    left: 12px;
+    right: 12px;
+    padding: 18px;
+    border-radius: 22px;
+    background: rgba(14, 17, 22, 0.94);
+    backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+  }
+  .public-header nav.open a {
+    padding: 14px 12px !important;
+    font-size: 16px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f8f7f4 !important;
+  }
+}
+@media (max-width: 480px) {
+  .public-header .sound-bar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Round 4 — Luminous Bright AZURY Coverflow Carousel (Image 2 Reference)
+   ========================================================================== */
+.atelier-collection {
+  position: relative;
+  overflow: hidden;
+  padding: 96px 0 64px !important;
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 8%, rgba(255, 255, 255, 0.92), transparent 64%),
+    radial-gradient(ellipse 46% 48% at 14% 72%, rgba(223, 206, 178, 0.72), transparent 62%),
+    radial-gradient(ellipse 44% 48% at 88% 76%, rgba(198, 184, 162, 0.68), transparent 64%),
+    linear-gradient(160deg, #e9e4db 0%, #cfc6b6 42%, #dcd7ce 72%, #beb5a6 100%) !important;
+  color: #111418 !important;
+}
+.atelier-collection::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.45), transparent 58%);
+  pointer-events: none;
+}
+.atelier-collection .eyebrow {
+  color: #7c5e24 !important;
+}
+.atelier-collection .atelier-section-heading h2 {
+  color: #111418 !important;
+}
+.atelier-collection .atelier-section-heading p:not(.eyebrow) {
+  color: #363c46 !important;
+  font-size: 14px !important;
+}
+.atelier-collection .collection-atmosphere {
+  opacity: 0.14 !important;
+  filter: blur(42px) saturate(1.1);
+}
+.atelier-collection .coverflow-stage {
+  height: 600px;
+}
+.atelier-collection .coverflow-card {
+  border-radius: 30px !important;
+  padding: 14px 14px 26px !important;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.72), rgba(214, 201, 181, 0.56)) !important;
+  backdrop-filter: blur(28px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 32px 68px -20px rgba(32, 28, 22, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+  color: #111418 !important;
+}
+.atelier-collection .coverflow-card:not(.active) {
+  background: linear-gradient(165deg, rgba(242, 237, 228, 0.94), rgba(224, 214, 198, 0.90)) !important;
+  opacity: 0.92;
+  filter: saturate(0.84) brightness(0.97);
+}
+.atelier-collection .coverflow-card:not(.active) .coverflow-content {
+  opacity: 0.28;
+  transition: opacity 280ms ease;
+}
+.atelier-collection .coverflow-card.active {
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.90), rgba(224, 212, 193, 0.78)) !important;
+  box-shadow: 0 42px 90px -22px rgba(24, 20, 14, 0.34), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+.atelier-collection .coverflow-card.active .coverflow-content {
+  opacity: 1;
+}
+.atelier-collection .coverflow-image {
+  border-radius: 22px !important;
+  overflow: hidden;
+  box-shadow: 0 12px 26px -12px rgba(17, 20, 24, 0.24);
+}
+.atelier-collection .coverflow-content {
+  text-align: center !important;
+  padding: 20px 14px 4px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.atelier-collection .coverflow-content .eyebrow {
+  color: #6b5323 !important;
+  font-size: 11px !important;
+  margin: 0;
+}
+.atelier-collection .coverflow-content h3 {
+  font-family: "Cormorant Garamond Variable", serif;
+  font-size: 32px !important;
+  line-height: 1.08;
+  color: #111418 !important;
+  margin: 0;
+}
+.atelier-collection .coverflow-content > p:not(.eyebrow) {
+  color: #3f4550 !important;
+  font-size: 13.5px !important;
+  margin: 2px 0 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(17, 20, 24, 0.12);
+  width: 86%;
+}
+.atelier-collection .coverflow-content strong {
+  color: #111418 !important;
+  font-size: 17px !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 2px 0 12px;
+}
+.atelier-collection .coverflow-content a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #111418 !important;
+  color: #f8f7f4 !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  border: 0 !important;
+  box-shadow: 0 10px 22px -8px rgba(17, 20, 24, 0.42);
+  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+.atelier-collection .coverflow-content a:hover {
+  background: #c6a15b !important;
+  color: #111418 !important;
+  transform: translateY(-2px);
+}
+.atelier-collection .carousel-controls,
+.atelier-collection .flagship-coverflow .carousel-controls {
+  display: inline-flex !important;
+  width: auto !important;
+  margin: 18px auto 0 !important;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 32px -12px rgba(20, 17, 12, 0.22);
+  color: #111418 !important;
+  gap: 16px;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.atelier-collection .carousel-controls span,
+.atelier-collection .flagship-coverflow .carousel-controls span,
+.atelier-collection .carousel-controls > span {
+  color: #111418 !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+}
+.atelier-collection .carousel-controls .circle-button,
+.atelier-collection .flagship-coverflow .carousel-controls .circle-button {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(17, 20, 24, 0.16) !important;
+  color: #111418 !important;
+}
+.atelier-collection .carousel-controls .circle-button:hover,
+.atelier-collection .flagship-coverflow .carousel-controls .circle-button:hover {
+  background: #111418 !important;
+  color: #f8f7f4 !important;
+}
+section[id],
+.atelier-collection,
+.atelier-amenities,
+.atelier-faq-band,
+.cad-title-strip {
+  scroll-margin-top: 100px;
+}
+.atelier-collection .carousel-dots button {
+  background: rgba(17, 20, 24, 0.24) !important;
+}
+.atelier-collection .carousel-dots button[aria-current="true"] {
+  background: #111418 !important;
+}
+.atelier-collection .coverflow-hint {
+  color: #3f4550 !important;
+  margin-top: 14px;
+}
+
+/* ==========================================================================
+   Round 4 — Rich Editorial Landing Page Specs, Swatches & Mode Pills
+   ========================================================================== */
+.story-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 26px 0 22px;
+}
+.story-metric-box {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e3dd;
+  box-shadow: 0 8px 20px -14px rgba(17, 20, 24, 0.14);
+}
+.story-metric-box strong {
+  display: block;
+  font-family: "Cormorant Garamond Variable", serif;
+  font-size: 28px;
+  line-height: 1.05;
+  color: #111418;
+  font-variant-numeric: tabular-nums;
+}
+.story-metric-box small {
+  font-size: 12px;
+  color: #555c68;
+}
+.material-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.material-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e5e3dd;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #111418;
+}
+.material-swatch i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(17, 20, 24, 0.16);
+}
+.spatial-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.spatial-quick-pills a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e0dbd0;
+  color: #111418;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: all 180ms ease;
+}
+.spatial-quick-pills a:hover {
+  background: #111418;
+  border-color: #111418;
+  color: #dfc080;
+}
+.living-room-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+.living-room-specs div {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e5e3dd;
+}
+.living-room-specs strong {
+  display: block;
+  font-size: 13.5px;
+  color: #111418;
+}
+.living-room-specs small {
+  font-size: 12px;
+  color: #555c68;
+}
+.amenity-stat-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.amenity-stat-badges span {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(17, 20, 24, 0.06);
+  border: 1px solid rgba(17, 20, 24, 0.1);
+  font-size: 12px;
+  font-weight: 600;
+  color: #111418;
+}
+.atelier-journey a small.journey-desc {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #555c68;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.atelier-search .lux-select {
+  min-width: 0;
+}
+.atelier-search .lux-select-trigger {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+  min-height: 36px !important;
+  font-size: 15px !important;
+}
+@media (max-width: 900px) {
+  .story-metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useDemo } from "@/services/store";
 import { PropertyCard } from "../discovery/property-card";
 import { LinkButton, SectionTitle, Modal, Button } from "@/components/ui";
+import { BackButton } from "@/components/back-button";
 export default function ProjectPage({ id }: { id: string }) {
   const data = useDemo((s) => s.data);
   const project = data.projects.find((p) => p.id === id);
@@ -31,7 +32,8 @@ export default function ProjectPage({ id }: { id: string }) {
           height="1000"
         />
         <div>
-          <p className="eyebrow">ARVESSA / BỘ SƯU TẬP</p>
+          <BackButton href="/discover" tone="dark" label="Bộ sưu tập" />
+          <p className="eyebrow" style={{ marginTop: 14 }}>ARVESSA / BỘ SƯU TẬP</p>
           <h1>{project.name}</h1>
           <p>{project.location} · {project.towers.length} tháp · {data.properties.filter(p=>p.projectId===id && p.availability==="AVAILABLE").length} căn trống trong demo</p>
           <nav aria-label="Khám phá dự án">

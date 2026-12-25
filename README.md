@@ -14,9 +14,10 @@ ARVESSA là nền tảng trình diễn bất động sản cao cấp kết hợp
 
 | Tầng | Công nghệ & Chuẩn thiết kế | Trách nhiệm chính |
 | --- | --- | --- |
-| **Giao diện & Định tuyến** | Next.js 16.4.6 (App Router, Turbopack), React 19, TypeScript | Trang chủ video xoay tròn, Showroom 3D, Tổng mặt bằng, Cổng khách hàng, CRM và Console quản trị |
-| **Hệ thống thiết kế** | Obsidian `#111418` · Warm Alabaster `#F8F7F4` · Burnished Champagne Gold `#C6A15B` / `#DFC080` · Emerald `#15803D` | Kính mờ tối (smoked glass) trên sân khấu kiến trúc, tương phản WCAG 2.1 AA, chế độ sáng/tối đồng bộ |
-| **Không gian 3D & Media** | Three.js, WebGL2, GLB/Meshopt, `stillwater-hero-orbit.{mp4,webm}`, mặt cắt ngày/đêm & 360° modal | Video kiến trúc xoay tròn lặp mượt, tháp 9B chọn tầng, mặt cắt ngày/đêm, Penthouse PH 20, sảnh Arrival & sa bàn WebGL |
+| **Giao diện & Định tuyến** | Next.js 16.4.6 (App Router, Turbopack), React 19, TypeScript | Thanh điều hướng kính mờ cố định, BackButton toàn cục, LuxurySelect chuyển động mượt, Landing Page biên tập đầy đủ |
+| **Hệ thống thiết kế** | Obsidian `#111418` · Warm Alabaster `#F8F7F4` · Champagne `#C6A15B` · Bright Pearlescent Coverflow | Kính mờ đa lớp (smoked & luminous glass), tương phản WCAG 2.1 AA, sáng/tối đồng bộ |
+| **Không gian 3D & Media** | QHD/4K WebP, Video Orbit `2560×1440`, Three.js `SphereGeometry` 360°, WebGL `high` | Mặt đứng tháp chọn tầng, mặt cắt ngày/đêm mượt, 3 ảnh Arrival 4K riêng biệt, tổng mặt bằng River-Residence & CAD 1:50 |
+| **Backend-Ready API v1** | `/api/v1/health`, `/api/v1/projects`, `/api/v1/properties`, `/api/v1/commands` | Chuẩn hóa hợp đồng REST/OpenAPI và header idempotency sẵn sàng kết nối PostgreSQL |
 | **Âm thanh không gian** | Web Audio API (`ArvessaSoundEngine` + `SoundBar`) | Hợp âm phản hồi UI/Spatial/Outcome, giới hạn đa âm, slider âm lượng & âm thanh nền sảnh kiến trúc |
 | **Nghiệp vụ & Miền dữ liệu** | Pure TypeScript Domain Modules (`apps/web/src/domain/*`) | Giữ căn nguyên tử, maker-checker, quỹ số dư chung Q-04, lịch 4 đợt, hoa hồng 60/40, bàn giao, PDPL |
 | **Cổng tích hợp (Hexagonal)** | `gateway.ts` + `http-adapter.ts` + `store.ts` | Tách biệt hoàn toàn UI với tầng dữ liệu mô phỏng / HTTP API tương lai |

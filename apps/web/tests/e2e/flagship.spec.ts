@@ -81,7 +81,7 @@ test("floorplan types, furnished WebGL, room navigation and real panorama keyboa
     ["A0304", 3],
   ] as const) {
     await page.goto(`/properties/${id}`);
-    await expect(page.locator(".residence-plan svg").first()).toHaveAttribute(
+    await expect(page.locator(".residence-plan svg[aria-label]").first()).toHaveAttribute(
       "aria-label",
       new RegExp(`Mặt bằng ${beds} phòng ngủ`),
     );

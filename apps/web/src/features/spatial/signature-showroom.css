@@ -911,3 +911,142 @@ body:has(.sig-showroom) .public-footer {
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================
+   Round 4 — Stage Transitions, Animated Floor Menu, Crossfade Arrival & 360°
+   ========================================================================== */
+@keyframes sigStageEnter {
+  from { opacity: 0; transform: scale(1.028); }
+  to { opacity: 1; transform: scale(1); }
+}
+.sig-stage-enter {
+  animation: sigStageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sig-left-cluster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sig-band-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sig-band-badge small {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.78;
+}
+.sig-floor-band.is-active {
+  box-shadow: 0 0 0 1.5px rgba(223, 192, 128, 0.85), inset 0 0 34px rgba(223, 192, 128, 0.22);
+  background: linear-gradient(90deg, rgba(223, 192, 128, 0.14), rgba(255, 255, 255, 0.08), rgba(223, 192, 128, 0.14));
+}
+.sig-dd-chevron {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sig-dd-chevron.is-open {
+  transform: rotate(180deg);
+}
+.sig-dropdown-menu {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 200ms ease;
+  display: grid !important;
+}
+.sig-dropdown-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.sig-dropdown-menu button.is-selected {
+  background: rgba(198, 161, 91, 0.22);
+  color: #dfc080;
+}
+.sig-pin-preview {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.sig-arrival-plate {
+  opacity: 0;
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1.03);
+}
+.sig-arrival-plate.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.sig-arrival-spec {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(14, 17, 22, 0.72);
+  border: 1px solid rgba(223, 192, 128, 0.45);
+  color: #dfc080;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sig-sphere-host {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.sig-sphere-host:active {
+  cursor: grabbing;
+}
+.sig-sphere-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #dfc080;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  background: #0c0f12;
+}
+.sig-pano-top-right {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sig-pano-top-right .sig-pano-close {
+  position: static;
+}
+.sig-pano-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(14, 17, 22, 0.76);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(223, 192, 128, 0.45);
+  color: #dfc080;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sig-pano-mode-btn:hover {
+  background: #c6a15b;
+  color: #111418;
+}
+@media (max-width: 900px) {
+  .sig-brand-context {
+    display: none;
+  }
+}

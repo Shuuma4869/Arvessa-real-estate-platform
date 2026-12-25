@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight, Clock, MapPin, Phone } from "lucide-react";
 import { brand } from "@/lib/brand";
 import { useDemo } from "@/services/store";
@@ -9,47 +9,67 @@ import { SoundBar } from "./sound-bar";
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
   const { session } = useDemo();
   const isHero = path === "/";
   const isShowroom = path === "/showroom";
+  const isExplorer = path === "/explorer";
+
+  useEffect(() => {
+    const sync = () => setScrolled(window.scrollY > 36);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
+
+  const navLinks = [
+    { href: "/discover", label: "Bộ sưu tập" },
+    { href: "/showroom", label: "Showroom 3D" },
+    { href: "/explorer?mode=aerial", label: "Tổng mặt bằng" },
+    { href: "/projects/stillwater", label: "Dự án" },
+    { href: "/journal", label: "Góc nhìn" },
+  ];
 
   return (
     <>
       <header
+        data-scrolled={scrolled ? "true" : "false"}
         onKeyDown={(e) => {
           if (e.key === "Escape") setOpen(false);
         }}
-        className={`public-header ${isHero ? "on-hero" : ""} ${isShowroom ? "on-showroom" : ""}`}
+        className={`public-header ${isHero ? "on-hero" : ""} ${isShowroom ? "on-showroom" : ""} ${isExplorer ? "on-explorer" : ""}`}
       >
-        <Link href="/" aria-label="ARVESSA — Trang chủ">
+        <Link href="/" className="header-brand-link" aria-label="ARVESSA — Trang chủ">
           <img
             className="logo"
-            src={isHero ? brand.inverse : brand.primary}
+            src={brand.inverse}
             alt="ARVESSA"
             width="220"
             height="44"
           />
         </Link>
         <nav className={open ? "open" : ""} aria-label="Điều hướng chính">
-          <Link onClick={() => setOpen(false)} href="/discover">
-            Bộ sưu tập
-          </Link>
-          <Link onClick={() => setOpen(false)} href="/showroom">
-            Showroom 3D
-          </Link>
-          <Link onClick={() => setOpen(false)} href="/explorer?mode=aerial">
-            Tổng mặt bằng
-          </Link>
-          <Link onClick={() => setOpen(false)} href="/projects/stillwater">
-            Dự án
-          </Link>
-          <Link onClick={() => setOpen(false)} href="/journal">
-            Góc nhìn
-          </Link>
+          {navLinks.map((item) => {
+            const active =
+              item.href === "/explorer?mode=aerial"
+                ? path === "/explorer"
+                : path === item.href || path.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={active ? "is-active" : ""}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
         <div className="header-actions">
-          <SoundBar tone={isHero ? "dark" : "light"} />
+          <SoundBar tone="dark" />
           <Link
             className="header-account"
             href={
@@ -59,7 +79,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             }
           >
             {session ? "Không gian của tôi" : "Đăng nhập"}
-            <ArrowUpRight size={14} />
+            <ArrowUpRight size={15} />
           </Link>
           <button
             className="icon-button mobile-menu"
@@ -89,7 +109,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <div>
             <h3>Trải nghiệm &amp; Sản phẩm</h3>
             <Link href="/showroom">Showroom 3D Điện ảnh</Link>
-            <Link href="/explorer">Tổng mặt bằng tương tác</Link>
+            <Link href="/explorer?mode=aerial">Tổng mặt bằng tương tác</Link>
             <Link href="/discover">Bộ sưu tập căn hộ</Link>
             <Link href="/compare">So sánh căn hộ</Link>
             <Link href="/finance">Dự tính tài chính</Link>

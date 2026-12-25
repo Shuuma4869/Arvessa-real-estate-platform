@@ -103,7 +103,7 @@ export function ResidencePlan({
   const drawing = useRef<SVGSVGElement>(null);
   const patternId = useId().replace(/:/g, "");
   const [furnished, setFurnished] = useState(true);
-  const [dimensions, setDimensions] = useState(false);
+  const [dimensions, setDimensions] = useState(true);
   const scale = Math.sqrt(layout.area / (layout.width * layout.depth));
   const selectedRoom = layout.rooms.find(room=>room.id===selected);
   const surveyed = registered ? stationData[selected as keyof typeof stationData] : undefined;
@@ -118,7 +118,23 @@ export function ResidencePlan({
   );
   const moved = useRef(false);
   return (
-    <div className={`residence-plan ${mini ? "mini" : ""}`}>
+    <div className={`residence-plan ${mini ? "mini" : "cad-sheet"}`}>
+      {!mini && (
+        <div className="cad-title-strip" aria-label="Tiêu đề bản vẽ kỹ thuật">
+          <div>
+            <small>ARVESSA ARCHITECTURAL DRAWING · TỶ LỆ 1:50</small>
+            <strong>Mặt bằng kỹ thuật {sheet?.id || `${layout.beds}PN`} · {layout.area} m²</strong>
+          </div>
+          <div className="cad-compass" aria-label="La bàn hướng Bắc">
+            <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+              <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+              <path d="M18 5 L22 18 L18 15 L14 18 Z" fill="#c6a15b" />
+              <path d="M18 31 L22 18 L18 21 L14 18 Z" fill="currentColor" opacity="0.3" />
+            </svg>
+            <span>BẮC</span>
+          </div>
+        </div>
+      )}
       {!mini && (
         <div className="plan-tools">
           <button
@@ -290,9 +306,25 @@ export function ResidencePlan({
         </div>
       )}
       {!mini && (
+        <div className="cad-area-schedule" aria-label="Bảng thống kê diện tích phòng">
+          {layout.rooms.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={selected === r.id ? "is-active" : ""}
+              aria-pressed={selected === r.id}
+              onClick={() => onSelect(r.id)}
+            >
+              <span>{r.name}</span>
+              <b>{r.area} m²</b>
+            </button>
+          ))}
+        </div>
+      )}
+      {!mini && (
         <p className="fine-print">
-          Chọn phòng để khám phá · Kéo khoảng trống để dịch chuyển · Diện tích
-          và kích thước theo mô hình minh họa.
+          Chọn phòng trực tiếp trên bản vẽ hoặc bảng thống kê · Kéo để dịch chuyển · Diện tích
+          và kích thước theo mô hình kỹ thuật minh họa.
         </p>
       )}
     </div>

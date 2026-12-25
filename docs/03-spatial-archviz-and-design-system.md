@@ -25,10 +25,11 @@
 
 | Thành phần | Tệp chính | Năng lực nổi bật |
 | --- | --- | --- |
-| **Orbital Hero Video** | `cinematic-hero.tsx`, `cinematic-media.tsx`, `media-manifest.ts` | Video kiến trúc xoay tròn lặp mượt (`stillwater-hero-orbit.mp4` 1.31 MB / `.webm` 1.05 MB) với poster độ phân giải cao và nút tạm dừng/phát. |
-| **Signature Showroom 3D** | `signature-showroom.tsx`, `showroom-entry.tsx` | 4 chế độ (`Residences` tháp 9B, `Cutaway` ngày ↔ đêm khớp điểm ảnh, `Penthouse PH 20`, `Arrival` sảnh đón) + cửa sổ xoay `360° Live View` kèm la bàn SVG. |
-| **WebGL GLB Cinema & Walk** | `residence-cinema.tsx`, `flagship-canvas.tsx`, `walk-controls.ts` | Kích hoạt qua `/showroom?view=cinema&unit=A0302` — hai tháp The Stillwater tương tác thật, 4 khung giờ nắng, cắt lớp A0302 và đi bộ WASD. |
-| **Tổng mặt bằng trên cao** | `district-masterplan.tsx`, `explorer.tsx` | Truy cập tại `/explorer?mode=aerial` với thanh lọc kính mờ bên trái, huy hiệu tháp A/B, góc nhìn đa hướng và chuyển 1 chạm sang khối 3D WebGL. |
+| **Orbital Hero Video** | `cinematic-hero.tsx`, `cinematic-media.tsx`, `media-manifest.ts` | Video kiến trúc xoay tròn lặp mượt (`stillwater-hero-orbit.mp4` 2.47 MB @ `2560×1440` / `.webm` `1920×1080`) với poster QHD sắc nét. |
+| **Signature Showroom 3D** | `signature-showroom.tsx`, `signature-pano-modal.tsx` | 4 chế độ (`Residences`, `Cutaway` ngày/đêm mượt không artifact, `Penthouse PH 20` popover chống cắt khung, `Arrival` 3 ảnh 4K riêng biệt) + cầu 360° `THREE.SphereGeometry`. |
+| **WebGL GLB High-Detail** | `residence-cinema.tsx`, `flagship-canvas.tsx`, `walk-controls.ts` | Tự động dựng hình mức **`high`** trên thiết bị có GPU (không bắt người dùng chọn thủ công); tự giảm tải trên SwiftShader/saveData. |
+| **Bản vẽ kỹ thuật CAD** | `residence-plan.tsx`, `plan-sheet.css` | Khung tên bản vẽ tỷ lệ `1:50`, la bàn Bắc, kích thước mặc định hiển thị và bảng thống kê diện tích phòng tương tác. |
+| **Tổng mặt bằng River View** | `district-masterplan.tsx`, `explorer.tsx` | Toàn màn hình không bị chồng header, thanh lọc `LuxurySelect` kính mờ, 5 góc nhìn maquette và nút chuyển 1 chạm sang WebGL. |
 | **Động cơ âm thanh Web Audio** | `src/lib/sound.ts`, `src/components/sound-bar.tsx` | `ArvessaSoundEngine` có bộ nén động, giới hạn đa âm (5), cooldown chống ồn, hợp âm UI/Spatial/Outcome và âm thanh nền sảnh kiến trúc (mặc định tắt). |
 
 ## 3. Phân tầng chất lượng & Khả năng phục hồi

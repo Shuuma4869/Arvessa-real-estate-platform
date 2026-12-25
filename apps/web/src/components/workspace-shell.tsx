@@ -1,6 +1,7 @@
 "use client";
 import {council} from "@/lib/council";
 import {CouncilBoard} from "@/features/council-board";
+import {RoleExecutiveDeck} from "@/features/role-dashboards";
 import "@/features/council-board.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {statusNames} from "@/domain/reservation";
@@ -29,6 +30,8 @@ import {
   ArrowUpRight,
   X,
   ChevronRight,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { Role, roles, roleNames, Scope } from "@/domain/types";
@@ -43,6 +46,8 @@ import { brand } from "@/lib/brand";
 import { workspaceActivity } from "@/domain/workspace-activity";
 import { sound } from "@/lib/sound";
 import { SoundBar } from "./sound-bar";
+import { BackButton } from "./back-button";
+import { LuxurySelect } from "./luxury-select";
 import { Modal, Loading, LinkButton, Timeline } from "./ui";
 const icons: Record<string, typeof Users> = {
   dashboard: LayoutDashboard,
@@ -371,6 +376,19 @@ export function WorkspaceShell({
             <SoundBar compact tone="light" />
             <button
               type="button"
+              className="icon-button"
+              aria-label={data.preferences.theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+              title={data.preferences.theme === "dark" ? "Giao diện sáng" : "Giao diện tối"}
+              onClick={() => {
+                const next = data.preferences.theme === "dark" ? "light" : "dark";
+                sound("ui.toggle");
+                void run({ type: "preferences", values: { theme: next } });
+              }}
+            >
+              {data.preferences.theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+            <button
+              type="button"
               className="ops-trigger"
               aria-expanded={opsOpen}
               onClick={() => {
@@ -381,24 +399,22 @@ export function WorkspaceShell({
             >
               <span>{data.demoClock?.preset && data.demoClock.preset !== "realtime" ? data.demoClock.label : "Mô phỏng"}</span>
             </button>
-            <select
-              aria-label="Chuyển vai trò demo"
-              value={session.role}
-              onChange={(e) => {
-                const role = e.target.value as Role;
-                sound("selection");
-                setNotifications(false);setSearch(false);setQ("");login(role);
-                router.push(
-                  `/${role === "buyer" ? "buyer" : scope === "management" && canEnter(role, "management") ? "management" : "crm"}/dashboard`,
-                );
-              }}
-            >
-              {roles.map((r) => (
-                <option key={r} value={r}>
-                  {roleNames[r]}
-                </option>
-              ))}
-            </select>
+            <div className="ws-role-select-wrap">
+              <LuxurySelect
+                ariaLabel="Chuyển vai trò demo"
+                size="sm"
+                value={session.role}
+                onChange={(val) => {
+                  const role = val as Role;
+                  sound("selection");
+                  setNotifications(false); setSearch(false); setQ(""); login(role);
+                  router.push(
+                    `/${role === "buyer" ? "buyer" : scope === "management" && canEnter(role, "management") ? "management" : "crm"}/dashboard`,
+                  );
+                }}
+                options={roles.map((r) => ({ value: r, label: roleNames[r] }))}
+              />
+            </div>
             <button
               className="icon-button"
               aria-label="Thông báo"
@@ -430,6 +446,14 @@ export function WorkspaceShell({
         </header>
         <main id="main" className="workspace-main">
           <div className="workspace-breadcrumb">
+            {moduleKey !== "dashboard" && (
+              <BackButton
+                href={`/${scope}/dashboard`}
+                tone="light"
+                label="Tổng quan"
+                className="ws-back-chip"
+              />
+            )}
             <span>ARVESSA</span>
             <ChevronRight size={12} />
             <span>
@@ -504,6 +528,7 @@ export function WorkspaceShell({
               )}
             </div>
           )}
+          {council&&session.role==="platform"&&moduleKey==="dashboard"&&<RoleExecutiveDeck scope={scope}/>}
           {council&&(moduleKey==="dashboard"||moduleKey==="profile"||session.role==="platform")&&<CouncilBoard module={moduleKey} key={session.id+moduleKey}/>}
           {(!council||session.role!=="platform")&&<div key={session.id} style={{display:"contents"}}>{children}</div>}
         </main>
