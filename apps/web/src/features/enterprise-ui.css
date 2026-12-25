@@ -694,11 +694,22 @@ a.metric:hover {
 }
 .installment-amount {
   text-align: right;
+  min-width: 0;
+  max-width: 100%;
+}
+.installment-amount strong {
   white-space: nowrap;
 }
 .installment-amount small {
   color: #1c2128;
   font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .installment-amount {
+    text-align: left;
+  }
 }
 
 /* Kanban & Stacking Plan Heatmap */
@@ -1788,7 +1799,7 @@ a.metric:hover {
    ========================================================================== */
 /* Valuation summary no-clip responsive cards */
 .valuation-summary {
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)) !important;
   gap: 10px !important;
 }
 .valuation-summary > div {
@@ -1862,14 +1873,14 @@ a.metric:hover {
 .workspace-main details summary::-webkit-details-marker {
   display: none;
 }
-.workspace-main details summary::before {
+.workspace-main details:not(:has(> summary svg)) > summary::before {
   content: "+";
   display: inline-block;
   width: 18px;
   color: #8f6b29;
   font-weight: 700;
 }
-.workspace-main details[open] summary::before {
+.workspace-main details[open]:not(:has(> summary svg)) > summary::before {
   content: "−";
 }
 

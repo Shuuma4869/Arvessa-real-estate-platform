@@ -30,6 +30,7 @@ import { registeredLayout } from "./residence-layout";
 import { solarPresets, type CameraPreset, type SolarPeriod } from "./solar-presets";
 
 export type ModelQuality = "light" | "balanced" | "high";
+export type DollhousePalette = "travertine" | "walnut" | "obsidian";
 type Props = {
   sceneName: "Stillwater" | "A0302";
   selected: string;
@@ -41,6 +42,7 @@ type Props = {
   landscape?: boolean;
   diagnostics?: boolean;
   journey?: ShowroomJourney;
+  palette?: DollhousePalette;
   onFallback?: () => void;
 };
 type UnitPosition = { id: string; blender: number[]; size: number[] };
@@ -57,12 +59,16 @@ export default function FlagshipCanvas({
   landscape = false,
   diagnostics = false,
   journey,
+  palette = "travertine",
   onFallback,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const inShowroom = Boolean(journey);
   const trip = useRef(journey);
   trip.current = journey;
+  const paletteRef = useRef<DollhousePalette>(palette);
+  paletteRef.current = palette;
+  const applyPaletteRef = useRef<(p: DollhousePalette) => void>(() => {});
   const overlay = useRef<HTMLDivElement>(null);
   const stride = useRef<(sign: number) => void>(() => {});
   const zoom = useRef<(factor: number) => void>(() => {});
@@ -560,9 +566,43 @@ export default function FlagshipCanvas({
     const wallDetails: THREE.Mesh[] = [];
     let walkSky: THREE.Texture | undefined;
     let contactPlane: THREE.Mesh | undefined;
-    if (inShowroom && interior) scene.background = new THREE.Color(0xeef3f6);
-    if (trip.current?.cinema && interior) scene.background = new THREE.Color(0x122332);
+    const paletteSettings: Record<
+      DollhousePalette,
+      { hex: number; exposure: number; env: number; backdrop: number }
+    > = {
+      travertine: { hex: 0xeef3f6, exposure: 1.0, env: 0.86, backdrop: 0.45 },
+      walnut: { hex: 0xdcc5a5, exposure: 1.04, env: 0.82, backdrop: 0.36 },
+      obsidian: { hex: 0x141820, exposure: 0.86, env: 0.62, backdrop: 0.14 },
+    };
+    const initialTint =
+      trip.current?.cinema && interior
+        ? 0x122332
+        : inShowroom && interior
+          ? paletteSettings[paletteRef.current].hex
+          : 0x16242c;
+    const studioTint = new THREE.Color(initialTint);
+    if (interior && (inShowroom || trip.current?.cinema)) {
+      scene.background = studioTint;
+    }
     const studioColor = scene.background;
+    const applyPalette = (next: DollhousePalette) => {
+      if (!interior || trip.current?.cinema) return;
+      const cfg = paletteSettings[next];
+      studioTint.setHex(cfg.hex);
+      if (pose.current.view !== "walk") {
+        scene.background = studioTint;
+      }
+      if (backdrop && "color" in backdrop.material) {
+        (backdrop.material as THREE.MeshBasicMaterial).color.setScalar(
+          cfg.backdrop,
+        );
+      }
+      renderer.toneMappingExposure = cfg.exposure;
+      scene.environmentIntensity = cfg.env * solarPresets[daylight.current].fill;
+      renderer.shadowMap.needsUpdate = true;
+      invalidate();
+    };
+    applyPaletteRef.current = applyPalette;
     setWalkState("waiting");
     const updateShell = () => {
       if (!interior) return;
@@ -574,13 +614,21 @@ export default function FlagshipCanvas({
       if (backdrop) backdrop.visible = !inside && !inShowroom;
       studio.visible = !inside && !inShowroom;
       if (contactPlane) contactPlane.visible = !inside;
-      scene.background = inside && walkSky ? walkSky : studioColor;
+      scene.background =
+        inside && walkSky
+          ? walkSky
+          : inShowroom && !trip.current?.cinema
+            ? studioTint
+            : studioColor;
       // The south-facing survey is centered at +Z in the web coordinate system.
       scene.backgroundRotation.y = walkSky?.name === "Estuary outlook" ? -Math.PI / 2 : Math.PI / 2;
       scene.backgroundIntensity = solarPresets[daylight.current].fill;
       renderer.shadowMap.needsUpdate = true;
       invalidate();
     };
+    if (interior && inShowroom && !trip.current?.cinema) {
+      applyPalette(paletteRef.current);
+    }
     new HDRLoader().load(
       outdoors ? "/spatial-flagships/spruit-sunrise.hdr" : "/spatial-flagships/atelier.hdr",
       (texture) => {
@@ -1275,7 +1323,10 @@ export default function FlagshipCanvas({
           sky.intensity+=.42*light.fill;scene.environmentIntensity+=.42*light.fill;
           rim.intensity+=.32;
         }
-        renderer.toneMappingExposure = light.exposure;
+        renderer.toneMappingExposure =
+      interior && inShowroom && !trip.current?.cinema
+        ? paletteSettings[paletteRef.current].exposure
+        : light.exposure;
         renderer.shadowMap.needsUpdate = true;
         if (interior && trip.current?.cinema && studioColor instanceof THREE.Color) {
           studioColor.set(appliedLight === "midday" ? 0xe8e6e1 : appliedLight === "golden" ? 0x282840 : 0x151831);
@@ -1772,6 +1823,9 @@ export default function FlagshipCanvas({
       renderer.domElement.remove();
     };
   }, [sceneName, attempt, quality, diagnostics, landscape, onFallback, inShowroom]);
+  useEffect(() => {
+    applyPaletteRef.current(palette);
+  }, [palette]);
   const walkPending = view === "walk" && walkState !== "ready";
   const walkFailed = walkPending && walkState === "failed";
   return (

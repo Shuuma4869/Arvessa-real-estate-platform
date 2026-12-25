@@ -71,6 +71,29 @@ const read = (): DemoState | null => {
       unit.type = unitType(unit.number, unit.floor, project.floors);
       const base = initialPrice(unit.number, unit.floor);
       if (Math.abs(unit.price - base) < 0.01) unit.price = base;
+      if (unit.projectId === "cedar") {
+        if (unit.price === base) unit.price = base + 1_670_000_000;
+        if (
+          unit.name === `Garden residence ${unit.id}` ||
+          unit.name === `Sky residence ${unit.id}`
+        ) {
+          unit.name = `${unit.number === 4 ? "Canopy villa" : "Courtyard residence"} ${unit.id}`;
+        }
+        if (unit.view === "Sông" || unit.view === "Vườn") {
+          unit.view = unit.number % 2 ? "Hồ Tây" : "Vườn thiền";
+        }
+      } else if (unit.projectId === "horizon") {
+        if (unit.price === base) unit.price = base + 2_420_000_000;
+        if (
+          unit.name === `Garden residence ${unit.id}` ||
+          unit.name === `Sky residence ${unit.id}`
+        ) {
+          unit.name = `${unit.number === 4 ? "Ocean penthouse" : "Bayfront residence"} ${unit.id}`;
+        }
+        if (unit.view === "Sông" || unit.view === "Vườn") {
+          unit.view = unit.number % 2 ? "Biển Sơn Trà" : "Vịnh biển";
+        }
+      }
       if (!Number.isSafeInteger(unit.price) || unit.price < 0)
         throw new Error("invalid-price");
     }

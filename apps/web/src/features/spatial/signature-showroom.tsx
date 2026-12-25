@@ -51,7 +51,7 @@ const GARDEN_ROOMS: RoomPin[] = [
     subtitle: "Lò sưởi dài · Kính mở thẳng ra hiên gỗ",
     x: 36,
     y: 44,
-    image360: "/images/signature/tier-garden-living.webp",
+    image360: "/images/signature/stillwater-river-2br-4k.webp",
     equirect: "/spatial-flagships/tour/A0302-living-v4.webp",
   },
   {
@@ -73,7 +73,7 @@ const GARDEN_ROOMS: RoomPin[] = [
     subtitle: "Bàn tiệc ngoài trời dưới tán cây xanh",
     x: 13,
     y: 50,
-    image360: "/images/signature/tier-garden-balcony.webp",
+    image360: "/images/signature/stillwater-garden-1br-4k.webp",
     equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
   {
@@ -175,7 +175,7 @@ const UNIT_ROOMS: RoomPin[] = [
     subtitle: "Sofa cong âm sàn · Không gian tiếp khách riêng",
     x: 76,
     y: 73,
-    image360: "/images/signature/tier-sky-balcony.webp",
+    image360: "/images/signature/stillwater-duplex-4k.webp",
     equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
 ];
@@ -392,7 +392,6 @@ export default function SignatureShowroom() {
     const idx = rooms.findIndex((r) => r.id === activeRoom.id);
     const next = rooms[(idx + dir + rooms.length) % rooms.length];
     setActiveRoom(next);
-    setPanoMode(next.equirect ? "sphere" : "editorial");
     sound("selection");
   };
 

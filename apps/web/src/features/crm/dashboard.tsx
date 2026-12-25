@@ -221,7 +221,9 @@ export default function Dashboard({ scope }: { scope: Scope }) {
                 "reservations",
               ],
             ];
-  const stages = ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Thành công"];
+  const stages = buyer
+    ? ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Thành công"]
+    : ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Đặt cọc", "Thành công"];
   return (
     <>
       <div className="dashboard-welcome">

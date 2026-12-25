@@ -104,8 +104,8 @@ export function propertyVisual(property: Property): string {
   // The Stillwater: diverse real renders mapped by floor tier & bedroom count
   if (property.type === "Penthouse" || property.floor >= 6) return visualAssets.stillwaterPenthouse;
   if (property.floor === 5) return visualAssets.stillwaterDuplex;
-  if (property.floor === 4) return property.beds === 3 ? "/images/signature/tier-sky-living.webp" : visualAssets.stillwaterCorner;
-  if (property.floor === 1) return property.beds === 1 ? "/images/signature/tier-garden-living.webp" : "/images/signature/tier-garden-balcony.webp";
+  if (property.floor === 4) return property.beds === 3 ? visualAssets.stillwaterDuplex : visualAssets.stillwaterCorner;
+  if (property.floor === 1) return property.beds === 1 ? visualAssets.stillwaterGarden1br : visualAssets.stillwaterRiver2br;
   if (property.beds === 1) return visualAssets.stillwaterGarden1br;
   if (property.beds === 2) return property.number === 3 ? "/images/signature/stillwater-360-dining.webp" : visualAssets.stillwaterRiver2br;
   return "/images/signature/pano-living-firepit.webp";
@@ -122,7 +122,7 @@ export function residenceVisualProfile(property: Property, projectImage: string)
       ? [visualAssets.cedarLiving, visualAssets.cedarCourtyard, visualAssets.cedarVilla, visualAssets.cedar]
       : property.projectId === "horizon"
         ? [visualAssets.horizonLiving, visualAssets.horizonCoast, visualAssets.horizonPenthouse, visualAssets.horizon]
-        : [cardImage, "/images/signature/tier-river-bedroom.webp", "/images/signature/tier-river-kitchen.webp", visualAssets.stillwaterPool];
+        : [cardImage, "/images/signature/stillwater-360-master.webp", "/images/signature/stillwater-360-dining.webp", visualAssets.stillwaterPool];
   const base = `/properties/${property.id}`;
   return {
     cardImage,
