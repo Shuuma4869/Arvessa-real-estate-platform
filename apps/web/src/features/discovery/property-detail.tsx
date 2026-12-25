@@ -4,6 +4,7 @@ import { ArtImage } from "@/components/art-image";
 import { ResidenceExperience } from "../spatial/residence-experience";
 import { PropertyValuationCard } from "./valuation-card";
 import { residenceVisualProfile } from "@/lib/visual-assets";
+import { BackButton } from "@/components/back-button";
 import {
   ArrowLeft,
   ArrowRight,
@@ -88,6 +89,9 @@ export default function PropertyDetail({ id }: { id: string }) {
   };
   return (
     <main id="main" className="public-page container property-folio">
+      <div className="page-back-row">
+        <BackButton href="/discover" tone="light" label="Quay lại bộ sưu tập" />
+      </div>
       <div className="folio-cover">
         <section className="folio-identity">
           <div className="folio-project">

@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Search, ShieldCheck, Layers, Compass } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Search, ShieldCheck, Layers, Compass, Sparkles } from "lucide-react";
 import { ArtImage } from "@/components/art-image";
 import { LinkButton } from "@/components/ui";
+import { LuxurySelect } from "@/components/luxury-select";
 import { useDemo } from "@/services/store";
 import { sound } from "@/lib/sound";
 import { ImmersivePropertyCarousel } from "./carousel";
@@ -19,7 +20,7 @@ const landingFaqs = [
   },
   {
     q: "Tôi có thể chuyển đổi giữa mặt cắt kiến trúc và mô hình WebGL trực tiếp?",
-    a: "Có. Trong /showroom bạn có thể chọn tầng, kéo thanh thời gian ngày ↔ đêm, mở góc nhìn 360° từng phòng, đồng thời chuyển ngay sang sa bàn WebGL tương tác (/showroom?view=cinema) chỉ với một nút bấm.",
+    a: "Có. Trong /showroom bạn có thể chọn tầng, kéo thanh thời gian ngày ↔ đêm, mở góc nhìn cầu 360° từng phòng, đồng thời chuyển ngay sang sa bàn WebGL độ chi tiết cao (/showroom?view=cinema) chỉ với một nút bấm.",
   },
   {
     q: "Hệ thống demo có thực hiện giao dịch hoặc gửi dữ liệu ra bên ngoài không?",
@@ -27,7 +28,7 @@ const landingFaqs = [
   },
   {
     q: "Làm thế nào để trải nghiệm đầy đủ 9 vai trò vận hành doanh nghiệp?",
-    a: "Truy cập trang Đăng nhập (/sign-in) và chọn bất kỳ vai trò nào từ Khách mua, Tư vấn viên, Trưởng nhóm, CSKH, Pháp lý, Tài chính, Quản lý dự án đến Quản trị hệ thống và Quản trị nền tảng để vào bảng điều khiển chuyên biệt.",
+    a: "Truy cập trang Đăng nhập (/sign-in) và chọn bất kỳ vai trò nào từ Khách mua, Tư vấn viên, Trưởng nhóm, CSKH, Pháp chế, Tài chính, Giám đốc kinh doanh đến Quản trị công ty và Quản trị nền tảng để vào bảng điều khiển chuyên biệt.",
   },
 ];
 
@@ -38,7 +39,7 @@ const perspectiveCards = [
     copy: "So sánh sắc độ vật liệu đá tự nhiên, gỗ óc chó và hệ kính Low-E từ nắng sớm đến hoàng hôn ven sông.",
     img: "/images/signature/stillwater-cutaway-day.webp",
     href: "/showroom",
-    cta: "Mở mặt cắt 9B",
+    cta: "Mở mặt cắt A0302",
     icon: Layers,
   },
   {
@@ -60,24 +61,31 @@ const perspectiveCards = [
     icon: ShieldCheck,
   },
 ];
+
 const siteViews = [
   {
-    label: "Hồ bơi",
+    label: "Hồ bơi vô cực",
     shot: "pool",
-    title: "Dọc theo mặt hồ.",
-    copy: "Từ sàn hiên, nhìn qua mặt nước đến hàng cây cuối lối dạo.",
+    image: "/images/signature/stillwater-pool-4k.webp",
+    title: "Dọc theo mặt hồ vô cực.",
+    copy: "Mặt nước muối ấm dài 50 m hòa vào đường chân trời sông lớn, bao quanh bởi chòi nghỉ gỗ tếch và hiên đá travertine.",
+    stats: ["50 m Hồ bơi nước mặn", "Chòi nghỉ teak riêng tư", "Tầm nhìn trực diện sông"],
   },
   {
     label: "Sảnh tháp A",
-    shot: "entrance",
-    title: "Qua ngưỡng sảnh.",
-    copy: "Hàng cột lùi vào dưới những lớp ban công. Mái đón nối sân ngoài với sảnh tầng trệt.",
+    shot: "lobby",
+    image: "/images/signature/stillwater-arrival-lobby-4k.webp",
+    title: "Qua ngưỡng sảnh thông tầng.",
+    copy: "Hàng cột đá travertine Ý cao 9 m nối sân đài phun nước với không gian lễ tân ốp gỗ óc chó và đèn chùm thạch anh.",
+    stats: ["9 m Sảnh thông tầng", "Lễ tân 24/7 concierge", "Đá travertine & óc chó"],
   },
   {
-    label: "Tổng thể",
+    label: "Tổng thể ven sông",
     shot: "aerial",
-    title: "Giữa hai tháp.",
-    copy: "Từ trên cao có thể đọc được vị trí hai tháp, lối vào và trục hồ chạy dọc khu đất.",
+    image: "/images/signature/stillwater-aerial-masterplan.webp",
+    title: "Giữa hai tháp cong.",
+    copy: "Từ trên cao hiện rõ trục công viên nội khu, hồ bơi trung tâm và đường dạo ven sông khép kín dài 1,2 km.",
+    stats: ["280 m Mặt tiền sông", "68% Mật độ cây xanh", "1,2 km Đường dạo ven hồ"],
   },
 ];
 
@@ -85,46 +93,69 @@ export default function Landing() {
   const data = useDemo((s) => s.data);
   const [amenity, setAmenity] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const site = data.projects.find(p=>p.id==="stillwater");
+  const [projectFilter, setProjectFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
+  const [budgetFilter, setBudgetFilter] = useState("");
+  const site = data.projects.find((p) => p.id === "stillwater");
   const home = data.properties.find((p) => p.id === "A0302");
   const { run, notify } = useDemo();
+
   return (
     <main id="main" className="flagship-landing">
       <CinematicHero />
       <form className="atelier-search" action="/discover">
         <label>
           <span>DỰ ÁN</span>
-          <select name="projectId" aria-label="Chọn dự án">
-            <option value="">Mọi không gian</option>
-            {data.projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <LuxurySelect
+            ariaLabel="Chọn dự án"
+            name="projectId"
+            value={projectFilter}
+            onChange={setProjectFilter}
+            options={[
+              { value: "", label: "Mọi không gian", hint: "Tất cả dự án đang mở" },
+              ...data.projects.map((p) => ({
+                value: p.id,
+                label: p.name,
+                hint: p.location,
+              })),
+            ]}
+          />
         </label>
         <label>
           <span>LOẠI HÌNH</span>
-          <select name="type" aria-label="Loại hình">
-            <option value="">Tất cả loại hình</option>
-            <option>Căn hộ</option>
-            <option>Penthouse</option>
-          </select>
+          <LuxurySelect
+            ariaLabel="Loại hình"
+            name="type"
+            value={typeFilter}
+            onChange={setTypeFilter}
+            options={[
+              { value: "", label: "Tất cả loại hình" },
+              { value: "Căn hộ", label: "Căn hộ" },
+              { value: "Penthouse", label: "Penthouse" },
+            ]}
+          />
         </label>
         <label>
           <span>NGÂN SÁCH</span>
-          <select name="maxPrice" aria-label="Ngân sách">
-            <option value="">Khoảng giá của bạn</option>
-            <option value="8">Đến 8 tỷ</option>
-            <option value="10">Đến 10 tỷ</option>
-            <option value="15">Đến 15 tỷ</option>
-          </select>
+          <LuxurySelect
+            ariaLabel="Ngân sách"
+            name="maxPrice"
+            value={budgetFilter}
+            onChange={setBudgetFilter}
+            options={[
+              { value: "", label: "Khoảng giá của bạn" },
+              { value: "8", label: "Đến 8 tỷ" },
+              { value: "10", label: "Đến 10 tỷ" },
+              { value: "15", label: "Đến 15 tỷ" },
+            ]}
+          />
         </label>
         <button className="button" type="submit">
           <Search size={17} />
           Tìm không gian
         </button>
       </form>
+
       <section className="atelier-story container">
         <p className="eyebrow">01 / THE ARVESSA PERSPECTIVE</p>
         <div>
@@ -134,24 +165,64 @@ export default function Landing() {
             đến <em>bậc cửa.</em>
           </h2>
           <p>
-            Ở The Stillwater, mái hiên nối lối dạo ven hồ với sảnh. Lên đến căn
-            hộ, khoảng lùi ấy trở thành ban công, nơi nắng chiều dừng lại trước
-            cửa kính.
+            Ở The Stillwater, mái hiên nối lối dạo ven hồ với sảnh đón thông tầng. Lên đến từng căn hộ,
+            khoảng lùi ấy trở thành ban công sâu thoáng gió — nơi ánh nắng chiều dừng lại nhẹ nhàng
+            trước hệ kính Low-E 3 lớp, mở trọn tầm nhìn ra mặt nước tĩnh lặng.
           </p>
+          <div className="story-metrics-strip" aria-label="Thông số kiến trúc nổi bật">
+            <div className="story-metric-box">
+              <strong>280 m</strong>
+              <small>Mặt tiền sông thoáng mở</small>
+            </div>
+            <div className="story-metric-box">
+              <strong>68%</strong>
+              <small>Diện tích cảnh quan xanh</small>
+            </div>
+            <div className="story-metric-box">
+              <strong>3,4 m</strong>
+              <small>Chiều cao trần thông thủy</small>
+            </div>
+            <div className="story-metric-box">
+              <strong>Low-E</strong>
+              <small>Kính hộp 3 lớp cách âm</small>
+            </div>
+          </div>
+          <div className="material-swatches" aria-label="Bảng vật liệu chủ đạo">
+            <span className="material-swatch">
+              <i style={{ background: "linear-gradient(135deg,#e7dfd0,#cbbca3)" }} />
+              Đá Travertine Ý
+            </span>
+            <span className="material-swatch">
+              <i style={{ background: "linear-gradient(135deg,#6b4b34,#3b2618)" }} />
+              Gỗ óc chó Bắc Mỹ
+            </span>
+            <span className="material-swatch">
+              <i style={{ background: "linear-gradient(135deg,#dfc080,#9c7938)" }} />
+              Đồng xước Champagne
+            </span>
+          </div>
           <Link className="underlined-link" href="/about">
             Góc nhìn của ARVESSA <ArrowUpRight size={16} />
           </Link>
         </div>
         <figure className="arrival-study">
-          <ArtImage src="/images/library/tower-study-1600.webp" alt="Nghiên cứu ánh sáng trên mặt đứng" width={1024} height={1536} loading="lazy" sizes="(max-width:700px) 90vw, 24vw"/>
-          <figcaption>Nghiên cứu mặt đứng · ARVESSA</figcaption>
+          <ArtImage
+            src="/images/signature/stillwater-arrival-lobby-4k.webp"
+            alt="Sảnh đón thông tầng đá travertine và gỗ óc chó tại The Stillwater"
+            width={1600}
+            height={900}
+            loading="lazy"
+            sizes="(max-width:700px) 90vw, 28vw"
+          />
+          <figcaption>Sảnh đón Welcome Pavilion · ARVESSA</figcaption>
         </figure>
       </section>
+
       <section id="collection" className="atelier-collection">
         <div className="container">
           <div className="atelier-section-heading">
             <div>
-              <p className="eyebrow">02 / SELECTED ADDRESSES & RESIDENCES</p>
+              <p className="eyebrow">02 / SELECTED ADDRESSES &amp; RESIDENCES</p>
               <h2>
                 Những địa chỉ.
                 <br />
@@ -167,6 +238,7 @@ export default function Landing() {
         </div>
         <ImmersivePropertyCarousel />
       </section>
+
       <section className="atelier-spatial container">
         <div>
           <p className="eyebrow">03 / ARCHITECTURE, BROUGHT TO LIFE</p>
@@ -176,12 +248,19 @@ export default function Landing() {
             <em>trên sa bàn.</em>
           </h2>
           <p>
-            Xoay toàn khu, khám phá tầng và chọn căn trong một mô hình kiến trúc
-            tương tác. Cùng một dữ liệu xuyên suốt hành trình của bạn.
+            Xoay toàn khu, chọn trực tiếp từng tầng trên mặt đứng hoàng hôn, kéo thanh thời gian
+            ngày ↔ đêm trên mặt cắt 3D và bước vào từng căn hộ bằng cầu panorama 360° thực sự.
           </p>
           <LinkButton href="/showroom">
             Bước vào showroom 3D <ArrowUpRight size={17} />
           </LinkButton>
+          <div className="spatial-quick-pills">
+            <Link href="/showroom">
+              <Sparkles size={13} /> Mặt đứng &amp; chọn tầng
+            </Link>
+            <Link href="/showroom?view=cinema&unit=A0302">WebGL chi tiết cao</Link>
+            <Link href="/explorer?mode=aerial">Tổng mặt bằng River View</Link>
+          </div>
           <Link
             className="source-study-link"
             href="/projects/stillwater#masterplan"
@@ -196,23 +275,24 @@ export default function Landing() {
               <b>{site?.floors}</b> tầng
             </span>
             <span>
-              <b>{data.properties.filter(p=>p.projectId===site?.id).length}</b> căn
+              <b>{data.properties.filter((p) => p.projectId === site?.id).length}</b> căn
             </span>
           </div>
         </div>
         <SpatialPreview />
       </section>
+
       <section className="atelier-living">
         <div className="atelier-living-image">
           <ArtImage
-            src="/images/library/stillwater-two-bedroom-1600.webp"
-            alt="Minh họa không gian sống tại The Stillwater"
+            src="/images/signature/stillwater-360-living.webp"
+            alt="Phối cảnh phòng khách căn hộ mẫu A0302 hướng công viên và sông"
             width={1600}
-            height={1067}
+            height={900}
             loading="lazy"
             sizes="(max-width:700px) 100vw, 50vw"
           />
-          <span>THE STILLWATER / PRIVATE SPACES</span>
+          <span>THE STILLWATER / PRIVATE SPACES · A0302</span>
         </div>
         <div className="atelier-living-copy">
           <p className="eyebrow">04 / THE ART OF LIVING</p>
@@ -223,15 +303,36 @@ export default function Landing() {
           </h2>
           <p>
             {home &&
-              `Tháp ${home.tower} · Tầng ${home.floor} · ${home.area} m² · ${home.beds} phòng ngủ`}
+              `Tháp ${home.tower} · Tầng ${home.floor} · ${home.area} m² · ${home.beds} phòng ngủ · Hướng ${home.direction}`}
           </p>
+          <div className="living-room-specs" aria-label="Phân khu không gian A0302">
+            <div>
+              <strong>Phòng khách &amp; Ban công</strong>
+              <small>38 m² · Kính chạm sàn</small>
+            </div>
+            <div>
+              <strong>Bếp đảo &amp; Bàn ăn</strong>
+              <small>18 m² · Đá Calacatta</small>
+            </div>
+            <div>
+              <strong>Master Suite</strong>
+              <small>26 m² · Phòng thay đồ riêng</small>
+            </div>
+            <div>
+              <strong>Phòng ngủ 2 &amp; Logia</strong>
+              <small>25 m² · Thông gió chéo</small>
+            </div>
+          </div>
           <Link className="atelier-text-link" href="/properties/A0302">
-            Xem mặt bằng A0302 <ArrowUpRight size={17} />
+            Xem bản vẽ CAD &amp; hồ sơ A0302 <ArrowUpRight size={17} />
           </Link>
           {home && (
             <div className="arrival-details">
               <Link href="/showroom?unit=A0302&scene=A0302&view=model">
                 Nội thất 3D ↗
+              </Link>
+              <Link href="/properties/A0302?view=tour#residence">
+                Tour 360° ↗
               </Link>
               <button
                 aria-pressed={data.favorites.includes(home.id)}
@@ -267,6 +368,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
       <section className="atelier-amenities container">
         <div className="atelier-section-heading">
           <div>
@@ -283,14 +385,11 @@ export default function Landing() {
         </div>
         <div className="amenity-scene">
           <ArtImage
-            src={
-              amenity === 0
-                ? "/images/library/stillwater-pool-1600.webp"
-                : `/spatial-flagships/Stillwater-${siteViews[amenity].shot}.webp`
-            }
+            key={siteViews[amenity].image}
+            src={siteViews[amenity].image}
             alt={`The Stillwater · ${siteViews[amenity].label}`}
             width={1600}
-            height={1068}
+            height={900}
             loading="lazy"
             sizes="90vw"
           />
@@ -303,7 +402,10 @@ export default function Landing() {
               <button
                 key={view.shot}
                 aria-pressed={amenity === index}
-                onClick={() => setAmenity(index)}
+                onClick={() => {
+                  setAmenity(index);
+                  sound("selection");
+                }}
               >
                 {view.label}
               </button>
@@ -312,15 +414,22 @@ export default function Landing() {
           <div className="amenity-note" aria-live="polite">
             <h3>{siteViews[amenity].title}</h3>
             <p>{siteViews[amenity].copy}</p>
+            <div className="amenity-stat-badges">
+              {siteViews[amenity].stats.map((st) => (
+                <span key={st}>{st}</span>
+              ))}
+            </div>
             <Link
               className="underlined-link"
-              href="/projects/stillwater#masterplan"
+              href="/explorer?mode=aerial"
+              style={{ marginTop: 14 }}
             >
               Xem trên tổng mặt bằng ↗
             </Link>
           </div>
         </div>
       </section>
+
       <section className="atelier-journey container">
         <p className="eyebrow">06 / A CONSIDERED JOURNEY</p>
         <h2>
@@ -330,19 +439,23 @@ export default function Landing() {
         </h2>
         <div>
           {[
-            ["01", "Khám phá", "/discover"],
-            ["02", "Trải nghiệm", "/appointments"],
-            ["03", "Lựa chọn", "/properties/A0302"],
-            ["04", "Tiếp nối", "/buyer/dashboard"],
-          ].map(([n, title, href]) => (
+            ["01", "Khám phá", "Lọc tồn kho theo tháp, tầng, hướng và ngân sách thực tế.", "/discover"],
+            ["02", "Trải nghiệm", "Đặt lịch tham quan riêng tư hoặc khám phá trước qua 3D/360°.", "/appointments"],
+            ["03", "Lựa chọn", "Đối chiếu bản vẽ CAD, dự toán 4 đợt và thông số phòng.", "/properties/A0302"],
+            ["04", "Tiếp nối", "Theo dõi giữ căn, đối soát cọc, hợp đồng và bàn giao.", "/buyer/dashboard"],
+          ].map(([n, title, desc, href]) => (
             <Link key={n} href={href}>
               <small>{n}</small>
-              <span>{title}</span>
+              <div>
+                <span>{title}</span>
+                <small className="journey-desc">{desc}</small>
+              </div>
               <ArrowUpRight size={18} />
             </Link>
           ))}
         </div>
       </section>
+
       <section className="atelier-perspectives container">
         <div className="atelier-section-heading">
           <div>
@@ -388,6 +501,7 @@ export default function Landing() {
           })}
         </div>
       </section>
+
       <section className="atelier-faq-band">
         <div className="container atelier-faq-grid">
           <div className="faq-column">
@@ -432,6 +546,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
       <section className="atelier-invitation">
         <img
           loading="lazy"
@@ -447,7 +562,8 @@ export default function Landing() {
           <em>The Stillwater.</em>
         </h2>
         <p className="invitation-lead">
-          Khám phá sảnh đón Arrival, mặt cắt ánh sáng tầng 9B, Penthouse PH 20 và hệ thống điều hành 9 vai trò trong một không gian thống nhất.
+          Khám phá sảnh đón Arrival, mặt cắt ánh sáng tầng 3 &amp; Penthouse PH 20, tổng mặt bằng
+          River View và hệ thống điều hành 9 vai trò trong một không gian thống nhất.
         </p>
         <div className="invitation-actions">
           <LinkButton href="/appointments?property=A0302">
@@ -461,8 +577,7 @@ export default function Landing() {
           </Link>
         </div>
         <p className="fine-print">
-          Trải nghiệm trình diễn · Không gửi email/SMS hoặc thực hiện giao dịch
-          thật.
+          Trải nghiệm trình diễn · Không gửi email/SMS hoặc thực hiện giao dịch thật.
         </p>
       </section>
     </main>

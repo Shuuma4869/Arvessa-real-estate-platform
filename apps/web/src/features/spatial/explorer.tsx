@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Rotate3D, Sun, Moon, Grid2X2, Map as MapIcon } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { Button, Field, Badge, LinkButton } from "@/components/ui";
+import { BackButton } from "@/components/back-button";
 import { compactMoney } from "@/domain/format";
 import { sound } from "@/lib/sound";
 import { Columns2, Heart } from "lucide-react";
@@ -99,6 +100,9 @@ export default function Explorer() {
   return (
     <main id="main" className="explorer-page">
       <div className="container page-heading">
+        <div className="page-back-row">
+          <BackButton href="/" tone="light" label="Trang chủ" />
+        </div>
         <p className="eyebrow">ARVESSA / ARCHITECTURAL ATELIER</p>
         <h1>Kiến trúc, ở mọi góc nhìn.</h1>
         <p>

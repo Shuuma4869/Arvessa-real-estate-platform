@@ -2,6 +2,7 @@
 import { council } from "@/lib/council";
 import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
+import { BackButton } from "@/components/back-button";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -75,6 +76,9 @@ export default function Discovery() {
   );
   return (
     <main id="main" className="public-page container curated-discovery">
+      <div className="page-back-row">
+        <BackButton href="/" tone="light" label="Trang chủ" />
+      </div>
       <div className="discovery-intro">
         <div className="page-heading">
           <p className="eyebrow">CURATED RESIDENCES / BỘ SƯU TẬP</p>

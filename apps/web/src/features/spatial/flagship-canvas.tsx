@@ -117,9 +117,9 @@ export default function FlagshipCanvas({
     const softwareAuto = !quality && software;
     const tier =
       quality ??
-      (softwareAuto || connection?.saveData || window.innerWidth < 650
+      (softwareAuto || connection?.saveData
         ? "light"
-        : "balanced");
+        : "high");
     el.dataset.quality = tier;
     renderer.domElement.dataset.renderer = adapter;
     setFailure(false);

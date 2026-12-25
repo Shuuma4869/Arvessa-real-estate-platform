@@ -1,15 +1,32 @@
 "use client";
-import { ArtImage } from "@/components/art-image";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff, ChevronDown, ShieldCheck, Building2, Sparkles } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  Building2,
+  Sparkles,
+  UserCheck,
+  Briefcase,
+  Users,
+  Headphones,
+  Scale,
+  Wallet,
+  TrendingUp,
+  Settings,
+  Server,
+  ArrowUpRight,
+} from "lucide-react";
 import { z } from "zod";
 import { roles, Role, roleNames } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { brand } from "@/lib/brand";
 import { sound } from "@/lib/sound";
 import { Button, Field } from "@/components/ui";
+import { BackButton } from "@/components/back-button";
+import { LuxurySelect } from "@/components/luxury-select";
 
 const roleEmails: Record<Role, string> = {
   buyer: "minhanh@example.test",
@@ -22,24 +39,51 @@ const roleEmails: Record<Role, string> = {
   admin: "admin.demo@example.test",
   platform: "platform.demo@example.test",
 };
+
+const roleTags: Record<Role, string> = {
+  buyer: "Cổng khách hàng",
+  sales: "Kinh doanh",
+  leader: "Điều phối nhóm",
+  support: "CSKH & SLA",
+  legal: "Pháp chế & PDPL",
+  finance: "Tài chính Q-04",
+  manager: "Ban điều hành",
+  admin: "Quản trị hệ thống",
+  platform: "Nền tảng đa tenant",
+};
+
+const roleIcons: Record<Role, typeof Users> = {
+  buyer: UserCheck,
+  sales: Briefcase,
+  leader: Users,
+  support: Headphones,
+  legal: Scale,
+  finance: Wallet,
+  manager: TrendingUp,
+  admin: Settings,
+  platform: Server,
+};
+
 const roleSummary: Record<Role, string> = {
-  buyer: "Cổng khách hàng: tiến trình 7 bước, đặt cọc, tiến độ 4 đợt, bàn giao & PDPL.",
-  sales: "Không gian kinh doanh: lead, cơ hội Kanban, bảng hàng tháp và lịch xem.",
-  leader: "Điều phối đội ngũ: phân bổ lịch hẹn, giám sát SLA và chuyển giao hồ sơ.",
-  support: "Chăm sóc khách hàng: hàng đợi hỗ trợ theo SLA, hội thoại & bàn giao tồn tại.",
-  legal: "Pháp chế: rà soát điều kiện Luật 29/2023 & 48/2026, diff hợp đồng & PDPL.",
-  finance: "Tài chính: đối soát, quỹ số dư chung Q-04, sổ cái bất biến & hoa hồng 60/40.",
-  manager: "Điều hành: KPI toàn dự án, phân tích tồn kho, phê duyệt & báo cáo.",
-  admin: "Quản trị: phân quyền 9 vai trò, phiên bản CMS, Live Ops & đồng hồ mô phỏng.",
-  platform: "Nền tảng đa tổ chức: giám sát workspace chính, Sandbox 02 & hỗ trợ kỹ thuật.",
+  buyer: "Tiến trình 7 bước, đặt cọc, tiến độ 4 đợt, bàn giao & quyền dữ liệu PDPL.",
+  sales: "Quản lý lead, Kanban cơ hội, bảng hàng tháp, dự tính hoa hồng & lịch xem.",
+  leader: "Phân bổ lịch hẹn, bảng xếp hạng đội ngũ, giám sát SLA & chuyển giao hồ sơ.",
+  support: "Hàng đợi hỗ trợ theo SLA, hội thoại bảo mật & danh sách tồn tại bàn giao.",
+  legal: "Rà soát Luật 29/2023 & 48/2026, diff hợp đồng, maker-checker & DSR PDPL.",
+  finance: "Đối soát dòng tiền, quỹ số dư chung Q-04, sổ cái bất biến & hoa hồng 60/40.",
+  manager: "KPI đa dự án, biểu đồ tồn kho & hấp thụ, phê duyệt & báo cáo điều hành.",
+  admin: "Ma trận RBAC 9 vai trò, phiên bản CMS, Live Ops & đồng hồ mô phỏng.",
+  platform: "Kiến trúc đa tổ chức, Sandbox 02, API health trực tiếp & hỗ trợ 15 phút.",
 };
+
 const titles: Record<string, string> = {
-  "sign-in": "Chào mừng trở lại.",
-  "sign-up": "Bắt đầu hành trình.",
-  "forgot-password": "Tìm lại quyền truy cập.",
-  "reset-password": "Thiết lập mật khẩu demo.",
-  verify: "Xác minh phiên demo.",
+  "sign-in": "Cổng đăng nhập ARVESSA",
+  "sign-up": "Tạo tài khoản demo",
+  "forgot-password": "Khôi phục quyền truy cập",
+  "reset-password": "Thiết lập mật khẩu mới",
+  verify: "Xác minh phiên demo",
 };
+
 export default function AuthScreen({ mode }: { mode: string }) {
   const router = useRouter(),
     params = useSearchParams();
@@ -52,17 +96,22 @@ export default function AuthScreen({ mode }: { mode: string }) {
     [name, setName] = useState("Minh Anh"),
     [code, setCode] = useState(""),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [dirOpen, setDirOpen] = useState(true);
-  const nextPage=params.get("next")??"";
-  const targetId=nextPage.startsWith("/appointments?")?new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property"):null;
-  const destination=useDemo(state=>state.data.properties.find(p=>p.id===targetId));
+    [busy, setBusy] = useState(false);
+
+  const nextPage = params.get("next") ?? "";
+  const targetId = nextPage.startsWith("/appointments?")
+    ? new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property")
+    : null;
+  const destination = useDemo((state) =>
+    state.data.properties.find((p) => p.id === targetId),
+  );
   const strength = [
     password.length >= 8,
     /[A-Z]/.test(password),
     /[0-9]/.test(password),
     /[^\w]/.test(password),
   ].filter(Boolean).length;
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -83,7 +132,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
       } else if (code !== "246810")
         throw new Error("Mã demo chưa đúng. Dùng 246810.");
       setBusy(true);
-      await new Promise((r) => setTimeout(r, 250));
+      await new Promise((r) => setTimeout(r, 200));
       if (mode === "forgot-password") {
         router.push("/reset-password");
         return;
@@ -99,6 +148,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
         return;
       }
       login(role);
+      sound("success");
       if (mode === "verify") {
         const draft = sessionStorage.getItem("arvessa.signup.v1");
         if (draft) {
@@ -122,6 +172,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
             : "/crm/dashboard",
       );
     } catch (e) {
+      sound("action.error");
       setError(
         e instanceof z.ZodError
           ? e.issues[0].message
@@ -133,212 +184,241 @@ export default function AuthScreen({ mode }: { mode: string }) {
       setBusy(false);
     }
   };
+
   return (
-    <main id="main" className="auth-layout">
-      <aside className="auth-art">
-        <ArtImage
-          src="/images/signature/stillwater-arrival.webp"
-          sizes="(max-width:960px) 100vw, 55vw"
-          alt="Sảnh đón Arrival The Stillwater lúc hoàng hôn"
-          width="1600"
-          height="900"
-        />
-        <div className="auth-art-content">
-          <p className="eyebrow">THE STILLWATER · ENTERPRISE PORTAL</p>
+    <main id="main" className="auth-stage-r4">
+      <img
+        src="/images/signature/stillwater-arrival.webp"
+        alt=""
+        aria-hidden="true"
+        className="auth-stage-bg"
+      />
+      <div className="auth-stage-scrim" aria-hidden="true" />
+
+      <div className="auth-top-bar">
+        <BackButton href="/" tone="dark" label="Trang chủ" />
+        <Link href="/" aria-label="ARVESSA — Trang chủ">
+          <img
+            src={brand.inverse}
+            className="auth-top-logo"
+            alt="ARVESSA"
+            width="180"
+            height="34"
+          />
+        </Link>
+      </div>
+
+      <div className="auth-portal-grid">
+        {/* Left Smoked-Glass Showcase Panel */}
+        <aside className="auth-showcase-glass">
+          <p className="auth-kicker">THE STILLWATER · ENTERPRISE PORTAL</p>
           <h1>
             Một không gian riêng.
             <br />
-            <em>Một hành trình rõ ràng.</em>
+            <em>Một chuẩn mực điều hành.</em>
           </h1>
-          <p className="brand-line">{brand.line}</p>
+          <p className="auth-showcase-copy">
+            Truy cập trọn vẹn hệ sinh thái bất động sản cao cấp từ cổng khách hàng, không gian
+            trưng bày 3D/360° đến bảng điều hành 9 vai trò tuân thủ kiểm toán doanh nghiệp.
+          </p>
+
           <div className="auth-telemetry-strip" aria-label="Thông số hệ thống mô phỏng">
             <div>
-              <Building2 size={15} />
+              <Building2 size={16} />
               <strong>48</strong>
               <span>Căn hộ mẫu</span>
             </div>
             <div>
-              <ShieldCheck size={15} />
+              <ShieldCheck size={16} />
               <strong>9</strong>
               <span>Vai trò RBAC</span>
             </div>
             <div>
-              <Sparkles size={15} />
+              <Sparkles size={16} />
               <strong>360°</strong>
               <span>Showroom 3D</span>
             </div>
           </div>
-        </div>
-      </aside>
-      <section className="auth-panel">
-        <Link href="/">
-          <ArtImage
-            src={brand.primary}
-            className="logo"
-            alt="ARVESSA"
-            width="240"
-            height="48"
-          />
-        </Link>
-        <h2>{titles[mode]}</h2>
-        {destination&&<p role="status">Tiếp tục đặt lịch xem căn <strong>{destination.id}</strong> sau khi đăng nhập. Bạn sẽ xác nhận ngày và giờ ở bước tiếp theo.</p>}
-        <p className="demo-callout">
-          Xác thực mô phỏng. Không nhập mật khẩu hoặc thông tin nhạy cảm thật.
-          Dùng địa chỉ example.test; không gửi email/SMS.
-        </p>
-        <form className="form-stack" onSubmit={submit}>
-          {mode === "sign-up" && (
-            <Field label="Tên hiển thị demo">
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="off"
-              />
-            </Field>
-          )}
-          {mode !== "verify" && (
-            <Field label="Email demo">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="off"
-              />
-            </Field>
-          )}
-          {["sign-in", "sign-up", "reset-password"].includes(mode) && (
-            <Field
-              label={
-                mode === "sign-in"
-                  ? "Mật khẩu demo (có thể bỏ trống)"
-                  : "Mật khẩu mô phỏng"
-              }
-            >
-              <div className="password-field">
-                <input
-                  type={visible ? "text" : "password"}
-                  required={mode !== "sign-in"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
-                />
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                  onClick={() => setVisible(!visible)}
-                >
-                  {visible ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
-              </div>
-              {mode !== "sign-in" && (
-                <>
-                  <div className="password-strength">
-                    <span style={{ width: `${strength * 25}%` }} />
-                  </div>
-                  <small>
-                    Độ mạnh: {strength}/4 · Mật khẩu chỉ ở bộ nhớ biểu mẫu,
-                    không được lưu.
-                  </small>
-                </>
-              )}
-            </Field>
-          )}
-          {mode === "verify" && (
-            <Field
-              label="Mã xác minh demo"
-              hint="Mã cố định cho trình diễn: 246810"
-            >
-              <input
-                inputMode="numeric"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-              />
-            </Field>
-          )}
-          {mode === "sign-in" && (
-            <>
-              <Field label="Vai trò trình diễn">
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value as Role)}
-                >
-                  {roles.map((r) => (
-                    <option key={r} value={r}>
-                      {roleNames[r]}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <div className="auth-role-preview" role="status">
-                <strong>{roleNames[role]}</strong>
-                <p>{roleSummary[role]}</p>
-                <button
-                  type="button"
-                  className="auth-dir-toggle"
-                  aria-expanded={dirOpen}
-                  onClick={() => {
-                    setDirOpen((v) => !v);
-                    sound("ui.tap");
-                  }}
-                >
-                  <span>Danh bạ truy cập nhanh 9 vai trò</span>
-                  <ChevronDown size={15} />
-                </button>
-                {dirOpen && (
-                  <div className="auth-role-chips" aria-label="Chọn nhanh vai trò">
-                    {roles.map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        aria-pressed={role === r}
-                        onClick={() => {
-                          setRole(r);
-                          setEmail(roleEmails[r]);
-                          sound("selection");
-                        }}
-                      >
-                        {roleNames[r]}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-          {error && (
-            <p className="error-text" role="alert">
-              {error}
+
+          <div className="auth-quick-preview-links">
+            <Link href="/showroom">
+              Mở Showroom 3D <ArrowUpRight size={14} />
+            </Link>
+            <Link href="/explorer?mode=aerial">
+              Tổng mặt bằng <ArrowUpRight size={14} />
+            </Link>
+          </div>
+        </aside>
+
+        {/* Right Pure Alabaster Frosted Glass Auth Card */}
+        <section className="auth-card-glass">
+          <div className="auth-card-head">
+            <small>XÁC THỰC MÔ PHỎNG · {roleTags[role].toUpperCase()}</small>
+            <h2>{titles[mode]}</h2>
+          </div>
+
+          {destination && (
+            <p role="status" className="auth-destination-note">
+              Tiếp tục đặt lịch xem căn <strong>{destination.id}</strong> sau khi đăng nhập.
             </p>
           )}
-          <Button type="submit" disabled={busy}>
-            {busy
-              ? "Đang xử lý…"
-              : mode === "sign-in"
-                ? "Vào không gian demo"
-                : mode === "forgot-password"
-                  ? "Mở quy trình đặt lại demo"
-                  : mode === "verify"
-                    ? "Xác minh và tiếp tục"
-                    : "Tiếp tục"}
-          </Button>
-        </form>
-        <div className="auth-links">
-          <Link href={mode === "sign-in" ? "/sign-up" : "/sign-in"}>
-            {mode === "sign-in" ? "Tạo tài khoản demo" : "Về đăng nhập"}
-          </Link>
-          <Link href="/forgot-password">Quên mật khẩu?</Link>
-        </div>
-        <p className="fine-print" style={{ marginTop: 30 }}>
-          Phiên demo hết hạn sau 60 phút. Phân quyền trình bày ở frontend không
-          thay thế xác thực và bảo vệ dữ liệu phía server.
-        </p>
-      </section>
+
+          <form className="form-stack" onSubmit={submit}>
+            {mode === "sign-up" && (
+              <Field label="Tên hiển thị demo">
+                <input
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="off"
+                />
+              </Field>
+            )}
+            {mode !== "verify" && (
+              <Field label="Email demo">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="off"
+                />
+              </Field>
+            )}
+            {["sign-in", "sign-up", "reset-password"].includes(mode) && (
+              <Field
+                label={
+                  mode === "sign-in"
+                    ? "Mật khẩu demo (có thể bỏ trống)"
+                    : "Mật khẩu mô phỏng"
+                }
+              >
+                <div className="password-field">
+                  <input
+                    type={visible ? "text" : "password"}
+                    required={mode !== "sign-in"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                  />
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                    onClick={() => setVisible(!visible)}
+                  >
+                    {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
+                </div>
+                {mode !== "sign-in" && (
+                  <>
+                    <div className="password-strength">
+                      <span style={{ width: `${strength * 25}%` }} />
+                    </div>
+                    <small>
+                      Độ mạnh: {strength}/4 · Mật khẩu chỉ ở bộ nhớ biểu mẫu, không được lưu.
+                    </small>
+                  </>
+                )}
+              </Field>
+            )}
+            {mode === "verify" && (
+              <Field
+                label="Mã xác minh demo"
+                hint="Mã cố định cho trình diễn: 246810"
+              >
+                <input
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                />
+              </Field>
+            )}
+            {mode === "sign-in" && (
+              <>
+                <div className="auth-select-field">
+                  <span className="auth-field-caption">Vai trò trình diễn</span>
+                  <LuxurySelect
+                    ariaLabel="Vai trò trình diễn"
+                    value={role}
+                    onChange={(val) => {
+                      const next = val as Role;
+                      setRole(next);
+                      setEmail(roleEmails[next]);
+                    }}
+                    options={roles.map((r) => ({
+                      value: r,
+                      label: roleNames[r],
+                      hint: roleTags[r],
+                    }))}
+                  />
+                </div>
+
+                <div className="auth-role-grid-box" role="status">
+                  <p className="auth-role-desc">
+                    <strong>{roleNames[role]}:</strong> {roleSummary[role]}
+                  </p>
+                  <div className="auth-persona-grid" aria-label="Chọn nhanh vai trò">
+                    {roles.map((r) => {
+                      const Icon = roleIcons[r];
+                      const active = role === r;
+                      return (
+                        <button
+                          key={r}
+                          type="button"
+                          className={`auth-persona-card ${active ? "is-active" : ""}`}
+                          aria-pressed={active}
+                          onClick={() => {
+                            setRole(r);
+                            setEmail(roleEmails[r]);
+                            sound("selection");
+                          }}
+                        >
+                          <Icon size={15} />
+                          <span>
+                            <strong>{roleNames[r]}</strong>
+                            <small>{roleTags[r]}</small>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+            {error && (
+              <p className="error-text" role="alert">
+                {error}
+              </p>
+            )}
+            <Button type="submit" disabled={busy} className="auth-submit-btn">
+              {busy
+                ? "Đang khởi tạo không gian…"
+                : mode === "sign-in"
+                  ? "Vào không gian demo"
+                  : mode === "forgot-password"
+                    ? "Mở quy trình đặt lại demo"
+                    : mode === "verify"
+                      ? "Xác minh và tiếp tục"
+                      : "Tiếp tục"}
+            </Button>
+          </form>
+
+          <div className="auth-links">
+            <Link href={mode === "sign-in" ? "/sign-up" : "/sign-in"}>
+              {mode === "sign-in" ? "Tạo tài khoản demo" : "Về đăng nhập"}
+            </Link>
+            <Link href="/forgot-password">Quên mật khẩu?</Link>
+          </div>
+          <p className="auth-footnote">
+            Phiên demo cục bộ (60 phút) · Không nhập mật khẩu thật · Không gửi email/SMS.
+          </p>
+        </section>
+      </div>
     </main>
   );
 }
