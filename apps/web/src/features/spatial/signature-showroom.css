@@ -984,6 +984,8 @@ body:has(.sig-showroom) .public-footer {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  flex-shrink: 0;
 }
 .sig-left-cluster .arv-back-btn {
   padding: 0 14px;
@@ -991,6 +993,38 @@ body:has(.sig-showroom) .public-footer {
   background: rgba(14, 17, 22, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.24);
   backdrop-filter: blur(20px) saturate(170%);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sig-brand-context strong,
+.sig-brand-context span,
+.sig-mode-pills button,
+.sig-webgl-link,
+.sig-cta-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sig-top-actions {
+  flex-shrink: 0;
+}
+@media (max-width: 1200px) {
+  .sig-topbar {
+    left: 16px;
+    right: 16px;
+    gap: 10px;
+  }
+  .sig-brand-context span {
+    display: none;
+  }
+  .sig-mode-pills button {
+    padding: 0 12px;
+    font-size: 10.5px;
+  }
+  .sig-webgl-link,
+  .sig-cta-pill {
+    padding: 0 12px;
+    font-size: 12px;
+  }
 }
 .sig-band-badge {
   display: inline-flex;

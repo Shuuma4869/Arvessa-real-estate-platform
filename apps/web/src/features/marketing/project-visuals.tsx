@@ -180,7 +180,14 @@ export function ProjectVisuals({ project }: { project: Project }) {
   const figures = projectGallery(project.id, project.image).map(
     (src, index) => ({
       src,
-      label: ["Kiến trúc", "Nội thất", "Tiện ích"][index],
+      label:
+        [
+          "Kiến trúc",
+          "Nội thất",
+          "Tiện ích",
+          "Phối cảnh toàn khu",
+          "Không gian đỉnh cao",
+        ][index] ?? "Phối cảnh dự án",
       medium: "Phối cảnh ý tưởng của dự án",
     }),
   );

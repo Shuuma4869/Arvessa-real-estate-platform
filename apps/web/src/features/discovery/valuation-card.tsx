@@ -97,20 +97,25 @@ export function PropertyValuationCard({
         <div className="valuation-panel">
           <h3>Lịch thanh toán tiêu chuẩn (cấn trừ cọc 1 lần)</h3>
           <div className="installment-list">
-            {schedule.map((item) => (
-              <div key={item.id} className="installment-item">
-                <div>
-                  <strong>{item.label}</strong>
-                  <small>{item.percent}% giá trị · Dự kiến {item.dueDate}</small>
+            {schedule.map((item) => {
+              const netAmount = Math.max(0, item.plannedAmount - item.allocatedAmount);
+              return (
+                <div key={item.id} className="installment-item">
+                  <div>
+                    <strong>{item.label}</strong>
+                    <small>{item.percent}% giá trị · Dự kiến {item.dueDate}</small>
+                  </div>
+                  <div className="installment-amount">
+                    <strong>{money(netAmount)}</strong>
+                    {item.allocatedAmount > 0 && (
+                      <small>
+                        Tổng đợt {money(item.plannedAmount)} · Đã cấn trừ cọc {money(item.allocatedAmount)}
+                      </small>
+                    )}
+                  </div>
                 </div>
-                <div className="installment-amount">
-                  <strong>{money(item.plannedAmount)}</strong>
-                  {item.allocatedAmount > 0 && (
-                    <small>Đã cấn trừ {money(item.allocatedAmount)}</small>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

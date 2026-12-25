@@ -555,7 +555,15 @@ export function Contracts() {
         searchText={(c) => `${c.id} ${c.status}`}
         onSelect={(c) => setSelected(c.id)}
         columns={[
-          { key: "id", label: "Hợp đồng demo", render: (c) => c.id },
+          {
+            key: "id",
+            label: "Mã hợp đồng",
+            render: (c) => (
+              <span title={c.id} style={{ whiteSpace: "nowrap", fontWeight: 600 }}>
+                {c.id.length > 16 ? `HĐ-${c.id.split("-").pop()?.padStart(2, "0")}` : c.id}
+              </span>
+            ),
+          },
           {
             key: "customer",
             label: "Khách hàng",
@@ -572,7 +580,11 @@ export function Contracts() {
             label: "Phiên bản",
             render: (c) => `v${c.version}`,
           },
-          { key: "due", label: "Hạn xử lý", render: (c) => c.dueDate },
+          {
+            key: "due",
+            label: "Hạn xử lý",
+            render: (c) => <span style={{ whiteSpace: "nowrap" }}>{c.dueDate}</span>,
+          },
         ]}
       />
       {!rows.length && (

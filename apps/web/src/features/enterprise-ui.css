@@ -1782,3 +1782,162 @@ a.metric:hover {
   border-color: rgba(255, 255, 255, 0.12);
   color: #f8f7f4;
 }
+
+/* ==========================================================================
+   ROUND 6 — Live QA Remediation: Valuation, Auth, Topbar, Tables & Dark Mode
+   ========================================================================== */
+/* Valuation summary no-clip responsive cards */
+.valuation-summary {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+  gap: 10px !important;
+}
+.valuation-summary > div {
+  min-width: 0;
+  padding: 12px 14px !important;
+}
+.valuation-summary strong {
+  font-size: clamp(13.5px, 1.15vw, 16px) !important;
+  white-space: nowrap;
+}
+
+/* Sign-in non-overlapping topbar & balanced 3x3 persona grid */
+.auth-topbar {
+  position: relative !important;
+  z-index: 10;
+  margin-bottom: 12px;
+}
+.auth-persona-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+@media (max-width: 900px) {
+  .auth-persona-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Single-row workspace topbar down to 960px & clean table buttons */
+@media (min-width: 961px) {
+  .workspace-topbar {
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+  }
+  .workspace-topbar > .actions {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+  .ws-role-select-wrap {
+    min-width: 150px;
+    max-width: 185px;
+  }
+}
+@media (max-width: 1180px) {
+  .workspace-topbar .search-trigger kbd {
+    display: none;
+  }
+  .workspace-topbar .search-trigger {
+    padding-inline: 10px !important;
+  }
+}
+.workspace .data-table td :is(button, a, .text-button) {
+  white-space: nowrap !important;
+}
+.workspace .data-table th,
+.workspace .data-table td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+.workspace-main details {
+  border: 1px solid rgba(17, 20, 24, 0.1);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.65);
+}
+.workspace-main details summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  list-style: none;
+}
+.workspace-main details summary::-webkit-details-marker {
+  display: none;
+}
+.workspace-main details summary::before {
+  content: "+";
+  display: inline-block;
+  width: 18px;
+  color: #8f6b29;
+  font-weight: 700;
+}
+.workspace-main details[open] summary::before {
+  content: "−";
+}
+
+/* Comprehensive Dark Mode Fixes for Inventory, Toolbar, Inputs & Details */
+[data-theme="dark"] .workspace .results-toolbar,
+[data-theme="dark"] .workspace .results-toolbar.r5-results-toolbar {
+  background: #151920 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4f2ec !important;
+}
+[data-theme="dark"] .workspace .results-toolbar button.button.secondary,
+[data-theme="dark"] .workspace .results-toolbar .button.secondary {
+  background: #232a35 !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #f8f7f4 !important;
+}
+[data-theme="dark"] .workspace .unit-tile span,
+[data-theme="dark"] .workspace .inventory-grid button span {
+  color: inherit !important;
+}
+[data-theme="dark"] .workspace-main :is(input, select, textarea) {
+  background: #11151b;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f4f2ec;
+}
+[data-theme="dark"] .workspace-main details {
+  background: #1a2028;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e5e7eb;
+}
+[data-theme="dark"] .workspace .unit-tile,
+[data-theme="dark"] .workspace .inventory-grid button {
+  background: rgba(21, 128, 61, 0.2) !important;
+  border-color: rgba(74, 222, 128, 0.42) !important;
+  color: #dcfce7 !important;
+}
+[data-theme="dark"] .workspace .unit-tile[data-status="HELD"],
+[data-theme="dark"] .workspace .inventory-grid button[data-status="HELD"] {
+  background: rgba(217, 119, 6, 0.22) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fef3c7 !important;
+}
+[data-theme="dark"] .workspace .unit-tile[data-status="RESERVED"],
+[data-theme="dark"] .workspace .inventory-grid button[data-status="RESERVED"] {
+  background: rgba(37, 99, 235, 0.24) !important;
+  border-color: rgba(96, 165, 250, 0.48) !important;
+  color: #dbeafe !important;
+}
+[data-theme="dark"] .workspace .unit-tile[data-status="SOLD"],
+[data-theme="dark"] .workspace .inventory-grid button[data-status="SOLD"] {
+  background: rgba(148, 163, 184, 0.16) !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .workspace .inventory-legend span {
+  background: #1a2028 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #e5e7eb !important;
+}
+[data-theme="dark"] .workspace .badge {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f2ec;
+}
+[data-theme="dark"] .workspace .badge.positive {
+  background: rgba(21, 128, 61, 0.24);
+  color: #86efac;
+}
+[data-theme="dark"] .workspace .badge.warning {
+  background: rgba(217, 119, 6, 0.24);
+  color: #fcd34d;
+}

@@ -151,6 +151,9 @@ export function Finance() {
               value={price}
               onChange={(e) => setPrice(Math.max(1e6, Number(e.target.value)))}
             />
+            <small className="fine-print" style={{ marginTop: 4, display: "block" }}>
+              Hiển thị định dạng: <strong>{money(price)}</strong>
+            </small>
           </Field>
           <Field label={`Vốn tự có: ${down}%`}>
             <input
@@ -334,7 +337,19 @@ export function Compare() {
         </div>
       ) : (
         <Empty title="Chọn ít nhất hai căn để so sánh">
-          <LinkButton href="/discover">Khám phá căn</LinkButton>
+          <div className="actions" style={{ justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
+            <LinkButton href="/discover">Khám phá căn</LinkButton>
+            <Button
+              type="button"
+              className="secondary"
+              onClick={async () => {
+                await run({ type: "compare", id: "A0302" }).catch(() => {});
+                await run({ type: "compare", id: "A0303" }).catch(() => {});
+              }}
+            >
+              So sánh mẫu A0302 &amp; A0303
+            </Button>
+          </div>
         </Empty>
       )}
     </main>

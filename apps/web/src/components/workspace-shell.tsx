@@ -192,12 +192,34 @@ export function WorkspaceShell({
         ? crmModules
         : managementModules
   ).filter((m) => canModule(session.role, scope, m));
+  const workspaceTitles: Record<Role, string> = {
+    buyer: "BUYER PORTAL",
+    sales: "SALES WORKSPACE",
+    leader: "TEAM LEAD DESK",
+    support: "CUSTOMER CARE",
+    legal: "LEGAL & COMPLIANCE",
+    finance: "FINANCE & TREASURY",
+    manager: "EXECUTIVE CONSOLE",
+    admin: "SYSTEM ADMIN",
+    platform: "PLATFORM OPS",
+  };
+  const workspaceBreadcrumbs: Record<Role, string> = {
+    buyer: "Không gian của tôi",
+    sales: "Sales Workspace",
+    leader: "Team Lead Desk",
+    support: "Customer Care",
+    legal: "Pháp chế & Tuân thủ",
+    finance: "Tài chính & Ngân quỹ",
+    manager: "Điều hành cấp cao",
+    admin: "Quản trị hệ thống",
+    platform: "Vận hành nền tảng",
+  };
   const title =
     scope === "buyer"
       ? "BUYER PORTAL"
-      : scope === "crm"
-        ? "SALES WORKSPACE"
-        : "MANAGEMENT CONSOLE";
+      : scope === "management"
+        ? "MANAGEMENT CONSOLE"
+        : workspaceTitles[session.role];
   const activity = notifications
     ? workspaceActivity(data, session).slice(0, 8)
     : [];
@@ -291,7 +313,7 @@ export function WorkspaceShell({
                     ? "GIAO DỊCH"
                     : m === "payments" || m === "finance"
                       ? "TÀI CHÍNH & PHÁP LÝ"
-                      : m === "teams" || m === "security"
+                      : m === "teams" || (m === "security" && !modules.includes("teams"))
                         ? "QUẢN TRỊ HỆ THỐNG"
                         : null;
             return (
@@ -457,11 +479,9 @@ export function WorkspaceShell({
             <span>ARVESSA</span>
             <ChevronRight size={12} />
             <span>
-              {scope === "buyer"
-                ? "Không gian của tôi"
-                : scope === "crm"
-                  ? "Sales Workspace"
-                  : "Management"}
+              {scope === "management"
+                ? "Management Console"
+                : workspaceBreadcrumbs[session.role]}
             </span>
             <ChevronRight size={12} />
             <span>{moduleNames[moduleKey]}</span>
@@ -473,7 +493,11 @@ export function WorkspaceShell({
             <div className="workspace-heading-meta">
               <span className="role-identity-pill">{roleNames[session.role]}</span>
               <span className="demo-label">
-                {data.rehearsal ? data.rehearsal : "DỮ LIỆU MÔ PHỎNG VẬN HÀNH"}
+                {session.role === "buyer"
+                  ? "CỔNG KHÁCH HÀNG"
+                  : data.rehearsal
+                    ? data.rehearsal
+                    : "DỮ LIỆU MÔ PHỎNG VẬN HÀNH"}
               </span>
             </div>
           </div>
