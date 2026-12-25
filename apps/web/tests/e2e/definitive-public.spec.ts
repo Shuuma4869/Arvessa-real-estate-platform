@@ -26,7 +26,7 @@ for (const width of [1440, 390]) {
     await page.getByRole("button", { name: "Không gian", exact: true }).click();
     await expect(page.locator(".hero-scene-image img")).toHaveAttribute(
       "src",
-      "/images/library/stillwater-two-bedroom-1600.webp",
+      "/images/signature/stillwater-360-living.webp",
     );
     const collection = page.getByRole("region", { name: "Bộ sưu tập dự án" });
     await collection.scrollIntoViewIfNeeded();
