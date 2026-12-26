@@ -52,7 +52,6 @@ const GARDEN_ROOMS: RoomPin[] = [
     x: 36,
     y: 44,
     image360: "/images/signature/stillwater-river-2br-4k.webp",
-    equirect: "/spatial-flagships/tour/A0302-living-v4.webp",
   },
   {
     num: "02",
@@ -63,7 +62,6 @@ const GARDEN_ROOMS: RoomPin[] = [
     x: 24,
     y: 72,
     image360: "/images/signature/stillwater-pool-4k.webp",
-    equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
   {
     num: "03",
@@ -74,7 +72,6 @@ const GARDEN_ROOMS: RoomPin[] = [
     x: 13,
     y: 50,
     image360: "/images/signature/stillwater-garden-1br-4k.webp",
-    equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
   {
     num: "04",
@@ -85,7 +82,6 @@ const GARDEN_ROOMS: RoomPin[] = [
     x: 47,
     y: 31,
     image360: "/images/signature/stillwater-360-dining.webp",
-    equirect: "/spatial-flagships/tour/v5/A0302-kitchen-360.webp",
   },
   {
     num: "05",
@@ -96,7 +92,6 @@ const GARDEN_ROOMS: RoomPin[] = [
     x: 56,
     y: 57,
     image360: "/images/signature/stillwater-360-master.webp",
-    equirect: "/spatial-flagships/tour/v5/A0302-bedroom-1-360.webp",
   },
   {
     num: "06",
@@ -107,7 +102,6 @@ const GARDEN_ROOMS: RoomPin[] = [
     x: 78,
     y: 36,
     image360: "/images/signature/stillwater-360-spa.webp",
-    equirect: "/spatial-flagships/tour/A0302-bath-1-360.webp",
   },
 ];
 
@@ -176,7 +170,6 @@ const UNIT_ROOMS: RoomPin[] = [
     x: 76,
     y: 73,
     image360: "/images/signature/stillwater-duplex-4k.webp",
-    equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
 ];
 
@@ -190,7 +183,6 @@ const PENTHOUSE_ROOMS: RoomPin[] = [
     x: 42,
     y: 59,
     image360: "/images/signature/stillwater-360-living.webp",
-    equirect: "/spatial-flagships/tour/A0302-living-v4.webp",
   },
   {
     num: "02",
@@ -201,7 +193,6 @@ const PENTHOUSE_ROOMS: RoomPin[] = [
     x: 75,
     y: 27,
     image360: "/images/signature/pano-penthouse-jacuzzi.webp",
-    equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
   {
     num: "03",
@@ -212,7 +203,6 @@ const PENTHOUSE_ROOMS: RoomPin[] = [
     x: 79,
     y: 66,
     image360: "/images/signature/pano-living-firepit.webp",
-    equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
   },
   {
     num: "04",
@@ -223,7 +213,6 @@ const PENTHOUSE_ROOMS: RoomPin[] = [
     x: 56,
     y: 52,
     image360: "/images/signature/stillwater-360-dining.webp",
-    equirect: "/spatial-flagships/tour/v5/A0302-kitchen-360.webp",
   },
   {
     num: "05",
@@ -234,7 +223,6 @@ const PENTHOUSE_ROOMS: RoomPin[] = [
     x: 24,
     y: 39,
     image360: "/images/signature/stillwater-360-master.webp",
-    equirect: "/spatial-flagships/tour/v5/A0302-bedroom-1-360.webp",
   },
 ];
 
@@ -272,7 +260,7 @@ const ARRIVAL_SPOTS = [
 ];
 
 const FLOOR_BANDS = [
-  { key: "PH", unitId: "A0604", label: "PH 20", title: "The Crown", top: 13, height: 11, hint: "Tầng mái · Sky Spa" },
+  { key: "PH", unitId: "A0604", label: "A0604 · Tầng 6", title: "The Crown", top: 13, height: 11, hint: "Tầng mái · Sky Spa" },
   { key: "T5", unitId: "A0502", label: "Tầng 5", title: "Horizon Suite", top: 24, height: 10, hint: "Tầm nhìn toàn sông" },
   { key: "T4", unitId: "A0402", label: "Tầng 4", title: "Garden Gallery", top: 34, height: 10, hint: "Ban công sâu thoáng" },
   { key: "T3", unitId: "A0302", label: "Tầng 3", title: "The Lantern", top: 44, height: 11, hint: "Căn mẫu 107 m²" },
@@ -297,6 +285,8 @@ export default function SignatureShowroom() {
   const [hoverPin, setHoverPin] = useState<string | null>(null);
   const [floorMenuOpen, setFloorMenuOpen] = useState(false);
   const [arrivalIdx, setArrivalIdx] = useState(1);
+  const dialog=useRef<HTMLDivElement>(null);
+  const [fallback,setFallback]=useState(false);
   const [activeRoom, setActiveRoom] = useState<RoomPin | null>(null);
   const [panoMode, setPanoMode] = useState<"sphere" | "editorial">("editorial");
   const [yaw, setYaw] = useState(68);
@@ -330,8 +320,21 @@ export default function SignatureShowroom() {
   const activePinData = rooms.find((r) => r.num === hoverPin) ?? null;
 
   useEffect(() => {
-    if (!activeRoom) return;
+    const modal=dialog.current;
+    if (!activeRoom||!modal) return;
+    const trigger=document.activeElement as HTMLElement|null;
+    const overflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    modal.querySelector<HTMLButtonElement>(".sig-pano-close")?.focus();
     const onKey = (e: KeyboardEvent) => {
+      if(e.key==="Tab"){
+        const nodes=Array.from(modal.querySelectorAll<HTMLElement>("button:not(:disabled),a[href],[tabindex='0']")).filter(el=>el.getClientRects().length);
+        const i=nodes.indexOf(document.activeElement as HTMLElement);
+        e.preventDefault();
+        nodes[(i+(e.shiftKey?-1:1)+nodes.length)%nodes.length]?.focus();
+        return;
+      }
+      if(e.key.startsWith("Arrow"))e.preventDefault();
       if (e.key === "Escape") {
         setActiveRoom(null);
         sound("ui.close");
@@ -350,7 +353,7 @@ export default function SignatureShowroom() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {window.removeEventListener("keydown", onKey);document.body.style.overflow=overflow;trigger?.focus({preventScroll:true});};
   }, [activeRoom]);
 
   const openMode = (next: Mode) => {
@@ -380,8 +383,7 @@ export default function SignatureShowroom() {
     setYaw(68);
     setPitch(0);
     setFov(72);
-    // Default to ultra-sharp photorealistic 360° Live View matching reference video,
-    // with 1-click switch to WebGL Equirectangular Sphere!
+    setFallback(false);
     setPanoMode("editorial");
     setHintHidden(false);
     sound("spatial.room");
@@ -391,7 +393,7 @@ export default function SignatureShowroom() {
     if (!activeRoom) return;
     const idx = rooms.findIndex((r) => r.id === activeRoom.id);
     const next = rooms[(idx + dir + rooms.length) % rooms.length];
-    setActiveRoom(next);
+    openRoom(next);
     sound("selection");
   };
 
@@ -441,7 +443,7 @@ export default function SignatureShowroom() {
               {mode === "tower"
                 ? `THE STILLWATER · ${activeBand.label}`
                 : mode === "cutaway-penthouse"
-                  ? "PH 20 · THE CROWN"
+                  ? "A0604 · Tầng 6 · THE CROWN"
                   : mode === "arrival"
                     ? "THE STILLWATER · ARRIVAL"
                     : `${activeUnit?.id ?? "A0302"} · ${activeBand.title.toUpperCase()}`}
@@ -538,7 +540,7 @@ export default function SignatureShowroom() {
           <aside className="sig-floor-card" aria-label="Thông tin tầng đang chọn">
             <small className="sig-eyebrow">CHOOSE YOUR FLOOR</small>
             <div className="sig-floor-title">
-              <strong>{activeBand.key === "PH" ? "PH 20" : activeUnit?.id ?? "A0302"}</strong>
+              <strong>{activeBand.key === "PH" ? "A0604 · Tầng 6" : activeUnit?.id ?? "A0302"}</strong>
               <span>{activeBand.title}</span>
             </div>
             <p className="sig-floor-meta">
@@ -561,7 +563,7 @@ export default function SignatureShowroom() {
                 openMode(activeBand.key === "PH" ? "cutaway-penthouse" : "cutaway-unit")
               }
             >
-              <span>Mở mặt cắt {activeBand.key === "PH" ? "PH 20" : activeUnit?.id ?? "A0302"}</span>
+              <span>Mở mặt cắt {activeBand.key === "PH" ? "A0604 · Tầng 6" : activeUnit?.id ?? "A0302"}</span>
               <ArrowUpRight size={16} />
             </button>
             <div className="sig-floor-tabs" role="group" aria-label="Chọn nhanh tầng">
@@ -575,7 +577,7 @@ export default function SignatureShowroom() {
                     sound("spatial.floor");
                   }}
                 >
-                  {b.key === "PH" ? "PH20" : b.key}
+                  {b.key === "PH" ? "T6" : b.key}
                 </button>
               ))}
             </div>
@@ -594,7 +596,7 @@ export default function SignatureShowroom() {
           className={`sig-stage sig-cutaway-stage ${flightClass}`}
           aria-label={
             mode === "cutaway-penthouse"
-              ? "Mặt cắt Penthouse PH 20"
+              ? "Mặt cắt Penthouse A0604 · Tầng 6"
               : isGardenTier
                 ? `Mặt cắt Garden Suite ${activeUnit?.id ?? "A0102"}`
                 : `Mặt cắt căn hộ ${activeUnit?.id ?? "A0302"}`
@@ -654,7 +656,7 @@ export default function SignatureShowroom() {
                 <small>CHOOSE A FLOOR</small>
                 <strong>
                   {mode === "cutaway-penthouse"
-                    ? "PH 20 · Penthouse"
+                    ? "A0604 · Tầng 6 · Penthouse"
                     : `${activeUnit?.id ?? "A0302"} · ${activeBand.title}`}
                 </strong>
               </div>
@@ -675,7 +677,7 @@ export default function SignatureShowroom() {
                     openMode(band.key === "PH" ? "cutaway-penthouse" : "cutaway-unit");
                   }}
                 >
-                  <strong>{band.key === "PH" ? "Penthouse PH 20" : `${band.label} · ${band.unitId}`}</strong>
+                  <strong>{band.key === "PH" ? "Penthouse A0604 · Tầng 6" : `${band.label} · ${band.unitId}`}</strong>
                   <small>{band.title} · {band.hint}</small>
                 </button>
               ))}
@@ -685,7 +687,7 @@ export default function SignatureShowroom() {
                 onClick={() => openMode("arrival")}
               >
                 <strong>Arrival · Sảnh đón</strong>
-                <small>Tầng trệt · 3 góc nhìn 4K</small>
+                <small>Tầng trệt · 3 phối cảnh</small>
               </button>
             </div>
           </div>
@@ -703,7 +705,7 @@ export default function SignatureShowroom() {
                 type="button"
                 className={`sig-room-pin ${hoverPin === pin.num ? "is-hovered" : ""}`}
                 style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                aria-label={`${pin.num} ${pin.titleVi} — mở góc nhìn 360°`}
+                aria-label={`${pin.num} ${pin.titleVi} — mở phối cảnh`}
                 onMouseEnter={() => {
                   setHoverPin(pin.num);
                   sound("ui.tap");
@@ -728,7 +730,7 @@ export default function SignatureShowroom() {
                     {activePinData.num} · {activePinData.titleVi}
                   </strong>
                   <small>{activePinData.subtitle}</small>
-                  <span>Nhấn để mở 360° ↗</span>
+                  <span>Nhấn để xem phối cảnh ↗</span>
                 </div>
               </div>
             )}
@@ -755,7 +757,7 @@ export default function SignatureShowroom() {
 
           {/* Bottom-right Hint Pill */}
           <div className="sig-bottom-right-pill">
-            <span>{rooms.length} không gian · Chọn số thứ tự để xem 360°</span>
+            <span>{rooms.length} không gian · Chọn số thứ tự để xem phối cảnh</span>
             <Link href={`/properties/${activeUnit?.id ?? "A0302"}`}>Hồ sơ căn ↗</Link>
           </div>
         </section>
@@ -809,14 +811,15 @@ export default function SignatureShowroom() {
       {/* Interactive 360° Live View Modal (True WebGL Sphere + 4K Studio Toggle) */}
       {activeRoom && (
         <div
-          className="sig-pano-backdrop"
+          ref={dialog} className="sig-pano-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label={`Góc nhìn 360° ${activeRoom.titleVi}`}
+          aria-label={`Góc nhìn ${activeRoom.titleVi}`}
         >
           <div className="sig-pano-frame">
-            {panoMode === "sphere" && activeRoom.equirect ? (
+            {panoMode === "sphere" && activeUnit?.id==="A0302"&&activeRoom.equirect ? (
               <EquirectSphereView
+                onFallback={()=>{setFallback(true);setYaw(68);setPanoMode("editorial")}}
                 src={activeRoom.equirect}
                 yaw={yaw}
                 pitch={pitch}
@@ -866,36 +869,41 @@ export default function SignatureShowroom() {
               </svg>
               <div>
                 <strong>{Math.round(yaw)}°</strong>
-                <small>{panoMode === "sphere" ? "360° SPHERE · WEBGL" : "360° LIVE VIEW · 4K"}</small>
+                <small>{panoMode === "sphere" ? "360° SPHERE · WEBGL" : "ẢNH PHỐI CẢNH"}</small>
               </div>
             </div>
 
-            {!hintHidden && (
+            {fallback&&<div role="status" className="pano-warning">Không tải được 360°. Đang xem ảnh phối cảnh.</div>}
+            {!fallback&&!hintHidden && (
               <div className="sig-pano-hint">
                 {panoMode === "sphere"
                   ? "KÉO ĐỂ XOAY CẦU 360° · CUỘN ĐỂ ZOOM · PHÍM ← → ↑ ↓"
-                  : "KÉO NGANG HOẶC DÙNG PHÍM ← → ĐỂ XOAY"}
+                  : "KÉO NGANG HOẶC DÙNG PHÍM ← → ĐỂ XEM ẢNH"}
               </div>
             )}
 
             <div className="sig-pano-top-right">
-              {activeRoom.equirect && (
+              {activeUnit?.id==="A0302"&&activeRoom.equirect && (
                 <button
                   type="button"
                   className="sig-pano-mode-btn"
                   onClick={() => {
-                    setPanoMode((m) => (m === "sphere" ? "editorial" : "sphere"));
+                    setFallback(false);
+                    const angles:Record<string,number>={living:window.innerWidth<600?290:269,master:328,dining:45,terrace:276,bath:0};
+                    setYaw(panoMode==="sphere"?68:angles[activeRoom.id]??0);
+                    setPitch(0);
+                    setPanoMode(panoMode==="sphere"?"editorial":"sphere");
                     sound("ui.toggle");
                   }}
                 >
                   <Compass size={14} />
-                  <span>{panoMode === "sphere" ? "Phối cảnh 4K" : "Cầu 360° WebGL"}</span>
+                  <span>{panoMode === "sphere" ? "Ảnh phối cảnh" : "Cầu 360° WebGL"}</span>
                 </button>
               )}
               <button
                 type="button"
                 className="sig-pano-close"
-                aria-label="Đóng góc nhìn 360°"
+                aria-label="Đóng góc nhìn"
                 onClick={() => {
                   setActiveRoom(null);
                   sound("ui.close");
@@ -908,7 +916,7 @@ export default function SignatureShowroom() {
             <div className="sig-pano-footer">
               <div>
                 <small>
-                  {mode === "cutaway-penthouse" ? "PH 20 · THE CROWN" : `${activeUnit?.id ?? "A0302"} · ${activeBand.title.toUpperCase()}`} · ROOM {activeRoom.num}
+                  {mode === "cutaway-penthouse" ? "A0604 · Tầng 6 · THE CROWN" : `${activeUnit?.id ?? "A0302"} · ${activeBand.title.toUpperCase()}`} · ROOM {activeRoom.num}
                 </small>
                 <h2>
                   {activeRoom.titleVi} <span>{activeRoom.subtitle}</span>

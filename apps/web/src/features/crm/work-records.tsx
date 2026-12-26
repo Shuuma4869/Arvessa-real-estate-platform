@@ -151,15 +151,15 @@ export function Tasks() {
     [team, setTeam] = useState(false),
     [calendar, setCalendar] = useState(false);
   const rows = data.tasks.filter((t) =>
-    team && session?.role !== "sales" ? true : t.assignee === session?.id,
+    t.assignee===session?.id||(team&&!!session&&(["admin","manager"].includes(session.role)||(session.role!=="sales"&&data.employees.some(e=>e.id===t.assignee&&e.team===data.employees.find(a=>a.id===session.id)?.team)))) ,
   );
   return (
     <>
       <div className="results-toolbar">
         <div className="actions">
-          <Button className="secondary" onClick={() => setTeam(!team)}>
+          {session?.role!=="sales"&&<Button className="secondary" onClick={() => setTeam(!team)}>
             {team ? "Công việc của tôi" : "Công việc nhóm"}
-          </Button>
+          </Button>}
         <Button className="secondary" onClick={() => setCalendar(!calendar)}>
             {calendar ? "Danh sách" : "Lịch hạn xử lý"}
           </Button>
@@ -514,12 +514,12 @@ export function Marketing() {
     </>
   );
 }
-export function Contracts() {
+export function Contracts({record}:{record?:string}) {
   const { data, session, run } = useDemo();
   const [selected, setSelected] = useState(""),
     [edit, setEdit] = useState<Contract | undefined>();
   const rows = data.contracts.filter(
-    (c) => session?.role !== "buyer" || c.customerId === session.id,
+    (c) => session?.role !== "buyer" || (c.customerId === session.id&&(!record||c.reservationId===record)),
   );
   const c = rows.find((c) => c.id === selected);
   const [replacement, setReplacement] = useState("");

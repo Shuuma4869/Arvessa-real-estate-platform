@@ -1,4 +1,5 @@
 "use client";
+import {sceneHref} from "@/domain/operations";
 import { council } from "@/lib/council";
 import { floorTierLabel, propertyVisual, resolveVisual, unitFloorplanThumb } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
@@ -117,6 +118,13 @@ export default function Discovery() {
           </p>
         </div>
 
+          <Field label="Tên hoặc mã căn">
+            <input
+              value={params.get("q") || ""}
+              onChange={(e) => change("q", e.target.value)}
+              placeholder="Ví dụ A0302, C0102…"
+            />
+          </Field>
         <nav className="r5-project-showcase" aria-label="Lọc nhanh theo dự án">
           {data.projects
             .filter((project) => project.published)
@@ -173,13 +181,6 @@ export default function Discovery() {
               Đặt lại
             </button>
           </div>
-          <Field label="Tên hoặc mã căn">
-            <input
-              value={params.get("q") || ""}
-              onChange={(e) => change("q", e.target.value)}
-              placeholder="Ví dụ A0302, C0102…"
-            />
-          </Field>
           {luxFilter(
             "Dự án / Địa điểm",
             "projectId",
@@ -450,7 +451,7 @@ export default function Discovery() {
                 </LinkButton>
                 <Link
                   className="button secondary"
-                  href={quick.projectId === "stillwater" ? `/showroom?view=cinema&unit=${quick.id}` : `/explorer?project=${quick.projectId}&unit=${quick.id}`}
+                  href={sceneHref(quick)}
                 >
                   <Box size={15} /> Showroom 3D
                 </Link>

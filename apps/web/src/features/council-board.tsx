@@ -1,4 +1,5 @@
 "use client";
+import {openOpportunity} from "@/domain/operations";
 import { useState } from "react";
 import Link from "next/link";
 import { Action } from "@/components/ui";
@@ -7,6 +8,7 @@ import { useDemo } from "@/services/store";
 import { dateTime, money } from "@/domain/format";
 import { mayEmail, quoteState } from "@/domain/council";
 
+import {canApprove} from "@/domain/permissions";
 import { overdue, visibleTickets } from "@/domain/support";
 import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
@@ -18,7 +20,7 @@ export function CouncilBoard({ module }: { module: string }) {
   const now = useNow();
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
-  if (!session) return null;
+  if (!session||session.role==="hr") return null;
   const { role, id } = session;
   const tech = data.technical;
   const access = tech?.state === "granted" && (tech.until ?? 0) > now;
@@ -45,6 +47,7 @@ export function CouncilBoard({ module }: { module: string }) {
     finance: "Đối soát & hoàn tiền",
     leader: "Phân bổ lịch xem",
     admin: "Quyền hỗ trợ kỹ thuật",
+    hr:"Nhân sự",
     platform: "Tổ chức & dịch vụ",
   }[role];
   async function send(c: Command) {
@@ -86,12 +89,12 @@ export function CouncilBoard({ module }: { module: string }) {
     ],
     sales: [
       ["Lịch hôm nay", `${pending.filter((a) => day(Date.parse(a.date)) === day(now)).length}`],
-      ["Cơ hội mở", `${data.opportunities.filter((o) => o.assignee === id && o.stage !== "Không thành công").length}`],
+      ["Cơ hội mở", `${data.opportunities.filter((o) => o.assignee === id && openOpportunity(o)).length}`],
       ["Báo giá", `${deals.length}`],
     ],
     leader: [
       ["Lịch đội ngũ", `${pending.length}`],
-      ["Chờ duyệt", `${data.approvals.filter((a) => a.status === "PENDING").length}`],
+      ["Chờ duyệt", `${data.approvals.filter((a) => a.status === "PENDING"&&canApprove(role,a.kind)).length}`],
       ["Nhân sự Sales", `${data.employees.filter((e) => e.role === "sales").length}`],
     ],
     support: [
@@ -111,7 +114,7 @@ export function CouncilBoard({ module }: { module: string }) {
     ],
     manager: [
       ["Căn trống", `${units.filter((u) => u.availability === "AVAILABLE").length}/${units.length}`],
-      ["Chờ duyệt", `${data.approvals.filter((a) => a.status === "PENDING").length}`],
+      ["Chờ duyệt", `${data.approvals.filter((a) => a.status === "PENDING"&&canApprove(role,a.kind)).length}`],
       ["SLA trễ", `${late.length}`],
     ],
     admin: [
@@ -149,7 +152,7 @@ export function CouncilBoard({ module }: { module: string }) {
       {role === "admin" && (
         <details className="rehearse">
           <summary>Tình huống trình diễn · {data.rehearsal ?? "Dữ liệu ban đầu"}</summary>
-          <p>Chỉ dùng trong phiên demo riêng. Xác nhận sẽ thay toàn bộ dữ liệu mô phỏng của trình duyệt, kể cả thay đổi ở các thẻ khác cùng địa chỉ.</p>
+          <p>{useDemo.getState().sample?"Xác nhận sẽ thay toàn bộ dữ liệu mẫu trong thẻ này.":"Xác nhận sẽ thay toàn bộ dữ liệu chính của các thẻ cùng trình duyệt. Dùng Live Ops trên thanh công cụ để mở riêng."}</p>
           <div className="case-row">
             {([["live-ops","Vận hành đầy đủ"],["missing","Thiếu hồ sơ"],["difference","Lệch 1 triệu đồng"],["refund","Chờ duyệt hoàn"],["support","Phiếu hỗ trợ A0302"]] as const).map(([sample, label]) =>
               <Action key={sample} confirm label={"Nạp mẫu · " + label} action={() => run({type:"reset", confirmed:true, sample})} />
@@ -190,9 +193,10 @@ export function CouncilBoard({ module }: { module: string }) {
         </>
       ) : role === "platform" || role === "admin" ? (
         <>
-          <p>ARVESSA Demo · Dữ liệu cục bộ · Phiên chính</p>
+          <p>ARVESSA Demo · Dữ liệu cục bộ · {useDemo.getState().sample?"Live Ops":"Phiên chính"}</p>
           {role==="platform" && <section className="panel">
             <h3>Sandbox 02 · Tổ chức thử nghiệm</h3>
+            {data.labWorkspace?.paused&&<p>Dịch vụ thử đã dừng. Khôi phục để tiếp tục mô phỏng. Phiên chính vẫn hoạt động.</p>}
             <p role="status">Dịch vụ mô phỏng · {data.labWorkspace?.paused?"Tạm dừng":"Đang hoạt động"}</p>
             <Action confirm label={data.labWorkspace?.paused?"Khôi phục dịch vụ thử":"Tạm dừng dịch vụ thử"} action={()=>run({
               type:"lab-service", workspace:"sandbox-02", paused:!data.labWorkspace?.paused,revision:data.labWorkspace?.events.length??0

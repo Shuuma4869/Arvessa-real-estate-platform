@@ -7,9 +7,11 @@ export default function EquirectSphereView({
   yaw,
   pitch,
   fov,
+  onFallback,
   onDrag,
   onZoom,
 }: {
+  onFallback: () => void;
   src: string;
   yaw: number;
   pitch: number;
@@ -20,12 +22,20 @@ export default function EquirectSphereView({
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef({ yaw, pitch, fov });
-  const dragRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 });
-  const callbacksRef = useRef({ onDrag, onZoom });
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const dragRef = useRef<{ active: boolean; x: number; y: number }>({
+    active: false,
+    x: 0,
+    y: 0,
+  });
+  const callbacksRef = useRef({ onDrag, onZoom, onFallback });
+  const [status, setStatus] = useState<"loading" | "ready">("loading");
 
-  stateRef.current = { yaw, pitch, fov };
-  callbacksRef.current = { onDrag, onZoom };
+  const requestDraw = useRef(() => {});
+  useEffect(() => {
+    stateRef.current = { yaw, pitch, fov };
+    requestDraw.current();
+  }, [yaw, pitch, fov]);
+  callbacksRef.current = { onDrag, onZoom, onFallback };
 
   useEffect(() => {
     const el = canvasHostRef.current;
@@ -33,15 +43,23 @@ export default function EquirectSphereView({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({
+        // One continuous texture fills the view. There are no silhouette edges.
+        antialias: false,
+        depth: false,
+        powerPreference: "high-performance",
+      });
     } catch {
-      setStatus("error");
+      callbacksRef.current.onFallback();
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const stillRatio = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(stillRatio);
     renderer.setSize(el.clientWidth || 1280, el.clientHeight || 720);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const lost = () => callbacksRef.current.onFallback();
+    renderer.domElement.addEventListener("webglcontextlost", lost);
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -54,6 +72,8 @@ export default function EquirectSphereView({
 
     const geo = new THREE.SphereGeometry(40, 64, 48);
     geo.scale(-1, 1, 1);
+    // Match panorama-canvas: the middle of the image faces camera yaw zero.
+    geo.rotateY(-Math.PI/2);
 
     const loader = new THREE.TextureLoader();
     let tex: THREE.Texture | null = null;
@@ -73,14 +93,19 @@ export default function EquirectSphereView({
         loaded.magFilter = THREE.LinearFilter;
         loaded.generateMipmaps = false;
         tex = loaded;
-        mat = new THREE.MeshBasicMaterial({ map: loaded });
+        mat = new THREE.MeshBasicMaterial({
+          map: loaded,
+          depthTest: false,
+          depthWrite: false,
+        });
         const sphere = new THREE.Mesh(geo, mat);
         scene.add(sphere);
         setStatus("ready");
+        requestDraw.current();
       },
       undefined,
       () => {
-        if (!disposed) setStatus("error");
+        if (!disposed) callbacksRef.current.onFallback();
       },
     );
 
@@ -91,6 +116,7 @@ export default function EquirectSphereView({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      requestDraw.current();
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(el);
@@ -100,15 +126,32 @@ export default function EquirectSphereView({
     let curPitch = stateRef.current.pitch;
     let curFov = stateRef.current.fov;
 
-    const renderLoop = () => {
+    let lastFrame = 0;
+    let slowFrames = 0;
+    let reduced = false;
+    const renderLoop = (time: number) => {
       if (disposed) return;
-      raf = requestAnimationFrame(renderLoop);
+      raf = 0;
       // Smooth spring damping toward target camera orientation
-      let dYaw = ((stateRef.current.yaw - curYaw + 540) % 360) - 180;
-      if (Math.abs(dYaw) < 0.02) dYaw = stateRef.current.yaw - curYaw;
-      curYaw += dYaw * 0.16;
-      curPitch += (stateRef.current.pitch - curPitch) * 0.16;
-      curFov += (stateRef.current.fov - curFov) * 0.16;
+      const dYaw = ((stateRef.current.yaw - curYaw + 540) % 360) - 180;
+      const elapsed = lastFrame ? time - lastFrame : 16;
+      const moving =
+        Math.max(
+          Math.abs(dYaw),
+          Math.abs(curPitch - stateRef.current.pitch),
+          Math.abs(curFov - stateRef.current.fov),
+        ) > 0.02;
+      if (moving && elapsed > 33 && ++slowFrames >= 3) reduced = true;
+      const ratio =
+        moving && reduced ? Math.min(1, stillRatio * 0.72) : stillRatio;
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      lastFrame = moving ? time : 0;
+      const damping = moving
+        ? 1 - Math.pow(0.84, Math.min(64, elapsed) / 16.67)
+        : 1;
+      curYaw = (curYaw + dYaw * damping + 360) % 360;
+      curPitch += (stateRef.current.pitch - curPitch) * damping;
+      curFov += (stateRef.current.fov - curFov) * damping;
 
       if (Math.abs(camera.fov - curFov) > 0.05) {
         camera.fov = curFov;
@@ -121,12 +164,21 @@ export default function EquirectSphereView({
         Math.cos(phi),
         -Math.sin(phi) * Math.cos(theta),
       );
-      renderer.render(scene, camera);
+      try {
+        renderer.render(scene, camera);
+      } catch {
+        lost();
+        return;
+      }
+      if (moving) requestDraw.current();
     };
-    renderLoop();
+    requestDraw.current = () => {
+      if (!disposed && tex && !raf) raf = requestAnimationFrame(renderLoop);
+    };
 
     return () => {
       disposed = true;
+      renderer.domElement.removeEventListener("webglcontextlost", lost);
       cancelAnimationFrame(raf);
       ro.disconnect();
       tex?.dispose();
@@ -172,10 +224,9 @@ export default function EquirectSphereView({
     >
       <div ref={canvasHostRef} style={{ position: "absolute", inset: 0 }} />
       {status === "loading" && (
-        <div className="sig-sphere-status">Đang khởi tạo góc nhìn cầu 360°…</div>
-      )}
-      {status === "error" && (
-        <div className="sig-sphere-status">Đang chuyển sang phối cảnh 4K…</div>
+        <div className="sig-sphere-status">
+          Đang khởi tạo góc nhìn cầu 360°…
+        </div>
       )}
     </div>
   );

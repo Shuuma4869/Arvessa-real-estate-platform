@@ -44,7 +44,7 @@ Tránh lời hứa đầu tư thiếu cơ sở, hình ảnh phô trương, biể
 
 ## Định hướng thị giác hiện tại
 
-**Cinematic Luxury Architecture × Luminous Glassmorphism × Immersive 3D × Premium Digital Experience.** Hướng Blue Hour dùng Deep Ocean, Teal, Azure, Pearl và điểm nhấn Champagne. Public có ảnh kiến trúc điện ảnh và lớp kính nhẹ; CRM giữ bề mặt sáng, đặc và dễ đọc. Logo, tên và triết lý thương hiệu không đổi. Xem [visual direction](../design/visual-direction.md) và [thư viện ảnh](../docs/visual-asset-library.md).
+**Cinematic Luxury Architecture × Luminous Glassmorphism × Immersive 3D × Premium Digital Experience.** Hướng Blue Hour dùng Deep Ocean, Teal, Azure, Pearl và điểm nhấn Champagne. Public có ảnh kiến trúc điện ảnh và lớp kính nhẹ; CRM giữ bề mặt sáng, đặc và dễ đọc. Logo, tên và triết lý thương hiệu không đổi. Xem [visual direction](../design/visual-direction.md) và [thư viện ảnh](../docs/03-spatial-archviz-and-design-system.md).
 
 ## Đoạn giới thiệu ngắn
 

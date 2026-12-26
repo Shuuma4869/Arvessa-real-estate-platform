@@ -1,4 +1,5 @@
 "use client";
+import {openOpportunity} from "@/domain/operations";
 import { balance, confirmed } from "@/domain/payment-balance";
 import { council } from "@/lib/council";
 import { useNow } from "@/lib/use-now";
@@ -12,6 +13,7 @@ export function Reports() {
   const [project, setProject] = useState(""),
     [period, setPeriod] = useState("all");
   const [level,setLevel]=useState("");
+  const [snapshot,setSnapshot]=useState<{id:string;scope:string;rows:{label:string;value:string;items:string[]}[]}>();
   const [drill,setDrill]=useState("");
   const trace=council && session?.role==="manager";
   const scope=data.properties.filter(p=>!project||p.projectId===project);
@@ -47,7 +49,7 @@ export function Reports() {
     ],
   ];
   const forecast=data.opportunities.filter(o=>units.some(p=>p.id===o.propertyId) &&
-    !["Thành công","Không thành công","Thất bại"].includes(o.stage));
+    openOpportunity(o));
   if(trace)indicators.push(["Cơ hội mở · hiện tại",money(forecast.reduce((sum,o)=>sum+o.amount,0))]);
   const details = [
     units.map(p=>p.id+" · "+p.projectId+" · Tầng "+p.floor),
@@ -102,8 +104,11 @@ export function Reports() {
             <option value="30">30 ngày gần nhất</option>
           </select>
         </div>
+        {trace&&<Button onClick={()=>setSnapshot({id:crypto.randomUUID(),scope:[new Date(now).toLocaleString("vi-VN"),project||"Mọi dự án",level?"Tầng "+level:"Mọi tầng",period==="all"?"Mọi kỳ":period+" ngày gần nhất"].join(" · "),rows:indicators.map(([label,value],i)=>({label:String(label),value:String(value),items:details[i]}))})}>Chốt báo cáo trong trang</Button>}
         <Button onClick={exportCsv}>Xuất giỏ hàng CSV</Button>
       </div>
+      <p>Kỳ áp dụng cho ngày lập yêu cầu giữ căn và tiền cọc liên quan. Tồn kho và cơ hội tính tại thời điểm xem. CSV chỉ gồm tồn kho.</p>
+      {snapshot&&<section className="panel"><h3>Bản chốt tạm · {snapshot.id}</h3><p>{snapshot.scope} · Thay thế khi chốt lại, xóa khi rời trang</p>{snapshot.rows.map(row=><details key={row.label}><summary>{row.label} · {row.value}</summary>{row.items.map(line=><p key={line}>{line}</p>)}</details>)}</section>}
       <div className="metric-grid">
         {indicators.map(([label, n],index) => (
           <div key={label} className="metric">

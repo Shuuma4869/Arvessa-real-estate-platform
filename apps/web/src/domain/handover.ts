@@ -20,6 +20,7 @@ export interface HandoverRecord {
   propertyId: string;
   buyerId: string;
   scheduledDate: string;
+  assignee?:string;
   status: HandoverStatus;
   snags: HandoverSnag[];
   deliveredAt?: number;

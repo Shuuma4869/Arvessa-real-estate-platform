@@ -7,7 +7,6 @@ export function PropertyPreview({ property: p }: { property: Property }) {
     <Link
       className="property-preview"
       href={`/properties/${p.id}`}
-      aria-label={`Khám phá không gian căn ${p.id}`}
     >
       <ArtImage
         src={propertyVisual(p)}

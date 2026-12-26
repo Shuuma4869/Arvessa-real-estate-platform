@@ -37,6 +37,7 @@ const roleEmails: Record<Role, string> = {
   finance: "finance.demo@example.test",
   manager: "manager.demo@example.test",
   admin: "admin.demo@example.test",
+  hr:"hr.demo@example.test",
   platform: "platform.demo@example.test",
 };
 
@@ -49,6 +50,7 @@ const roleTags: Record<Role, string> = {
   finance: "Tài chính Q-04",
   manager: "Ban điều hành",
   admin: "Quản trị hệ thống",
+  hr:"Hồ sơ nhân sự",
   platform: "Nền tảng đa tenant",
 };
 
@@ -61,6 +63,7 @@ const roleIcons: Record<Role, typeof Users> = {
   finance: Wallet,
   manager: TrendingUp,
   admin: Settings,
+  hr:UserCheck,
   platform: Server,
 };
 
@@ -72,7 +75,8 @@ const roleSummary: Record<Role, string> = {
   legal: "Rà soát Luật 29/2023 & 48/2026, diff hợp đồng, maker-checker & DSR PDPL.",
   finance: "Đối soát dòng tiền, quỹ số dư chung Q-04, sổ cái bất biến & hoa hồng 60/40.",
   manager: "KPI đa dự án, biểu đồ tồn kho & hấp thụ, phê duyệt & báo cáo điều hành.",
-  admin: "Ma trận RBAC 9 vai trò, phiên bản CMS, Live Ops & đồng hồ mô phỏng.",
+  admin: "Ma trận RBAC 10 vai trò, phiên bản CMS, Live Ops & đồng hồ mô phỏng.",
+  hr:"Phòng ban, điều chuyển chi nhánh và bàn giao hồ sơ.",
   platform: "Kiến trúc đa tổ chức, Sandbox 02, API health trực tiếp & hỗ trợ 15 phút.",
 };
 
@@ -87,6 +91,7 @@ const titles: Record<string, string> = {
 export default function AuthScreen({ mode }: { mode: string }) {
   const router = useRouter(),
     params = useSearchParams();
+  const sample=useDemo(s=>s.sample);
   const login = useDemo((s) => s.login);
   const run = useDemo((s) => s.run);
   const [role, setRole] = useState<Role>("buyer"),
@@ -219,18 +224,18 @@ export default function AuthScreen({ mode }: { mode: string }) {
           </h1>
           <p className="auth-showcase-copy">
             Truy cập trọn vẹn hệ sinh thái bất động sản cao cấp từ cổng khách hàng, không gian
-            trưng bày 3D/360° đến bảng điều hành 9 vai trò tuân thủ kiểm toán doanh nghiệp.
+            trưng bày 3D/360° đến bảng điều hành 10 vai trò tuân thủ kiểm toán doanh nghiệp.
           </p>
 
           <div className="auth-telemetry-strip" aria-label="Thông số hệ thống mô phỏng">
             <div>
               <Building2 size={16} />
-              <strong>48</strong>
+              <strong>84</strong>
               <span>Căn hộ mẫu</span>
             </div>
             <div>
               <ShieldCheck size={16} />
-              <strong>9</strong>
+              <strong>{roles.length}</strong>
               <span>Vai trò RBAC</span>
             </div>
             <div>
@@ -415,9 +420,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
                   setBusy(true);
                   setError("");
                   try {
-                    // Reset fixture requires admin privileges; seed live-ops safely then switch to chosen role.
-                    login("admin");
-                    await run({ type: "reset", confirmed: true, sample: "live-ops" });
+                    useDemo.getState().switchDataset(true);
                     login(role);
                     router.push(
                       role === "buyer" ? "/buyer/dashboard" : "/crm/dashboard",
@@ -428,9 +431,10 @@ export default function AuthScreen({ mode }: { mode: string }) {
                   }
                 }}
               >
-                Vào với dữ liệu Doanh nghiệp đầy đủ (Live Ops)
+                {sample?"Tiếp tục Live Ops":"Vào với dữ liệu Doanh nghiệp đầy đủ (Live Ops) · Riêng thẻ này"}
               </button>
             )}
+          {sample && mode==="sign-in"&&<button type="button" className="auth-liveops-btn" onClick={()=>useDemo.getState().switchDataset(false)}>Về dữ liệu chính</button>}
           </form>
 
           <div className="auth-links">

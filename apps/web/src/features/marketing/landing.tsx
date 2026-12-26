@@ -16,7 +16,7 @@ import "./public-spatial.css";
 const landingFaqs = [
   {
     q: "Mô hình Showroom 3D và Tổng mặt bằng có khớp dữ liệu tồn kho không?",
-    a: "Toàn bộ trạng thái căn hộ (Trống, Đang giữ, Đã đặt cọc, Đã bán), diện tích và bảng giá đều đọc từ cùng một nguồn dữ liệu nghiệp vụ duy nhất xuyên suốt trang chủ, /explorer, /showroom và CRM 9 vai trò.",
+    a: "Toàn bộ trạng thái căn hộ (Trống, Đang giữ, Đã đặt cọc, Đã bán), diện tích và bảng giá đều đọc từ cùng một nguồn dữ liệu nghiệp vụ duy nhất xuyên suốt trang chủ, /explorer, /showroom và CRM 10 vai trò.",
   },
   {
     q: "Tôi có thể chuyển đổi giữa mặt cắt kiến trúc và mô hình WebGL trực tiếp?",
@@ -27,7 +27,7 @@ const landingFaqs = [
     a: "Không. Phiên bản này vận hành hoàn toàn trên trình duyệt bằng bộ nhớ cục bộ (localStorage/sessionStorage), không thu tiền thật, không gửi email/SMS thật và tuân thủ nguyên tắc tối thiểu hóa dữ liệu (PDPL 91/2025).",
   },
   {
-    q: "Làm thế nào để trải nghiệm đầy đủ 9 vai trò vận hành doanh nghiệp?",
+    q: "Làm thế nào để trải nghiệm đầy đủ 10 vai trò vận hành doanh nghiệp?",
     a: "Truy cập trang Đăng nhập (/sign-in) và chọn bất kỳ vai trò nào từ Khách mua, Tư vấn viên, Trưởng nhóm, CSKH, Pháp chế, Tài chính, Giám đốc kinh doanh đến Quản trị công ty và Quản trị nền tảng để vào bảng điều khiển chuyên biệt.",
   },
 ];
@@ -53,11 +53,11 @@ const perspectiveCards = [
   },
   {
     eyebrow: "VẬN HÀNH MINH BẠCH",
-    title: "Luồng nghiệp vụ 9 vai trò chuẩn xác",
+    title: "Luồng nghiệp vụ 10 vai trò chuẩn xác",
     copy: "Từ giữ chỗ tạm thời, đối soát đặt cọc, duyệt pháp lý đến quản trị quỹ hoàn tiền theo chuẩn kiểm toán.",
     img: "/images/signature/stillwater-arrival.webp",
     href: "/sign-in",
-    cta: "Trải nghiệm 9 vai trò",
+    cta: "Trải nghiệm 10 vai trò",
     icon: ShieldCheck,
   },
 ];
@@ -572,8 +572,8 @@ export default function Landing() {
               <em>The Stillwater.</em>
             </h2>
             <p className="invitation-lead">
-              Khám phá sảnh đón Arrival, mặt cắt ánh sáng tầng vườn, tầng sông &amp; Penthouse PH 20,
-              tổng mặt bằng River View và hệ thống điều hành 9 vai trò trong một không gian thống nhất.
+              Khám phá sảnh đón Arrival, mặt cắt ánh sáng tầng vườn, tầng sông &amp; Penthouse A0604 tầng 6,
+              tổng mặt bằng River View và hệ thống điều hành 10 vai trò trong một không gian thống nhất.
             </p>
             <div className="invitation-actions">
               <LinkButton href="/appointments?property=A0302">
@@ -583,7 +583,7 @@ export default function Landing() {
                 Mở Showroom 3D <ArrowUpRight size={16} />
               </Link>
               <Link className="invitation-ghost-btn" href="/sign-in">
-                Đăng nhập 9 vai trò <ArrowUpRight size={16} />
+                Đăng nhập 10 vai trò <ArrowUpRight size={16} />
               </Link>
             </div>
             <p className="fine-print">

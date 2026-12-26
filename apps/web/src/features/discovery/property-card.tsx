@@ -1,4 +1,5 @@
 "use client";
+import {sceneHref} from "@/domain/operations";
 import { ArtImage } from "@/components/art-image";
 import { floorTierLabel, propertyVisual } from "@/lib/visual-assets";
 import Link from "next/link";
@@ -100,7 +101,7 @@ export function PropertyCard({
               className="icon-button"
               title="Mở Showroom 3D"
               aria-label={`Xem 3D ${p.id}`}
-              href={p.projectId === "stillwater" ? `/showroom?view=cinema&unit=${p.id}` : `/explorer?project=${p.projectId}&unit=${p.id}`}
+              href={sceneHref(p)}
             >
               <Box size={16} />
             </Link>

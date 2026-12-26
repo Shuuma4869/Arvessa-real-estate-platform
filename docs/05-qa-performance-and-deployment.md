@@ -17,7 +17,7 @@
   - Chuyển cảnh tách tầng desktop GPU: khung `p95 ≤ 16.7 ms` (60 FPS).
   - Độ trễ từ nhấn chọn căn đến khi ghim tương tác sẵn sàng: `≤ 2.5 s` (lạnh) / `≤ 1.5 s` (ấm).
   - Dung lượng GLB chính được kiểm soát dưới ngưỡng giới hạn nền tảng (tệp lớn nhất `Stillwater.glb` ~30.28 MB; tầng `light` chỉ 4.76–5.72 MB).
-- **Khả năng tiếp cận:** WCAG 2.1 AA, vùng chạm tối thiểu `44 × 44 CSS px` trên di động, điều hướng đầy đủ bằng bàn phím (`Tab`, `Enter`, `Escape`, phím mũi tên) và không phụ thuộc hoàn toàn vào màu sắc.
+- **Mục tiêu khả năng tiếp cận** theo WCAG 2.1 AA, vùng chạm tối thiểu `44 × 44 CSS px` trên di động, điều hướng đầy đủ bằng bàn phím (`Tab`, `Enter`, `Escape`, phím mũi tên) và không phụ thuộc hoàn toàn vào màu sắc.
 
 ## 3. Quy trình nhánh Git & Triển khai Vercel
 

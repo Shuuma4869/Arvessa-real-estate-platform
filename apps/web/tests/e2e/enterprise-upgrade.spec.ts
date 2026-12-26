@@ -210,7 +210,7 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     await expect(page.locator(".valuation-card")).toContainText("50%");
 
     const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa"])
+      .withTags(["wcag2a", "wcag2aa","wcag21a","wcag21aa","wcag22aa"])
       .analyze();
     const serious = results.violations.filter(
       (v) => v.impact === "critical" || v.impact === "serious",
@@ -218,7 +218,7 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     expect(serious, JSON.stringify(serious.map((v) => ({ id: v.id, nodes: v.nodes.length })))).toHaveLength(0);
   });
 
-  test("Redesigned Login Portal, 1-Click Live-Ops Sales & 9-Role Executive Dashboards + axe AA", async ({ page }) => {
+  test("Redesigned Login Portal, 1-Click Live-Ops Sales & 10-Role Executive Dashboards + axe AA", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".auth-persona-grid")).toBeVisible();
@@ -246,7 +246,7 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     await expect(page.locator(".buyer-stepper")).toBeVisible();
     await expect(page.locator(".buyer-step")).toHaveCount(7);
 
-    const buyerAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    const buyerAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
     expect(buyerAxe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toHaveLength(0);
 
     // Buyer PDPL DSR submission
@@ -265,7 +265,7 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     await expect(page.locator(".pool-meter").first()).toBeVisible();
     await expect(page.getByText(/Sổ cái bất biến/i)).toBeVisible();
     await expect(page.getByText(/Hoa hồng bán hàng/i)).toBeVisible();
-    const financeAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    const financeAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
     expect(financeAxe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toHaveLength(0);
 
     // Platform role with live /api/v1/health ping

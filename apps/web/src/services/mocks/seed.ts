@@ -286,6 +286,7 @@ export function createSeed(now = Date.now()): DemoState {
           ["finance", "Hà Đỗ", "Tài chính"],
           ["manager", "Minh Vũ", "Điều hành"],
           ["admin", "Huy Bùi", "Vận hành"],
+          ["hr","Thu Minh","Nhân sự"],
           ["platform", "ARVESSA Demo", "Nền tảng"],
         ] as [Role, string, string][]
       ).map(([role, name, team]) => ({

@@ -52,6 +52,7 @@ export const moduleNames: Record<string, string> = {
 import {council} from "@/lib/council";
 const access: Record<Role, string[]> = {
   buyer: [],
+  hr:["dashboard"],
   sales: [
     "dashboard",
     "leads",
@@ -94,12 +95,14 @@ export function canEnter(role: Role, scope: Scope) {
     ? role === "buyer"
     : scope === "crm"
       ? role !== "buyer"
-      : ["leader", "manager", "admin", "platform", "finance", "legal"].includes(
+      : ["hr","leader", "manager", "admin", "platform", "finance", "legal"].includes(
           role,
         );
 }
 export function canModule(role: Role, scope: Scope, module: string) {
   if (!canEnter(role, scope)) return false;
+  if(role==="hr")return module==="dashboard"||(scope==="management"&&module==="teams");
+  if(role==="manager"&&["security","cms","settings"].includes(module))return false;
   if(council&&role==="platform")return module==="dashboard"|| (scope==="crm"?module==="personal":module==="security");
   if (scope === "buyer")
     return [
@@ -139,6 +142,7 @@ export function canApprove(role: Role, kind: string) {
         : false;
 }
 export function canWrite(role: Role, entity: string) {
+  if(entity==="employees")return role==="admin"||role==="hr";
   if(council && entity==="contracts")return role==="legal";
   if(council&&role==="platform")return false;
   if(council&&role==="leader"&&entity==="campaigns")return false;

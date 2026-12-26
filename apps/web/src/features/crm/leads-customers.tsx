@@ -21,11 +21,11 @@ import { LuxurySelect } from "@/components/luxury-select";
 import { ReservationCard } from "../reservation/reservation";
 export function Leads() {
   const { data, session, run } = useDemo();
-  const [edit, setEdit] = useState<Lead | null | undefined>(),
+  const params=useSearchParams();
+  const [edit, setEdit] = useState<Lead | null | undefined>(params.get("create")==="1"?null:undefined),
     [selected, setSelected] = useState(""),
     [mergeTarget, setMergeTarget] = useState(""),
     [pair,setPair]=useState("");
-  const params = useSearchParams();
   const status = params.get("crm-status") || "";
   const savedFilters = [...new Map(data.savedSearches
     .filter((search) => search.query.startsWith("crm-status="))

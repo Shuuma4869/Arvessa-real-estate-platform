@@ -36,7 +36,7 @@ import {
 import { useDemo } from "@/services/store";
 import { Role, roles, roleNames, Scope } from "@/domain/types";
 import {
-  canEnter,
+  canApprove,canEnter,
   canModule,
   crmModules,
   managementModules,
@@ -101,14 +101,14 @@ export function WorkspaceShell({
     [opsOpen, setOpsOpen] = useState(false),
     [q, setQ] = useState("");
   const { run, notify } = useDemo();
-  const pendingApprovalsCount = data.approvals.filter((a) => a.status === "PENDING").length;
-  const activeHoldsCount = data.reservations.filter((r) => ["TEMPORARILY_HELD", "EXTENSION_REQUESTED", "PAYMENT_PENDING"].includes(r.status)).length;
-  const activeTicketsCount = data.tickets.filter((t) => t.status !== "Đã giải quyết").length;
+  const pendingApprovalsCount=data.approvals.filter(a=>a.status==="PENDING"&&session&&canApprove(session.role,a.kind)).length;
+  const activeHoldsCount = data.reservations.filter((r) => (session?.role!=="buyer"||r.buyerId===session.id)&&["TEMPORARILY_HELD", "EXTENSION_REQUESTED", "PAYMENT_PENDING"].includes(r.status)).length;
+  const activeTicketsCount=data.tickets.filter(t=>t.status!=="Đã giải quyết"&&session&&(session.role==="buyer"?t.customerId===session.id:canModule(session.role,"crm","support"))).length;
   const navCounts: Record<string, number> = {
     approvals: pendingApprovalsCount,
     reservations: activeHoldsCount,
     support: activeTicketsCount,
-    payments: data.payments.filter((p) => p.status === "VERIFICATION" || p.status === "REFUND_REQUESTED").length,
+    payments:data.payments.filter(p=>(p.status==="VERIFICATION"||p.status==="REFUND_REQUESTED")&&(session?.role!=="buyer"||data.reservations.some(r=>r.id===p.reservationId&&r.buyerId===session.id))).length,
   };
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -201,6 +201,7 @@ export function WorkspaceShell({
     finance: "FINANCE & TREASURY",
     manager: "EXECUTIVE CONSOLE",
     admin: "SYSTEM ADMIN",
+    hr:"HR",
     platform: "PLATFORM OPS",
   };
   const workspaceBreadcrumbs: Record<Role, string> = {
@@ -212,6 +213,7 @@ export function WorkspaceShell({
     finance: "Tài chính & Ngân quỹ",
     manager: "Điều hành cấp cao",
     admin: "Quản trị hệ thống",
+    hr:"Nhân sự",
     platform: "Vận hành nền tảng",
   };
   const title =
@@ -221,7 +223,7 @@ export function WorkspaceShell({
         ? "MANAGEMENT CONSOLE"
         : workspaceTitles[session.role];
   const activity = notifications
-    ? workspaceActivity(data, session).slice(0, 8)
+    ? session.role==="hr"?[]:workspaceActivity(data, session).slice(0, 8)
     : [];
   const normalize = (value: string) =>
     value
@@ -234,7 +236,7 @@ export function WorkspaceShell({
   const searchResults = modules.filter((m) =>
     normalize(moduleNames[m]).includes(query),
   );
-  const properties = query && (!council||session.role!=="platform")
+  const properties = query && session.role!=="hr"&& (!council||session.role!=="platform")
     ? data.properties.filter((p) => normalize([p.id,p.name,data.projects.find(project=>project.id===p.projectId)?.name].join(" ")).includes(query)).slice(0, 5)
     : [];
   return (
@@ -443,7 +445,7 @@ export function WorkspaceShell({
               onClick={() => setNotifications(true)}
             >
               <Bell size={18} />
-              {(pendingApprovalsCount + activeTicketsCount) > 0 && (
+              {((session.role==="hr"?0:pendingApprovalsCount + activeTicketsCount)) > 0 && (
                 <span className="bell-dot" aria-hidden="true" />
               )}
             </button>
@@ -491,6 +493,7 @@ export function WorkspaceShell({
               <h1>{moduleNames[moduleKey]}</h1>
             </div>
             <div className="workspace-heading-meta">
+              {session.role==="platform"&&useDemo.getState().sample&&<button onClick={()=>useDemo.getState().switchDataset(false)}>Về dữ liệu chính</button>}
               <span className="role-identity-pill">{roleNames[session.role]}</span>
               <span className="demo-label">
                 {session.role === "buyer"
@@ -534,7 +537,7 @@ export function WorkspaceShell({
                     <button
                       type="button"
                       onClick={() => {
-                        void run({ type: "reset", confirmed: true, sample: "live-ops" }).then(() => setOpsOpen(false));
+                        try{useDemo.getState().switchDataset(true);setOpsOpen(false)}catch(e){notify(String(e))}
                       }}
                     >
                       Vận hành đầy đủ (Live Ops)
@@ -542,7 +545,7 @@ export function WorkspaceShell({
                     <button
                       type="button"
                       onClick={() => {
-                        void run({ type: "reset", confirmed: true }).then(() => setOpsOpen(false));
+                        if(window.confirm("Xóa thay đổi trong "+(useDemo.getState().sample?"bản mẫu của thẻ này":"dữ liệu chính của các thẻ cùng trình duyệt")+" và khôi phục dữ liệu ban đầu?"))void run({ type:"reset",confirmed:true }).then(()=>setOpsOpen(false)).catch(e=>notify(e.message));
                       }}
                     >
                       Khôi phục gốc
@@ -552,6 +555,7 @@ export function WorkspaceShell({
               )}
             </div>
           )}
+          {moduleKey==="dashboard"&&session.role==="sales"&&<div className="actions sales-shortcuts"><Link className="button" href="/crm/leads?create=1">Tạo khách tiềm năng</Link><Link className="button secondary" href="/crm/tasks">Việc của tôi · {data.tasks.filter(t=>t.assignee===session.id&&t.status!=="Hoàn thành").length}</Link></div>}
           {council&&session.role==="platform"&&moduleKey==="dashboard"&&<RoleExecutiveDeck scope={scope}/>}
           {council&&(moduleKey==="dashboard"||moduleKey==="profile"||session.role==="platform")&&<CouncilBoard module={moduleKey} key={session.id+moduleKey}/>}
           {(!council||session.role!=="platform")&&<div key={session.id} style={{display:"contents"}}>{children}</div>}

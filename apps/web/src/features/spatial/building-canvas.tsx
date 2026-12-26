@@ -222,7 +222,7 @@ export default function BuildingCanvas({
       const button = document.createElement("button");
       button.className = "tower-scene-label";
       button.textContent = `Tháp ${tower} · ${properties.filter((p) => p.tower === tower && p.availability === "AVAILABLE").length} căn trống`;
-      button.setAttribute("aria-label", `Khám phá tháp ${tower}`);
+      button.title = "Khám phá tháp "+tower;
       button.style.pointerEvents = "auto";
       labelsByTower.set(tower,button);
       button.onpointerenter=button.onfocus=()=>highlightLabel(tower);

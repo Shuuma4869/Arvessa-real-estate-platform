@@ -6,14 +6,14 @@
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL%20%26%20HDRI-C6A15B?style=flat-square&logo=threedotjs)
 ![Vitest](https://img.shields.io/badge/Vitest-120%2B%20Unit%20Tests-15803D?style=flat-square&logo=vitest)
 ![Playwright](https://img.shields.io/badge/Playwright-Chromium%20%7C%20Firefox%20%7C%20WebKit-15803D?style=flat-square&logo=playwright)
-![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-C6A15B?style=flat-square)
+
 ![Deploy](https://img.shields.io/badge/Production-Vercel%20Live-111418?style=flat-square&logo=vercel)
 
 **Architecture · Vision · Experience**
 
 ARVESSA là nền tảng trình diễn và điều hành bất động sản cao cấp theo kiến trúc **Hexagonal (Ports & Adapters)**, kết hợp:
 
-- **Showroom Kiến trúc 3D Điện ảnh (`/showroom`):** Chuyển cảnh bay camera 3D mượt từ mặt đứng tháp vào mặt cắt từng nhóm tầng (*Garden Terrace T1–T2*, *River Signature T3–T5*, *Crown Penthouse PH 20*), hiệu ứng nghiêng chiều sâu parallax theo con trỏ, thanh trượt Ngày ↔ Đêm khớp điểm ảnh, cửa sổ **360° Live View / WebGL Sphere**, sảnh đón *Arrival* 3 góc nhìn QHD và chuyển đổi 1 chạm sang WebGL GLB.
+- **Showroom Kiến trúc 3D Điện ảnh (`/showroom`):** Chuyển cảnh bay camera 3D mượt từ mặt đứng tháp vào mặt cắt từng nhóm tầng (*Garden Terrace T1–T2*, *River Signature T3–T5*, *Crown Penthouse A0604 tầng 6*), hiệu ứng nghiêng chiều sâu parallax theo con trỏ, thanh trượt Ngày ↔ Đêm khớp điểm ảnh, cửa sổ **Ảnh phối cảnh và ảnh cầu 360° của A0302**, sảnh đón *Arrival* 3 góc nhìn QHD và chuyển đổi 1 chạm sang WebGL GLB.
 - **Sa bàn Tổng thể River-Residence (`/explorer?mode=aerial`) & Mô hình khối 3D (`/explorer`):** 5 góc nhìn maquette độc lập (`Toàn khu`, `Hướng Bắc`, `Hướng Nam`, `Hướng Đông`, `Hướng Tây`), lọc kính mờ đa điều kiện, mặt bằng 3D từng loại căn, phản xạ bầu trời HDRI thực (`daylight.hdr`, `belfast_sunset_puresky-1024.hdr`), 3 kiến trúc khối 3D khác biệt và **Bottom Sheet tương thích di động**.
 - **Hệ thống Quản trị & CRM 9 Vai trò (`/buyer/*`, `/crm/*`, `/management/*`):** Phủ trọn chu trình từ khám phá, giữ chỗ nguyên tử, đặt cọc, **Quỹ số dư chung Q-04**, sổ cái bất biến (reversal-only), chia hoa hồng **60/40**, phê duyệt **Maker-Checker**, hợp đồng có so sánh phiên bản, bàn giao/snag đến yêu cầu quyền dữ liệu cá nhân (**PDPL 91/2025**).
 - **Nền tảng API v1 sẵn sàng ghép Backend (`/api/v1/*`):** Chuẩn hóa hợp đồng REST/OpenAPI và `Idempotency-Key` để kết nối trực tiếp PostgreSQL & JWT/RBAC server-side mà không phải viết lại tầng giao diện.
@@ -53,7 +53,7 @@ flowchart TB
   subgraph UI["Tầng Trình diễn & Không gian 3D (Next.js App Router)"]
     PUB["Trang công khai: /, /discover, /projects/*, /properties/*, /compare, /finance, /journal"]
     SP["Showroom 3D, WebGL HDRI, Dollhouse 3D & Sa bàn River-Residence"]
-    WS["Cổng 9 vai trò: /buyer/*, /crm/*, /management/*"]
+    WS["Cổng 10 vai trò: /buyer/*, /crm/*, /management/*"]
   end
 
   subgraph GW["Application Gateway Port (src/services/contracts)"]
@@ -86,7 +86,7 @@ flowchart TB
 flowchart LR
   SRC["Bộ ảnh 4K/QHD & HDRI (daylight, sunset)"] --> MEDIA["Media Pipeline (WebP QHD + Video Orbit 1080p MP4/VP9)"]
   MEDIA --> HERO["Cinematic Hero (Zoom-in + Glide đa góc)"]
-  MEDIA --> SHOW["Signature Showroom (Tower -> Garden/River/PH -> 360° Live View)"]
+  MEDIA --> SHOW["Signature Showroom (Tower -> Garden/River/PH -> Phối cảnh và 360° khi có ảnh cầu)"]
   MEDIA --> MP["River-Residence Masterplan (5 góc maquette + 3 mặt bằng studio)"]
   GLB["GLB + Meshopt + HDRI PMREM"] --> WEBGL["WebGL 3D Explorer & Dollhouse 3 gói vật liệu"]
   PLAN["residence-layout.ts (6 kiểu tầng)"] --> CAD["Bản vẽ CAD 1:50 (La bàn Bắc + Kích thước + Bảng diện tích + In PDF)"]
@@ -113,9 +113,9 @@ sequenceDiagram
 
 ---
 
-## 3. Hệ thống 9 vai trò & Ma trận phân quyền (RBAC)
+## 3. Hệ thống 10 vai trò & Ma trận phân quyền (RBAC)
 
-Trang **`/sign-in`** tích hợp cổng kính mờ toàn màn hình, lưới chọn nhanh 9 vai trò và nút **1 chạm nạp bộ dữ liệu doanh nghiệp đầy đủ (Live Ops)** gồm 6 cơ hội đủ cột Kanban, 6 lead, 4 ticket SLA, hợp đồng v2 có diff, sổ cái Q-04, bàn giao có snag và yêu cầu DSR PDPL.
+Trang **`/sign-in`** tích hợp cổng kính mờ toàn màn hình, lưới chọn nhanh 10 vai trò và nút **1 chạm nạp bộ dữ liệu doanh nghiệp đầy đủ (Live Ops)** gồm 6 cơ hội đủ cột Kanban, 6 lead, 4 ticket SLA, hợp đồng v2 có diff, sổ cái Q-04, bàn giao có snag và yêu cầu DSR PDPL.
 
 | Vai trò | Định tuyến | Tổng quan | Leads / KH 360° | Giỏ hàng & Kanban | Đặt cọc & Q-04 | Hợp đồng & Diff | CSKH / Snag | Phê duyệt | CMS / RBAC | Tenant & API |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -126,10 +126,13 @@ Trang **`/sign-in`** tích hợp cổng kính mờ toàn màn hình, lưới ch�
 | **Legal** (Pháp chế) | `/crm/*`, `/management/*` | Tuân thủ | Xem KH | — | Xem | Soạn & Diff | DSR PDPL | Duyệt Maker-Checker | — | — |
 | **Finance** (Tài chính) | `/crm/*`, `/management/*` | Thác Q-04 | Xem KH | — | Đối soát / Hoàn | Xem | — | Duyệt hoàn / điều chỉnh | — | — |
 | **Manager** (Điều hành) | `/crm/*`, `/management/*` | Tồn kho 3 DA | Xem toàn bộ | Quản lý giá/trạng thái | Báo cáo | Xem | Báo cáo | Duyệt điều hành | — | — |
-| **Admin** (Quản trị) | `/crm/*`, `/management/*` | RBAC & Audit | Toàn quyền | Toàn quyền | Toàn quyền | Toàn quyền | Toàn quyền | Giám sát | CMS & Nhân sự | — |
+| **HR** (Nhân sự) | `/management/teams` | Nhân sự | — | — | — | — | — | — | Hồ sơ, chi nhánh | — |
+| **Admin** (Quản trị) | `/crm/*`, `/management/*` | RBAC & Audit | Xem, sửa | Quản lý | Xem | Xem | Theo dõi | Giám sát | CMS & Nhân sự | — |
 | **Platform** (Nền tảng) | `/crm/*` | API Ping trực tiếp | — | — | — | — | Hỗ trợ 15p | — | — | Cô lập 2 Tenant |
 
 ---
+
+Bản mẫu Live Ops từ đăng nhập hoặc dashboard nằm trong sessionStorage của thẻ hiện tại. Đăng nhập thường tiếp tục tập dữ liệu đang chọn. Chọn **Về dữ liệu chính** trước khi thao tác trên dữ liệu chung. Lệnh đặt lại có xác nhận của Admin vẫn thay thế tập dữ liệu đang mở.
 
 ## 4. Bản đồ định tuyến & Hợp đồng API v1
 
@@ -150,7 +153,7 @@ Trang **`/sign-in`** tích hợp cổng kính mờ toàn màn hình, lưới ch�
 | `GET` | `/api/v1/health` | Kiểm tra tình trạng cổng API v4.0.0, năng lực Spatial/RBAC/PDPL và độ trễ |
 | `GET` | `/api/v1/projects` | Trả về danh mục 3 dự án kèm tổng hợp tồn kho & chính sách đặt cọc |
 | `GET` | `/api/v1/properties` | Hỗ trợ truy vấn lọc theo `projectId`, `tower`, `floor`, `beds`, `availability` |
-| `POST` | `/api/v1/commands` | Tiếp nhận command envelope chuẩn idempotent (`Idempotency-Key`, `X-Correlation-Id`) sẵn sàng nối tầng persistence |
+| `POST` | `/api/v1/commands` | Xem trước lệnh mô phỏng trên seed mới. Mã yêu cầu chỉ áp dụng trong lần xử lý hiện tại. |
 
 ---
 
@@ -159,8 +162,8 @@ Trang **`/sign-in`** tích hợp cổng kính mờ toàn màn hình, lưới ch�
 - **Hệ nhận diện:** Luminous Crystal Glass Header (trắng sáng trên Hero, Alabaster pha lê khi cuộn), **Obsidian `#111418`**, **Warm Alabaster `#F8F7F4`**, **Warm Ivory Limestone `#F8F5EE`**, **Burnished Champagne Gold `#C6A15B` / `#DFC080`**, **Warm Espresso Slate Footer `#171A21`**, **Emerald `#15803D`**.
 - **Typography:** `Cormorant Garamond Variable` (display serif) kết hợp `Manrope Variable` (UI & số liệu tabular).
 - **Âm thanh (`ArvessaSoundEngine` + `SoundBar`):** Tổng hợp bằng Web Audio API (UI, chuyển tầng, mở phòng 360°, thanh trượt nắng và âm thanh nền sảnh kiến trúc), giới hạn đa âm chống chồng tiếng.
-- **Đa ngôn ngữ & Xuất bản:** Nút chuyển đổi `VI | EN` trên thanh điều hướng và tính năng **Xuất Hồ sơ căn hộ / Dự toán PDF** (`@media print` layout chuẩn ARVESSA).
-- **Kiểm thử & Truy cập:** Đạt **WCAG 2.1 AA** (axe-core trên desktop & mobile `360px`/`390px`), `prefers-reduced-motion`, fallback WebGL an toàn sang bản vẽ CAD `1:50` điều khiển bằng bàn phím.
+- Giao diện hiện dùng tiếng Việt. Các nhãn tiếng Anh là thuật ngữ hoặc tên riêng.
+- **Kiểm thử & Truy cập:** Kiểm tra một phần các tiêu chí WCAG bằng công cụ tự động (axe-core trên desktop & mobile `360px`/`390px`), `prefers-reduced-motion`, fallback WebGL an toàn sang bản vẽ CAD `1:50` điều khiển bằng bàn phím.
 
 ---
 
@@ -206,8 +209,12 @@ npm run test:e2e     # Kiểm thử E2E Playwright + axe-core WCAG
 ```
 
 **Biến môi trường tùy chọn khi kết nối backend thật:**
-- `NEXT_PUBLIC_ARVESSA_API_URL`: Địa chỉ cổng API backend (`/api/v1` hoặc dịch vụ ngoài).
-- `NEXT_PUBLIC_ARVESSA_USE_HTTP`: Đặt `1` để chuyển từ Demo Local Engine sang `HttpGatewayAdapter`.
+- `NEXT_PUBLIC_ARVESSA_API_URL`: Địa chỉ cổng API backend (gốc kết thúc bằng `/api`, adapter nối `/v1`).
+- `NEXT_PUBLIC_ARVESSA_API_MODE`: Đặt `http` cùng API_URL để chuyển từ Demo Local Engine sang `HttpGatewayAdapter`.
+
+**Giới hạn tích hợp**
+
+Mặc định để trống cả hai biến và dùng mock trên trình duyệt. Bốn route xem trước ở trên tách biệt với 13 đường nghiệp vụ của OpenAPI trong hồ sơ thiết kế. Preview commands dựng lại dữ liệu cho mỗi yêu cầu. Nhánh HTTP trả kết quả trực tiếp và chưa đồng bộ lại store. Trường rbacRoles trong bản health cũ vẫn là 9. Bộ chọn frontend có thêm HR. Live Ops trong thẻ luôn chạy cục bộ.
 
 **Quy trình Git & CI/CD:** Mọi tính năng được phát triển trên `nguyen-trong-tuan/frontend-demo`, kiểm tra tự động qua GitHub Actions (`Frontend demo verification`: `typegen` → `typecheck` → `lint` → `unit` → `build` → **Chromium E2E** → **Firefox** → **WebKit**), sau đó merge `--no-ff` vào `main` để Vercel tự động triển khai production.
 
@@ -228,7 +235,7 @@ Xem mục lục tại [docs/README.md](docs/README.md):
 1. [Kiến trúc hệ thống & Hexagonal Gateway](docs/01-system-architecture.md)
 2. [Quy tắc nghiệp vụ & Tuân thủ pháp lý](docs/02-business-rules-and-compliance.md)
 3. [Hệ thống thiết kế & Không gian 3D](docs/03-spatial-archviz-and-design-system.md)
-4. [Cẩm nang vận hành 9 vai trò & Kịch bản trình diễn](docs/04-operations-roles-and-demo-playbook.md)
+4. [Cẩm nang vận hành 10 vai trò & Kịch bản trình diễn](docs/04-operations-roles-and-demo-playbook.md)
 5. [Đảm bảo chất lượng, Hiệu năng & Triển khai](docs/05-qa-performance-and-deployment.md)
 6. [Đặc tả tổng hợp BRD / SRS / FRS](docs/06-brd-srs-frs-specification.md)
 7. [Biên bản rà soát & Nghiệm thu giao diện (MOM & UAT)](docs/07-meeting-minutes-and-signoff.md)
