@@ -88,19 +88,20 @@ if(all(greaterThanEqual(coord,vec3(0.))) && all(lessThanEqual(coord,vec3(1.)))) 
   ${bounce ? `
   vec4 energy = texture(diffuseTransfer,coord);
   energy = energy*energy*vec4(.65,4.,.24,1.);
-  float skyAccess = clamp(.26 + 2.5*energy.r + 2.1*energy.b, .28, 1.16);
+  float skyAccess = clamp(.38 + 2.55*energy.r + 2.25*energy.b, .38, 1.24);
   reflectedLight.indirectDiffuse *= skyAccess;
-  reflectedLight.indirectSpecular *= .55 + .45*skyAccess;
+  reflectedLight.indirectSpecular *= .62 + .42*skyAccess;
   vec3 albedo = diffuseColor.rgb*(1.-metalnessFactor);
   float up = clamp(.5 + .5*wn.y,0.,1.);
-  // Warm light reflected from timber, and local pendants and cabinet strips.
-  vec3 windowBounce = vec3(1.,.76,.53)*energy.b*(1.15-.84*lampPower);
-  vec3 localBulbs = vec3(1.,.505,.205) * lampPower *
-    (.92*energy.a + 1.45*energy.g*(.16+.84*up));
-  reflectedLight.indirectDiffuse += albedo*(windowBounce+localBulbs)*(1.-block*.8);
+  float ceilingCatch = clamp(.5 - .5*wn.y, 0., 1.);
+  // Warm bounce from oak floor onto plaster walls & ceilings, balanced by cool sky bounce from window wall.
+  vec3 windowBounce = mix(vec3(.88,.94,1.), vec3(1.,.85,.66), ceilingCatch * .75 + .25) * energy.b * (1.28-.82*lampPower);
+  vec3 localBulbs = vec3(1.,.54,.24) * lampPower *
+    (.96*energy.a + 1.48*energy.g*(.18+.82*up));
+  reflectedLight.indirectDiffuse += albedo*(windowBounce+localBulbs)*(1.-block*.74);
   ${pile ? `
-  float grazing = pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
-  reflectedLight.indirectSpecular += vec3(.095,.086,.08)*grazing*skyAccess*(1.-block);
+  float grazing = pow(1.-abs(dot(normal,normalize(vViewPosition))),2.8);
+  reflectedLight.indirectSpecular += vec3(.11,.098,.088)*grazing*skyAccess*(1.-block*.85);
   ` : ""}
   ` : ""}
   ${floor ? `

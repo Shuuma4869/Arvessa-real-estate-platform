@@ -4,7 +4,7 @@
 ![React](https://img.shields.io/badge/React-19-111418?style=flat-square&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-111418?style=flat-square&logo=typescript)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL%20%26%20HDRI-C6A15B?style=flat-square&logo=threedotjs)
-![Vitest](https://img.shields.io/badge/Vitest-132%2B%20Unit%20Tests-15803D?style=flat-square&logo=vitest)
+![Vitest](https://img.shields.io/badge/Vitest-141%2B%20Unit%20Tests-15803D?style=flat-square&logo=vitest)
 ![Playwright](https://img.shields.io/badge/Playwright-Chromium%20%7C%20Firefox%20%7C%20WebKit-15803D?style=flat-square&logo=playwright)
 
 ![Deploy](https://img.shields.io/badge/Production-Vercel%20Live-111418?style=flat-square&logo=vercel)
@@ -13,9 +13,9 @@
 
 ARVESSA là nền tảng trình diễn và điều hành bất động sản cao cấp theo kiến trúc **Hexagonal (Ports & Adapters)**, kết hợp:
 
-- **Showroom Kiến trúc 3D Điện ảnh (`/showroom`):** Chuyển cảnh bay camera 3D mượt từ mặt đứng tháp vào mặt cắt từng nhóm tầng (*Garden Terrace T1–T2*, *River Signature T3–T5*, *Crown Penthouse A0604 tầng 6*), hiệu ứng nghiêng chiều sâu parallax theo con trỏ, thanh trượt Ngày ↔ Đêm khớp điểm ảnh, cửa sổ **Ảnh phối cảnh và ảnh cầu 360° của A0302**, sảnh đón *Arrival* 3 góc nhìn QHD và chuyển đổi 1 chạm sang WebGL GLB.
-- **Sa bàn Tổng thể River-Residence (`/explorer?mode=aerial`) & Mô hình khối 3D (`/explorer`):** 5 góc nhìn maquette độc lập (`Toàn khu`, `Hướng Bắc`, `Hướng Nam`, `Hướng Đông`, `Hướng Tây`), lọc kính mờ đa điều kiện, mặt bằng 3D từng loại căn, phản xạ bầu trời HDRI thực (`daylight.hdr`, `belfast_sunset_puresky-1024.hdr`), 3 kiến trúc khối 3D khác biệt và **Bottom Sheet tương thích di động**.
-- **Hệ thống Quản trị & CRM 10 Vai trò (`/buyer/*`, `/crm/*`, `/management/*`):** Phủ trọn chu trình từ khám phá, giữ chỗ nguyên tử, đặt cọc, **Quỹ số dư chung Q-04**, sổ cái bất biến (reversal-only), chia hoa hồng **60/40**, phê duyệt **Maker-Checker**, hợp đồng có so sánh phiên bản, bàn giao/snag đến yêu cầu quyền dữ liệu cá nhân (**PDPL 91/2025**).
+- **Showroom Kiến trúc 3D & Nội thất chuẩn Cycles/AgX (`/showroom`):** Mặt đứng 6 tầng travertine ven hồ khớp 1-1 với khối `Stillwater.glb`, hỗ trợ chuyển đổi **Tháp A / Tháp B**, tách bạch ba không gian **Chọn căn (T1–T6)**, **Tham quan căn mẫu** và **Sảnh đón**, thanh trượt Ngày ↔ Đêm, cầu 360° cho căn mẫu **A0302** và mô hình 3D WebGL dùng `THREE.AgXToneMapping` cùng bản đồ phản xạ nội thất render từ Blender Cycles (`a0302-room-probe.hdr`).
+- **Sa bàn Tổng thể (`/explorer?mode=aerial`) & Mô hình khối 3D (`/explorer`):** Chế độ bản đồ ưu tiên không gian quan sát (khay lọc đóng mở trên desktop, bottom sheet 3 mức trên di động), 5 góc nhìn maquette độc lập, chọn căn hai chiều giữa sơ đồ và bảng lọc, la bàn hướng Bắc và 3 kiến trúc khối 3D khác biệt.
+- **Hệ thống Quản trị & CRM 17 Vai trò Nghiệp vụ + 1 Vai Kỹ thuật (`/buyer/*`, `/crm/*`, `/management/*`):** Bàn điều hành và đối soát tinh gọn (số liệu `tabular-nums`, kỳ theo dõi rõ mẫu số, chênh lệch phải thu 500 triệu / thực nhận 480 triệu / thiếu 20 triệu), bàn làm việc kinh doanh có Saved Views (`Bảng` / `Kanban` / `Lịch`) và ngăn chi tiết bên phải không che danh sách, phân tách nhiệm vụ **Maker-Checker theo định danh cá nhân (`personId`)**, phân bổ & thu hồi giỏ đại lý cô lập, phiên bản bảng giá vượt hạn mức và **PDPL 91/2025**.
 - **Nền tảng API v1 sẵn sàng ghép Backend (`/api/v1/*`):** Chuẩn hóa hợp đồng REST/OpenAPI và `Idempotency-Key` để kết nối trực tiếp PostgreSQL & JWT/RBAC server-side mà không phải viết lại tầng giao diện.
 
 | Liên kết nhanh | Địa chỉ |
@@ -113,22 +113,30 @@ sequenceDiagram
 
 ---
 
-## 3. Hệ thống 10 vai trò & Ma trận phân quyền (RBAC)
+## 3. Hệ thống 17 vai trò nghiệp vụ (+ 1 vai kỹ thuật) & Ma trận phân quyền (RBAC)
 
-Trang **`/sign-in`** tích hợp cổng kính mờ toàn màn hình, lưới chọn nhanh 10 vai trò và nút **1 chạm nạp bộ dữ liệu doanh nghiệp đầy đủ (Live Ops)** gồm 6 cơ hội đủ cột Kanban, 6 lead, 4 ticket SLA, hợp đồng v2 có diff, sổ cái Q-04, bàn giao có snag và yêu cầu DSR PDPL.
+Trang **`/sign-in`** được tổ chức ưu tiên di động (biểu mẫu hiển thị trước màn hình đầu), chia 3 thẻ rõ ràng (*Khách hàng*, *Nhân viên & Đối tác*, *Trải nghiệm 17 vai trò nghiệp vụ*) kèm danh mục vai trò theo nhóm có tìm kiếm và lối vào kỹ thuật tách biệt cho vận hành nền tảng (`TECH`).
 
-| Vai trò | Định tuyến | Tổng quan | Leads / KH 360° | Giỏ hàng & Kanban | Đặt cọc & Q-04 | Hợp đồng & Diff | CSKH / Snag | Phê duyệt | CMS / RBAC | Tenant & API |
-| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Buyer** (Khách hàng) | `/buyer/*` | Cá nhân | — | Yêu thích / So sánh | 4 đợt + cọc | Xem bản ký | Tạo ticket | — | — | — |
-| **Sales** (Kinh doanh) | `/crm/*` | Phễu SVG | Phụ trách | Ghi / kéo Kanban | Xem theo KH | — | — | Gửi đề xuất | — | — |
-| **Leader** (Trưởng nhóm) | `/crm/*`, `/management/*` | Tải SLA | Toàn nhóm | Toàn nhóm | Xem | — | Giám sát | Duyệt cấp nhóm | — | — |
-| **Support** (CSKH) | `/crm/*` | Gauge SLA | Xem KH | — | — | — | Hộp thư + Snag | — | — | — |
-| **Legal** (Pháp chế) | `/crm/*`, `/management/*` | Tuân thủ | Xem KH | — | Xem | Soạn & Diff | DSR PDPL | Duyệt Maker-Checker | — | — |
-| **Finance** (Tài chính) | `/crm/*`, `/management/*` | Thác Q-04 | Xem KH | — | Đối soát / Hoàn | Xem | — | Duyệt hoàn / điều chỉnh | — | — |
-| **Manager** (Điều hành) | `/crm/*`, `/management/*` | Tồn kho 3 DA | Xem toàn bộ | Quản lý giá/trạng thái | Báo cáo | Xem | Báo cáo | Duyệt điều hành | — | — |
-| **HR** (Nhân sự) | `/management/teams` | Nhân sự | — | — | — | — | — | — | Hồ sơ, chi nhánh | — |
-| **Admin** (Quản trị) | `/crm/*`, `/management/*` | RBAC & Audit | Xem, sửa | Quản lý | Xem | Xem | Theo dõi | Giám sát | CMS & Nhân sự | — |
-| **Platform** (Nền tảng) | `/crm/*` | API Ping trực tiếp | — | — | — | — | Hỗ trợ 15p | — | — | Cô lập 2 Tenant |
+| Mã | Vai trò | Nhóm nghiệp vụ | Không gian chính | Phạm vi nghiệp vụ & quyền kiểm soát |
+| :---: | --- | --- | --- | --- |
+| **R01** | Ban điều hành (CEO / GĐ dự án) | Điều hành | `/crm/*`, `/management/*` | Duyệt ngoại lệ chiết khấu vượt hạn mức R02 (> 500 triệu), xem tổng hợp 3 dự án |
+| **R02** | Giám đốc kinh doanh | Điều hành KD | `/crm/*`, `/management/*` | Duyệt chính sách trong hạn mức ≤ 500 triệu, điều phối mục tiêu & giỏ hàng |
+| **R03** | Trưởng nhóm kinh doanh | Kinh doanh | `/crm/*`, `/management/*` | Phân công lead theo nhóm, duyệt gia hạn giữ căn, kiểm soát SLA đội ngũ |
+| **R04** | Chuyên viên kinh doanh | Kinh doanh | `/crm/*` | Bàn làm việc Saved Views (`Bảng`/`Kanban`/`Lịch`), ngăn chi tiết phải, giữ căn |
+| **R05** | Marketing | Tăng trưởng | `/crm/*` | Soạn & gửi duyệt chiến dịch nội dung, quản lý nguồn và trạng thái opt-out |
+| **R06** | Điều phối CRM | Vận hành CRM | `/crm/*` | Rà soát, gộp khách hàng trùng nguồn và bảo toàn dấu vết nguồn đầu tiên |
+| **R07** | Quản lý sản phẩm & giá | Sản phẩm | `/crm/*`, `/management/*` | Tạo phiên bản bảng giá (v1, v2...) theo ngày hiệu lực, gửi Pháp chế kiểm tra |
+| **R08** | Sales Admin / Điều phối giỏ | Vận hành GD | `/crm/*` | Mở giỏ & công bố phiên bản giá đã duyệt, điều phối lịch giữ căn |
+| **R09** | Quản lý kênh đại lý | Đối tác | `/crm/*` | Phân bổ giỏ đại lý theo thời hạn, theo dõi hiệu suất và thu hồi giỏ tức thời |
+| **R10** | Pháp chế & Tuân thủ | Pháp chế | `/crm/*`, `/management/*` | Rà soát điều kiện mở bán, soạn/so sánh HĐMB, xử lý DSR PDPL 91/2025 |
+| **R11** | Kế toán giao dịch & công nợ | Tài chính | `/crm/*`, `/management/*` | Đối chiếu chứng từ thu, xử lý chênh lệch (500 tr vs 480 tr), sổ cái Q-04 |
+| **R12** | Kiểm soát tài chính | Kiểm soát | `/crm/*`, `/management/*` | Phê duyệt độc lập hoàn tiền/chênh lệch, chặn tự duyệt theo `personId` |
+| **R13** | CSKH & Bàn giao | Hậu mãi | `/crm/*` | Hộp thư SLA, nghiệm thu bàn giao, theo dõi tồn tại (snag) và bảo hành |
+| **R14** | Quản trị Nhân sự | Tổ chức | `/management/teams` | Hồ sơ nhân sự, cơ cấu phòng ban/chi nhánh, bàn giao danh mục hồ sơ |
+| **R15** | Quản trị CNTT doanh nghiệp | Quản trị hệ thống | `/crm/*`, `/management/*` | Cấp/thu hồi quyền tạm, cảnh báo xung đột SoD, nhật ký kiểm toán, CMS (không tự duyệt GD) |
+| **R16** | Khách hàng (Buyer) | Bên ngoài | `/buyer/*` | Tách biệt lịch hẹn toàn tài khoản và tiến độ giao dịch theo từng mã căn |
+| **R17** | Đại lý / Đối tác phân phối | Bên ngoài | `/crm/*` | Cổng đại lý cô lập: chỉ xem giỏ ủy quyền còn hiệu lực và đăng ký khách trong giỏ |
+| **TECH** | Vận hành nền tảng (kỹ thuật) | Tách biệt | `/crm/*`, `/management/security` | Lối vào kỹ thuật riêng để kiểm tra sức khỏe API và trạng thái môi trường thử |
 
 ---
 
@@ -140,7 +148,7 @@ Bản mẫu Live Ops từ đăng nhập hoặc dashboard nằm trong sessionStor
 
 | Nhóm | Routes |
 | --- | --- |
-| **Tiếp thị & Thương hiệu** | `/`, `/about`, `/brand`, `/journal`, `/journal/[id]`, `/faq`, `/contact`, `/privacy`, `/terms`, `/deposit-policy` |
+| **Tiếp thị & Thương hiệu** | `/`, `/projects`, `/about`, `/brand`, `/journal`, `/journal/[id]`, `/faq`, `/contact`, `/privacy`, `/terms`, `/deposit-policy` |
 | **Khám phá & Tài chính** | `/discover`, `/projects/[id]`, `/properties/[id]`, `/compare`, `/finance`, `/appointments`, `/reserve/[id]` |
 | **Không gian 3D / ArchViz** | `/showroom` (Signature + `?view=cinema`), `/explorer` (WebGL + `?mode=aerial`), `/spatial-review` |
 | **Xác thực mô phỏng** | `/sign-in`, `/sign-up`, `/verify`, `/forgot-password`, `/reset-password` |
@@ -214,7 +222,7 @@ npm run test:e2e     # Kiểm thử E2E Playwright + axe-core WCAG
 
 **Giới hạn tích hợp**
 
-Mặc định để trống cả hai biến và dùng mock trên trình duyệt. Bốn route xem trước ở trên tách biệt với 13 đường nghiệp vụ của OpenAPI trong hồ sơ thiết kế. Preview commands dựng lại dữ liệu cho mỗi yêu cầu. Nhánh HTTP trả kết quả trực tiếp và chưa đồng bộ lại store. Trường rbacRoles trong bản health cũ vẫn là 9. Bộ chọn frontend có thêm HR. Live Ops trong thẻ luôn chạy cục bộ.
+Mặc định để trống cả hai biến và dùng mock trên trình duyệt. Bốn route xem trước ở trên tách biệt với 13 đường nghiệp vụ của OpenAPI trong hồ sơ thiết kế. Preview commands dựng lại dữ liệu cho mỗi yêu cầu. Nhánh HTTP trả kết quả trực tiếp và chưa đồng bộ lại store. Endpoint `/api/v1/health` công bố `rbacRoles: 18` (`businessRoles: 17`, `technicalRoles: 1`). Live Ops trong thẻ luôn chạy cục bộ.
 
 **Quy trình Git & CI/CD:** Mọi tính năng được phát triển trên `nguyen-trong-tuan/frontend-demo`, kiểm tra tự động qua GitHub Actions (`Frontend demo verification`: `typegen` → `typecheck` → `lint` → `unit` → `build` → **Chromium E2E** → **Firefox** → **WebKit**), sau đó merge `--no-ff` vào `main` để Vercel tự động triển khai production.
 

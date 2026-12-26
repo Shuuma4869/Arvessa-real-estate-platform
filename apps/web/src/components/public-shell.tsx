@@ -25,10 +25,10 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const navLinks = [
-    { href: "/discover", label: "Bộ sưu tập" },
+    { href: "/projects", label: "Dự án" },
+    { href: "/discover", label: "Tìm căn" },
     { href: "/showroom", label: "Showroom 3D" },
     { href: "/explorer?mode=aerial", label: "Tổng mặt bằng" },
-    { href: "/projects/stillwater", label: "Dự án" },
     { href: "/journal", label: "Góc nhìn" },
   ];
 
@@ -117,20 +117,20 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             <Link href="/finance">Dự tính tài chính</Link>
           </div>
           <div>
-            <h3>Tư vấn &amp; Thương hiệu</h3>
+            <h3>Dự án &amp; Thương hiệu</h3>
+            <Link href="/projects">Danh mục dự án</Link>
             <Link href="/projects/stillwater">The Stillwater</Link>
-            <Link href="/appointments">Đặt lịch tham quan</Link>
-            <Link href="/contact">Liên hệ riêng tư</Link>
-            <Link href="/faq">Câu hỏi thường gặp</Link>
-            <Link href="/brand">Hệ nhận diện thương hiệu</Link>
+            <Link href="/projects/cedar">Cedar House</Link>
+            <Link href="/projects/horizon">Horizon Bay</Link>
+            <Link href="/about">Về ARVESSA</Link>
           </div>
           <div>
-            <h3>Pháp lý &amp; Hệ thống</h3>
-            <Link href="/privacy">Bảo vệ dữ liệu (PDPL 91/2025)</Link>
-            <Link href="/terms">Điều khoản sử dụng</Link>
+            <h3>Pháp lý &amp; Cổng truy cập</h3>
+            <Link href="/appointments">Đặt lịch tham quan</Link>
             <Link href="/deposit-policy">Chính sách giữ căn &amp; cọc demo</Link>
-            <Link href="/sign-in">Đăng nhập 10 vai trò</Link>
-            <Link href="/showroom?view=cinema&unit=A0302">Chế độ WebGL GLB</Link>
+            <Link href="/privacy">Quyền dữ liệu cá nhân</Link>
+            <Link href="/terms">Điều khoản sử dụng</Link>
+            <Link href="/sign-in">Đăng nhập &amp; trải nghiệm 17 vai</Link>
           </div>
         </div>
         <div className="footer-bottom">

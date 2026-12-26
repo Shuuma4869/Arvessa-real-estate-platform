@@ -39,7 +39,7 @@ export function currentActor(state: DemoState, actor: Actor) {
     (e) =>
       e.id === actor.id &&
       e.active &&
-      e.role === actor.role &&
+      (e.role === actor.role || (e.secondaryRoles?.includes(actor.role) ?? false)) &&
       (e.accessRevision ?? 0) === (actor.accessRevision ?? 0),
   );
 }

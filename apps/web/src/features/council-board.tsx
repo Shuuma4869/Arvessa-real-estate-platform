@@ -39,18 +39,26 @@ export function CouncilBoard({ module }: { module: string }) {
   const cases = data.payments.filter(
     (p) => p.status === "VERIFICATION" || p.status === "REFUND_APPROVED",
   );
-  const title = {
+  const titleMap: Partial<Record<typeof role, string>> = {
     buyer: "Lịch xem & báo giá",
     sales: "Lịch phụ trách",
     support: "Tiếp nhận & đổi lịch",
-    manager: "Nguồn lịch xem",
+    manager: "Nguồn lịch xem & ngoại lệ",
+    executive: "Điều phối lịch & ngoại lệ dự án",
     legal: "Hồ sơ trước khi thu cọc",
     finance: "Đối soát & hoàn tiền",
-    leader: "Phân bổ lịch xem",
+    finance_controller: "Hàng chờ phê duyệt kiểm soát tài chính",
+    leader: "Phân bổ lịch xem đội ngũ",
+    marketing: "Chiến dịch & nguồn khách",
+    crm_coordinator: "Hồ sơ trùng & phân bổ CRM",
+    product_pricing: "Phiên bản bảng giá & sản phẩm",
+    sales_admin: "Lệnh giữ căn & giỏ mở bán",
+    channel_manager: "Phân giỏ đại lý & hoa hồng kênh",
+    agency: "Hồ sơ khách & giỏ ủy quyền",
     admin: "Quyền hỗ trợ kỹ thuật",
-    hr:"Nhân sự",
     platform: "Tổ chức & dịch vụ",
-  }[role];
+  };
+  const title = titleMap[role] ?? "Bảng điều phối mô phỏng";
   async function send(c: Command) {
     if (busy) return;
     setBusy(true);
@@ -82,11 +90,16 @@ export function CouncilBoard({ module }: { module: string }) {
         ? ["adjustment", "refund"].includes(a.kind)
         : a.kind === "contract"),
   );
-  const roleFocusMap: Record<typeof role, [string, string][]> = {
+  const roleFocusMap: Partial<Record<typeof role, [string, string][]>> = {
     buyer: [
       ["Yêu thích", `${data.favorites.length} căn`],
       ["Lịch mở", `${pending.length}`],
       ["Báo giá", `${deals.length}`],
+    ],
+    executive: [
+      ["Dự án", `${data.projects.length}`],
+      ["Chờ duyệt vượt hạn mức", `${(data.priceProposals ?? []).filter((p) => p.status === "LEGAL_CHECKED").length}`],
+      ["Chênh lệch thu", `${(data.reconciliations ?? []).filter((r) => r.status === "PENDING_RECONCILIATION").length}`],
     ],
     sales: [
       ["Lịch hôm nay", `${pending.filter((a) => day(Date.parse(a.date)) === day(now)).length}`],
@@ -96,7 +109,32 @@ export function CouncilBoard({ module }: { module: string }) {
     leader: [
       ["Lịch đội ngũ", `${pending.length}`],
       ["Chờ duyệt", `${data.approvals.filter((a) => a.status === "PENDING"&&canApprove(role,a.kind)).length}`],
-      ["Nhân sự Sales", `${data.employees.filter((e) => e.role === "sales").length}`],
+      ["Nhân sự Sales", `${data.employees.filter((e) => e.role === "sales" && e.active).length}`],
+    ],
+    marketing: [
+      ["Chiến dịch", `${data.campaigns.length}`],
+      ["Khách hợp lệ", `${data.leads.filter((l) => l.consentMarketing !== false).length}`],
+      ["Rút đồng ý", `${data.leads.filter((l) => l.consentMarketing === false).length}`],
+    ],
+    crm_coordinator: [
+      ["Hồ sơ trùng mở", `${(data.leadDuplicates ?? []).filter((d) => d.status === "OPEN").length}`],
+      ["Tổng khách tiềm năng", `${data.leads.length}`],
+      ["Lịch mở", `${pending.length}`],
+    ],
+    product_pricing: [
+      ["Đề xuất giá", `${(data.priceProposals ?? []).length}`],
+      ["Chờ pháp chế", `${(data.priceProposals ?? []).filter((p) => p.status === "DRAFT").length}`],
+      ["Căn trống", `${units.filter((u) => u.availability === "AVAILABLE").length}`],
+    ],
+    sales_admin: [
+      ["Giá chờ mở giỏ", `${(data.priceProposals ?? []).filter((p) => p.status === "APPROVED").length}`],
+      ["Đang giữ căn", `${data.reservations.filter((r) => r.status === "TEMPORARILY_HELD").length}`],
+      ["Căn trống", `${units.filter((u) => u.availability === "AVAILABLE").length}`],
+    ],
+    channel_manager: [
+      ["Giỏ đại lý mở", `${(data.agencyAllocations ?? []).filter((a) => a.status === "ACTIVE").length}`],
+      ["Tranh chấp nguồn", `${(data.leadDuplicates ?? []).filter((d) => d.status === "OPEN").length}`],
+      ["Đại lý đối tác", "2"],
     ],
     support: [
       ["Phiếu mở", `${visibleTickets(data.tickets, session).filter((t) => t.status !== "Đã giải quyết").length}`],
@@ -109,9 +147,14 @@ export function CouncilBoard({ module }: { module: string }) {
       ["DSR mở", `${(data.privacyRequests ?? []).filter((r) => r.status === "OPEN").length}`],
     ],
     finance: [
-      ["Chờ đối soát", `${cases.length}`],
+      ["Chờ đối soát", `${cases.length + (data.reconciliations ?? []).filter((r) => r.status === "PENDING_RECONCILIATION").length}`],
       ["Chờ duyệt", `${approvals.length}`],
       ["Hoa hồng", `${(data.commissions ?? []).length}`],
+    ],
+    finance_controller: [
+      ["Chờ kiểm soát", `${approvals.length + (data.reconciliations ?? []).filter((r) => r.status === "PARTIAL_CONFIRMED" && !r.approvedBy).length}`],
+      ["Hạn mức duyệt", "1 tỷ ₫"],
+      ["Maker-Checker", "Bắt buộc"],
     ],
     manager: [
       ["Căn trống", `${units.filter((u) => u.availability === "AVAILABLE").length}/${units.length}`],
@@ -119,9 +162,14 @@ export function CouncilBoard({ module }: { module: string }) {
       ["SLA trễ", `${late.length}`],
     ],
     admin: [
-      ["Chế độ", data.rehearsal ?? "Chuẩn"],
+      ["Yêu cầu quyền", `${(data.accessRequests ?? []).filter((r) => r.status === "PENDING").length}`],
       ["Đồng hồ", data.demoClock?.label ?? "Thực"],
       ["Nhật ký", `${data.audit.length}`],
+    ],
+    agency: [
+      ["Giỏ ủy quyền", `${(data.agencyAllocations ?? []).filter((a) => a.agencyId === session.agencyId && a.status === "ACTIVE").reduce((n, a) => n + a.propertyIds.length, 0)} căn`],
+      ["Khách đại lý", `${data.leads.filter((l) => l.agencyId === session.agencyId).length}`],
+      ["Phạm vi", session.agencyId ?? "Cố định"],
     ],
     platform: [
       ["Chính", "Hoạt động"],
@@ -129,7 +177,7 @@ export function CouncilBoard({ module }: { module: string }) {
       ["Hỗ trợ 15p", access ? "Đang mở" : tech?.state === "pending" ? "Chờ duyệt" : "Đóng"],
     ],
   };
-  const roleFocus = roleFocusMap[role];
+  const roleFocus = roleFocusMap[role] ?? [["Vai trò", role]];
   return (
     <section className="casebook" data-role={role}>
       <header>
@@ -144,7 +192,7 @@ export function CouncilBoard({ module }: { module: string }) {
             ))}
           </div>
         </div>
-        {["finance", "legal", "sales"].includes(role) && (
+        {["finance", "finance_controller", "legal", "sales", "agency"].includes(role) && (
           <button onClick={() => {
             const choices = activeStaff(data.employees, role);
             const next = choices[(choices.findIndex(e=>e.id===id)+1)%choices.length];
@@ -342,7 +390,7 @@ export function CouncilBoard({ module }: { module: string }) {
             <time>{dateTime(upcoming.date)}</time><span>{upcoming.status}</span>
             <Link href={"/buyer/appointments?visit="+encodeURIComponent(upcoming.id)}>Chi tiết lịch gần nhất <ArrowUpRight size={16}/></Link>
           </div>}
-          <details open={role === "manager" || role === "sales"}>
+          <details>
             <summary>
               <ChevronDown size={16} /> Tra cứu {appointments.length} lịch theo
               giờ

@@ -21,8 +21,8 @@ import {
 import { EntityForm } from "@/components/entity-form";
 import { brand } from "@/lib/brand";
 import { BrandSpecimen } from "./brand-specimen";
-import {articles} from "@/domain/articles";
-export {articles};
+import { articles, readingMinutes } from "@/domain/articles";
+export { articles };
 export function Journal({ id }: { id?: string }) {
   const a = articles.find((x) => x.id === id);
   if (id && !a)
@@ -32,48 +32,136 @@ export function Journal({ id }: { id?: string }) {
         <LinkButton href="/journal">Về Góc nhìn</LinkButton>
       </main>
     );
+  const [featured, ...secondary] = articles;
   return a ? (
-    <main id="main" className="public-article">
-      <p className="eyebrow">ARVESSA JOURNAL / {a.category}</p>
+    <main id="main" className="public-article journal-article-detail">
+      <div className="page-back-row" style={{ marginBottom: 18 }}>
+        <BackButton href="/journal" tone="light" label="Quay lại Góc nhìn" />
+      </div>
+      <p className="eyebrow">
+        GÓC NHÌN ARVESSA · {a.category.toUpperCase()} · {readingMinutes(a)} PHÚT ĐỌC
+      </p>
       <h1>{a.title}</h1>
-      <ArtImage
-        src={a.image}
-        alt="Minh họa kiến trúc nguyên bản"
-        width="1600"
-        height="1000"
-      />
+      <p className="journal-lead-sub">{a.subtitle}</p>
+      <div className="journal-meta-strip">
+        <span>{a.author}</span>
+        <span>Cập nhật {a.publishedAt}</span>
+        <Link href={`/projects/${a.projectId}`}>{a.projectLabel} ↗</Link>
+      </div>
+      <figure className="journal-hero-figure">
+        <ArtImage
+          src={a.image}
+          alt={a.imageCaption}
+          width="1600"
+          height="1000"
+        />
+        <figcaption>{a.imageCaption}</figcaption>
+      </figure>
+      {a.comparison && (
+        <section className="journal-light-compare" aria-label="So sánh ánh sáng 8 giờ sáng và 16 giờ chiều">
+          <h2>Đối chiếu ánh sáng cùng một góc máy (Mô phỏng Cycles A0302)</h2>
+          <div className="journal-compare-grid">
+            <figure>
+              <ArtImage
+                src={a.comparison.beforeImage}
+                alt={a.comparison.beforeLabel}
+                width="1440"
+                height="900"
+              />
+              <figcaption>{a.comparison.beforeLabel}</figcaption>
+            </figure>
+            <figure>
+              <ArtImage
+                src={a.comparison.afterImage}
+                alt={a.comparison.afterLabel}
+                width="1440"
+                height="900"
+              />
+              <figcaption>{a.comparison.afterLabel}</figcaption>
+            </figure>
+          </div>
+          <p className="fine-print">{a.comparison.note}</p>
+        </section>
+      )}
       {a.paragraphs.map((p) => (
-        <p key={p} style={{ marginTop: 30 }}>
+        <p key={p} style={{ marginTop: 22 }}>
           {p}
         </p>
       ))}
-      <Link className="underlined-link" href="/journal">
-        Xem những góc nhìn khác
-      </Link>
+      <div className="journal-article-footer">
+        <Link className="button" href={`/projects/${a.projectId}`}>
+          Xem dự án liên quan ({a.projectLabel})
+        </Link>
+        <Link className="button secondary" href="/journal">
+          Xem các bài viết khác
+        </Link>
+      </div>
     </main>
   ) : (
-    <main id="main" className="public-page container">
-      <div className="page-heading">
-        <p className="eyebrow">THE JOURNAL</p>
-        <h1>
-          Những góc nhìn
-          <br />
-          cho một cách sống.
-        </h1>
+    <main id="main" className="public-page container journal-magazine-page">
+      <div className="page-back-row">
+        <BackButton href="/" tone="light" label="Trang chủ" />
       </div>
-      <div className="journal-grid">
-        {articles.map((a) => (
-          <article key={a.id} className="journal-card">
-            <Link href={`/journal/${a.id}`}>
+      <div className="page-heading">
+        <p className="eyebrow">CHUYÊN TRANG GÓC NHÌN ARVESSA</p>
+        <h1>
+          Hiểu rõ ánh sáng, mặt bằng
+          <br />
+          và cách một căn nhà được bàn giao.
+        </h1>
+        <p>
+          Bài viết biên tập dựa trên hồ sơ kiến trúc, mô phỏng ánh sáng và quy trình đồng hành thực tế trong hệ thống ARVESSA.
+        </p>
+      </div>
+
+      {featured && (
+        <article className="journal-featured-card">
+          <Link href={`/journal/${featured.id}`} className="journal-featured-media">
+            <ArtImage
+              src={featured.image}
+              alt={featured.imageCaption}
+              width="1440"
+              height="900"
+              fetchPriority="high"
+            />
+          </Link>
+          <div className="journal-featured-body">
+            <p className="eyebrow">
+              BÀI TIÊU ĐIỂM · {featured.category.toUpperCase()} · {readingMinutes(featured)} PHÚT ĐỌC
+            </p>
+            <h2>
+              <Link href={`/journal/${featured.id}`}>{featured.title}</Link>
+            </h2>
+            <p>{featured.subtitle}</p>
+            <div className="journal-meta-strip">
+              <span>{featured.author}</span>
+              <span>{featured.publishedAt}</span>
+              <span>{featured.projectLabel}</span>
+            </div>
+            <Link className="button" href={`/journal/${featured.id}`}>
+              Đọc bài phân tích ánh sáng →
+            </Link>
+          </div>
+        </article>
+      )}
+
+      <div className="journal-secondary-grid">
+        {secondary.map((item) => (
+          <article key={item.id} className="journal-card">
+            <Link href={`/journal/${item.id}`}>
               <ArtImage
-                src={a.image}
-                alt={`Minh họa ${a.category}`}
-                width="640"
-                height="400"
+                src={item.image}
+                alt={item.imageCaption}
+                width="800"
+                height="500"
+                loading="lazy"
               />
-              <p className="eyebrow">{a.category} / 5 PHÚT ĐỌC</p>
-              <h2>{a.title}</h2>
-              <span className="underlined-link">Đọc bài viết</span>
+              <p className="eyebrow">
+                {item.category.toUpperCase()} · {readingMinutes(item)} PHÚT ĐỌC · {item.publishedAt}
+              </p>
+              <h2>{item.title}</h2>
+              <p className="journal-card-excerpt">{item.subtitle}</p>
+              <span className="underlined-link">Đọc bài viết →</span>
             </Link>
           </article>
         ))}
@@ -571,39 +659,30 @@ export function InfoPage({ slug }: { slug: string }) {
   if (slug === "about" || slug === "brand")
     return (
       <main id="main" className="public-article">
-        <p className="eyebrow">LUXURY ARCHITECTURAL DIGITAL BRAND</p>
-        <ArtImage src={brand.primary} alt="ARVESSA" width="400" height="80" />
-        <p className="brand-line" style={{ marginTop: 24 }}>
-          {brand.line}
-        </p>
-        <h1 style={{ marginTop: 45 }}>
-          Cấu trúc rõ ràng.
+        <div className="page-back-row" style={{ marginBottom: 16 }}>
+          <BackButton href="/" tone="light" label="Trang chủ" />
+        </div>
+        <p className="eyebrow">VỀ ARVESSA · TƯ VẤN &amp; ĐỒNG HÀNH BẤT ĐỘNG SẢN</p>
+        <ArtImage src={brand.primary} alt="ARVESSA" width="320" height="64" />
+        <h1 style={{ marginTop: 28 }}>
+          Từ buổi xem nhà đầu tiên
           <br />
-          Tầm nhìn dài hạn.
-          <br />
-          Trải nghiệm liền mạch.
+          đến ngày nhận chìa khóa.
         </h1>
         <p>
-          ARVESSA là nền tảng bất động sản cao cấp kết hợp trải nghiệm số và CRM
-          doanh nghiệp. Chúng tôi đặt chất lượng không gian, sự rõ ràng của
-          thông tin và tính nhất quán trong phục vụ vào cùng một hệ thống.
+          ARVESSA là mô hình doanh nghiệp phân phối và đồng hành giao dịch bất động sản nhà ở sơ cấp qua đội ngũ tư vấn trực tiếp và mạng lưới đại lý liên kết. Mọi thông tin từ giá bán, điều kiện mở giỏ, tiến độ thanh toán đến xử lý tồn tại bàn giao đều gắn rõ một đầu mối chịu trách nhiệm.
         </p>
-        <h2>Architecture</h2>
+        <h2>Phạm vi đảm nhiệm và phần phối hợp đối tác</h2>
         <p>
-          Kiến trúc không chỉ nằm trong công trình. Nó còn thể hiện ở cách dữ
-          liệu được sắp xếp, giao diện dẫn đường và những quyết định có nền
-          tảng.
+          ARVESSA trực tiếp thực hiện tư vấn chọn căn, tổ chức tham quan, tiếp nhận hồ sơ giao dịch, đối soát công nợ theo kỳ và điều phối nghiệm thu bàn giao cùng cư dân. Các hạng mục thiết kế kỹ thuật, thi công xây dựng và quản lý vận hành tòa nhà thuộc phạm vi chủ đầu tư và đơn vị vận hành đối tác.
         </p>
-        <h2>Vision</h2>
+        <h2>Cách kiểm chứng thông tin trước khi quyết định</h2>
         <p>
-          Một lựa chọn cần nhiều hơn một hình ảnh đẹp. Tầm nhìn bắt đầu từ thông
-          tin có ngữ cảnh, từ việc hiểu những điều đã biết và những điều còn cần
-          xác minh.
+          Mỗi dự án trong danh mục (The Stillwater, Cedar House, Horizon Bay) đều tách bạch ảnh phối cảnh minh họa với thông số diện tích, mặt bằng và trạng thái giỏ hàng. Khách hàng có thể đặt lịch xem thực tế, đối chiếu tối đa 4 căn cùng tiêu chí và theo dõi lịch thanh toán ngay trong tài khoản riêng.
         </p>
-        <h2>Experience</h2>
+        <h2>Trách nhiệm sau ngày ký hợp đồng</h2>
         <p>
-          Từ khám phá dự án đến đặt lịch và theo dõi hồ sơ, mỗi điểm chạm cần rõ
-          mục đích và tiếp nối được hành trình trước đó.
+          Khi phát sinh chi tiết cần hiệu chỉnh lúc nhận nhà — như gioăng cửa ban công hay bản lề tủ bếp — đội ngũ CSKH ghi nhận mã phiếu, hẹn mốc kiểm tra cụ thể với kỹ thuật và chỉ đóng hồ sơ sau khi cư dân xác nhận đạt.
         </p>
         {slug === "brand" && (
           <>

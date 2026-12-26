@@ -38,11 +38,16 @@ export function Leads() {
     window.history.pushState(null, "", url);
   }
   const writable = !!session && canWrite(session.role, "leads");
-  const rows = data.leads.filter(
-    (l) =>
-      (session?.role !== "sales" || l.assignee === session.id) &&
-      (!status || l.status === status),
-  );
+  const rows = data.leads.filter((l) => {
+    if (session?.role === "sales" && l.assignee !== session.id) return false;
+    if (
+      session?.role === "agency" &&
+      l.agencyId !== session.agencyId &&
+      l.assignee !== session.id
+    )
+      return false;
+    return !status || l.status === status;
+  });
   const current = rows.find((l) => l.id === selected);
   const candidates=rows.filter(l=>l.id!==selected&&(!council||!["Đã chuyển","Đã hợp nhất"].includes(l.status)));
   const target=candidates.find(l=>l.id===mergeTarget);

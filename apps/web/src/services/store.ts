@@ -12,7 +12,6 @@ import {
   getApiBaseUrl,
 } from "./adapters";
 import { unitType, initialPrice } from "@/domain/inventory";
-import { council } from "@/lib/council";
 import { sound } from "@/lib/sound";
 import { createSeed } from "./mocks/seed";
 const DATA_KEY = "arvessa.demo.v1",
@@ -74,15 +73,26 @@ const read = (): DemoState | null => {
       data[key] = { ...defaults[key], ...existing };
     }
     const restored = data as DemoState;
-    if (!restored.employees.some((e) => e.id === "staff-hr"))
-      restored.employees.push({
-        ...defaults.employees.find((e) => e.id === "staff-hr")!,
-      });
-    if (council && !restored.councilVersion) {
-      restored.councilVersion = 1;
-      for (const staff of defaults.employees.filter((e) => e.id.endsWith("-2")))
-        if (!restored.employees.some((e) => e.id === staff.id))
-          restored.employees.push({ ...staff });
+    for (const defEmp of defaults.employees) {
+      const existing = restored.employees.find((e) => e.id === defEmp.id);
+      if (!existing) {
+        restored.employees.push(structuredClone(defEmp));
+      } else {
+        existing.personId ??= defEmp.personId;
+        existing.title ??= defEmp.title;
+        existing.branch ??= defEmp.branch;
+        existing.agencyId ??= defEmp.agencyId;
+        existing.approvalLimitVnd ??= defEmp.approvalLimitVnd;
+        existing.secondaryRoles ??= defEmp.secondaryRoles;
+      }
+    }
+    if ((restored.councilVersion ?? 1) < 2) {
+      restored.councilVersion = 2;
+      if (!restored.priceProposals?.length) restored.priceProposals = structuredClone(defaults.priceProposals);
+      if (!restored.agencyAllocations?.length) restored.agencyAllocations = structuredClone(defaults.agencyAllocations);
+      if (!restored.leadDuplicates?.length) restored.leadDuplicates = structuredClone(defaults.leadDuplicates);
+      if (!restored.reconciliations?.length) restored.reconciliations = structuredClone(defaults.reconciliations);
+      if (!restored.accessRequests?.length) restored.accessRequests = structuredClone(defaults.accessRequests);
     }
     for (const unit of restored.properties) {
       const project = restored.projects.find((p) => p.id === unit.projectId);
@@ -250,10 +260,9 @@ export const useDemo = create<Store>((set, get) => ({
     };
   },
   login: (role, employeeId) => {
-    const staffId = employeeId ?? "staff-" + role;
-    const employee = activeStaff(get().data.employees, role).find(
-      (e) => e.id === staffId,
-    );
+    const candidates = activeStaff(get().data.employees, role);
+    const staffId = employeeId ?? candidates[0]?.id ?? "staff-" + role;
+    const employee = candidates.find((e) => e.id === staffId);
     if (role !== "buyer" && !employee) {
       set({
         notice:
@@ -261,9 +270,16 @@ export const useDemo = create<Store>((set, get) => ({
       });
       return false;
     }
-    const session = {
+    const session: Session = {
       role,
       id: role === "buyer" ? "buyer-demo" : staffId,
+      personId:
+        role === "buyer"
+          ? "person-minh-anh"
+          : employee?.personId ?? `person-${staffId}`,
+      agencyId: employee?.agencyId,
+      title: employee?.title,
+      department: employee?.team,
       name:
         role === "buyer"
           ? get().data.customers.find((c) => c.id === "buyer-demo")?.name ||

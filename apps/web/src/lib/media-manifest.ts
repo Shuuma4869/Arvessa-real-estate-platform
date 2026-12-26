@@ -41,26 +41,19 @@ function signatureImage(id: string, alt: string): Media {
 
 export const arrival: Record<"lake" | "home" | "pool", Media> = {
   lake: {
-    id: "stillwater-orbit-film",
+    id: "stillwater-hero-architecture",
     projectId: "stillwater",
-    type: "video",
-    desktopSource: {
-      mp4: "/media/stillwater-hero-orbit.mp4",
-    },
-    mobileSource: {
-      mp4: "/media/stillwater-hero-orbit-mobile.mp4",
-    },
-    duration: 12,
-    poster: "/images/signature/stillwater-aerial-masterplan.webp",
-    mobilePoster: "/images/signature/stillwater-aerial-masterplan-mobile.webp",
-    fallback: "/images/signature/stillwater-tower-elevation.webp",
-    height: 900,
-    aspectRatio: "1600:900",
-    alt: "Toàn cảnh kiến trúc ven sông The Stillwater — chuyển động quỹ đạo",
+    type: "image",
+    poster: "/images/signature/stillwater-hero-landscape.webp",
+    mobilePoster: "/images/signature/stillwater-hero-portrait.webp",
+    fallback: "/images/signature/stillwater-arrival-lobby-4k.webp",
+    height: 1080,
+    aspectRatio: "1920:1080",
+    alt: "Ảnh phối cảnh kiến trúc The Stillwater nhìn từ lối dạo ven hồ bơi nước mặn vào hai tháp 6 tầng vòm đá travertine",
     license: "ARVESSA Architectural Studio",
     quality: "editorial",
     preload: "none",
   },
-  home: signatureImage("stillwater-360-living", "Không gian phòng khách hoàng hôn"),
+  home: signatureImage("stillwater-360-living", "Không gian phòng khách căn mẫu A0302"),
   pool: signatureImage("stillwater-arrival", "Sảnh đón và đài phun nước lúc chạng vạng"),
 };

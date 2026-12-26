@@ -83,10 +83,60 @@ export type Command =
   | { type: "preferences"; values: Partial<Preferences> }
   | { type: "cms"; values: Record<string, string>; revision?: number }
   | { type: "cms-restore"; version: number; revision: number; key: string }
-  | { type: "transfer"; reason?:string;from: string; to: string }
+  | { type: "transfer"; reason?: string; from: string; to: string }
+  | {
+      type: "price-proposal";
+      action: "create" | "legal-check" | "approve" | "reject" | "publish";
+      id?: string;
+      propertyId?: string;
+      proposedPrice?: number;
+      effectiveFrom?: string;
+      effectiveUntil?: string;
+      reason?: string;
+    }
+  | {
+      type: "lead-duplicate";
+      action: "merge" | "reject";
+      id: string;
+      assignee?: string;
+      note?: string;
+    }
+  | {
+      type: "agency-allocation";
+      action: "create" | "revoke" | "expire" | "register-lead";
+      id?: string;
+      agencyId?: string;
+      agencyName?: string;
+      projectId?: string;
+      propertyIds?: string[];
+      validUntil?: string;
+      leadName?: string;
+      leadPhone?: string;
+      propertyId?: string;
+      note?: string;
+    }
+  | {
+      type: "reconcile-variance";
+      action: "confirm-partial" | "hold-variance" | "match-full" | "approve-controller";
+      id: string;
+      note?: string;
+      key?: string;
+    }
+  | {
+      type: "access-request";
+      action: "request" | "grant" | "revoke";
+      id?: string;
+      employeeId?: string;
+      targetRole?: Role;
+      scope?: string;
+      reason?: string;
+      expiresAt?: string;
+    }
   | { type: "reset"; confirmed?: boolean; sample?: "missing" | "difference" | "refund" | "support" | "live-ops" };
 export interface Actor {
-  accessRevision?:number;
+  accessRevision?: number;
+  personId?: string;
+  agencyId?: string;
   role: Role;
   id: string;
 }

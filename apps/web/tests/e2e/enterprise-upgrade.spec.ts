@@ -17,10 +17,12 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     expect(health.status()).toBe(200);
     const body = await health.json();
     expect(body.status).toBe("ok");
-    // The v1 preview reports its legacy scope. HR is part of the frontend roster.
-    expect(body.capabilities.rbacRoles).toBe(9);
-    expect(new Set(roles).size).toBe(10);
+    expect(body.capabilities.rbacRoles).toBe(18);
+    expect(body.capabilities.businessRoles).toBe(17);
+    expect(new Set(roles).size).toBe(18);
     expect(roles).toContain("hr");
+    expect(roles).toContain("finance_controller");
+    expect(roles).toContain("agency");
 
     const projects = await request.get("/api/v1/projects");
     expect(projects.status()).toBe(200);
@@ -133,7 +135,9 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     await page.waitForTimeout(250);
 
     // Penthouse cutaway + hover pin 02 (top area) -> verify popover stays INSIDE viewport (top >= 60)
-    await page.getByRole("button", { name: /^PENTHOUSE$/i }).click();
+    await page.getByRole("button", { name: /^Chọn căn \(T1–T6\)$/i }).click();
+    await page.locator(".sig-floor-tabs button", { hasText: /^T6$/ }).click();
+    await page.locator(".sig-open-cutaway-btn").click();
     await page.waitForTimeout(800);
     const pin02 = page.locator(".sig-room-pin", { hasText: "02" }).first();
     await pin02.hover();
@@ -150,7 +154,7 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     await page.waitForTimeout(250);
 
     // Arrival: verify cards swap cleanly
-    await page.getByRole("button", { name: /^ARRIVAL$/i }).click();
+    await page.getByRole("button", { name: /^Sảnh đón$/i }).click();
     await page.waitForTimeout(600);
     await page.getByRole("button", { name: /Sảnh đón chính/i }).click();
     await page.waitForTimeout(700);
@@ -222,17 +226,18 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     expect(serious, JSON.stringify(serious.map((v) => ({ id: v.id, nodes: v.nodes.length })))).toHaveLength(0);
   });
 
-  test("Redesigned Login Portal, 1-Click Live-Ops Sales & 10-Role Executive Dashboards + axe AA", async ({ page }) => {
+  test("Redesigned Login Portal, 1-Click Live-Ops Sales & 17-Role Executive Dashboards + axe AA", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".auth-persona-grid")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Vào với dữ liệu Doanh nghiệp đầy đủ/i })).toBeVisible();
-    await page.waitForTimeout(700);
+    await page.getByRole("tab", { name: /Trải nghiệm 17 vai/i }).click();
+    await expect(page.locator(".auth-demo-directory")).toBeVisible();
+    await expect(page.locator(".auth-liveops-btn").first()).toBeVisible();
+    await page.waitForTimeout(500);
     await capture(page, "r5-signin-1440.png");
 
     // 1-click Live-Ops directly as Sales
     await page.getByLabel("Vai trò trình diễn").selectOption("sales");
-    await page.getByRole("button", { name: /Vào với dữ liệu Doanh nghiệp đầy đủ/i }).click();
+    await page.locator(".auth-liveops-btn").first().click();
     await expect(page).toHaveURL(/\/crm\/dashboard/, { timeout: 15000 });
     await expect(page.locator(".exec-deck")).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Đang xem phiên khởi tạo trống")).toHaveCount(0);

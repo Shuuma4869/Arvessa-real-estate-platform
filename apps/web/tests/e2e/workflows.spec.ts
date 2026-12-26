@@ -35,7 +35,7 @@ test("public landing → project → detail and carousel keyboard", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Một nhịp sống khác",
+    "Từ buổi xem nhà đầu tiên",
   );
   const carousel = page.getByRole("region", { name: "Bộ sưu tập dự án" });
   await carousel.focus();
@@ -289,7 +289,7 @@ test("all CRM modules and management modules render without runtime errors", asy
   test.setTimeout(120000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await login(page, "admin");
+  await login(page, "manager");
   for (const moduleKey of [
     "dashboard",
     "leads",
@@ -310,16 +310,12 @@ test("all CRM modules and management modules render without runtime errors", asy
     await expect(page.locator(".workspace-heading h1")).toBeVisible();
     await expect(page.getByText("Chưa tải được không gian.")).toHaveCount(0);
   }
-  for (const moduleKey of [
-    "dashboard",
-    "teams",
-    "approvals",
-    "inventory",
-    "finance",
-    "security",
-    "cms",
-    "settings",
-  ]) {
+  for (const moduleKey of ["dashboard", "teams", "approvals", "inventory", "finance"]) {
+    await page.goto("/management/" + moduleKey);
+    await expect(page.locator(".workspace-heading h1")).toBeVisible();
+  }
+  await login(page, "admin");
+  for (const moduleKey of ["security", "cms", "settings"]) {
     await page.goto("/management/" + moduleKey);
     await expect(page.locator(".workspace-heading h1")).toBeVisible();
   }

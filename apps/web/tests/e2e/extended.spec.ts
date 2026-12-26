@@ -29,12 +29,12 @@ async function deposit(page: Page) {
 async function approve(page: Page, kind: string, approved = true) {
   if (council) {
     const contract = kind === "Duyệt hợp đồng";
-    await login(page, contract ? "legal" : "finance");
-    if (contract || kind === "Điều chỉnh cọc demo") {
+    await login(page, contract ? "legal" : "finance_controller");
+    if (contract) {
       await page.goto("/crm/dashboard");
       await page.getByRole("button", { name: /Đổi nhân viên/ }).click();
       await expect(page.getByRole("button", { name: /Đổi nhân viên/ }))
-        .toContainText(contract ? "Lâm Ngọc" : "Duy An");
+        .toContainText("Lâm Ngọc");
     }
   } else {
     await login(page, "admin");
@@ -98,6 +98,7 @@ test("refund rejection then approval updates linked buyer payment and stock", as
   ).toBeVisible();
   await approve(page, "Hoàn tiền demo");
   if (council) {
+    await login(page, "finance");
     await page.goto("/crm/dashboard");
     await page.getByRole("link",{name:/Đã duyệt, chờ chi · 1 hồ sơ/}).click();
     await expect(page.getByRole("combobox",{name:"Đối soát",exact:true})).toHaveValue("Đã duyệt, chờ chi");
@@ -129,7 +130,7 @@ test("waitlist buyer → sales callback and project inventory extension", async 
   await page.goto("/crm/reservations");
   await page.getByRole("button", { name: "Đánh dấu đã liên hệ" }).click();
   await expect(page.getByRole("table")).toContainText("Đã liên hệ demo");
-  await login(page, "admin");
+  await login(page, "manager");
   await page.goto("/management/inventory");
   await page.getByLabel("Số tầng / tháp (chỉ thêm)").fill("7");
   await page.getByRole("button", { name: "Lưu cấu hình dự án demo" }).click();
@@ -153,9 +154,10 @@ test("public consultation creates CRM record and CMS updates landing", async ({
     .fill("Tìm hiểu căn A0302");
   await page.getByRole("button", { name: "Lưu yêu cầu tư vấn demo" }).click();
   await expect(page.getByText("Đã ghi nhận trong demo.")).toBeVisible();
-  await login(page, "admin");
+  await login(page, "crm_coordinator");
   await page.goto("/crm/leads");
   await expect(page.getByRole("table")).toContainText("Khách Website QA");
+  await login(page, "admin");
   await page.goto("/management/cms");
   await page
     .getByLabel("Tiêu đề landing")
@@ -180,17 +182,17 @@ test("signup validates password, verifies OTP, keeps profile but no password", a
   page,
 }) => {
   await page.goto("/sign-up");
-  await page.getByLabel("Tên hiển thị demo").fill("Khách Mới QA");
-  await page.getByLabel("Email demo").fill("newqa@example.test");
-  await page.getByLabel("Mật khẩu mô phỏng").fill("short");
+  await page.getByLabel("Họ và tên").fill("Khách Mới QA");
+  await page.getByLabel("Email đăng nhập").fill("newqa@example.test");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("short");
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
   await expect(page.locator(".error-text")).toContainText("8 ký tự");
-  await page.getByLabel("Mật khẩu mô phỏng").fill("DemoOnly123!");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("DemoOnly123!");
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
-  await page.getByLabel("Mã xác minh demo").fill("123456");
+  await page.getByLabel("Mã xác minh").fill("123456");
   await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
   await expect(page.locator(".error-text")).toContainText("chưa đúng");
-  await page.getByLabel("Mã xác minh demo").fill("246810");
+  await page.getByLabel("Mã xác minh").fill("246810");
   await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
   await expect(page).toHaveURL(/buyer\/dashboard/);
   await page.goto("/buyer/profile");
@@ -203,9 +205,9 @@ test("signup validates password, verifies OTP, keeps profile but no password", a
     ),
   ).not.toContain("DemoOnly123!");
   await page.goto("/forgot-password");
-  await page.getByRole("button", { name: "Mở quy trình đặt lại demo" }).click();
+  await page.getByRole("button", { name: /đặt lại mật khẩu/i }).click();
   await expect(page).toHaveURL(/reset-password/);
-  await page.getByLabel("Mật khẩu mô phỏng").fill("ResetOnly123!");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("ResetOnly123!");
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
   await expect(page).toHaveURL(/verify/);
 });
@@ -286,7 +288,7 @@ test("extended accessibility, responsive workspace and visual evidence", async (
       )
       .toEqual([]);
   }
-  await login(page, "admin");
+  await login(page, "manager");
   for (const path of ["/crm/leads", "/crm/pipeline", "/management/approvals"]) {
     await page.goto(path);
     const result = await new AxeBuilder({ page })
@@ -451,17 +453,25 @@ test("WebGL unavailable recovers to keyboard-operable 2D", async ({ page }) => {
     page.getByRole("link", { name: "Khám phá căn B0402" }),
   ).toBeVisible();
 });
-test("all ten demo roles land in allowed areas", async ({ page }) => {
+test("all 18 demo roles land in allowed areas", async ({ page }) => {
   for (const role of [
-    "buyer",
-    "sales",
+    "executive",
+    "manager",
     "leader",
-    "support",
+    "sales",
+    "marketing",
+    "crm_coordinator",
+    "product_pricing",
+    "sales_admin",
+    "channel_manager",
     "legal",
     "finance",
-    "manager",
-    "admin",
+    "finance_controller",
+    "support",
     "hr",
+    "admin",
+    "buyer",
+    "agency",
     "platform",
   ]) {
     await login(page, role);
@@ -608,6 +618,7 @@ test("L01 L02 L09 · reassignment, independent beneficiaries and delivery before
   await page.getByRole("button",{name:"Xác nhận",exact:true}).click();
   const dialog=page.getByRole("dialog");
   await expect(dialog).toHaveCount(0);
+  await page.getByLabel("Tìm trong bảng").fill("Linh Trần");
   await page.getByRole("row").filter({hasText:"Linh Trần"}).getByRole("button",{name:/Mở hồ sơ/}).click();
   await dialog.locator("select").first().selectOption("leader");
   await dialog.getByRole("button",{name:"Lưu hồ sơ demo"}).click();

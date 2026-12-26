@@ -94,6 +94,7 @@ test("bàn giao lịch thay đổi cả dashboard và danh sách của chuyên v
   await page.getByRole("button", { name: "Chuyển giao hồ sơ demo" }).click();
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await signIn(page, "manager");
   await page.goto("/crm/appointments");
   await expect(
     page.getByRole("row").filter({ hasText: "A0302" }),
@@ -115,8 +116,8 @@ test("luồng quên mật khẩu xác minh mã và giữ hồ sơ khách sau t�
   page,
 }) => {
   await page.goto("/forgot-password");
-  await page.getByRole("button", { name: "Mở quy trình đặt lại demo" }).click();
-  const password = page.getByLabel("Mật khẩu mô phỏng");
+  await page.getByRole("button", { name: /đặt lại mật khẩu/i }).click();
+  const password = page.getByLabel("Mật khẩu", { exact: true });
   await password.fill("short");
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
   await expect(page.locator("form [role=alert]")).toContainText(
@@ -125,7 +126,7 @@ test("luồng quên mật khẩu xác minh mã và giữ hồ sơ khách sau t�
   const demoPassword = "DemoOnly7X";
   await password.fill(demoPassword);
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
-  const otp = page.getByLabel("Mã xác minh demo");
+  const otp = page.getByLabel(/Mã xác minh/);
   await otp.fill("111111");
   await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
   await expect(page.locator("form [role=alert]")).toContainText(
@@ -145,7 +146,7 @@ test("luồng quên mật khẩu xác minh mã và giữ hồ sơ khách sau t�
 test("xuất báo cáo theo dự án và kỳ, lưu cấu hình quản trị qua lần tải lại", async ({
   page,
 }) => {
-  await signIn(page, "admin");
+  await signIn(page, "manager");
   await page.goto("/management/dashboard");
   const stock = page.getByRole("link", { name: /Căn còn trống/ });
   const available = await stock.locator("strong").innerText();
@@ -164,6 +165,7 @@ test("xuất báo cáo theo dự án và kỳ, lưu cấu hình quản trị qua
   const records = (await readFile(file, "utf8")).trim().split(/\r?\n/).slice(1);
   expect(records).toHaveLength(48);
   expect(records.every((row) => row.includes("stillwater"))).toBe(true);
+  await signIn(page, "admin");
   await page.goto("/management/settings");
   await page.getByLabel("Tên tổ chức demo").fill("ARVESSA Concierge");
   await page.getByRole("button", { name: "Lưu cấu hình demo" }).click();
@@ -180,7 +182,7 @@ test("xuất báo cáo theo dự án và kỳ, lưu cấu hình quản trị qua
       .getByRole("row")
       .filter({ has: page.getByRole("cell", { name: "cms", exact: true }) })
       .first(),
-  ).toContainText("Quản trị công ty");
+  ).toContainText("Quản trị");
 });
 
 test("yêu cầu hỗ trợ đi từ khách sang chăm sóc rồi mở lại cùng hội thoại", async ({

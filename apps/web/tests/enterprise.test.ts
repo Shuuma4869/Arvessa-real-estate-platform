@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createSeed } from "@/services/mocks/seed";
 import { executeCommand } from "@/services/mocks/engine";
 import { Actor, Command } from "@/services/contracts/commands";
-import { DemoState, roles } from "@/domain/types";
+import { businessRoles, DemoState, roles, technicalRoles } from "@/domain/types";
 import {
   canEnter,
   canModule,
@@ -160,15 +160,19 @@ describe("Hồ sơ và phạm vi hoạt động", () => {
     delete state.audit[1].actorId;
     expect(workspaceActivity(state, buyer)).toHaveLength(1);
   });
-  it("duy trì 84 căn và đủ 14/8 module với phạm vi chín vai trò", () => {
+  it("duy trì 84 căn và đủ 14/8 module với phạm vi 17 vai trò nghiệp vụ + 1 kỹ thuật", () => {
     expect(state.properties).toHaveLength(84);
     expect(new Set(state.properties.map((p) => p.id)).size).toBe(84);
-    expect(roles).toHaveLength(10);
+    expect(businessRoles).toHaveLength(17);
+    expect(technicalRoles).toHaveLength(1);
+    expect(roles).toHaveLength(18);
     expect(crmModules).toHaveLength(14);
     expect(managementModules).toHaveLength(8);
     for (const role of roles) {
       expect(canEnter(role, "buyer")).toBe(role === "buyer");
-      expect(canModule(role, "crm", "personal")).toBe(role !== "buyer"&&role!=="hr");
+      expect(canModule(role, "crm", "personal")).toBe(
+        !["buyer", "hr"].includes(role),
+      );
       expect(canModule(role, "management", "security")).toBe(
         ["admin", "platform"].includes(role),
       );
@@ -176,7 +180,7 @@ describe("Hồ sơ và phạm vi hoạt động", () => {
   });
 });
 it("khóa nội dung chiến dịch đang duyệt và mở lại khi bị trả về", () => {
-  const admin: Actor = { role: "admin", id: "staff-admin" };
+  const marketing: Actor = { id: "staff-marketing", role: "marketing" };
   const id = state.campaigns[0].id;
   const request: Command = {
     type: "request",
@@ -186,15 +190,15 @@ it("khóa nội dung chiến dịch đang duyệt và mở lại khi bị trả 
     value: "",
   };
   expect(() => run(request, sales)).toThrow("Không có quyền");
-  const approval = run(request, admin);
+  const approval = run(request, marketing);
   const save: Command = {
     type: "save",
     entity: "campaigns",
     values: { id, title: "Thông báo sự kiện", content: "Ngày mở cửa" },
   };
   expect(state.campaigns[0].status).toBe("Chờ duyệt");
-  expect(() => run(save, admin)).toThrow("chờ duyệt");
-  expect(() => run({ type: "delete", entity: "campaigns", id }, admin)).toThrow(
+  expect(() => run(save, marketing)).toThrow("chờ duyệt");
+  expect(() => run({ type: "delete", entity: "campaigns", id }, marketing)).toThrow(
     "bản nháp",
   );
   run(
@@ -206,7 +210,7 @@ it("khóa nội dung chiến dịch đang duyệt và mở lại khi bị trả 
     },
     { role: "manager", id: "staff-manager" },
   );
-  run(save, admin);
+  run(save, marketing);
   expect(state.campaigns[0].status).toBe("Bản nháp");
 });
 

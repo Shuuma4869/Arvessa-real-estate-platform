@@ -751,12 +751,12 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
 
   if (role === "hr") return null;
 
-  // Admin: 10-role RBAC matrix & audit stream
+  // Admin: 17-role + platform RBAC matrix & audit stream
   const recentAudit = data.audit.slice(-3).reverse();
   return (
     <section
       className="exec-deck exec-split"
-      aria-label="Quản trị hệ thống 10 vai trò"
+      aria-label="Quản trị hệ thống 17 vai trò nghiệp vụ"
     >
       <div>
         <p className="eyebrow">

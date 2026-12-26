@@ -15,50 +15,51 @@ import "./public-spatial.css";
 
 const landingFaqs = [
   {
-    q: "Mô hình Showroom 3D và Tổng mặt bằng có khớp dữ liệu tồn kho không?",
-    a: "Toàn bộ trạng thái căn hộ (Trống, Đang giữ, Đã đặt cọc, Đã bán), diện tích và bảng giá đều đọc từ cùng một nguồn dữ liệu nghiệp vụ duy nhất xuyên suốt trang chủ, /explorer, /showroom và CRM 10 vai trò.",
+    q: "ARVESSA đảm nhận vai trò gì trong quá trình tôi tìm và mua nhà?",
+    a: "ARVESSA đồng hành từ bước tìm hiểu dự án, tổ chức tham quan căn mẫu, đối chiếu hồ sơ và lịch thanh toán đến điều phối nghiệm thu bàn giao. Công tác thi công xây dựng và quản lý vận hành tòa nhà thuộc phạm vi chủ đầu tư và đơn vị vận hành đối tác.",
   },
   {
-    q: "Tôi có thể chuyển đổi giữa mặt cắt kiến trúc và mô hình WebGL trực tiếp?",
-    a: "Có. Trong /showroom bạn có thể chọn tầng, kéo thanh thời gian ngày ↔ đêm, mở góc nhìn cầu 360° từng phòng, đồng thời chuyển ngay sang sa bàn WebGL độ chi tiết cao (/showroom?view=cinema) chỉ với một nút bấm.",
+    q: "Dữ liệu căn hộ trên Tổng mặt bằng, Showroom 3D và trang Tìm căn có khớp nhau không?",
+    a: "Có. Tình trạng từng căn (Còn trống, Đang giữ, Đã cọc, Đã bán), diện tích và mức giá minh họa đều đọc từ cùng một danh mục dữ liệu duy nhất xuyên suốt toàn bộ giao diện.",
   },
   {
-    q: "Hệ thống demo có thực hiện giao dịch hoặc gửi dữ liệu ra bên ngoài không?",
-    a: "Không. Phiên bản này vận hành hoàn toàn trên trình duyệt bằng bộ nhớ cục bộ (localStorage/sessionStorage), không thu tiền thật, không gửi email/SMS thật và tuân thủ nguyên tắc tối thiểu hóa dữ liệu (PDPL 91/2025).",
+    q: "Nếu ngày nhận bàn giao phát hiện lỗi hoàn thiện nhỏ thì ai theo dõi xử lý?",
+    a: "Bộ phận CSKH và Bàn giao lập phiếu kiểm tra gắn đúng mã căn, hẹn mốc xử lý cùng đội kỹ thuật đối tác và chỉ đóng phiếu sau khi gia chủ kiểm tra lại và xác nhận đạt.",
   },
   {
-    q: "Làm thế nào để trải nghiệm đầy đủ 10 vai trò vận hành doanh nghiệp?",
-    a: "Truy cập trang Đăng nhập (/sign-in) và chọn bất kỳ vai trò nào từ Khách mua, Tư vấn viên, Trưởng nhóm, CSKH, Pháp chế, Tài chính, Nhân sự, Giám đốc kinh doanh đến Quản trị công ty và Quản trị nền tảng để vào bảng điều khiển chuyên biệt.",
+    q: "Phiên bản này có thu tiền thật hay gửi thông tin cá nhân ra bên ngoài không?",
+    a: "Không. Đây là phiên bản trình diễn frontend chạy hoàn toàn cục bộ trên trình duyệt, không thu tiền thật, không gửi email/SMS ra ngoài và không yêu cầu nhập thông tin nhạy cảm thật.",
   },
 ];
 
-const perspectiveCards = [
+const ecosystemSteps = [
   {
-    eyebrow: "KIẾN TRÚC & ÁNH SÁNG",
-    title: "Mặt cắt không gian ngày & đêm",
-    copy: "So sánh sắc độ vật liệu đá tự nhiên, gỗ óc chó và hệ kính Low-E từ nắng sớm đến hoàng hôn ven sông.",
-    img: "/images/signature/stillwater-cutaway-day.webp",
-    href: "/showroom",
-    cta: "Mở mặt cắt A0302",
-    icon: Layers,
+    step: "01",
+    phase: "Tư vấn & chọn căn",
+    owner: "Chuyên viên kinh doanh & Điều phối",
+    buyerGets: "Danh sách căn phù hợp, bảng so sánh 2–4 căn và lịch tham quan riêng.",
+    partnerNote: "Áp dụng cho cả kênh trực tiếp và đại lý ủy quyền.",
   },
   {
-    eyebrow: "TỔNG MẶT BẰNG",
-    title: "Điều hướng đa tháp & lọc giỏ hàng",
-    copy: "Xem vị trí từng tòa tháp trên toàn cảnh sông nước, lọc theo tầng và lưu nhanh vào danh sách so sánh.",
-    img: "/images/signature/stillwater-aerial-masterplan.webp",
-    href: "/explorer?mode=aerial",
-    cta: "Xem tổng mặt bằng",
-    icon: Compass,
+    step: "02",
+    phase: "Hồ sơ & báo giá hiệu lực",
+    owner: "Sản phẩm, Pháp chế & Sales Admin",
+    buyerGets: "Bảng giá có thời hạn, hồ sơ công bố dự án và lệnh giữ căn rõ thời gian.",
+    partnerNote: "Chỉ mở giữ căn khi dự án đủ điều kiện mô phỏng.",
   },
   {
-    eyebrow: "VẬN HÀNH MINH BẠCH",
-    title: "Luồng nghiệp vụ 10 vai trò chuẩn xác",
-    copy: "Từ giữ chỗ tạm thời, đối soát đặt cọc, duyệt pháp lý đến quản trị quỹ hoàn tiền theo chuẩn kiểm toán.",
-    img: "/images/signature/stillwater-arrival.webp",
-    href: "/sign-in",
-    cta: "Trải nghiệm 10 vai trò",
-    icon: ShieldCheck,
+    step: "03",
+    phase: "Thanh toán & hợp đồng",
+    owner: "Kế toán công nợ & Kiểm soát độc lập",
+    buyerGets: "Chứng từ đối soát theo từng đợt, so sánh phiên bản hợp đồng và tiến độ minh bạch.",
+    partnerNote: "Tách biệt người lập và người duyệt kiểm soát.",
+  },
+  {
+    step: "04",
+    phase: "Bàn giao & hậu mãi",
+    owner: "CSKH & Điều phối bàn giao",
+    buyerGets: "Lịch nghiệm thu, danh sách chỉnh sửa lỗi tồn có hẹn cụ thể và quyền tái mở phiếu.",
+    partnerNote: "Đội kỹ thuật chủ đầu tư/nhà thầu thực hiện sửa chữa theo lịch phối hợp.",
   },
 ];
 
@@ -158,64 +159,62 @@ export default function Landing() {
 
       <section className="atelier-story container">
         <div className="story-copy-col">
-          <p className="eyebrow">01 / THE ARVESSA PERSPECTIVE</p>
+          <p className="eyebrow">VỀ ARVESSA · TỪ BỜ HỒ ĐẾN BẬC CỬA</p>
           <h2>
-            Từ bờ hồ
+            Chọn một căn nhà bắt đầu từ
             <br />
-            đến <em>bậc cửa.</em>
+            <em>những chi tiết kiểm chứng được.</em>
           </h2>
           <p>
-            Ở The Stillwater, mái hiên nối lối dạo ven hồ với sảnh đón thông tầng. Lên đến từng căn hộ,
-            khoảng lùi ấy trở thành ban công sâu thoáng gió — nơi ánh nắng chiều dừng lại nhẹ nhàng
-            trước hệ kính Low-E 3 lớp, mở trọn tầm nhìn ra mặt nước tĩnh lặng.
+            ARVESSA đồng hành cùng gia đình từ buổi xem dự án đầu tiên đến ngày nghiệm thu bàn giao. Thay vì dừng ở ảnh phối cảnh đẹp mắt, mọi dự án trong danh mục đều minh bạch diện tích, hướng nắng, bảng giá hiệu lực và người phụ trách ở từng cột mốc.
           </p>
-          <div className="story-metrics-strip" aria-label="Thông số kiến trúc nổi bật">
+          <div className="story-metrics-strip" aria-label="Tiêu chí minh bạch tại ARVESSA">
             <div className="story-metric-box">
-              <strong>280 m</strong>
-              <small>Mặt tiền sông thoáng mở</small>
+              <strong>3 dự án</strong>
+              <small>TP.HCM · Hà Nội · Đà Nẵng</small>
             </div>
             <div className="story-metric-box">
-              <strong>68%</strong>
-              <small>Diện tích cảnh quan xanh</small>
+              <strong>84 căn</strong>
+              <small>Đồng bộ 1 nguồn dữ liệu mẫu</small>
             </div>
             <div className="story-metric-box">
-              <strong>3,4 m</strong>
-              <small>Chiều cao trần thông thủy</small>
+              <strong>4 bước</strong>
+              <small>Tư vấn đến nghiệm thu bàn giao</small>
             </div>
             <div className="story-metric-box">
-              <strong>Low-E</strong>
-              <small>Kính hộp 3 lớp cách âm</small>
+              <strong>Rõ nguồn</strong>
+              <small>Tách bạch ảnh phối cảnh &amp; mặt bằng</small>
             </div>
           </div>
-          <div className="material-swatches" aria-label="Bảng vật liệu chủ đạo">
+          <div className="material-swatches" aria-label="Vật liệu kiến trúc tiêu biểu">
             <span className="material-swatch">
               <i style={{ background: "linear-gradient(135deg,#e7dfd0,#cbbca3)" }} />
-              Đá Travertine Ý
+              Đá Travertine mờ
             </span>
             <span className="material-swatch">
               <i style={{ background: "linear-gradient(135deg,#6b4b34,#3b2618)" }} />
-              Gỗ óc chó Bắc Mỹ
+              Gỗ óc chó hoàn thiện sáp
             </span>
             <span className="material-swatch">
               <i style={{ background: "linear-gradient(135deg,#dfc080,#9c7938)" }} />
-              Đồng xước Champagne
+              Đồng xước hoàn thiện mịn
             </span>
           </div>
           <Link className="underlined-link" href="/about">
-            Góc nhìn của ARVESSA <ArrowUpRight size={16} />
+            Tìm hiểu cách ARVESSA làm việc <ArrowUpRight size={16} />
           </Link>
         </div>
         <figure className="arrival-study">
           <ArtImage
             src="/images/signature/stillwater-arrival-lobby-4k.webp"
-            alt="Sảnh đón thông tầng đá travertine và gỗ óc chó tại The Stillwater"
+            alt="Ảnh phối cảnh minh họa sảnh đón đá travertine và gỗ óc chó tại The Stillwater"
             width={1600}
             height={1000}
             loading="lazy"
             fetchPriority="low"
             sizes="(max-width:900px) 92vw, 54vw"
           />
-          <figcaption>Sảnh đón Welcome Pavilion · Đá travertine Ý &amp; gỗ óc chó Bắc Mỹ</figcaption>
+          <figcaption>Ảnh phối cảnh minh họa · Sảnh đón The Stillwater (đá travertine &amp; gỗ óc chó)</figcaption>
         </figure>
       </section>
 
@@ -223,21 +222,43 @@ export default function Landing() {
         <div className="container">
           <div className="atelier-section-heading">
             <div>
-              <p className="eyebrow">02 / SELECTED ADDRESSES &amp; RESIDENCES</p>
+              <p className="eyebrow">DỰ ÁN TIÊU BIỂU · CÙNG MỘT CƠ SỞ SO SÁNH</p>
               <h2>
-                Những địa chỉ.
+                Ba địa chỉ.
                 <br />
-                <em>Những cách ở.</em>
+                <em>Ba nhịp sống khác nhau.</em>
               </h2>
             </div>
             <p>
-              Mỗi địa chỉ là một góc nhìn khác.
-              <br />
-              Kéo để tìm không gian của bạn.
+              So sánh The Stillwater, Cedar House và Horizon Bay theo vị trí, nhu cầu ở và trạng thái mở bán trước khi chọn từng căn.{" "}
+              <Link className="underlined-link" href="/projects">Xem toàn bộ danh mục dự án ↗</Link>
             </p>
           </div>
         </div>
         <ImmersivePropertyCarousel />
+      </section>
+
+      <section id="he-sinh-thai" className="atelier-journey container">
+        <p className="eyebrow">HỆ SINH THÁI PHỤC VỤ · THEO MỘT CĂN HỘ XUYÊN SUỐT</p>
+        <h2>
+          Từ lúc chọn căn đến bàn giao,
+          <br />
+          <em>luôn rõ ai tiếp nhận bước tiếp theo.</em>
+        </h2>
+        <div>
+          {ecosystemSteps.map((item) => (
+            <Link key={item.step} href={item.step === "01" ? "/discover" : item.step === "02" ? "/properties/A0302" : item.step === "03" ? "/buyer/payments" : "/journal/handover-balcony-door"}>
+              <small>{item.step} · {item.owner}</small>
+              <div>
+                <span>{item.phase}</span>
+                <small className="journey-desc">
+                  {item.buyerGets} ({item.partnerNote})
+                </small>
+              </div>
+              <ArrowUpRight size={18} />
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="atelier-spatial container">
@@ -431,86 +452,103 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="atelier-journey container">
-        <p className="eyebrow">06 / A CONSIDERED JOURNEY</p>
-        <h2>
-          Mọi bước đi.
-          <br />
-          <em>Đều rõ ràng.</em>
-        </h2>
-        <div>
-          {[
-            ["01", "Khám phá", "Lọc tồn kho theo tháp, tầng, hướng và ngân sách thực tế.", "/discover"],
-            ["02", "Trải nghiệm", "Đặt lịch tham quan riêng tư hoặc khám phá trước qua 3D/360°.", "/appointments"],
-            ["03", "Lựa chọn", "Đối chiếu bản vẽ CAD, dự toán 4 đợt và thông số phòng.", "/properties/A0302"],
-            ["04", "Tiếp nối", "Theo dõi giữ căn, đối soát cọc, hợp đồng và bàn giao.", "/buyer/dashboard"],
-          ].map(([n, title, desc, href]) => (
-            <Link key={n} href={href}>
-              <small>{n}</small>
-              <div>
-                <span>{title}</span>
-                <small className="journey-desc">{desc}</small>
-              </div>
-              <ArrowUpRight size={18} />
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <section className="atelier-perspectives container">
         <div className="atelier-section-heading">
           <div>
-            <p className="eyebrow">07 / PERSPECTIVES &amp; STANDARDS</p>
+            <p className="eyebrow">VĂN HÓA PHỤC VỤ &amp; CHUYÊN TRANG GÓC NHÌN</p>
             <h2>
-              Ba góc nhìn.
+              Khi ngày bàn giao có một cánh cửa chưa khép khít,
               <br />
-              <em>Một chuẩn mực vận hành.</em>
+              <em>ai theo việc này đến cùng?</em>
             </h2>
           </div>
-          <Link className="underlined-link" href="/showroom">
-            Khám phá Showroom 3D <ArrowUpRight size={17} />
+          <Link className="underlined-link" href="/journal">
+            Mở chuyên trang Góc nhìn <ArrowUpRight size={17} />
           </Link>
         </div>
         <div className="perspective-grid">
-          {perspectiveCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <article key={card.href} className="perspective-card">
-                <div className="perspective-media">
-                  <ArtImage
-                    src={card.img}
-                    alt={card.title}
-                    width={800}
-                    height={450}
-                    loading="lazy"
-                    sizes="(max-width:768px) 92vw, 31vw"
-                  />
-                  <span className="perspective-icon" aria-hidden="true">
-                    <Icon size={16} />
-                  </span>
-                </div>
-                <div className="perspective-body">
-                  <p className="eyebrow">{card.eyebrow}</p>
-                  <h3>{card.title}</h3>
-                  <p>{card.copy}</p>
-                  <Link href={card.href} className="underlined-link" onClick={() => sound("ui.tap")}>
-                    {card.cta} <ArrowUpRight size={15} />
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
+          <article className="perspective-card">
+            <div className="perspective-media">
+              <ArtImage
+                src="/images/signature/stillwater-360-living.webp"
+                alt="So sánh ánh sáng phòng khách A0302 lúc 8 giờ sáng và 16 giờ chiều"
+                width={800}
+                height={450}
+                loading="lazy"
+                sizes="(max-width:768px) 92vw, 31vw"
+              />
+              <span className="perspective-icon" aria-hidden="true">
+                <Layers size={16} />
+              </span>
+            </div>
+            <div className="perspective-body">
+              <p className="eyebrow">ÁNH SÁNG &amp; KIẾN TRÚC</p>
+              <h3>Cùng một phòng khách A0302, 8 giờ và 16 giờ khác nhau thế nào?</h3>
+              <p>Đối chiếu cùng một góc camera mô phỏng trong căn mẫu hướng Đông Nam để thấy chiều sâu ban công giảm chói ra sao.</p>
+              <Link href="/journal/light-and-space" className="underlined-link" onClick={() => sound("ui.tap")}>
+                Đọc bài phân tích ánh sáng <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          </article>
+
+          <article className="perspective-card">
+            <div className="perspective-media">
+              <ArtImage
+                src="/images/signature/stillwater-arrival-lobby-4k.webp"
+                alt="Quy trình 4 bước xử lý lỗi bàn giao tại ARVESSA"
+                width={800}
+                height={450}
+                loading="lazy"
+                sizes="(max-width:768px) 92vw, 31vw"
+              />
+              <span className="perspective-icon" aria-hidden="true">
+                <ShieldCheck size={16} />
+              </span>
+            </div>
+            <div className="perspective-body">
+              <p className="eyebrow">VĂN HÓA &amp; BÀN GIAO</p>
+              <h3>Cánh cửa ban công chưa khép khít: 4 bước theo đến cùng</h3>
+              <p>Ghi nhận có mã phiếu, điều phối kỹ thuật theo hạn SLA, nghiệm thu lại cùng gia chủ và giữ quyền tái mở nếu lỗi lặp lại.</p>
+              <Link href="/journal/handover-balcony-door" className="underlined-link" onClick={() => sound("ui.tap")}>
+                Xem quy trình xử lý thực tế <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          </article>
+
+          <article className="perspective-card">
+            <div className="perspective-media">
+              <ArtImage
+                src="/images/signature/cedar-exterior-4k.webp"
+                alt="So sánh vật liệu và mặt bằng ba dự án ARVESSA"
+                width={800}
+                height={450}
+                loading="lazy"
+                sizes="(max-width:768px) 92vw, 31vw"
+              />
+              <span className="perspective-icon" aria-hidden="true">
+                <Compass size={16} />
+              </span>
+            </div>
+            <div className="perspective-body">
+              <p className="eyebrow">KINH NGHIỆM CHỌN CĂN</p>
+              <h3>Đọc mặt bằng và kiểm tra vật liệu trước buổi xem nhà</h3>
+              <p>Phân biệt ảnh phối cảnh minh họa với thông số diện tích, hướng gió và chính sách thanh toán trên cả 3 dự án.</p>
+              <Link href="/journal/considered-living" className="underlined-link" onClick={() => sound("ui.tap")}>
+                Đọc hướng dẫn đối chiếu <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          </article>
         </div>
       </section>
 
       <section className="atelier-faq-band">
         <div className="container atelier-faq-grid">
           <div className="faq-column">
-            <p className="eyebrow">08 / QUESTIONS &amp; PRIVATE CONSULTATION</p>
+            <p className="eyebrow">CÂU HỎI THƯỜNG GẶP &amp; KẾT NỐI</p>
             <h2>
               Thông tin rõ ràng.
               <br />
-              <em>Trước khi đặt lịch.</em>
+              <em>Trước khi đặt lịch gặp mặt.</em>
             </h2>
             <div className="faq-accordion" role="list">
               {landingFaqs.map((item, i) => {
@@ -538,10 +576,10 @@ export default function Landing() {
             </Link>
           </div>
           <div className="inquiry-elevated-card">
-            <p className="eyebrow">TƯ VẤN RIÊNG TƯ · ĐỒNG BỘ CRM</p>
-            <h3>Ghi nhận yêu cầu tư vấn</h3>
+            <p className="eyebrow">ĐĂNG KÝ TƯ VẤN (LƯU TRONG PHIÊN DEMO)</p>
+            <h3>Để lại câu hỏi cho chuyên viên</h3>
             <p className="fine-print">
-              Yêu cầu được lưu trực tiếp vào bảng Leads của đội ngũ Kinh doanh trong phiên trình diễn.
+              Yêu cầu chỉ lưu cục bộ trên trình duyệt để minh họa quy trình tiếp nhận; không gửi ra máy chủ bên ngoài.
             </p>
             <Inquiry propertyId="A0302" />
           </div>
@@ -565,45 +603,44 @@ export default function Landing() {
               width={48}
               height={48}
             />
-            <p className="eyebrow">09 / PRIVATE VIEWING INVITATION</p>
+            <p className="eyebrow">ĐẶT LỊCH THAM QUAN &amp; TRẢI NGHIỆM KHÔNG GIAN</p>
             <h2>
-              Ghé xem
+              Bắt đầu từ buổi xem nhà
               <br />
-              <em>The Stillwater.</em>
+              <em>dành riêng cho gia đình bạn.</em>
             </h2>
             <p className="invitation-lead">
-              Khám phá sảnh đón Arrival, mặt cắt ánh sáng tầng vườn, tầng sông &amp; Penthouse A0604 tầng 6,
-              tổng mặt bằng River View và hệ thống điều hành 10 vai trò trong một không gian thống nhất.
+              Xem danh mục ba dự án, trải nghiệm mô hình 3D căn hộ mẫu A0302 hoặc đăng nhập cổng khách hàng &amp; vận hành để kiểm chứng toàn bộ hành trình mua nhà.
             </p>
             <div className="invitation-actions">
               <LinkButton href="/appointments?property=A0302">
-                Đặt lịch tư vấn
+                Đặt lịch tham quan
               </LinkButton>
-              <Link className="invitation-ghost-btn" href="/showroom">
-                Mở Showroom 3D <ArrowUpRight size={16} />
+              <Link className="invitation-ghost-btn" href="/projects">
+                Danh mục 3 dự án <ArrowUpRight size={16} />
               </Link>
               <Link className="invitation-ghost-btn" href="/sign-in">
-                Đăng nhập 10 vai trò <ArrowUpRight size={16} />
+                Cổng khách hàng &amp; demo <ArrowUpRight size={16} />
               </Link>
             </div>
             <p className="fine-print">
-              Trải nghiệm trình diễn · Không gửi email/SMS hoặc thực hiện giao dịch thật.
+              Phiên bản trình diễn frontend · Không phát sinh giao dịch tiền thật hay gửi email/SMS.
             </p>
           </div>
-          <aside className="invitation-gallery-card" aria-label="Thông tin Private Sales Gallery">
-            <span className="gallery-tag">PRIVATE SALES GALLERY</span>
-            <h3>Thảo Điền Waterfront Pavilion</h3>
+          <aside className="invitation-gallery-card" aria-label="Thông tin liên hệ minh họa">
+            <span className="gallery-tag">KHÔNG GIAN ĐÓN TIẾP MINH HỌA</span>
+            <h3>Lịch đón khách theo hẹn riêng</h3>
             <p>
-              Trải nghiệm riêng tư 1:1 cùng chuyên viên kiến trúc &amp; tư vấn trên sa bàn 3D và mô hình căn hộ mẫu thực tế.
+              Chuẩn bị sẵn mặt bằng tỷ lệ, phương án tài chính 4 đợt và tài liệu dự án theo đúng những mã căn bạn đã lưu trước buổi gặp.
             </p>
             <div className="gallery-meta">
-              <div><small>GIỜ MỞ CỬA</small><strong>08:30 – 20:00</strong></div>
-              <div><small>ĐÓN KHÁCH</small><strong>Theo lịch hẹn riêng</strong></div>
-              <div><small>DỰ ÁN MỞ BÁN</small><strong>3 địa chỉ · 84 căn</strong></div>
-              <div><small>HOTLINE DEMO</small><strong>1900 0000</strong></div>
+              <div><small>GIỜ ĐÓN KHÁCH</small><strong>08:30 – 20:00</strong></div>
+              <div><small>HÌNH THỨC</small><strong>Đặt lịch trước 1:1</strong></div>
+              <div><small>DANH MỤC MẪU</small><strong>3 dự án · 84 căn</strong></div>
+              <div><small>PHẠM VI DEMO</small><strong>17 vai doanh nghiệp</strong></div>
             </div>
             <Link href="/explorer?mode=aerial" className="gallery-cta-link">
-              Xem vị trí trên sa bàn ven sông <ArrowUpRight size={15} />
+              Xem tổng mặt bằng The Stillwater <ArrowUpRight size={15} />
             </Link>
           </aside>
         </div>
