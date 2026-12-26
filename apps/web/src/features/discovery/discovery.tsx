@@ -5,7 +5,7 @@ import { floorTierLabel, propertyVisual, resolveVisual, unitFloorplanThumb } fro
 import { ArtImage } from "@/components/art-image";
 import { BackButton } from "@/components/back-button";
 import { LuxurySelect } from "@/components/luxury-select";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -66,6 +66,22 @@ export default function Discovery() {
   const q = new URLSearchParams(params.toString());
   const address = data.projects.find((p) => p.published && p.id === params.get("projectId"));
   const filtered = filterProperties(data.properties, q);
+  const resultsRef = useRef<HTMLElement>(null);
+  const [submittedQuery, submitQuery] = useState<string | null>(null);
+  const searchTerm = params.get("q") ?? "";
+  useEffect(() => {
+    if (submittedQuery === null || submittedQuery !== searchTerm) return;
+    // Wait for the filtered layout. WebKit otherwise targets the old card grid.
+    const frame = requestAnimationFrame(() => {
+      const results = resultsRef.current;
+      if (!results) return;
+      results.focus({ preventScroll: true });
+      const top = results.getBoundingClientRect().top + window.scrollY - 106;
+      window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+      submitQuery(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [submittedQuery, searchTerm]);
 
   const change = (key: string, value: string) => {
     const next = new URLSearchParams(location.search);
@@ -125,9 +141,9 @@ export default function Discovery() {
               onKeyDown={e=>{
                 if(e.key!=="Enter" || e.nativeEvent.isComposing)return;
                 e.preventDefault();
-                const results=document.getElementById("matching-homes");
-                results?.focus({preventScroll:true});
-                results?.scrollIntoView({block:"start"});
+                // replaceState is synchronous, while the controlled value can still
+                // reflect the previous navigation during rapid input in WebKit.
+                submitQuery(new URLSearchParams(location.search).get("q") ?? "");
               }}
               aria-controls="matching-homes"
               placeholder="Ví dụ A0302, C0102…"
@@ -251,7 +267,7 @@ export default function Discovery() {
           </Button>
         </aside>
 
-        <section id="matching-homes" tabIndex={-1} aria-label="Kết quả tìm căn" className="discovery-results">
+        <section ref={resultsRef} id="matching-homes" tabIndex={-1} aria-label="Kết quả tìm căn" className="discovery-results">
           <div className="results-toolbar r5-results-toolbar">
             <p aria-live="polite" aria-atomic="true">
               <strong>{filtered.length}</strong> không gian phù hợp ·{" "}
