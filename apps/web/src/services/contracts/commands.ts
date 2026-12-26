@@ -9,7 +9,7 @@ export type Command =
   | { type: "allocate"; paymentId: string; installmentId: string; amount: number; reason: string; key: string }
   | { type: "reverse-ledger"; entryId: string; reason: string; key: string }
   | { type: "commission"; id: string; action: "approve" | "pay" | "clawback"; reason?: string; payoutRef?: string }
-  | { type: "handover"; id?: string; contractId?: string; action: "schedule" | "add-snag" | "resolve-snag" | "complete-delivery"; date?: string; room?: string; note?: string; severity?: SnagSeverity; snagId?: string }
+  | { type: "handover"; id?: string; contractId?: string; assignee?:string; action: "assign" | "schedule" | "add-snag" | "resolve-snag" | "complete-delivery"; date?: string; room?: string; note?: string; severity?: SnagSeverity; snagId?: string }
   | { type: "privacy-request"; id?: string; action: "submit" | "resolve"; kind?: PrivacyRequestKind; reason?: string; status?: PrivacyRequestStatus; resolutionNote?: string }
   | {
       type: "support-access";
@@ -83,9 +83,10 @@ export type Command =
   | { type: "preferences"; values: Partial<Preferences> }
   | { type: "cms"; values: Record<string, string>; revision?: number }
   | { type: "cms-restore"; version: number; revision: number; key: string }
-  | { type: "transfer"; from: string; to: string }
+  | { type: "transfer"; reason?:string;from: string; to: string }
   | { type: "reset"; confirmed?: boolean; sample?: "missing" | "difference" | "refund" | "support" | "live-ops" };
 export interface Actor {
+  accessRevision?:number;
   role: Role;
   id: string;
 }

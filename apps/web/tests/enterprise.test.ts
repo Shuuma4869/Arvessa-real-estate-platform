@@ -163,14 +163,14 @@ describe("Hồ sơ và phạm vi hoạt động", () => {
   it("duy trì 84 căn và đủ 14/8 module với phạm vi chín vai trò", () => {
     expect(state.properties).toHaveLength(84);
     expect(new Set(state.properties.map((p) => p.id)).size).toBe(84);
-    expect(roles).toHaveLength(9);
+    expect(roles).toHaveLength(10);
     expect(crmModules).toHaveLength(14);
     expect(managementModules).toHaveLength(8);
     for (const role of roles) {
       expect(canEnter(role, "buyer")).toBe(role === "buyer");
-      expect(canModule(role, "crm", "personal")).toBe(role !== "buyer");
+      expect(canModule(role, "crm", "personal")).toBe(role !== "buyer"&&role!=="hr");
       expect(canModule(role, "management", "security")).toBe(
-        ["admin", "platform", "manager"].includes(role),
+        ["admin", "platform"].includes(role),
       );
     }
   });

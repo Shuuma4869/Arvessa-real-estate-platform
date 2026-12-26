@@ -170,7 +170,7 @@ export function ResidencePlan({
             Kích thước
           </button>
           {sheet && <>
-            <button aria-label="Tải mặt bằng SVG" title="Tải mặt bằng SVG" onClick={()=>drawing.current && downloadPlan(drawing.current, sheet.id)}>Tải SVG</button>
+            <button aria-label="Tải mặt bằng SVG" title="Tải mặt bằng SVG" onClick={()=>drawing.current && downloadPlan(drawing.current, sheet.id)}>Tải mặt bằng SVG</button>
             <button aria-label={sheet.expanded ? "Thu màn hình" : "Toàn màn hình"} title={sheet.expanded ? "Thu màn hình" : "Toàn màn hình"} aria-pressed={sheet.expanded} onClick={sheet.toggleFullscreen}>
               {sheet.expanded ? "Thu màn hình" : "Toàn màn hình"}
             </button>

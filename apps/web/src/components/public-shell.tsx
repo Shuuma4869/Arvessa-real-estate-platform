@@ -129,7 +129,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             <Link href="/privacy">Bảo vệ dữ liệu (PDPL 91/2025)</Link>
             <Link href="/terms">Điều khoản sử dụng</Link>
             <Link href="/deposit-policy">Chính sách giữ căn &amp; cọc demo</Link>
-            <Link href="/sign-in">Đăng nhập 9 vai trò</Link>
+            <Link href="/sign-in">Đăng nhập 10 vai trò</Link>
             <Link href="/showroom?view=cinema&unit=A0302">Chế độ WebGL GLB</Link>
           </div>
         </div>

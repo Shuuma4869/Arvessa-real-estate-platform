@@ -1,4 +1,5 @@
 "use client";
+import {canReceive} from "@/domain/operations";
 import { ContractChanges } from "../crm/contract-changes";
 import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
@@ -156,6 +157,7 @@ export function Teams() {
     [from, setFrom] = useState("staff-sales"),
     [to, setTo] = useState("staff-leader");
   const now=useNow();
+  const [reason,setReason]=useState("Điều phối hồ sơ");
   const team=data.employees.find(e=>e.id===session?.id)?.team;
   const people=data.employees.filter(e=>!council || session?.role!=="leader" || (!!team && e.team===team));
   const visits=data.appointments.filter(a=>Date.parse(a.date)>=now && ["Chờ xác nhận","Đã xác nhận"].includes(a.status));
@@ -180,6 +182,7 @@ export function Teams() {
             label: "Nhân sự",
             render: (e) => <strong>{e.name}</strong>,
           },
+          {key:"branch",label:"Chi nhánh",render:e=><>{e.branch||"Trụ sở"}{e.moves?.length?<details><summary>Lịch sử</summary>{e.moves.map((m,i)=><p key={i}>{m.from} → {m.to} · {new Date(m.at).toLocaleString("vi-VN")} · {m.by}</p>)}</details>:null}</>},
           { key: "team", label: "Phòng ban", render: (e) => e.team },
           { key: "role", label: "Vai trò", render: (e) => roleNames[e.role] },
           {
@@ -205,7 +208,7 @@ export function Teams() {
         </p>
         <div className="form-grid">
           <Field label="Từ nhân sự">
-            <select value={from} onChange={(e) => setFrom(e.target.value)}>
+            <select value={from} onChange={(e) => {const value=e.target.value;setFrom(value);setTo(people.find(p=>canReceive(people.find(a=>a.id===value),p,data))?.id??"")}}>
               {people.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.name}
@@ -216,7 +219,7 @@ export function Teams() {
           <Field label="Sang nhân sự">
             <select value={to} onChange={(e) => setTo(e.target.value)}>
               {people
-                .filter((e) => e.active)
+                .filter((e) => canReceive(people.find(a=>a.id===from),e,data))
                 .map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.name}
@@ -225,14 +228,17 @@ export function Teams() {
             </select>
           </Field>
         </div>
-        {council && <p role="status">Sẽ chuyển {moving.length} lịch sắp tới và {data.tasks.filter(t=>t.assignee===from&&t.status!=="Hoàn thành").length} việc mở. Giữ nguyên lịch sử.
+        <Field label="Lý do bàn giao"><input value={reason} onChange={e=>setReason(e.target.value)}/></Field>
+        {!to&&<p role="status">Chưa có người nhận cùng nhóm đủ quyền xử lý.</p>}
+        {data.transfers?.filter(t=>people.some(p=>p.id===t.from)).slice(0,3).map((t,i)=><p key={i}>{t.from} → {t.to} · {t.reason} · {t.by} · {new Date(t.at).toLocaleString("vi-VN")}</p>)}
+        {council && <p role="status">Sẽ chuyển {data.leads.filter(l=>l.assignee===from).length} lead, {data.customers.filter(l=>l.assignee===from).length} khách, {data.opportunities.filter(l=>l.assignee===from).length} cơ hội, {moving.length} lịch sắp tới, {data.tickets.filter(t=>t.assignee===from&&t.status!=="Đã giải quyết").length} phiếu, {data.handovers?.filter(h=>h.assignee===from&&h.status!=="DELIVERED").length??0} bàn giao và {data.tasks.filter(t=>t.assignee===from&&t.status!=="Hoàn thành").length} việc mở. Giữ nguyên lịch sử.
           {from===to?" Chọn hai nhân sự khác nhau.":clash?" Trùng giờ. Đổi lịch trước khi chuyển.":""}</p>}
         <div className="form-actions">
           <Action
-            disabled={council&&(from===to||clash||!people.some(e=>e.id===from)||!people.some(e=>e.id===to&&e.active))}
+            disabled={council&&(!reason.trim()||from===to||clash||!people.some(e=>e.id===from)||!canReceive(people.find(e=>e.id===from), people.find(e=>e.id===to),data))}
             label="Chuyển giao hồ sơ demo"
             confirm
-            action={() => run({ type: "transfer", from, to })}
+            action={() => run({ type: "transfer", from, to,reason })}
           />
         </div>
       </section>
@@ -446,7 +452,7 @@ export function Cms({ settings = false }: { settings?: boolean }) {
           {settings ? (
             <>
               <Badge>ENTERPRISE DEMO</Badge>
-              <p>01 workspace · 09 vai trò · 03 dự án minh họa</p>
+              <p>01 workspace · 10 vai trò · 03 dự án minh họa</p>
               <p>
                 Không có hóa đơn, phí đăng ký hay thanh toán thuê bao. Màn hình
                 đa công ty dưới đây chỉ trình bày cấu trúc dự kiến.

@@ -1,4 +1,5 @@
 "use client";
+import {mayHold} from "@/domain/operations";
 import {council} from "@/lib/council";
 import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
@@ -125,7 +126,7 @@ export default function ReservationWizard({
             <>
               <h2>Kiểm tra điều kiện demo</h2>
               <p>
-                {project.policy.eligible
+                {mayHold(project)
                   ? "Dự án được cấu hình cho phép giữ căn và đặt cọc mô phỏng."
                   : "Dự án chưa mở giữ căn/đặt cọc demo."}
               </p>
@@ -140,7 +141,7 @@ export default function ReservationWizard({
                 Thời hạn: {project.policy.holdMinutes} phút · Số tiền mô phỏng:{" "}
                 {money(project.policy.amount)}
               </p>
-              {!project.policy.eligible && (
+              {!mayHold(project) && (
                 <LinkButton href={`/appointments?property=${p.id}`}>
                   Đặt lịch tư vấn
                 </LinkButton>
@@ -280,7 +281,7 @@ export default function ReservationWizard({
               {step < 3 ? (
                 <Button
                   disabled={
-                    !project.policy.eligible || (step === 2 && !accepted)
+                    !mayHold(project) || (step === 2 && !accepted)
                   }
                   onClick={() => setStep(step + 1)}
                 >
@@ -516,10 +517,10 @@ export function ReservationCard({
     </article>
   );
 }
-export function ReservationList() {
+export function ReservationList({record}:{record?:string}) {
   const { data, session } = useDemo();
   const rows = data.reservations.filter(
-    (r) => session?.role !== "buyer" || r.buyerId === session.id,
+    (r) => session?.role !== "buyer" || (r.buyerId === session.id&&(!record||r.id===record)),
   );
   return (
     <>
@@ -533,25 +534,28 @@ export function ReservationList() {
     </>
   );
 }
+import {paymentPoolSummary} from "@/domain/receivables";
 function RefundPanel({payment: p}: {payment: Payment}) {
   const {data, session, run} = useDemo();
   const [reason, setReason] = useState("");
-  const [amount, setAmount] = useState(String(balance(p)));
+  const [amount, setAmount] = useState(String(paymentPoolSummary(p,data.ledger).availablePool));
   const order = p.refundOrder;
   const r = data.reservations.find(row => row.id === p.reservationId);
-  const request = p.status === "CONFIRMED" && r && r.status !== "CONTRACT_COMPLETED" &&
+  const pool=paymentPoolSummary(p,data.ledger);
+  const request = pool.availablePool>0 && p.status === "CONFIRMED" && r && r.status !== "CONTRACT_COMPLETED" &&
     (session?.role === "buyer" || session?.role === "finance");
   const settle = p.status === "REFUND_APPROVED" && session?.role === "finance";
-  const valid = Number.isSafeInteger(Number(amount)) && Number(amount)>0 && Number(amount)<=balance(p);
-  if (!order && !request && !settle && !p.refundLedger?.length) return null;
+  const valid = Number.isSafeInteger(Number(amount)) && Number(amount)>0 && Number(amount)<=pool.availablePool;
+  if (p.status!=="CONFIRMED" && !order && !request && !settle && !p.refundLedger?.length) return null;
   return <div style={{marginBlock:16}}>
     <p>Đã hoàn {money(refunded(p))} · Còn lại {money(balance(p))}</p>
+    <p>Đã phân bổ {money(pool.allocatedTotal)} · Cam kết hoàn {money(pool.refundCommitted)} · Quỹ khả dụng {money(pool.availablePool)}{r?.status==="CONTRACT_COMPLETED"?" · Đã ký, khóa hoàn. Liên hệ Tài chính nếu cần rà soát phân bổ.":""}</p>
     {order && <p>Đề nghị hoàn {money(order.amount)} · {order.approvalId}</p>}
     {(request || (settle && order)) && <details>
       <summary>{request ? "Yêu cầu hoàn demo" : "Ghi nhận kết quả hoàn demo"}</summary>
       {request && r.status === "DEPOSIT_CONFIRMED" && (
         <Field label="Số tiền đề nghị hoàn (VND)">
-          <input type="number" min={1} max={balance(p)} step={1} value={amount}
+          <input type="number" min={1} max={pool.availablePool} step={1} value={amount}
             onChange={event => setAmount(event.target.value)}/>
         </Field>
       )}
@@ -573,7 +577,7 @@ function RefundPanel({payment: p}: {payment: Payment}) {
   </div>;
 }
 
-export function PaymentList() {
+export function PaymentList({record}:{record?:string}) {
   const { data, session, run } = useDemo();
   const now = useNow();
   const late = (p: Payment) => data.reservations.some(r => r.id === p.reservationId && r.expiresAt <= now);
@@ -588,7 +592,7 @@ export function PaymentList() {
   const rows = data.payments.filter(
     (p) =>
       session?.role !== "buyer" ||
-      data.reservations.find((r) => r.id === p.reservationId)?.buyerId ===
+      (!record||p.reservationId===record)&&data.reservations.find((r) => r.id === p.reservationId)?.buyerId ===
         session.id,
   );
   const selected = rows.find((p) => p.id === receipt);

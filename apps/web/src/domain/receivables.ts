@@ -16,7 +16,7 @@ export interface ReceivableInstallment {
   status: InstallmentStatus;
 }
 
-export type LedgerEntryKind = "CREDIT" | "ALLOCATION" | "REFUND" | "REVERSAL";
+export type LedgerEntryKind = "ADJUSTMENT" | "CREDIT" | "ALLOCATION" | "REFUND" | "REVERSAL";
 
 export interface LedgerEntry {
   id: string;
@@ -33,7 +33,7 @@ export interface LedgerEntry {
 }
 
 const MILESTONES: ReadonlyArray<{ sequence: 1 | 2 | 3 | 4; label: string; percent: number; offsetDays: number }> = [
-  { sequence: 1, label: "Đợt 1 · Ký HĐMB (đã cấn trừ cọc)", percent: 30, offsetDays: 15 },
+  { sequence: 1, label: "Đợt 1 · Ký HĐMB", percent: 30, offsetDays: 15 },
   { sequence: 2, label: "Đợt 2 · Tiến độ phần thân", percent: 40, offsetDays: 120 },
   { sequence: 3, label: "Đợt 3 · Thông báo bàn giao", percent: 25, offsetDays: 270 },
   { sequence: 4, label: "Đợt 4 · Cấp giấy chứng nhận", percent: 5, offsetDays: 365 },

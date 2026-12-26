@@ -1,4 +1,5 @@
 "use client";
+import {sceneHref,mayHold} from "@/domain/operations";
 import { ArtImage } from "@/components/art-image";
 import { propertyVisual } from "@/lib/visual-assets";
 import { useState } from "react";
@@ -16,14 +17,7 @@ import {
   DataTable,
 } from "@/components/ui";
 import { EntityForm } from "@/components/entity-form";
-const stages = [
-  "Mới",
-  "Tư vấn",
-  "Tham quan",
-  "Đàm phán",
-  "Thành công",
-  "Không thành công",
-];
+import {stages} from "@/domain/operations";
 export function Pipeline() {
   const { data, session, run, notify } = useDemo();
   const [create, setCreate] = useState(false),
@@ -131,7 +125,7 @@ export function Pipeline() {
                       onChange={(e) => void move(o.id, e.target.value)}
                     >
                       {stages.map((s) => (
-                        <option key={s}>{s}</option>
+                        <option key={s} disabled={s==="Đặt cọc"||s==="Hợp đồng"}>{s}</option>
                       ))}
                     </select>
                   </article>
@@ -167,9 +161,9 @@ export function Pipeline() {
             <br />
             Lý do mất cơ hội: {selected.lostReason || "Không có"}
           </p>
-          <Link className="button" href={`/reserve/${selected.propertyId}`}>
+          {data.properties.some(p=>p.id===selected.propertyId&&p.availability==="AVAILABLE"&&data.projects.some(a=>a.id===p.projectId&&mayHold(a)))&&<Link className="button" href={`/reserve/${selected.propertyId}`}>
             Yêu cầu giữ căn
-          </Link>
+          </Link>}
         </Modal>
       )}
     </>
@@ -320,15 +314,15 @@ export function Inventory() {
             </div>
           </div>
           <div className="actions">
-            <Link href={`/showroom?view=cinema&unit=${p.id}`} className="button">
+            <Link href={sceneHref(p)} className="button">
               Mở Showroom 3D ↗
             </Link>
             <Link href={`/properties/${p.id}`} className="button secondary">
               Xem chi tiết
             </Link>
-            <Link href={`/reserve/${p.id}`} className="button secondary">
+            {p.availability==="AVAILABLE"&&data.projects.some(a=>a.id===p.projectId&&mayHold(a))&&<Link href={`/reserve/${p.id}`} className="button secondary">
               Yêu cầu giữ căn
-            </Link>
+            </Link>}
             <Action
               label="So sánh căn"
               action={() => run({ type: "compare", id: p.id })}

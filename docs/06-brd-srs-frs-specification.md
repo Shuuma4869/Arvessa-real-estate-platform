@@ -11,7 +11,7 @@
 
 ### 1.1. Mục tiêu kinh doanh
 1. Trình diễn năng lực số hóa hành trình mua bán bất động sản cao cấp từ khám phá không gian 3D đến bàn giao và bảo hành.
-2. Chuẩn hóa quy trình phối hợp liên phòng ban cho 9 vai trò nghiệp vụ trên một nguồn dữ liệu thống nhất.
+2. Chuẩn hóa quy trình phối hợp liên phòng ban cho 10 vai trò nghiệp vụ trên một nguồn dữ liệu thống nhất.
 3. Tạo tiền đề kiến trúc sạch (Hexagonal Gateway) để tích hợp Backend API, PostgreSQL và xác thực SSO ở giai đoạn kế tiếp.
 
 ### 1.2. Phạm vi & Các bên liên quan

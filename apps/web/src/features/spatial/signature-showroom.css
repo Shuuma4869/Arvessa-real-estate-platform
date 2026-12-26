@@ -1149,3 +1149,16 @@ body:has(.sig-showroom) .public-footer {
     display: none;
   }
 }
+
+.pano-warning{position:absolute;top:24%;left:50%;transform:translateX(-50%);color:white;background:#182529;padding:12px;border-radius:8px;width:max-content;max-width:90%}
+@media(max-width:700px){
+ .sig-pano-frame .sig-pano-compass{top:84px;left:14px}
+ .sig-pano-frame .sig-pano-top-right{right:12px;top:14px}
+ .sig-pano-frame .sig-pano-hint{display:none}
+}
+
+/* Keep the background still while the sphere is composited. */
+.sig-pano-backdrop:has(.sig-sphere-host){background:#101517f5;backdrop-filter:none!important}
+.sig-pano-frame:has(.sig-sphere-host) .sig-pano-mode-btn{backdrop-filter:none}
+.sig-pano-frame:has(.sig-sphere-host) .sig-pano-compass{padding:6px 10px;border-radius:12px;background:#101518d9}
+.sig-pano-frame:has(.sig-sphere-host) .sig-pano-scrim{background:linear-gradient(transparent 48%,#0f1114d9 76%,#0f1114fa 100%)}

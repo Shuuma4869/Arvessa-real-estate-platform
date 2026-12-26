@@ -26,7 +26,7 @@
 | Thành phần | Tệp chính | Năng lực nổi bật |
 | --- | --- | --- |
 | **Orbital Hero Video** | `cinematic-hero.tsx`, `cinematic-media.tsx`, `media-manifest.ts` | Video kiến trúc xoay tròn lặp mượt (`stillwater-hero-orbit.mp4` 2.47 MB @ `2560×1440` / `.webm` `1920×1080`) với poster QHD sắc nét. |
-| **Signature Showroom 3D** | `signature-showroom.tsx`, `signature-pano-modal.tsx` | 4 chế độ (`Residences`, `Cutaway` ngày/đêm mượt không artifact, `Penthouse PH 20` popover chống cắt khung, `Arrival` 3 ảnh 4K riêng biệt) + cầu 360° `THREE.SphereGeometry`. |
+| **Signature Showroom 3D** | `signature-showroom.tsx`, `signature-pano-modal.tsx` | 4 chế độ (`Residences`, `Cutaway` ngày/đêm mượt không artifact, `Penthouse A0604 tầng 6` popover chống cắt khung, `Arrival` 3 ảnh phối cảnh). Chỉ các phòng có ảnh cầu tương ứng ở A0302 mới bật 360° `THREE.SphereGeometry`. |
 | **WebGL GLB High-Detail** | `residence-cinema.tsx`, `flagship-canvas.tsx`, `walk-controls.ts` | Tự động dựng hình mức **`high`** trên thiết bị có GPU (không bắt người dùng chọn thủ công); tự giảm tải trên SwiftShader/saveData. |
 | **Bản vẽ kỹ thuật CAD** | `residence-plan.tsx`, `plan-sheet.css` | Khung tên bản vẽ tỷ lệ `1:50`, la bàn Bắc, kích thước mặc định hiển thị và bảng thống kê diện tích phòng tương tác. |
 | **Tổng mặt bằng River View** | `district-masterplan.tsx`, `explorer.tsx` | Toàn màn hình không bị chồng header, thanh lọc `LuxurySelect` kính mờ, 5 góc nhìn maquette và nút chuyển 1 chạm sang WebGL. |

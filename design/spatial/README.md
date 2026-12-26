@@ -1,10 +1,10 @@
 # ARVESSA — nguồn hai cảnh flagship
 
-**Chờ nghiệm thu mỹ thuật.** Hai nguồn Blender riêng thuộc The Stillwater và A0302. Những căn còn lại dùng nội thất mẫu theo số phòng ngủ. [Bản giao Definitive Edition](../../docs/frontend-definitive/final-review.md).
+**Chờ nghiệm thu mỹ thuật.** Hai nguồn Blender riêng thuộc The Stillwater và A0302. Những căn còn lại dùng nội thất mẫu theo số phòng ngủ. [Bản giao Definitive Edition](../../docs/03-spatial-archviz-and-design-system.md).
 
 ## Cảnh hiện hành
 
-Quy trình dưới đây khôi phục nguồn v1. Để tái tạo Stillwater đang trình diễn, dùng [tài liệu sản xuất ngoại thất](../../docs/frontend-definitive/spatial-production.md) sau khi có nguồn v1. Tài liệu ghi tám góc máy, phiên bản mô hình, bộ thử và bản giao.
+Quy trình dưới đây khôi phục nguồn v1. Để tái tạo Stillwater đang trình diễn, dùng [tài liệu sản xuất ngoại thất](../../docs/03-spatial-archviz-and-design-system.md) sau khi có nguồn v1. Tài liệu ghi tám góc máy, phiên bản mô hình, bộ thử và bản giao.
 
 ## Tái tạo nguồn v1
 

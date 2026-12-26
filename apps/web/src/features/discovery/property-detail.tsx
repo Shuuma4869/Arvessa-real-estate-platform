@@ -1,4 +1,5 @@
 "use client";
+import {mayHold} from "@/domain/operations";
 import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
 import { ResidenceExperience } from "../spatial/residence-experience";
@@ -215,7 +216,7 @@ export default function PropertyDetail({ id }: { id: string }) {
         <Link href={`/finance?price=${p.price}`}>
           Dự tính phương án tài chính <ArrowUpRight size={16} />
         </Link>
-        {council && p.availability !== "AVAILABLE" ? (
+        {!mayHold(project)?<Link href={"/appointments?property="+p.id}>Chưa mở giữ căn · Đặt lịch tư vấn</Link>:council && p.availability !== "AVAILABLE" ? (
           <Link href={`/projects/${project.id}?view=district#masterplan`}>
             Xem các căn khác <ArrowUpRight size={16} />
           </Link>
@@ -229,7 +230,7 @@ export default function PropertyDetail({ id }: { id: string }) {
       <PropertyValuationCard
         propertyId={p.id}
         price={p.price}
-        depositAmount={project.policy.eligible ? project.policy.amount : 0}
+        depositAmount={mayHold(project) ? project.policy.amount : 0}
       />
       <section className="folio-story">
         <h2>{project.name}</h2>

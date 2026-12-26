@@ -93,7 +93,7 @@ export function Empty({
     <div className="empty">
       <span className="empty-mark">A</span>
       <h3>{title}</h3>
-      <p>{children || "Thay đổi bộ lọc hoặc tạo hồ sơ đầu tiên để bắt đầu."}</p>
+      <div>{children || "Thay đổi bộ lọc hoặc tạo hồ sơ đầu tiên để bắt đầu."}</div>
     </div>
   );
 }

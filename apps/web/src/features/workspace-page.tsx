@@ -1,6 +1,8 @@
 "use client";
 import { ProjectGovernance } from "./management/project-governance";
 import { WaitlistPanel } from "./reservation/waitlist";
+import Link from "next/link";
+import { useDemo } from "@/services/store";
 import { Scope } from "@/domain/types";
 import { EmployeeAgenda } from "./crm/employee-agenda";
 import Dashboard from "./crm/dashboard";
@@ -26,10 +28,34 @@ import {
 export default function WorkspacePage({
   scope,
   module,
+  record,
 }: {
   scope: Scope;
   module: string;
+  record?: string;
 }) {
+  const { session, sample, switchDataset, data } = useDemo();
+  if (module === "dashboard" && session?.role === "hr")
+    return (
+      <section className="panel">
+        <h2>Quản lý nhân sự</h2>
+        <p>
+          {data.employees.filter((e) => e.active).length} nhân sự hoạt động ·{" "}
+          {data.employees.filter((e) => !e.active).length} tạm dừng
+        </p>
+        <div className="actions">
+          <Link className="button" href="/management/teams">
+            Đội ngũ và điều chuyển
+          </Link>
+          <button
+            className="button secondary"
+            onClick={() => switchDataset(!sample)}
+          >
+            {sample ? "Về dữ liệu chính" : "Nạp Live Ops"}
+          </button>
+        </div>
+      </section>
+    );
   if (module === "dashboard")
     return (
       <>
@@ -37,6 +63,10 @@ export default function WorkspacePage({
         <Dashboard scope={scope} />
       </>
     );
+  const reset =
+    record && scope === "buyer" ? (
+      <Link href={"/buyer/" + module}>Xem tất cả hồ sơ</Link>
+    ) : null;
   switch (module) {
     case "leads":
       return <Leads />;
@@ -56,28 +86,37 @@ export default function WorkspacePage({
     case "reservations":
       return (
         <>
-          <ReservationList />
+          {reset}
+          <ReservationList record={record} />
           <WaitlistPanel />
         </>
       );
     case "payments":
       return (
         <>
-          <PaymentList />
-          <FinanceReceivablesWorkbench />
+          {reset}
+          <PaymentList record={record} />
+          <FinanceReceivablesWorkbench record={record} />
         </>
       );
     case "contracts":
       return (
         <>
-          <Contracts />
-          <HandoverWarrantyPanel />
+          {reset}
+          <Contracts record={record} />
+          <HandoverWarrantyPanel record={record} />
+          {scope === "crm" && <PrivacyDsrPanel legalOnly />}
         </>
       );
     case "tasks":
       return <Tasks />;
     case "support":
-      return <Support />;
+      return (
+        <>
+          <Support />
+          {scope === "crm" && <HandoverWarrantyPanel />}
+        </>
+      );
     case "marketing":
       return <Marketing />;
     case "reports":
@@ -116,10 +155,12 @@ export default function WorkspacePage({
     case "finance":
       return (
         <>
-          <PaymentList />
-          <FinanceReceivablesWorkbench />
+          {reset}
+          <PaymentList record={record} />
+          <FinanceReceivablesWorkbench record={record} />
           <section style={{ marginTop: 30 }}>
-            <Contracts />
+            {reset}
+            <Contracts record={record} />
           </section>
         </>
       );

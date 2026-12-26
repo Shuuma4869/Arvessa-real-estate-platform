@@ -5,7 +5,11 @@ import { Command, CommandResult } from "./contracts/commands";
 import { currentActor, executeCommand, expireHolds } from "./mocks/engine";
 import { effectiveNow } from "@/domain/clock";
 import { createCorrelationId, ApiError } from "./contracts/gateway";
-import { HttpGatewayAdapter, isHttpApiEnabled, getApiBaseUrl } from "./adapters";
+import {
+  HttpGatewayAdapter,
+  isHttpApiEnabled,
+  getApiBaseUrl,
+} from "./adapters";
 import { unitType, initialPrice } from "@/domain/inventory";
 import { council } from "@/lib/council";
 import { sound } from "@/lib/sound";
@@ -16,6 +20,10 @@ interface Store {
   data: DemoState;
   session: Session | null;
   ready: boolean;
+  sample: boolean;
+  switchDataset: (target: boolean) => void;
+  journey: string;
+  chooseJourney: (journey: string) => void;
   notice: string;
   storageWarning: string;
   initialize: () => () => void;
@@ -26,12 +34,18 @@ interface Store {
   expireSession: () => void;
 }
 const defaults = createSeed(1794700800000);
+const SAMPLE_KEY = "arvessa.live.v2",
+  MODE_KEY = "arvessa.mode";
+let sample = false;
+const snapshots = new Map<boolean, DemoState>();
 let memoryOnly = false;
 let storageMessage = "";
 const read = (): DemoState | null => {
   if (memoryOnly) return null;
   try {
-    const value = localStorage.getItem(DATA_KEY);
+    const value = sample
+      ? sessionStorage.getItem(SAMPLE_KEY)
+      : localStorage.getItem(DATA_KEY);
     if (!value) return null;
     const data = JSON.parse(value);
     if (
@@ -59,6 +73,10 @@ const read = (): DemoState | null => {
       data[key] = { ...defaults[key], ...existing };
     }
     const restored = data as DemoState;
+    if (!restored.employees.some((e) => e.id === "staff-hr"))
+      restored.employees.push({
+        ...defaults.employees.find((e) => e.id === "staff-hr")!,
+      });
     if (council && !restored.councilVersion) {
       restored.councilVersion = 1;
       for (const staff of defaults.employees.filter((e) => e.id.endsWith("-2")))
@@ -108,7 +126,8 @@ const read = (): DemoState | null => {
 const persist = (data: DemoState) => {
   if (memoryOnly) return storageMessage;
   try {
-    localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    if (sample) sessionStorage.setItem(SAMPLE_KEY, JSON.stringify(data));
+    else localStorage.setItem(DATA_KEY, JSON.stringify(data));
     return "";
   } catch {
     memoryOnly = true;
@@ -122,9 +141,45 @@ export const useDemo = create<Store>((set, get) => ({
   data: structuredClone(defaults),
   session: null,
   ready: false,
+  journey: "",
+  chooseJourney: (journey) => set({ journey }),
+  sample: false,
+  switchDataset: (target) => {
+    if (target === sample) return;
+    const fixture = target
+      ? executeCommand(
+          createSeed(),
+          { type: "reset", confirmed: true, sample: "live-ops" },
+          { role: "admin", id: "staff-admin" },
+        ).state
+      : undefined;
+    snapshots.set(sample, get().data);
+    sample = target;
+    const data = read() ?? snapshots.get(target) ?? fixture ?? createSeed();
+    try {
+      sessionStorage.setItem(MODE_KEY, target ? "sample" : "main");
+    } catch {}
+    const previous = get().session;
+    get().logout();
+    expireHolds(data, effectiveNow(data.demoClock));
+    set({
+      sample,
+      data,
+      journey: "",
+      storageWarning: persist(data),
+      notice: target
+        ? "Live Ops · Dữ liệu mẫu trong thẻ này."
+        : "Đã trở về dữ liệu chính.",
+    });
+    if (previous && currentActor(data, previous))
+      get().login(previous.role, previous.id.endsWith("-2"));
+  },
   notice: "",
   storageWarning: "",
   initialize: () => {
+    try {
+      sample = sessionStorage.getItem(MODE_KEY) === "sample";
+    } catch {}
     const data = read() || createSeed();
     expireHolds(data, effectiveNow(data.demoClock));
     let session: Session | null = null;
@@ -132,14 +187,17 @@ export const useDemo = create<Store>((set, get) => ({
       session = JSON.parse(
         sessionStorage.getItem(SESSION_KEY) || "null",
       ) as Session | null;
-      if (session && (session.expiresAt <= Date.now() || !currentActor(data, session))) {
+      if (
+        session &&
+        (session.expiresAt <= Date.now() || !currentActor(data, session))
+      ) {
         session = null;
         sessionStorage.removeItem(SESSION_KEY);
       }
     } catch {}
-    set({ data, session, ready: true, storageWarning: persist(data) });
+    set({ sample, data, session, ready: true, storageWarning: persist(data) });
     const onStorage = (e: StorageEvent) => {
-      if (e.key === DATA_KEY) {
+      if (!sample && e.key === DATA_KEY) {
         const d = read();
         if (d) {
           const active = get().session;
@@ -163,7 +221,8 @@ export const useDemo = create<Store>((set, get) => ({
               "EXTENSION_REQUESTED",
               "PAYMENT_PENDING",
               "PAYMENT_FAILED",
-            ].includes(r.status) && r.expiresAt <= effectiveNow(current.data.demoClock),
+            ].includes(r.status) &&
+            r.expiresAt <= effectiveNow(current.data.demoClock),
         )
       ) {
         const expire = () => {
@@ -184,7 +243,11 @@ export const useDemo = create<Store>((set, get) => ({
   login: (role, second = false) => {
     const staffId = `staff-${role}${second ? "-2" : ""}`;
     const employee = get().data.employees.find((e) => e.id === staffId);
-    if (council && role !== "buyer" && (!employee?.active || employee.role !== role)) {
+    if (
+      council &&
+      role !== "buyer" &&
+      (!employee?.active || employee.role !== role)
+    ) {
       set({ notice: "Tài khoản chưa hoạt động hoặc đã đổi vai trò." });
       return;
     }
@@ -196,6 +259,7 @@ export const useDemo = create<Store>((set, get) => ({
           ? get().data.customers.find((c) => c.id === "buyer-demo")?.name ||
             "Minh Anh"
           : employee?.name || "ARVESSA Demo",
+      accessRevision: employee?.accessRevision ?? 0,
       expiresAt: Date.now() + 3600000,
     };
     try {
@@ -215,13 +279,14 @@ export const useDemo = create<Store>((set, get) => ({
   },
   notify: (notice) => set({ notice }),
   run: async (command) => {
+    const dataset = sample;
     const origin = get().session;
     const execute = async () => {
       if (["hold", "pay", "reconcile", "approve"].includes(command.type))
         await new Promise((resolve) => setTimeout(resolve, 160));
       const work = () => {
         const session = get().session;
-        if (origin !== session)
+        if (dataset !== sample || origin !== session)
           throw new Error(
             "Phiên thao tác đã thay đổi. Vui lòng thực hiện lại.",
           );
@@ -245,7 +310,7 @@ export const useDemo = create<Store>((set, get) => ({
           throw Error("403 · Quyền đã thay đổi. Vui lòng đăng nhập lại.");
         }
         const actor = session || { role: "buyer" as Role, id: "buyer-demo" };
-        if (isHttpApiEnabled()) {
+        if (!sample && isHttpApiEnabled()) {
           const adapter = new HttpGatewayAdapter(getApiBaseUrl());
           const idempotencyKey =
             "key" in command && typeof command.key === "string"
@@ -265,19 +330,31 @@ export const useDemo = create<Store>((set, get) => ({
           ({ state, result } = executeCommand(latest, command, actor));
         } catch (error) {
           sound("action.error");
-          throw ApiError.fromMessage(error instanceof Error ? error.message : "Lỗi xử lý mô phỏng.");
+          throw ApiError.fromMessage(
+            error instanceof Error ? error.message : "Lỗi xử lý mô phỏng.",
+          );
         }
         if (session && !currentActor(state, session)) get().logout();
         if (!["view", "preferences", "search"].includes(command.type)) {
           sound(
-            ["hold", "pay", "reconcile", "approve", "contract", "deposit"].includes(command.type)
+            [
+              "hold",
+              "pay",
+              "reconcile",
+              "approve",
+              "contract",
+              "deposit",
+            ].includes(command.type)
               ? "success"
               : "selection",
           );
         }
         set({
           data: state,
-          notice: command.type === "view" || command.type === "preferences" ? get().notice : result.message,
+          notice:
+            command.type === "view" || command.type === "preferences"
+              ? get().notice
+              : result.message,
           storageWarning: persist(state),
         });
         return result;

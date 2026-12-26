@@ -55,7 +55,7 @@ Tất cả thao tác ghi từ UI đi qua `apps/web/src/services/store.ts` theo h
 | Chế độ | Biến môi trường | Bộ chuyển đổi |
 |---|---|---|
 | Trình diễn / Xem trước (mặc định) | Không cần cấu hình | `MockGatewayAdapter` + `localStorage`/`sessionStorage` |
-| Tích hợp API thật | `NEXT_PUBLIC_ARVESSA_API_MODE=http` và `NEXT_PUBLIC_ARVESSA_API_URL=https://...` | `HttpGatewayAdapter` gửi `X-Organization-Id`, `X-Correlation-Id`, `Idempotency-Key`, `If-Match` |
+| Xem trước hợp đồng HTTP | `NEXT_PUBLIC_ARVESSA_API_MODE=http` và `NEXT_PUBLIC_ARVESSA_API_URL=https://...` | `HttpGatewayAdapter` gửi `X-Organization-Id`, `X-Correlation-Id`, `Idempotency-Key`, `If-Match` |
 
 ## 3. Ánh xạ OpenAPI 3.1 tiêu biểu (`http-adapter.ts`)
 
@@ -97,3 +97,5 @@ apps/web/src/
     ├── mocks/             # Seed dữ liệu & Deterministic Engine
     └── store.ts           # Unified Zustand store
 ```
+
+Lệnh mặc định chạy trong trình duyệt. Chỉ cấu hình gốc URL đến /api khi thử hợp đồng. Bốn đường dẫn xem trước chưa lưu trạng thái liên yêu cầu và chưa thực thi toàn bộ 13 tác vụ trong tài liệu OpenAPI.

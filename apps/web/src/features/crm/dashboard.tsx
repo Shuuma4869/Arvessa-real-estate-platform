@@ -1,4 +1,5 @@
 "use client";
+import {openOpportunity, funnel} from "@/domain/operations";
 import { balance, confirmed } from "@/domain/payment-balance";
 import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
@@ -198,7 +199,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
                 "Giá trị cơ hội",
                 compactMoney(
                   opportunities
-                    .filter((o) => o.stage !== "Không thành công")
+                    .filter((o) => openOpportunity(o))
                     .reduce((n, o) => n + o.amount, 0),
                 ),
                 "Tổng giá trị, chưa phải doanh thu",
@@ -222,8 +223,8 @@ export default function Dashboard({ scope }: { scope: Scope }) {
               ],
             ];
   const stages = buyer
-    ? ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Thành công"]
-    : ["Mới", "Tư vấn", "Tham quan", "Đàm phán", "Đặt cọc", "Hợp đồng", "Thành công"];
+    ? ["Đang giữ","Chờ thanh toán","Đã cọc","Hợp đồng","Đã ký","Đã kết thúc"]
+    : funnel;
   return (
     <>
       <div className="dashboard-welcome">
@@ -236,9 +237,9 @@ export default function Dashboard({ scope }: { scope: Scope }) {
               : "Một góc nhìn rõ hơn để bắt đầu ngày làm việc."}
           </p>
         </div>
-        <div style={{ minWidth: 160 }}>
+        <div style={{ minWidth: 160 }}><small>Lịch hẹn sắp tới</small>
           <LuxurySelect
-            ariaLabel="Khoảng thời gian dashboard"
+            ariaLabel="Khoảng thời gian dashboard cho lịch hẹn"
             value={String(days)}
             onChange={(v) => setDays(Number(v))}
             options={[
@@ -249,15 +250,15 @@ export default function Dashboard({ scope }: { scope: Scope }) {
           />
         </div>
       </div>
-      {data.reservations.length === 0 && (
+      {useDemo.getState().sample?<div className="r5-liveops-banner"><strong>Live Ops · Dữ liệu riêng trong thẻ này</strong><button onClick={()=>useDemo.getState().switchDataset(false)}>Về dữ liệu chính</button></div>:data.reservations.length === 0 && (
         <div className="r5-liveops-banner" role="region" aria-label="Nạp dữ liệu vận hành mẫu">
           <div>
             <strong>Đang xem phiên khởi tạo trống</strong>
-            <small>Nạp ngay bộ dữ liệu doanh nghiệp đầy đủ (Lead, Cơ hội, Hợp đồng v2, Quỹ Q-04, Bàn giao &amp; PDPL) cho cả 9 vai trò.</small>
+            <small>Mở bộ mẫu trong thẻ này. Dữ liệu chính vẫn được giữ nguyên.</small>
           </div>
           <button
             type="button"
-            onClick={() => void useDemo.getState().run({ type: "reset", confirmed: true, sample: "live-ops" })}
+            onClick={()=>{try{useDemo.getState().switchDataset(true)}catch(e){useDemo.getState().notify(String(e))}}}
           >
             Nạp Live Ops
           </button>
@@ -365,17 +366,10 @@ export default function Dashboard({ scope }: { scope: Scope }) {
           <div className="chart-bars">
             {stages.map((s) => {
               const n = buyer
-                ? reservations.filter((r) =>
-                    s === "Thành công"
-                      ? [
-                          "DEPOSIT_CONFIRMED",
-                          "CONTRACT_PENDING",
-                          "CONTRACT_COMPLETED",
-                        ].includes(r.status)
-                      : s === "Mới"
-                        ? r.status === "TEMPORARILY_HELD"
-                        : false,
-                  ).length
+                ? reservations.filter(r=>{
+                  const group=["HOLD_CANCELLED","HOLD_EXPIRED","HOLD_CONFLICT"].includes(r.status)?5:r.status==="CONTRACT_COMPLETED"?4:r.status==="CONTRACT_PENDING"?3:r.status==="DEPOSIT_CONFIRMED"?2:r.status.startsWith("PAYMENT")?1:0;
+                  return s===stages[group];
+                }).length
                 : opportunities.filter((o) => o.stage === s).length;
               return (
                 <button
@@ -383,7 +377,6 @@ export default function Dashboard({ scope }: { scope: Scope }) {
                   style={{
                     height: `${Math.max(10, Math.min(95, n * 35 + 10))}%`,
                   }}
-                  aria-label={`${s}: ${n} hồ sơ`}
                   onClick={() =>
                     useDemo
                       .getState()
@@ -468,7 +461,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
                 .filter(
                   (t) =>
                     t.status !== "Hoàn thành" &&
-                    (session?.role !== "sales" || t.assignee === session.id),
+                    (["admin","manager"].includes(session?.role??"") || t.assignee === session?.id),
                 )
                 .map((t) => (
                   <div className="activity-row" key={t.id}>

@@ -4,9 +4,15 @@ import Link from "next/link";
 import "./enterprise-ui.css";
 import { useDemo } from "@/services/store";
 import { money, dateTime } from "@/domain/format";
+import { buyerDues, buyerJourney } from "@/domain/operations";
 import { paymentPoolSummary } from "@/domain/receivables";
 import { handoverStatusNames } from "@/domain/handover";
-import { privacyKindNames, privacyStatusNames, type PrivacyRequestKind, type PrivacyRequestStatus } from "@/domain/privacy";
+import {
+  privacyKindNames,
+  privacyStatusNames,
+  type PrivacyRequestKind,
+  type PrivacyRequestStatus,
+} from "@/domain/privacy";
 import { Badge, Button, Field } from "@/components/ui";
 
 const INSTALLMENT_LABELS: Record<string, string> = {
@@ -17,6 +23,7 @@ const INSTALLMENT_LABELS: Record<string, string> = {
   OVERDUE: "Quá hạn",
 };
 const LEDGER_LABELS: Record<string, string> = {
+  ADJUSTMENT: "Điều chỉnh cọc",
   CREDIT: "Ghi có",
   ALLOCATION: "Phân bổ kỳ",
   REFUND: "Hoàn tiền",
@@ -25,6 +32,7 @@ const LEDGER_LABELS: Record<string, string> = {
 const COMMISSION_LABELS: Record<string, string> = {
   ACCRUED: "Tạm tính",
   APPROVED: "Đã duyệt",
+  CLAWBACK: "Thu hồi",
   PAID: "Đã chi",
 };
 const SEVERITY_LABELS: Record<string, string> = {
@@ -32,67 +40,162 @@ const SEVERITY_LABELS: Record<string, string> = {
   MEDIUM: "Trung bình",
   HIGH: "Cao",
 };
-function shortRef(id: string, prefix: string): string {
-  const parts = id.split("-");
-  const tail = parts[parts.length - 1];
-  return id.length > 16 ? `${prefix}-${tail.padStart(2, "0")}` : id;
-}
-
 export function BuyerTransactionStepper() {
   const { data, session } = useDemo();
   if (!session || session.role !== "buyer") return null;
 
-  const hasFavorite = data.favorites.length > 0;
-  const hasVisit = data.appointments.some((a) => a.customerId === session.id && a.status !== "Đã hủy");
-  const hasQuote = (data.quotes ?? []).some((q) => q.buyer === session.id);
-  const myRes = data.reservations.filter((r) => r.buyerId === session.id);
-  const hasHold = myRes.length > 0;
-  const hasDeposit = myRes.some((r) => ["DEPOSIT_CONFIRMED", "CONTRACT_PENDING", "CONTRACT_COMPLETED"].includes(r.status));
-  const hasContract = data.contracts.some((c) => c.customerId === session.id && c.status === "Đã ký demo");
-  const hasHandover = (data.handovers ?? []).some((h) => h.buyerId === session.id && h.status === "DELIVERED");
-
+  const { mine, res, ended, done, visit, quote } = buyerJourney(
+    data,
+    session.id,
+    useDemo.getState().journey,
+  );
+  const suffix = res ? "?record=" + encodeURIComponent(res.id) : "";
   const steps = [
-    { label: "Khám phá", done: hasFavorite, href: "/discover" },
-    { label: "Tham quan", done: hasVisit, href: "/buyer/appointments" },
-    { label: "Báo giá", done: hasQuote || hasHold, href: "/buyer/dashboard" },
-    { label: "Giữ căn", done: hasHold, href: "/buyer/reservations" },
-    { label: "Đặt cọc", done: hasDeposit, href: "/buyer/payments" },
-    { label: "Hợp đồng", done: hasContract, href: "/buyer/contracts" },
-    { label: "Bàn giao", done: hasHandover, href: "/buyer/contracts" },
-  ];
-  const currentIdx = steps.findIndex((s) => !s.done);
-
+    "Khám phá",
+    "Tham quan",
+    "Báo giá",
+    "Giữ căn",
+    "Đặt cọc",
+    "Hợp đồng",
+    "Bàn giao",
+  ].map((label, i) => ({
+    label,
+    done: done[i],
+    href: [
+      res ? "/properties/" + res.propertyId : "/discover",
+      "/buyer/appointments" + (visit ? "?visit=" + visit.id : ""),
+      "#buyer-quote",
+      "/buyer/reservations" + suffix,
+      "/buyer/payments" + suffix,
+      "/buyer/contracts" + suffix,
+      "/buyer/contracts" + suffix + "#delivery",
+    ][i],
+  }));
+  const currentIdx = ended
+    ? -1
+    : !res
+      ? 0
+      : done.findIndex((v, i) => i >= 3 && !v);
   return (
-    <section aria-label="Tiến trình giao dịch của bạn" className="buyer-stepper">
-      {steps.map((step, i) => {
-        const state = step.done ? "done" : i === currentIdx ? "current" : "pending";
-        return (
-          <Link key={step.label} href={step.href} className="buyer-step" data-state={state}>
-            <small>Bước {i + 1}</small>
-            <strong>{step.label}</strong>
-          </Link>
-        );
-      })}
-    </section>
+    <>
+      {res && (
+        <label>
+          Hồ sơ đang xem{" "}
+          <select
+            value={res.id}
+            onChange={(e) => useDemo.getState().chooseJourney(e.target.value)}
+          >
+            {mine.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.propertyId} · {r.id}
+              </option>
+            ))}
+          </select>{" "}
+          {ended ? "Đã kết thúc" : ""}
+        </label>
+      )}
+      <section
+        aria-label="Tiến trình giao dịch của bạn"
+        className="buyer-stepper"
+      >
+        {steps.map((step, i) => {
+          const state = step.done
+            ? "done"
+            : i === currentIdx
+              ? "current"
+              : "pending";
+          return (
+            <Link
+              key={step.label}
+              href={step.href}
+              className="buyer-step"
+              data-state={state}
+            >
+              <small>Bước {i + 1}</small>
+              <strong>{step.label}</strong>
+            </Link>
+          );
+        })}
+      </section>
+      <p id="buyer-quote">
+        Tham quan và báo giá là tùy chọn.{" "}
+        {quote
+          ? "Báo giá " + quote.id + " · " + money(quote.price)
+          : "Chưa có báo giá đã chấp thuận cho lịch này."}
+      </p>
+    </>
   );
 }
 
-export function FinanceReceivablesWorkbench() {
+export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
   const { data, session, run, notify } = useDemo();
   const [reason, setReason] = useState("Điều chỉnh đối chiếu sổ phụ độc lập");
   const [payoutRef, setPayoutRef] = useState("UNC-DEMO-2026");
 
+  if (!session) return null;
+  if (session.role === "buyer") {
+    const dues = buyerDues(data, session.id).filter(
+      (d) => !record || d.reservationId === record,
+    );
+    return dues.length ? (
+      <section className="panel">
+        <h2>Lịch thanh toán của tôi</h2>
+        <div className="installment-list">
+          {dues.map((d) => (
+            <article className="installment-item" key={d.id}>
+              <div>
+                <strong>
+                  {d.propertyId} · {d.label}
+                </strong>
+                <small>
+                  {d.dueDate} · {INSTALLMENT_LABELS[d.status]}
+                </small>
+              </div>
+              <div>
+                {money(d.plannedAmount)}
+                <small>
+                  Đã thu {money(d.allocatedAmount)} · Còn{" "}
+                  {money(d.plannedAmount - d.allocatedAmount)}
+                </small>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ) : null;
+  }
+  if (session.role !== "finance") return null;
   const receivables = data.receivables ?? [];
   const ledger = data.ledger ?? [];
+  const reversed = (id: string) =>
+    ledger.some((e) => e.kind === "REVERSAL" && e.referenceId === id);
   const commissions = data.commissions ?? [];
+  const balances = new Map<string, { before: number; after: number }>();
+  const running = new Map<string, number>();
+  for (const item of ledger.slice().reverse()) {
+    const before = running.get(item.paymentId) ?? 0;
+    const after =
+      before +
+      (["REFUND", "ALLOCATION"].includes(item.kind)
+        ? -item.amount
+        : item.amount);
+    balances.set(item.id, { before, after });
+    running.set(item.paymentId, after);
+  }
   const poolPayments = data.payments.filter((p) =>
-    ["CONFIRMED", "REFUND_REQUESTED", "REFUND_APPROVED"].includes(p.status),
+    ["CONFIRMED", "REFUND_REQUESTED", "REFUND_APPROVED", "REFUNDED"].includes(
+      p.status,
+    ),
   );
 
   if (!receivables.length && !ledger.length && !commissions.length) return null;
 
   return (
-    <section className="panel" style={{ marginTop: 24 }} aria-label="Sổ công nợ, quỹ số dư chung và hoa hồng">
+    <section
+      className="panel"
+      style={{ marginTop: 24 }}
+      aria-label="Sổ công nợ, quỹ số dư chung và hoa hồng"
+    >
       <div className="panel-header">
         <div>
           <small className="eyebrow">QUẢN TRỊ CÔNG NỢ &amp; SỔ CÁI</small>
@@ -108,19 +211,101 @@ export function FinanceReceivablesWorkbench() {
         const refundPct = Math.round((pool.refundCommitted / total) * 100);
         return (
           <div key={payment.id} className="pool-meter">
-            <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-              <strong title={payment.id}>Giao dịch {shortRef(payment.id, "GD")}</strong>
-              <span>Tổng xác nhận: <b>{money(pool.confirmedAmount)}</b></span>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 8,
+              }}
+            >
+              <strong title={payment.id}>
+                Căn{" "}
+                {
+                  data.reservations.find((r) => r.id === payment.reservationId)
+                    ?.propertyId
+                }{" "}
+                · Giao dịch {payment.id}
+              </strong>
+              <span>
+                Tổng xác nhận: <b>{money(pool.confirmedAmount)}</b>
+              </span>
             </div>
-            <div className="pool-bar" role="img" aria-label={`Đã phân bổ ${allocPct}%, Đang hoàn ${refundPct}%`}>
-              <span style={{ width: `${allocPct}%`, background: "linear-gradient(90deg, #0d9488, #14b8a6)" }} />
-              <span style={{ width: `${refundPct}%`, background: "linear-gradient(90deg, #d97706, #f59e0b)" }} />
+            <div
+              className="pool-bar"
+              role="img"
+              aria-label={`Đã phân bổ ${allocPct}%, Đang hoàn ${refundPct}%`}
+            >
+              <span
+                style={{
+                  width: `${allocPct}%`,
+                  background: "linear-gradient(90deg, #0d9488, #14b8a6)",
+                }}
+              />
+              <span
+                style={{
+                  width: `${refundPct}%`,
+                  background: "linear-gradient(90deg, #d97706, #f59e0b)",
+                }}
+              />
             </div>
             <div className="pool-legend">
-              <span>Đã phân bổ kỳ: <b>{money(pool.allocatedTotal)}</b> ({allocPct}%)</span>
-              <span>Cam kết hoàn: <b>{money(pool.refundCommitted)}</b> ({refundPct}%)</span>
-              <span>Khả dụng còn lại: <b>{money(pool.availablePool)}</b></span>
+              <span>
+                Đã phân bổ kỳ: <b>{money(pool.allocatedTotal)}</b> ({allocPct}%)
+              </span>
+              <span>
+                Cam kết hoàn: <b>{money(pool.refundCommitted)}</b> ({refundPct}
+                %)
+              </span>
+              <span>
+                Khả dụng còn lại: <b>{money(pool.availablePool)}</b>
+              </span>
             </div>
+            {pool.availablePool > 0 &&
+              receivables
+                .filter(
+                  (d) =>
+                    d.reservationId === payment.reservationId &&
+                    d.allocatedAmount < d.plannedAmount,
+                )
+                .map((d) => (
+                  <form
+                    key={d.id}
+                    className="actions"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const form = e.currentTarget;
+                      const values = new FormData(form);
+                      void run({
+                        type: "allocate",
+                        paymentId: payment.id,
+                        installmentId: d.id,
+                        amount: Number(values.get("amount")),
+                        reason: String(values.get("reason")),
+                        key: crypto.randomUUID(),
+                      })
+                        .then(() => form.reset())
+                        .catch((e) => notify(e.message));
+                    }}
+                  >
+                    <label>
+                      {d.label}
+                      <input
+                        required
+                        type="number"
+                        name="amount"
+                        min={1}
+                        max={Math.min(
+                          pool.availablePool,
+                          d.plannedAmount - d.allocatedAmount,
+                        )}
+                        placeholder="Số tiền (₫)"
+                      />
+                    </label>
+                    <input name="reason" required aria-label="Lý do phân bổ" />
+                    <Button type="submit">Phân bổ</Button>
+                  </form>
+                ))}
           </div>
         );
       })}
@@ -130,8 +315,13 @@ export function FinanceReceivablesWorkbench() {
           {receivables.map((item) => (
             <div key={item.id} className="installment-item">
               <div>
-                <strong>{item.label}</strong>
-                <small>{item.percent}% · Hạn {item.dueDate} · {INSTALLMENT_LABELS[item.status] ?? item.status}</small>
+                <strong>
+                  {item.id} · {item.label}
+                </strong>
+                <small>
+                  {item.percent}% · Hạn {item.dueDate} ·{" "}
+                  {INSTALLMENT_LABELS[item.status] ?? item.status}
+                </small>
               </div>
               <div className="installment-amount">
                 <strong>{money(item.plannedAmount)}</strong>
@@ -147,7 +337,10 @@ export function FinanceReceivablesWorkbench() {
           <h3>Sổ cái bất biến ({ledger.length} bút toán)</h3>
           <div className="actions" style={{ marginBottom: 10 }}>
             <Field label="Lý do đảo bút toán (Maker-Checker)">
-              <input value={reason} onChange={(e) => setReason(e.target.value)} />
+              <input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
             </Field>
           </div>
           <div className="installment-list">
@@ -155,33 +348,60 @@ export function FinanceReceivablesWorkbench() {
               <div key={entry.id} className="installment-item">
                 <div>
                   <strong title={entry.id}>
-                    {LEDGER_LABELS[entry.kind] ?? entry.kind} · {shortRef(entry.id, "BT")}
+                    {LEDGER_LABELS[entry.kind] ?? entry.kind} · {entry.id}
                   </strong>
                   <small>
-                    {entry.reason} · {entry.actorId} · {dateTime(entry.at)}
-                    {entry.referenceId ? ` · Liên kết ${entry.referenceId}` : ""}
-                    {entry.reversed ? " · Đã đảo" : ""}
+                    Số dư đã ghi sổ {money(balances.get(entry.id)!.before)} →{" "}
+                    {money(balances.get(entry.id)!.after)} · {entry.paymentId} ·{" "}
+                    {entry.installmentId} · {entry.reason} · {entry.actorId} ·{" "}
+                    {dateTime(entry.at)}
+                    {entry.referenceId
+                      ? ` · Liên kết ${entry.referenceId}`
+                      : ""}
+                    {entry.reversed || reversed(entry.id) ? " · Đã đảo" : ""}
                   </small>
                 </div>
                 <div className="actions">
+                  <button
+                    className="text-button"
+                    onClick={() =>
+                      void navigator.clipboard?.writeText(entry.id)
+                        .then(() => notify("Đã sao chép " + entry.id))
+                        .catch(() => notify(entry.id))
+                    }
+                  >
+                    Sao chép mã
+                  </button>
                   <strong>{money(entry.amount)}</strong>
-                  {session?.role === "finance" && entry.kind === "ALLOCATION" && !entry.reversed && (
-                    <Button
-                      className="secondary"
-                      disabled={entry.actorId === session.id}
-                      title={entry.actorId === session.id ? "Người lập không được tự đảo bút toán" : "Lập bút toán đảo độc lập"}
-                      onClick={() => {
-                        void run({
-                          type: "reverse-ledger",
-                          entryId: entry.id,
-                          reason,
-                          key: `rev-${entry.id}-${Date.now()}`,
-                        }).catch((e) => notify(e instanceof Error ? e.message : "Không thể đảo bút toán."));
-                      }}
-                    >
-                      Đảo bút toán
-                    </Button>
-                  )}
+                  {session?.role === "finance" &&
+                    entry.kind === "ALLOCATION" &&
+                    !(entry.reversed || reversed(entry.id)) && (
+                      <Button
+                        className="secondary"
+                        disabled={entry.actorId === session.id}
+                        title={
+                          entry.actorId === session.id
+                            ? "Người lập không được tự đảo bút toán"
+                            : "Lập bút toán đảo độc lập"
+                        }
+                        onClick={() => {
+                          void run({
+                            type: "reverse-ledger",
+                            entryId: entry.id,
+                            reason,
+                            key: `rev-${entry.id}-${Date.now()}`,
+                          }).catch((e) =>
+                            notify(
+                              e instanceof Error
+                                ? e.message
+                                : "Không thể đảo bút toán.",
+                            ),
+                          );
+                        }}
+                      >
+                        Đảo bút toán
+                      </Button>
+                    )}
                 </div>
               </div>
             ))}
@@ -194,45 +414,97 @@ export function FinanceReceivablesWorkbench() {
           <h3>Hoa hồng bán hàng (1% · chia 60/40)</h3>
           <div className="actions" style={{ marginBottom: 10 }}>
             <Field label="Mã chứng từ chi hoa hồng">
-              <input value={payoutRef} onChange={(e) => setPayoutRef(e.target.value)} />
+              <input
+                value={payoutRef}
+                onChange={(e) => setPayoutRef(e.target.value)}
+              />
             </Field>
           </div>
           <div className="installment-list">
             {commissions.map((comm) => (
               <div key={comm.id} className="installment-item">
                 <div>
-                  <strong>Căn {comm.propertyId} · Quỹ {money(comm.totalPool)}</strong>
+                  <strong>
+                    Căn {comm.propertyId} · Quỹ {money(comm.totalPool)}
+                  </strong>
                   <small>
-                    {comm.splits.map((s) => `${s.roleLabel} (${s.sharePercent}%): ${money(s.amount)}`).join(" · ")}
+                    {comm.splits
+                      .map(
+                        (s) =>
+                          `${s.roleLabel} (${s.sharePercent}%): ${money(s.amount)}`,
+                      )
+                      .join(" · ")}
                     {comm.payoutRef ? ` · ${comm.payoutRef}` : ""}
                   </small>
                 </div>
                 <div className="actions">
                   <Badge>{COMMISSION_LABELS[comm.status] ?? comm.status}</Badge>
+                  {comm.clawbackReason}
+                  {comm.status === "PAID" && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const reason = String(
+                          new FormData(e.currentTarget).get("reason"),
+                        );
+                        void run({
+                          type: "commission",
+                          id: comm.id,
+                          action: "clawback",
+                          reason,
+                        }).catch((e) => notify(e.message));
+                      }}
+                    >
+                      <input
+                        aria-label="Lý do thu hồi"
+                        required
+                        name="reason"
+                      />
+                      <Button type="submit">Thu hồi</Button>
+                    </form>
+                  )}
                   {session?.role === "finance" && comm.status === "ACCRUED" && (
                     <Button
                       className="secondary"
                       onClick={() => {
-                        void run({ type: "commission", id: comm.id, action: "approve" }).catch((e) =>
-                          notify(e instanceof Error ? e.message : "Không duyệt được hoa hồng."),
+                        void run({
+                          type: "commission",
+                          id: comm.id,
+                          action: "approve",
+                        }).catch((e) =>
+                          notify(
+                            e instanceof Error
+                              ? e.message
+                              : "Không duyệt được hoa hồng.",
+                          ),
                         );
                       }}
                     >
                       Duyệt quỹ
                     </Button>
                   )}
-                  {session?.role === "finance" && comm.status === "APPROVED" && (
-                    <Button
-                      disabled={comm.approvedById === session.id}
-                      onClick={() => {
-                        void run({ type: "commission", id: comm.id, action: "pay", payoutRef }).catch((e) =>
-                          notify(e instanceof Error ? e.message : "Không chi được hoa hồng."),
-                        );
-                      }}
-                    >
-                      Xác nhận chi
-                    </Button>
-                  )}
+                  {session?.role === "finance" &&
+                    comm.status === "APPROVED" && (
+                      <Button
+                        disabled={comm.approvedById === session.id}
+                        onClick={() => {
+                          void run({
+                            type: "commission",
+                            id: comm.id,
+                            action: "pay",
+                            payoutRef,
+                          }).catch((e) =>
+                            notify(
+                              e instanceof Error
+                                ? e.message
+                                : "Không chi được hoa hồng.",
+                            ),
+                          );
+                        }}
+                      >
+                        Xác nhận chi
+                      </Button>
+                    )}
                 </div>
               </div>
             ))}
@@ -243,17 +515,34 @@ export function FinanceReceivablesWorkbench() {
   );
 }
 
-export function HandoverWarrantyPanel() {
+export function HandoverWarrantyPanel({ record }: { record?: string }) {
   const { data, session, run, notify } = useDemo();
-  const [room, setRoom] = useState("Phòng khách");
-  const [note, setNote] = useState("");
   const handovers = (data.handovers ?? []).filter(
-    (h) => session?.role !== "buyer" || h.buyerId === session.id,
+    (h) =>
+      session?.role !== "buyer" ||
+      (h.buyerId === session.id && (!record || h.reservationId === record)),
   );
-  if (!handovers.length) return null;
+  if (
+    !session ||
+    !["support", "buyer", "legal", "manager", "admin"].includes(session.role)
+  )
+    return null;
+  const unscheduled = ["support", "manager", "legal"].includes(session.role)
+    ? data.contracts.filter(
+        (c) =>
+          c.status === "Đã ký demo" &&
+          !handovers.some((h) => h.contractId === c.id),
+      )
+    : [];
+  if (!handovers.length && !unscheduled.length) return null;
 
   return (
-    <section className="panel" style={{ marginTop: 24 }} aria-label="Bàn giao căn hộ và bảo hành 24 tháng">
+    <section
+      id="delivery"
+      className="panel"
+      style={{ marginTop: 24 }}
+      aria-label="Bàn giao căn hộ và bảo hành 24 tháng"
+    >
       <div className="panel-header">
         <div>
           <small className="eyebrow">HANDOVER &amp; WARRANTY</small>
@@ -261,88 +550,229 @@ export function HandoverWarrantyPanel() {
         </div>
         <Badge>{handovers.length} hồ sơ</Badge>
       </div>
+      {unscheduled.map((c) => (
+        <form
+          key={c.id}
+          className="actions"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const date = String(new FormData(e.currentTarget).get("date"));
+            void run({
+              type: "handover",
+              action: "schedule",
+              contractId: c.id,
+              date,
+            }).catch((e) => notify(e.message));
+          }}
+        >
+          <label>
+            Hẹn bàn giao{" "}
+            {
+              data.reservations.find((r) => r.id === c.reservationId)
+                ?.propertyId
+            }
+            <input name="date" type="date" required />
+          </label>
+          <Button type="submit">Lập lịch bàn giao</Button>
+        </form>
+      ))}
       {handovers.map((h) => (
-        <article key={h.id} style={{ borderTop: "1px solid var(--line)", paddingTop: 14, marginTop: 12 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+        <article
+          key={h.id}
+          style={{
+            borderTop: "1px solid var(--line)",
+            paddingTop: 14,
+            marginTop: 12,
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 8,
+            }}
+          >
             <div>
-              <strong>Căn {h.propertyId} · Hẹn {h.scheduledDate}</strong>
+              <strong>
+                Căn {h.propertyId} · Hẹn {h.scheduledDate}
+              </strong>
               <small style={{ display: "block" }}>
                 {handoverStatusNames[h.status]}
-                {h.warrantyUntil ? ` · Hạn BH: ${new Date(h.warrantyUntil).toISOString().slice(0, 10)}` : ""}
+                {h.warrantyUntil
+                  ? ` · Hạn BH: ${new Date(h.warrantyUntil).toISOString().slice(0, 10)}`
+                  : ""}
               </small>
             </div>
-            {(session?.role === "support" || session?.role === "manager") && h.status !== "DELIVERED" && (
-              <Button
-                onClick={() => {
-                  void run({ type: "handover", id: h.id, action: "complete-delivery" }).catch((e) =>
-                    notify(e instanceof Error ? e.message : "Chưa thể hoàn tất bàn giao."),
-                  );
-                }}
-              >
-                Hoàn tất bàn giao
-              </Button>
-            )}
+            {(session?.role === "support" || session?.role === "manager") &&
+              h.status !== "DELIVERED" && (
+                <Button
+                  onClick={() => {
+                    void run({
+                      type: "handover",
+                      id: h.id,
+                      action: "complete-delivery",
+                    }).catch((e) =>
+                      notify(
+                        e instanceof Error
+                          ? e.message
+                          : "Chưa thể hoàn tất bàn giao.",
+                      ),
+                    );
+                  }}
+                >
+                  Hoàn tất bàn giao
+                </Button>
+              )}
           </div>
+          {["support", "manager"].includes(session.role) &&
+            h.status !== "DELIVERED" && (
+              <label>
+                Phụ trách bàn giao{" "}
+                <select
+                  value={h.assignee || ""}
+                  onChange={(e) =>
+                    void run({
+                      type: "handover",
+                      action: "assign",
+                      id: h.id,
+                      assignee: e.target.value,
+                    }).catch((e) => notify(e.message))
+                  }
+                >
+                  <option value="" disabled>
+                    Chọn nhân viên
+                  </option>
+                  {data.employees
+                    .filter((e) => e.active && e.role === "support")
+                    .map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
           <div className="installment-list" style={{ marginTop: 12 }}>
             {h.snags.map((s) => (
               <div key={s.id} className="installment-item">
                 <div>
-                  <strong>{s.room} · Mức độ: {SEVERITY_LABELS[s.severity] ?? s.severity}</strong>
+                  <strong>
+                    {s.room} · Mức độ:{" "}
+                    {SEVERITY_LABELS[s.severity] ?? s.severity}
+                  </strong>
                   <small>{s.note}</small>
                 </div>
                 <div className="actions">
-                  <Badge>{s.status === "RESOLVED" ? "Đã khắc phục" : "Đang mở"}</Badge>
-                  {(session?.role === "support" || session?.role === "manager") && s.status === "OPEN" && (
-                    <Button
-                      className="secondary"
-                      onClick={() => {
-                        void run({ type: "handover", id: h.id, action: "resolve-snag", snagId: s.id }).catch((e) =>
-                          notify(e instanceof Error ? e.message : "Lỗi xử lý."),
-                        );
-                      }}
-                    >
-                      Đánh dấu xong
-                    </Button>
-                  )}
+                  <Badge>
+                    {s.status === "RESOLVED" ? "Đã khắc phục" : "Đang mở"}
+                  </Badge>
+                  {(session?.role === "support" ||
+                    session?.role === "manager") &&
+                    s.status === "OPEN" && (
+                      <Button
+                        className="secondary"
+                        onClick={() => {
+                          void run({
+                            type: "handover",
+                            id: h.id,
+                            action: "resolve-snag",
+                            snagId: s.id,
+                          }).catch((e) =>
+                            notify(
+                              e instanceof Error ? e.message : "Lỗi xử lý.",
+                            ),
+                          );
+                        }}
+                      >
+                        Đánh dấu xong
+                      </Button>
+                    )}
                 </div>
               </div>
             ))}
           </div>
-          {h.status !== "DELIVERED" && (
-            <div className="actions" style={{ marginTop: 12, flexWrap: "wrap" }}>
-              <input value={room} onChange={(e) => setRoom(e.target.value)} placeholder="Khu vực / phòng" aria-label="Khu vực tồn tại" />
-              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Mô tả hạng mục cần kiểm tra..." aria-label="Mô tả tồn tại" />
-              <Button
-                className="secondary"
-                onClick={() => {
-                  if (!note.trim()) return;
-                  void run({ type: "handover", id: h.id, action: "add-snag", room, note, severity: "MEDIUM" })
-                    .then(() => setNote(""))
-                    .catch((e) => notify(e instanceof Error ? e.message : "Lỗi gửi tồn tại."));
+          {h.status !== "DELIVERED" &&
+            ["buyer", "support", "manager"].includes(session.role) && (
+              <form
+                className="actions"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget;
+                  const fd = new FormData(form);
+                  void run({
+                    type: "handover",
+                    id: h.id,
+                    action: "add-snag",
+                    room: String(fd.get("room")),
+                    note: String(fd.get("note")),
+                    severity: fd.get("severity") as "HIGH" | "MEDIUM" | "LOW",
+                  })
+                    .then(() => form.reset())
+                    .catch((e) => notify(e.message));
                 }}
               >
-                Ghi nhận tồn tại
-              </Button>
-            </div>
-          )}
+                <input
+                  required
+                  name="room"
+                  defaultValue="Phòng khách"
+                  aria-label="Khu vực tồn tại"
+                />
+                <input
+                  required
+                  name="note"
+                  placeholder="Mô tả hạng mục cần kiểm tra..."
+                  aria-label="Mô tả tồn tại"
+                />
+                <select
+                  name="severity"
+                  aria-label="Mức độ"
+                  defaultValue="MEDIUM"
+                >
+                  {Object.entries(SEVERITY_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+                <Button type="submit" className="secondary">
+                  Thêm tồn tại
+                </Button>
+              </form>
+            )}
         </article>
       ))}
     </section>
   );
 }
 
-export function PrivacyDsrPanel() {
+export function PrivacyDsrPanel({
+  legalOnly = false,
+}: {
+  legalOnly?: boolean;
+}) {
   const { data, session, run, notify } = useDemo();
   const [kind, setKind] = useState<PrivacyRequestKind>("ACCESS");
   const [reason, setReason] = useState("");
-  const [note, setNote] = useState("Đã rà soát và lưu biên bản theo PDPL 91/2025.");
+  const [notes, setNotes] = useState<Record<string, string>>({});
   const requests = (data.privacyRequests ?? []).filter(
     (r) => session?.role !== "buyer" || r.buyerId === session.id,
   );
-  if (!session) return null;
+  if (
+    !session ||
+    (legalOnly
+      ? session.role !== "legal"
+      : !["buyer", "admin"].includes(session.role))
+  )
+    return null;
 
   return (
-    <section className="panel" style={{ marginTop: 24 }} aria-label="Yêu cầu quyền dữ liệu cá nhân PDPL 91/2025">
+    <section
+      className="panel"
+      style={{ marginTop: 24 }}
+      id="privacy"
+      aria-label="Yêu cầu quyền dữ liệu cá nhân PDPL 91/2025"
+    >
       <div className="panel-header">
         <div>
           <small className="eyebrow">PDPL 91/2025/QH15 · DSR QUEUE</small>
@@ -352,18 +782,38 @@ export function PrivacyDsrPanel() {
       </div>
       {session.role === "buyer" && (
         <div className="actions" style={{ flexWrap: "wrap", marginBottom: 14 }}>
-          <select aria-label="Loại yêu cầu PDPL" value={kind} onChange={(e) => setKind(e.target.value as PrivacyRequestKind)}>
-            {(Object.keys(privacyKindNames) as PrivacyRequestKind[]).map((k) => (
-              <option key={k} value={k}>{privacyKindNames[k]}</option>
-            ))}
+          <select
+            aria-label="Loại yêu cầu PDPL"
+            value={kind}
+            onChange={(e) => setKind(e.target.value as PrivacyRequestKind)}
+          >
+            {(Object.keys(privacyKindNames) as PrivacyRequestKind[]).map(
+              (k) => (
+                <option key={k} value={k}>
+                  {privacyKindNames[k]}
+                </option>
+              ),
+            )}
           </select>
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Lý do yêu cầu dữ liệu..." aria-label="Lý do yêu cầu PDPL" />
+          <input
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Lý do yêu cầu dữ liệu..."
+            aria-label="Lý do yêu cầu PDPL"
+          />
           <Button
             onClick={() => {
               if (!reason.trim()) return;
-              void run({ type: "privacy-request", action: "submit", kind, reason })
+              void run({
+                type: "privacy-request",
+                action: "submit",
+                kind,
+                reason,
+              })
                 .then(() => setReason(""))
-                .catch((e) => notify(e instanceof Error ? e.message : "Lỗi gửi yêu cầu."));
+                .catch((e) =>
+                  notify(e instanceof Error ? e.message : "Lỗi gửi yêu cầu."),
+                );
             }}
           >
             Gửi yêu cầu
@@ -377,30 +827,61 @@ export function PrivacyDsrPanel() {
           {requests.map((r) => (
             <div key={r.id} className="installment-item">
               <div>
-                <strong>{privacyKindNames[r.kind]} · {r.id}</strong>
-                <small>{r.reason} · {dateTime(r.createdAt)}</small>
-                {r.resolutionNote && <small>Kết quả: {r.resolutionNote}</small>}
+                <strong>
+                  {privacyKindNames[r.kind]} · {r.id}
+                </strong>
+                <small>
+                  {r.reason} · {dateTime(r.createdAt)}
+                </small>
+                {r.resolutionNote && (
+                  <small>
+                    Kết quả: {r.resolutionNote} · {r.reviewerId} ·{" "}
+                    {dateTime(r.updatedAt)}
+                  </small>
+                )}
               </div>
               <div className="actions">
                 <Badge>{privacyStatusNames[r.status]}</Badge>
-                {["admin", "legal"].includes(session.role) && r.status === "OPEN" && (
-                  <>
-                    <input value={note} onChange={(e) => setNote(e.target.value)} aria-label="Ghi chú giải quyết PDPL" style={{ maxWidth: 200 }} />
-                    {(["FULFILLED", "RETAINED_BY_LAW"] as PrivacyRequestStatus[]).map((st) => (
-                      <Button
-                        key={st}
-                        className="secondary"
-                        onClick={() => {
-                          void run({ type: "privacy-request", id: r.id, action: "resolve", status: st, resolutionNote: note }).catch((e) =>
-                            notify(e instanceof Error ? e.message : "Lỗi xử lý."),
-                          );
-                        }}
-                      >
-                        {st === "FULFILLED" ? "Hoàn tất" : "Lưu theo luật"}
-                      </Button>
-                    ))}
-                  </>
-                )}
+                {["admin", "legal"].includes(session.role) &&
+                  r.status === "OPEN" && (
+                    <>
+                      <input
+                        value={notes[r.id] ?? ""}
+                        onChange={(e) =>
+                          setNotes({ ...notes, [r.id]: e.target.value })
+                        }
+                        aria-label={"Ghi chú giải quyết PDPL " + r.id}
+                        style={{ maxWidth: 200 }}
+                      />
+                      {(
+                        [
+                          "FULFILLED",
+                          "RETAINED_BY_LAW",
+                        ] as PrivacyRequestStatus[]
+                      ).map((st) => (
+                        <Button
+                          key={st}
+                          disabled={!notes[r.id]?.trim()}
+                          className="secondary"
+                          onClick={() => {
+                            void run({
+                              type: "privacy-request",
+                              id: r.id,
+                              action: "resolve",
+                              status: st,
+                              resolutionNote: notes[r.id].trim(),
+                            }).catch((e) =>
+                              notify(
+                                e instanceof Error ? e.message : "Lỗi xử lý.",
+                              ),
+                            );
+                          }}
+                        >
+                          {st === "FULFILLED" ? "Hoàn tất" : "Lưu theo luật"}
+                        </Button>
+                      ))}
+                    </>
+                  )}
               </div>
             </div>
           ))}

@@ -476,7 +476,7 @@ test("WebGL unavailable recovers to keyboard-operable 2D", async ({ page }) => {
     page.getByRole("link", { name: "Khám phá căn B0402" }),
   ).toBeVisible();
 });
-test("all nine demo roles land in allowed areas", async ({ page }) => {
+test("all ten demo roles land in allowed areas", async ({ page }) => {
   for (const role of [
     "buyer",
     "sales",
@@ -486,6 +486,7 @@ test("all nine demo roles land in allowed areas", async ({ page }) => {
     "finance",
     "manager",
     "admin",
+    "hr",
     "platform",
   ]) {
     await login(page, role);

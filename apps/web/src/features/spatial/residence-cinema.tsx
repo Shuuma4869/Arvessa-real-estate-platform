@@ -906,7 +906,7 @@ export default function ResidenceCinema() {
                     </svg>
                     <div className="compass-readout">
                       <span ref={bearing}>{headingDeg}°</span>
-                      <small>3D 360° LIVE</small>
+                      <small>ẢNH CẦU 360°</small>
                     </div>
                     <button
                       aria-label="Đặt lại góc phòng"

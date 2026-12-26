@@ -434,7 +434,7 @@
   backface-visibility: hidden;
 }
 .workspace .kanban {
-  grid-template-columns: repeat(6, minmax(168px, 1fr));
+  grid-template-columns: repeat(8, minmax(180px, 1fr));
   gap: 12px;
 }
 .workspace .kanban-column h3 {
@@ -1951,4 +1951,32 @@ a.metric:hover {
 [data-theme="dark"] .workspace .badge.warning {
   background: rgba(217, 119, 6, 0.24);
   color: #fcd34d;
+}
+
+.installment-item>div,.pool-meter{min-width:0;overflow-wrap:anywhere}
+@media(max-width:800px){
+ .workspace[data-council] .workspace-topbar{height:auto;min-height:56px;padding:6px 8px}
+ .workspace[data-council] .workspace-topbar .actions:last-child{display:contents}
+ .workspace[data-council] .workspace-topbar .ws-role-select-wrap{min-width:0;max-width:100%}
+ .workspace[data-council] .workspace-topbar .user-avatar{display:none}
+ .workspace[data-council] .workspace-topbar .actions:first-child{flex-wrap:nowrap}
+ .workspace[data-council] .workspace-topbar .search-trigger{width:44px;min-width:44px;padding:0!important}
+ .workspace[data-council] .workspace-topbar .search-trigger span{display:none}
+ .workspace[data-council] .workspace-topbar{display:flex;flex-wrap:wrap;justify-content:space-between}
+ .workspace[data-council] .workspace-topbar .ws-role-select-wrap{order:-1;width:calc(100% - 106px)}
+ .workspace[data-council] .workspace-topbar .actions:first-child{order:-2}
+ .workspace[data-council] .workspace-topbar .icon-button{width:44px;flex-shrink:0}
+}
+
+.workspace .buyer-stepper a[data-state="pending"] small,.workspace .buyer-stepper a[data-state="current"] small,.workspace .exec-matrix-item small,.workspace .exec-matrix .exec-mini-tag,.workspace .exec-health-pill span,.workspace .exec-health-pill b{color:#394534!important;opacity:1;background:#f8f6ee;border-radius:4px}
+.workspace .exec-health-pill{background:#f8f6ee}
+.workspace .installment-item{flex-wrap:wrap}
+
+.workspace .sales-shortcuts{margin-bottom:18px;gap:8px}
+@media(max-width:600px){
+ .workspace .sales-shortcuts .button{padding-inline:10px;font-size:12px}
+ .workspace .workspace-breadcrumb{flex-wrap:wrap;row-gap:6px}
+ .workspace .workspace-breadcrumb span{white-space:nowrap}
+ .r5-discover-hero .page-heading{margin-block:12px}
+ .r5-discover-hero .page-heading h1{font-size:clamp(32px,9vw,40px)}
 }

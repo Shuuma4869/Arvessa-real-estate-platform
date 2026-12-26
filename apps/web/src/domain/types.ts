@@ -7,6 +7,7 @@ export const roles = [
   "finance",
   "manager",
   "admin",
+  "hr",
   "platform",
 ] as const;
 export type Role = (typeof roles)[number];
@@ -19,10 +20,12 @@ export const roleNames: Record<Role, string> = {
   finance: "Tài chính",
   manager: "Giám đốc kinh doanh",
   admin: "Quản trị công ty",
+  hr:"Nhân sự",
   platform: "Quản trị nền tảng",
 };
 export type Scope = "buyer" | "crm" | "management";
 export interface Session {
+  accessRevision?:number;
   id: string;
   name: string;
   role: Role;
@@ -83,6 +86,8 @@ export interface TimelineEvent {
   actor: string;
 }
 export interface Reservation {
+  visitId?:string;
+  quoteId?:string;
   id: string;
   propertyId: string;
   buyerId: string;
@@ -203,6 +208,7 @@ export interface Task {
   status: string;
 }
 export interface Ticket {
+  resolvedAt?:number;
   revision?: string;
   slaAt?: number;
   escalatedAt?: number;
@@ -228,6 +234,9 @@ export interface Campaign {
   startDate: string;
 }
 export interface Employee {
+  branch?:string;
+  accessRevision?:number;
+  moves?:{at:number;from:string;to:string;by:string}[];
   id: string;
   name: string;
   role: Role;
@@ -307,6 +316,7 @@ export interface DemoState {
   tickets: Ticket[];
   ticketNotes?: Record<string, TimelineEvent[]>;
   campaigns: Campaign[];
+  transfers?:{from:string;to:string;at:number;by:string;reason:string}[];
   employees: Employee[];
   approvals: Approval[];
   audit: Audit[];

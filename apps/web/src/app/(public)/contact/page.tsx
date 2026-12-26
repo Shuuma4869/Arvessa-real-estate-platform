@@ -8,3 +8,5 @@ export default function Page() {
     </Suspense>
   );
 }
+
+export const metadata={title:"Liên hệ tư vấn"};
