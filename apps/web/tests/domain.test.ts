@@ -440,6 +440,7 @@ describe("Linked business workflows", () => {
     );
   });
   it("public inquiry updates same-email record rather than duplicate", () => {
+    const beforeCount = state.leads.length;
     run({
       type: "inquiry",
       name: "Minh Anh",
@@ -447,7 +448,7 @@ describe("Linked business workflows", () => {
       message: "Quan tâm mới",
       propertyId: "A0302",
     });
-    expect(state.leads).toHaveLength(2);
+    expect(state.leads).toHaveLength(beforeCount);
     expect(state.leads[0].notes).toContain("Quan tâm mới");
   });
   it("won stage needs confirmed deposit", () => {
@@ -604,7 +605,7 @@ describe("Integrity of governance and linked records", () => {
   });
   it("merging retains source record and combines history", () => {
     const count = state.leads.length;
-    run({ type: "merge", sourceId: "lead-2", targetId: "lead-1" }, "admin");
+    run({ type: "merge", sourceId: "lead-2", targetId: "lead-1" }, "crm_coordinator");
     expect(state.leads).toHaveLength(count);
     expect(state.leads.find((l) => l.id === "lead-2")!.status).toBe(
       "Đã hợp nhất",

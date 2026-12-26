@@ -48,6 +48,90 @@ main.flagship-landing {
   color: var(--v3-paper);
   padding: 128px 6% 146px;
 }
+.arrival-yourhome {
+  align-items: flex-end;
+  padding: 132px 6% 96px;
+}
+.arrival-yourhome .hero-scene-image:after {
+  background:
+    linear-gradient(180deg, rgba(8, 16, 18, 0.44) 0%, rgba(8, 16, 18, 0.04) 28%, rgba(8, 16, 18, 0.22) 60%, rgba(8, 16, 18, 0.82) 100%),
+    linear-gradient(90deg, rgba(8, 16, 18, 0.66) 0%, rgba(8, 16, 18, 0.28) 46%, transparent 78%);
+}
+.arrival-yourhome .arrival-copy {
+  max-width: 660px;
+}
+.arrival-yourhome h1 {
+  font-size: clamp(38px, 4.9vw, 76px);
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+}
+.arrival-yourhome .arrival-summary {
+  font-size: clamp(14.5px, 1.12vw, 17.5px);
+  line-height: 1.62;
+  max-width: 38em;
+  color: rgba(248, 247, 244, 0.92);
+  margin: 18px 0 26px;
+}
+.arrival-yourhome .arrival-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 24px;
+}
+.arrival-yourhome .arrival-links a:first-child {
+  background: #dfc080;
+  color: #111418;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 24px;
+  min-height: 48px;
+  gap: 10px;
+  font-weight: 700;
+}
+.arrival-yourhome .arrival-links a:first-child:hover {
+  background: #f2dfb3;
+}
+.arrival-yourhome .arrival-links a:nth-child(2) {
+  min-height: 44px;
+  border-bottom: 1px solid rgba(248, 247, 244, 0.65);
+  color: #f8f7f4;
+  font-weight: 500;
+}
+.arrival-footer-calm {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.arrival-photo-caption {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: rgba(248, 247, 244, 0.8);
+}
+@media (max-width: 700px) {
+  .arrival-yourhome {
+    min-height: 92svh;
+    padding: 106px 20px 84px;
+  }
+  .arrival-yourhome .arrival-copy {
+    max-width: 100%;
+  }
+  .arrival-yourhome h1 {
+    font-size: clamp(32px, 8.8vw, 44px);
+  }
+  .arrival-footer-calm {
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+  }
+}
 .arrival .hero-scene-image:after {
   inset: 0;
   background:
@@ -350,7 +434,91 @@ main.flagship-landing {
     min-height: max(690px, 100svh);
     padding: 210px 5% 150px;
   }
-  .arrival .hero-scene-image:after {
+  .arrival-yourhome {
+  align-items: flex-end;
+  padding: 132px 6% 96px;
+}
+.arrival-yourhome .hero-scene-image:after {
+  background:
+    linear-gradient(180deg, rgba(8, 16, 18, 0.44) 0%, rgba(8, 16, 18, 0.04) 28%, rgba(8, 16, 18, 0.22) 60%, rgba(8, 16, 18, 0.82) 100%),
+    linear-gradient(90deg, rgba(8, 16, 18, 0.66) 0%, rgba(8, 16, 18, 0.28) 46%, transparent 78%);
+}
+.arrival-yourhome .arrival-copy {
+  max-width: 660px;
+}
+.arrival-yourhome h1 {
+  font-size: clamp(38px, 4.9vw, 76px);
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+}
+.arrival-yourhome .arrival-summary {
+  font-size: clamp(14.5px, 1.12vw, 17.5px);
+  line-height: 1.62;
+  max-width: 38em;
+  color: rgba(248, 247, 244, 0.92);
+  margin: 18px 0 26px;
+}
+.arrival-yourhome .arrival-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 24px;
+}
+.arrival-yourhome .arrival-links a:first-child {
+  background: #dfc080;
+  color: #111418;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 24px;
+  min-height: 48px;
+  gap: 10px;
+  font-weight: 700;
+}
+.arrival-yourhome .arrival-links a:first-child:hover {
+  background: #f2dfb3;
+}
+.arrival-yourhome .arrival-links a:nth-child(2) {
+  min-height: 44px;
+  border-bottom: 1px solid rgba(248, 247, 244, 0.65);
+  color: #f8f7f4;
+  font-weight: 500;
+}
+.arrival-footer-calm {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.arrival-photo-caption {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: rgba(248, 247, 244, 0.8);
+}
+@media (max-width: 700px) {
+  .arrival-yourhome {
+    min-height: 92svh;
+    padding: 106px 20px 84px;
+  }
+  .arrival-yourhome .arrival-copy {
+    max-width: 100%;
+  }
+  .arrival-yourhome h1 {
+    font-size: clamp(32px, 8.8vw, 44px);
+  }
+  .arrival-footer-calm {
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+  }
+}
+.arrival .hero-scene-image:after {
     background: linear-gradient(
       #041918aa,
       transparent 25%,

@@ -147,8 +147,8 @@ export default function FlagshipCanvas({
         softwareAuto || el.clientWidth < 650 ? 1 : 1.5,
       ),
     );
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = interior ? 1.12 : 1.06;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
@@ -608,7 +608,7 @@ export default function FlagshipCanvas({
     };
     const initialTint =
       trip.current?.cinema && interior
-        ? 0x122332
+        ? 0x181c22
         : inShowroom && interior
           ? paletteSettings[paletteRef.current].hex
           : 0x16242c;
@@ -661,53 +661,67 @@ export default function FlagshipCanvas({
     if (interior && inShowroom && !trip.current?.cinema) {
       applyPalette(paletteRef.current);
     }
-    new HDRLoader().load(
-      outdoors ? "/spatial-flagships/spruit-sunrise.hdr" : "/spatial-flagships/atelier.hdr",
-      (texture) => {
-        if (disposed) {
-          texture.dispose();
-          return;
-        }
-        texture.mapping = THREE.EquirectangularReflectionMapping;
-        const period = solarPresets[daylight.current];
-        if (outdoors) {
-          env = pmrem.fromEquirectangular(texture);
-          skybox = new GroundedSkybox(texture, 12, 370, 64);
-          skybox.position.y = 12 + studio.position.y - 0.03;
-          skybox.rotation.y = 1.7;
-          skybox.material.color.setScalar(period.fill * 0.8);
-          scene.environmentRotation.y = skybox.rotation.y;
-          if (inShowroom && !trip.current?.cinema) {
-            // Keep the site HDR for lighting but avoid stretching it under the plinth.
-            skybox.visible = false;
-            scene.background = texture;
-            scene.backgroundRotation.y = skybox.rotation.y;
-            scene.backgroundBlurriness = 0.46;
-            scene.backgroundIntensity = period.fill * 0.52;
+    const loadEnv = (url: string, fallbackUrl?: string) =>
+      new HDRLoader().load(
+        url,
+        (texture) => {
+          if (disposed) {
+            texture.dispose();
+            return;
           }
-          if (horizon) skybox.visible = false;
-          scene.add(skybox);
-          disposeTree(skybox);
-        } else {
-          env = studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
-          const room = galleryRoom(texture, interior);
-          scene.environmentRotation.y = room.rotation.y;
-          backdrop = room;
-          scene.add(room);
-          updateShell();
-          disposeTree(room);
-        }
-        scene.environment = env.texture;
-        // The asynchronous HDR upload must not reset the selected lighting.
-        scene.environmentIntensity = (interior ? 0.86 : horizon ? 1.04 : 0.62) * period.fill
-          + (interior && trip.current?.cinema ? .16 : 0);
-        invalidate();
-      },
-      undefined,
-      () => {
-        // The model and direct lighting remain available without an HDRI.
-        invalidate();
-      },
+          texture.mapping = THREE.EquirectangularReflectionMapping;
+          const period = solarPresets[daylight.current];
+          if (outdoors) {
+            env = pmrem.fromEquirectangular(texture);
+            skybox = new GroundedSkybox(texture, 12, 370, 64);
+            skybox.position.y = 12 + studio.position.y - 0.03;
+            skybox.rotation.y = 1.7;
+            skybox.material.color.setScalar(period.fill * 0.8);
+            scene.environmentRotation.y = skybox.rotation.y;
+            if (inShowroom && !trip.current?.cinema) {
+              skybox.visible = false;
+              scene.background = texture;
+              scene.backgroundRotation.y = skybox.rotation.y;
+              scene.backgroundBlurriness = 0.46;
+              scene.backgroundIntensity = period.fill * 0.52;
+            }
+            if (horizon) skybox.visible = false;
+            scene.add(skybox);
+            disposeTree(skybox);
+          } else {
+            env =
+              url.includes("a0302-room-probe")
+                ? pmrem.fromEquirectangular(texture)
+                : studioReflections(pmrem, texture, softwareAuto ? 64 : 256);
+            el.dataset.roomProbe = url.includes("a0302-room-probe") ? "cycles-a0302" : "atelier";
+            const room = galleryRoom(texture, interior);
+            scene.environmentRotation.y = url.includes("a0302-room-probe") ? 0 : room.rotation.y;
+            backdrop = room;
+            scene.add(room);
+            updateShell();
+            disposeTree(room);
+          }
+          scene.environment = env.texture;
+          scene.environmentIntensity = (interior ? 0.96 : horizon ? 1.04 : 0.62) * period.fill
+            + (interior && trip.current?.cinema ? .18 : 0);
+          invalidate();
+        },
+        undefined,
+        () => {
+          if (fallbackUrl && !disposed) {
+            loadEnv(fallbackUrl);
+          } else {
+            invalidate();
+          }
+        },
+      );
+    loadEnv(
+      outdoors
+        ? "/spatial-flagships/spruit-sunrise.hdr"
+        : interior && !softwareAuto
+          ? "/spatial-flagships/a0302-room-probe.hdr"
+          : "/spatial-flagships/atelier.hdr",
+      interior ? "/spatial-flagships/atelier.hdr" : undefined,
     );
     let contactTarget: THREE.WebGLRenderTarget | undefined;
     const pickerMaterial = new THREE.MeshBasicMaterial({
@@ -933,9 +947,22 @@ export default function FlagshipCanvas({
                     o.castShadow = false;
                   }
                 }
-                if (/GlamVelvetSofa_fabric/.test(m.name)) {
-                  m.normalScale.setScalar(.34);
-                  m.roughness=.84;
+                if (/GlamVelvetSofa_fabric|Cotton bedding|sisal-jacquard/i.test(m.name)) {
+                  m.normalScale.setScalar(.36);
+                  m.roughness = Math.max(m.roughness, .86);
+                  m.envMapIntensity = Math.min(m.envMapIntensity, .48);
+                }
+                if (/oak_veneer/i.test(m.name)) {
+                  m.roughness = Math.max(.42, Math.min(m.roughness || .46, .58));
+                  m.envMapIntensity = .78;
+                }
+                if (/marble_01|coffee_table/i.test(m.name)) {
+                  m.roughness = Math.max(.18, Math.min(m.roughness || .24, .34));
+                  m.envMapIntensity = 1.12;
+                }
+                if (/lime plaster|plaster|wall/i.test(m.name)) {
+                  m.roughness = Math.max(m.roughness, .88);
+                  m.envMapIntensity = .55;
                 }
                 if (/coffee_table|sisal-jacquard|oak_veneer/.test(m.name) && m.map)
                   m.map.anisotropy=Math.min(tier==="light"?2:4,renderer.capabilities.getMaxAnisotropy());

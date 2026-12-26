@@ -426,6 +426,18 @@
 .cinema.council .walk-note small {display:block;text-align:center;color:inherit;font-size:11px;line-height:1.6}
 
 .cinema.council .cinema-rooms:has(.view-only) {display:flex;align-items:center}
+.cinema.council .cinema-rooms select {
+  height: 40px;
+  min-height: 40px;
+  line-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 36px;
+  background: transparent;
+  color: #f7fafc;
+  font-size: 13px;
+  box-shadow: none;
+}
 .cinema.council .cinema-rooms .view-only {
   display:grid;place-items:center;padding:0;width:44px;height:44px;
   color:white;background:transparent;border:none;border-radius:50%;cursor:pointer

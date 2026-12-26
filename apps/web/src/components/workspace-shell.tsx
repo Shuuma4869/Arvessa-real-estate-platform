@@ -36,7 +36,13 @@ import {
 } from "lucide-react";
 import { activeStaff } from "@/domain/staff";
 import { useDemo } from "@/services/store";
-import { Role, roles, roleNames, Scope } from "@/domain/types";
+import {
+  Role,
+  roles,
+  roleCatalog,
+  roleNames,
+  Scope,
+} from "@/domain/types";
 import {
   canApprove,canEnter,
   canModule,
@@ -134,6 +140,14 @@ export function WorkspaceShell({
       trigger?.focus();
     };
   }, [mobile]);
+  const lastActor = useRef("");
+  useEffect(() => {
+    const sig = session ? `${session.id}:${session.role}` : "";
+    if (sig && sig !== lastActor.current) {
+      lastActor.current = sig;
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [session?.id, session?.role, session]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
@@ -196,29 +210,28 @@ export function WorkspaceShell({
         : managementModules
   ).filter((m) => canModule(session.role, scope, m));
   const workspaceTitles: Record<Role, string> = {
-    buyer: "BUYER PORTAL",
-    sales: "SALES WORKSPACE",
-    leader: "TEAM LEAD DESK",
-    support: "CUSTOMER CARE",
-    legal: "LEGAL & COMPLIANCE",
-    finance: "FINANCE & TREASURY",
-    manager: "EXECUTIVE CONSOLE",
-    admin: "SYSTEM ADMIN",
-    hr:"HR",
-    platform: "PLATFORM OPS",
+    executive: "R01 · BAN ĐIỀU HÀNH",
+    manager: "R02 · GĐ KINH DOANH",
+    leader: "R03 · TRƯỞNG NHÓM",
+    sales: "R04 · KINH DOANH",
+    marketing: "R05 · MARKETING",
+    crm_coordinator: "R06 · ĐIỀU PHỐI CRM",
+    product_pricing: "R07 · SẢN PHẨM & GIÁ",
+    sales_admin: "R08 · SALES ADMIN",
+    channel_manager: "R09 · KÊNH ĐẠI LÝ",
+    legal: "R10 · PHÁP CHẾ",
+    finance: "R11 · KẾ TOÁN CÔNG NỢ",
+    finance_controller: "R12 · KIỂM SOÁT TÀI CHÍNH",
+    support: "R13 · CSKH & BÀN GIAO",
+    hr: "R14 · NHÂN SỰ",
+    admin: "R15 · QUẢN TRỊ CNTT",
+    buyer: "R16 · CỔNG KHÁCH HÀNG",
+    agency: "R17 · CỔNG ĐẠI LÝ",
+    platform: "TECH · VẬN HÀNH NỀN TẢNG",
   };
-  const workspaceBreadcrumbs: Record<Role, string> = {
-    buyer: "Không gian của tôi",
-    sales: "Sales Workspace",
-    leader: "Team Lead Desk",
-    support: "Customer Care",
-    legal: "Pháp chế & Tuân thủ",
-    finance: "Tài chính & Ngân quỹ",
-    manager: "Điều hành cấp cao",
-    admin: "Quản trị hệ thống",
-    hr:"Nhân sự",
-    platform: "Vận hành nền tảng",
-  };
+  const workspaceBreadcrumbs: Record<Role, string> = Object.fromEntries(
+    roles.map((r) => [r, roleCatalog[r].shortName]),
+  ) as Record<Role, string>;
   const title =
     scope === "buyer"
       ? "BUYER PORTAL"
@@ -248,6 +261,7 @@ export function WorkspaceShell({
     setNotifications(false);
     setSearch(false);
     setQ("");
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     const area=role==="buyer"?"buyer":scope==="management" && canEnter(role,"management")?"management":"crm";
     router.push("/"+area+"/dashboard");
   }
@@ -581,8 +595,8 @@ export function WorkspaceShell({
           )}
           {moduleKey==="dashboard"&&session.role==="sales"&&<div className="actions sales-shortcuts"><Link className="button" href="/crm/leads?create=1">Tạo khách tiềm năng</Link><Link className="button secondary" href="/crm/tasks">Việc của tôi · {data.tasks.filter(t=>t.assignee===session.id&&t.status!=="Hoàn thành").length}</Link></div>}
           {council&&session.role==="platform"&&moduleKey==="dashboard"&&<RoleExecutiveDeck scope={scope}/>}
-          {council&&(moduleKey==="dashboard"||moduleKey==="profile"||session.role==="platform")&&<CouncilBoard module={moduleKey} key={session.id+moduleKey}/>}
           {(!council||session.role!=="platform")&&<div key={session.id} style={{display:"contents"}}>{children}</div>}
+          {council&&(moduleKey==="dashboard"||moduleKey==="profile"||session.role==="platform")&&<CouncilBoard module={moduleKey} key={session.id+moduleKey}/>}
         </main>
       </div>
       {chooseRole && <Modal title={"Chọn nhân viên · "+roleNames[chooseRole]} onClose={()=>setChooseRole(undefined)}>

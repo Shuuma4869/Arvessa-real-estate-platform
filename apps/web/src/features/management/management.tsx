@@ -15,6 +15,7 @@ import {
   crmModules,
   managementModules,
   moduleNames,
+  samePerson,
 } from "@/domain/permissions";
 import { dateTime, money } from "@/domain/format";
 import {
@@ -112,6 +113,10 @@ export function Approvals() {
           <Timeline events={a.history} />
           {session &&
           canApprove(session.role, a.kind) &&
+          !samePerson(session, {
+            id: a.requestedById,
+            personId: data.employees.find((e) => e.id === a.requestedById)?.personId,
+          }) &&
           (a.requestedById ? a.requestedById !== session.id : a.requestedBy !== session.role) &&
           a.status === "PENDING" ? (
             <>
@@ -455,7 +460,7 @@ export function Cms({ settings = false }: { settings?: boolean }) {
           {settings ? (
             <>
               <Badge>ENTERPRISE DEMO</Badge>
-              <p>01 workspace · 10 vai trò · 03 dự án minh họa</p>
+              <p>01 workspace · 17 vai trò nghiệp vụ (+ 1 kỹ thuật) · 03 dự án minh họa</p>
               <p>
                 Không có hóa đơn, phí đăng ký hay thanh toán thuê bao. Màn hình
                 đa công ty dưới đây chỉ trình bày cấu trúc dự kiến.

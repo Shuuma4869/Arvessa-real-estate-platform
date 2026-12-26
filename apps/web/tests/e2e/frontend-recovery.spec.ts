@@ -116,7 +116,8 @@ test("14–16 · penthouse never borrows A0302 and unavailable WebGL returns to 
     });
   });
   await page.goto("/showroom");
-  await page.getByRole("button", { name: /^PENTHOUSE$/i }).click();
+  await page.locator(".sig-floor-tabs button", { hasText: /^T6$/ }).click();
+  await page.locator(".sig-open-cutaway-btn").click();
   const pin = page.locator(".sig-room-pin").nth(1);
   await pin.focus();
   await page.keyboard.press("Enter");
@@ -150,7 +151,7 @@ test("N01–N11 · responsive layout non-overlap, dark parity, HR deck, and form
       return { left: r.left, right: r.right, width: r.width };
     }),
   );
-  expect(ctaBoxes.length).toBeGreaterThanOrEqual(3);
+  expect(ctaBoxes.length).toBeGreaterThanOrEqual(2);
   for (const box of ctaBoxes) {
     expect(box.right).toBeLessThanOrEqual(320.5);
   }

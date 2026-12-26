@@ -10,6 +10,8 @@ test("Stillwater → A0302 → phòng khách → lịch Buyer và CRM", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await page.getByRole("link", { name: "Khám phá dự án", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await page.getByRole("link", { name: "The Stillwater", exact: true }).first().click();
   await page.getByRole("link", { name: /Chọn căn trên tổng mặt bằng/ }).click();
   const site = page.locator("#masterplan");
   await site
@@ -71,7 +73,7 @@ test("Stillwater → A0302 → phòng khách → lịch Buyer và CRM", async ({
   }
   await expect(visits).toHaveCount(2);
   await page.goto("/sign-in");
-  await page.getByLabel("Vai trò trình diễn").selectOption("admin");
+  await page.getByLabel("Vai trò trình diễn").selectOption("manager");
   await page.getByRole("button", { name: "Vào không gian demo" }).click();
   await expect(page.getByLabel("Chuyển vai trò demo")).toBeVisible();
   await page.goto("/crm/appointments");
@@ -102,7 +104,7 @@ test("Bản vẽ xuất độc lập và đăng ký tư vấn đúng căn", asyn
   await submit.click();
   await expect(page.getByText("Đã ghi nhận trong demo.")).toBeVisible();
   await page.goto("/sign-in");
-  await page.getByLabel("Vai trò trình diễn").selectOption("admin");
+  await page.getByLabel("Vai trò trình diễn").selectOption("manager");
   await page.getByRole("button", { name: "Vào không gian demo" }).click();
   await expect(page.getByLabel("Chuyển vai trò demo")).toBeVisible();
   await page.goto("/crm/leads");

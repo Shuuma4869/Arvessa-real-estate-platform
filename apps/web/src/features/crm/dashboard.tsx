@@ -6,7 +6,6 @@ import { ArtImage } from "@/components/art-image";
 import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
 import Link from "next/link";
-import { useState } from "react";
 import {
   Users,
   TrendingUp,
@@ -23,17 +22,14 @@ import { Badge, Empty } from "@/components/ui";
 import { Scope } from "@/domain/types";
 import { canModule } from "@/domain/permissions";
 import { RoleExecutiveDeck } from "../role-dashboards";
-import { LuxurySelect } from "@/components/luxury-select";
+import { EnterpriseRoleDesk } from "../enterprise-desks";
 export default function Dashboard({ scope }: { scope: Scope }) {
   const now = useNow();
   const { data, session } = useDemo();
-  const [days, setDays] = useState(30);
+  const days = 30;
   const buyer = scope === "buyer";
   const role = session?.role || "buyer";
   const can = (area: Scope, page: string) => canModule(role, area, page);
-  const customerName = buyer
-    ? data.customers.find((c) => c.id === session?.id)?.name
-    : session?.name;
   const own = (id: string) => !buyer || id === session?.id;
   const reservations = data.reservations.filter((r) => own(r.buyerId)),
     appointments = data.appointments.filter(
@@ -50,9 +46,12 @@ export default function Dashboard({ scope }: { scope: Scope }) {
     })
     .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
     .slice(0, 4);
-  const leads = data.leads.filter(
-    (l) => session?.role !== "sales" || l.assignee === session.id,
-  );
+  const leads = data.leads.filter((l) => {
+    if (session?.role === "sales") return l.assignee === session.id;
+    if (session?.role === "agency")
+      return l.agencyId === session.agencyId || l.assignee === session.id;
+    return true;
+  });
   const opportunities = data.opportunities.filter(
     (o) => session?.role !== "sales" || o.assignee === session.id,
   );
@@ -227,43 +226,22 @@ export default function Dashboard({ scope }: { scope: Scope }) {
     : funnel;
   return (
     <>
-      <div className="dashboard-welcome">
-        <div>
-          <p className="eyebrow">YOUR PERSPECTIVE, TODAY</p>
-          <h2>Chào {customerName?.split(" ").slice(-2).join(" ")}.</h2>
-          <p>
-            {buyer
-              ? "Những lựa chọn và bước tiếp theo dành cho bạn."
-              : "Một góc nhìn rõ hơn để bắt đầu ngày làm việc."}
-          </p>
+      <EnterpriseRoleDesk scope={scope} />
+      {useDemo.getState().sample ? (
+        <div className="r5-liveops-banner">
+          <strong>Đang mở bộ tình huống mẫu riêng thẻ này</strong>
+          <button type="button" onClick={() => useDemo.getState().switchDataset(false)}>
+            Về dữ liệu chính
+          </button>
         </div>
-        {data.preferences.widgets.includes("visits") && (buyer || can("crm","appointments")) && <div style={{ minWidth: 160 }}><small>Lịch hẹn sắp tới</small>
-          <LuxurySelect
-            ariaLabel="Khoảng thời gian dashboard cho lịch hẹn"
-            value={String(days)}
-            onChange={(v) => setDays(Number(v))}
-            options={[
-              { value: "7", label: "7 ngày tới" },
-              { value: "30", label: "30 ngày tới" },
-              { value: "90", label: "90 ngày tới" },
-            ]}
-          />
-        </div>}
-      </div>
-      {useDemo.getState().sample?<div className="r5-liveops-banner"><strong>Live Ops · Dữ liệu riêng trong thẻ này</strong><button onClick={()=>useDemo.getState().switchDataset(false)}>Về dữ liệu chính</button></div>:data.reservations.length === 0 && (
-        <div className="r5-liveops-banner" role="region" aria-label="Nạp dữ liệu vận hành mẫu">
-          <div>
-            <strong>Đang xem phiên khởi tạo trống</strong>
-            <small>Mở bộ mẫu trong thẻ này. Dữ liệu chính vẫn được giữ nguyên.</small>
-          </div>
-          <button
-            type="button"
-            onClick={()=>{try{useDemo.getState().switchDataset(true)}catch(e){useDemo.getState().notify(String(e))}}}
-          >
+      ) : !buyer ? (
+        <div className="r5-liveops-banner is-empty">
+          <span>Đang xem phiên khởi tạo trống · Dữ liệu tách riêng theo phiên</span>
+          <button type="button" onClick={() => useDemo.getState().switchDataset(true)}>
             Nạp Live Ops
           </button>
         </div>
-      )}
+      ) : null}
       <RoleExecutiveDeck scope={scope} />
       {buyer && (
         <Link

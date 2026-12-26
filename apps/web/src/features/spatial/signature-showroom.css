@@ -181,14 +181,73 @@ body:has(.sig-showroom) .public-footer {
   transform: translateY(-1px);
 }
 
-/* View 1: Interactive Tower Floor Hitbands */
+/* View 1: Interactive 6-Story Tower Floor Hitbands (Aligned to Tháp A / Tháp B) */
 .sig-floor-overlay {
   position: absolute;
   top: 0;
-  left: 36%;
-  width: 28%;
+  left: 49%;
+  width: 31%;
   height: 100%;
   z-index: 5;
+}
+.sig-floor-overlay.is-tower-b {
+  left: 22%;
+  width: 24%;
+}
+.sig-tower-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.sig-tower-switch button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(248, 247, 244, 0.8);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sig-tower-switch button[aria-pressed="true"] {
+  background: #f8f7f4;
+  color: #111418;
+}
+.sig-unit-honesty {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(223, 192, 128, 0.92);
+}
+.sig-card-cta-stack {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sig-card-cta-stack .sig-open-cutaway-btn {
+  margin-top: 0;
+}
+.sig-secondary-plan-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8f7f4;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+}
+.sig-secondary-plan-link:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .sig-floor-band {
@@ -920,17 +979,49 @@ body:has(.sig-showroom) .public-footer {
     text-overflow: ellipsis;
   }
   .sig-floor-card {
-    right: 12px;
-    left: 12px;
+    right: 10px;
+    left: 10px;
     top: auto;
-    bottom: 14px;
+    bottom: 10px;
     transform: none;
     width: auto;
-    padding: 16px;
+    padding: 12px 14px;
+    border-radius: 16px;
   }
-  .sig-floor-overlay {
-    left: 18%;
-    width: 64%;
+  .sig-tower-stage.is-tower-a .sig-bg-plate {
+    object-position: 68% 24%;
+  }
+  .sig-tower-stage.is-tower-b .sig-bg-plate {
+    object-position: 32% 32%;
+  }
+  .sig-floor-card .sig-floor-title strong {
+    font-size: 28px;
+  }
+  .sig-floor-card .sig-floor-meta {
+    margin: 6px 0 8px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .sig-floor-card .sig-floor-status {
+    padding: 6px 0;
+  }
+  .sig-floor-card .sig-unit-honesty {
+    display: none;
+  }
+  .sig-floor-card .sig-open-cutaway-btn {
+    min-height: 38px;
+    font-size: 11.5px;
+  }
+  .sig-floor-card .sig-secondary-plan-link {
+    min-height: 32px;
+    font-size: 11px;
+  }
+  .sig-floor-overlay,
+  .sig-floor-overlay.is-tower-b {
+    left: 14%;
+    width: 72%;
+    height: calc(100% - 260px);
+    top: 82px;
   }
   .sig-bottom-hint,
   .sig-bottom-right-pill {

@@ -5,14 +5,14 @@ export default function Page() {
       <link
         rel="preload"
         as="image"
-        href="/images/signature/stillwater-aerial-masterplan-mobile.webp"
+        href="/images/signature/stillwater-hero-portrait.webp"
         media="(max-width: 700px)"
         fetchPriority="high"
       />
       <link
         rel="preload"
         as="image"
-        href="/images/signature/stillwater-aerial-masterplan.webp"
+        href="/images/signature/stillwater-hero-landscape.webp"
         media="(min-width: 701px)"
         fetchPriority="high"
       />

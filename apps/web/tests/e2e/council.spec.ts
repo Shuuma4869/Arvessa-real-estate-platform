@@ -165,7 +165,7 @@ test("V5 · hoàn một phần sau đối soát giữ nguyên căn, Buyer thấy
   await page.getByRole("button",{name:"Gửi đề nghị hoàn"}).click();
   await page.getByRole("button",{name:"Xác nhận",exact:true}).click();
   await expect(page.getByText("Chờ duyệt hoàn", {exact:true}).first()).toBeVisible();
-  await login(page, "finance");
+  await login(page, "finance_controller");
   const kind = "Hoàn tiền demo";
   await page.goto("/management/approvals");
   await page
@@ -188,6 +188,7 @@ test("V5 · hoàn một phần sau đối soát giữ nguyên căn, Buyer thấy
       .locator(".badge")
       .first(),
   ).toContainText("Đã duyệt");
+  await login(page, "finance");
   await page.goto("/crm/payments");
   await page.getByText("Ghi nhận kết quả hoàn demo",{exact:true}).click();
   await page.getByRole("button",{name:"Xác nhận đã hoàn mô phỏng"}).click();

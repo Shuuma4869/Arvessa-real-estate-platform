@@ -20,7 +20,7 @@ import {
   expirableStatuses,
   transition,
 } from "@/domain/reservation";
-import { canApprove, canWrite, isPrivileged } from "@/domain/permissions";
+import { canApprove, canWrite, isPrivileged, samePerson, approvalLimitFor } from "@/domain/permissions";
 import { createSeed } from "./seed";
 import { balance } from "@/domain/payment-balance";
 import { calculateCommission, commissionPartiesValid } from "@/domain/commission";
@@ -163,6 +163,9 @@ export function executeCommand(
       status: "PENDING",
       requestedBy: actor.role,
       requestedById: actor.id,
+      requestedByPersonId:
+        actor.personId ??
+        state.employees.find((e) => e.id === actor.id)?.personId,
       history: [event("Đã gửi yêu cầu")],
     };
     state.approvals.unshift(a);
@@ -201,7 +204,7 @@ export function executeCommand(
       break;
     }
     case "clock": {
-      if (!["hr","admin", "manager", "platform", "buyer", "sales", "leader", "finance", "legal", "support"].includes(actor.role))
+      if (!actor.role)
         throw Error("403 · Không có quyền điều chỉnh đồng hồ mô phỏng.");
       const nextClock = resolveDemoClock(c.preset);
       state.demoClock = nextClock;
@@ -242,12 +245,20 @@ export function executeCommand(
       break;
     }
     case "reverse-ledger": {
-      assert(actor.role === "finance", "403 · Chỉ Tài chính độc lập được đảo bút toán.");
+      assert(
+        actor.role === "finance" || actor.role === "finance_controller",
+        "403 · Chỉ Tài chính / Kiểm soát tài chính độc lập được đảo bút toán.",
+      );
       const ledger = (state.ledger ??= []);
       const original = ledger.find((e) => e.id === c.entryId);
       assert(original && original.kind === "ALLOCATION", "404 · Không tìm thấy bút toán phân bổ gốc.");
       assert(!original!.reversed && !ledger.some(e=>e.kind==="REVERSAL"&&e.referenceId===c.entryId), "409 · Bút toán này đã được đảo trước đó.");
-      assert(original!.actorId !== actor.id, "403 · Người lập không được tự đảo bút toán (Maker-Checker).");
+      const origPerson = state.employees.find((e) => e.id === original!.actorId)?.personId;
+      const actorPerson = actor.personId ?? state.employees.find((e) => e.id === actor.id)?.personId;
+      assert(
+        !samePerson({ id: actor.id, personId: actorPerson }, { id: original!.actorId, personId: origPerson }),
+        "403 · Người lập không được tự đảo bút toán kể cả khi đổi vai (Maker-Checker theo danh tính).",
+      );
       const reversalReason = required(c.reason, "lý do đảo bút toán");
       const reversalId = newId("reversal");
 
@@ -1091,8 +1102,10 @@ export function executeCommand(
       if (council && c.kind === "contract") throw Error("422 · Gửi duyệt từ phiên bản hợp đồng.");
       const allowed =
         c.kind === "contract"
-          ? ["legal", "manager", "admin", "platform"]
-          : ["sales", "leader", "manager", "admin", "platform"];
+          ? ["legal", "manager", "executive", "admin", "platform"]
+          : c.kind === "campaign"
+            ? ["marketing", "manager", "executive", "admin"]
+            : ["sales", "leader", "sales_admin", "product_pricing", "manager", "executive", "admin", "platform"];
       assert(allowed.includes(actor.role), "Không có quyền gửi yêu cầu này.");
       if (c.kind === "campaign") {
         const campaign = state.campaigns.find((row) => row.id === c.id);
@@ -1113,15 +1126,38 @@ export function executeCommand(
     case "approve": {
       const a = state.approvals.find((x) => x.id === c.id);
       assert(a?.status === "PENDING", "Yêu cầu đã được xử lý.");
+      const currentUnitForPrice =
+        a!.kind === "price"
+          ? state.properties.find((p) => p.id === a!.recordId)
+          : undefined;
+      const computedDiscountDelta =
+        a!.kind === "price" && currentUnitForPrice && /^\d+$/.test(a!.value)
+          ? Math.max(0, currentUnitForPrice.price - Number(a!.value))
+          : 0;
+      const amountVnd =
+        a!.amountVnd ??
+        (a!.kind === "price"
+          ? computedDiscountDelta
+          : ["refund", "adjustment"].includes(a!.kind) && /^\d+$/.test(a!.value)
+            ? Number(a!.value)
+            : 0);
       assert(
-        canApprove(actor.role, a!.kind),
-        "Vai trò này không có quyền phê duyệt.",
+        canApprove(actor.role, a!.kind, amountVnd),
+        "403 · Vai trò này không có quyền hoặc vượt hạn mức phê duyệt (cần chuyển cấp).",
       );
+      const actorPerson =
+        actor.personId ?? state.employees.find((e) => e.id === actor.id)?.personId;
+      const creatorPerson =
+        a!.requestedByPersonId ??
+        state.employees.find((e) => e.id === a!.requestedById)?.personId;
       assert(
         a!.requestedById
-          ? a!.requestedById !== actor.id
+          ? !samePerson(
+              { id: actor.id, personId: actorPerson },
+              { id: a!.requestedById, personId: creatorPerson },
+            )
           : a!.requestedBy !== actor.role,
-        "Người lập yêu cầu không thể tự phê duyệt.",
+        "403 · Người lập yêu cầu không thể tự phê duyệt kể cả khi chuyển vai (Maker-Checker).",
       );
       required(c.reason, "ý kiến duyệt");
       if (a!.kind === "extension") {
@@ -1942,6 +1978,344 @@ export function executeCommand(
       message="Đã chuyển từ "+c.from+" sang "+c.to+" · "+(c.reason?.trim()||"Điều phối hồ sơ");
       (state.transfers??=[]).unshift({at:now,by:actor.id,from:c.from,to:c.to,reason:c.reason?.trim()||"Điều phối hồ sơ"});
       id = c.to;
+      break;
+    }
+    case "price-proposal": {
+      const list = (state.priceProposals ??= []);
+      const actorPerson =
+        actor.personId ?? state.employees.find((e) => e.id === actor.id)?.personId ?? actor.id;
+      if (c.action === "create") {
+        assert(
+          actor.role === "product_pricing",
+          "403 · Chỉ Quản lý sản phẩm & giá (R07) được lập đề xuất bảng giá mới.",
+        );
+        const prop = state.properties.find((p) => p.id === c.propertyId);
+        assert(prop, "404 · Không tìm thấy mã căn.");
+        assert(
+          prop!.availability === "AVAILABLE",
+          "409 · Chỉ lập bảng giá mới cho căn đang còn trống.",
+        );
+        const proposedPrice = checkedVnd(c.proposedPrice ?? 0, 1);
+        const prevVersion = Math.max(
+          0,
+          ...list.filter((x) => x.propertyId === prop!.id).map((x) => x.version),
+        );
+        const propId = newId("price-prop");
+        list.unshift({
+          id: propId,
+          propertyId: prop!.id,
+          projectId: prop!.projectId,
+          version: prevVersion + 1,
+          currentPrice: prop!.price,
+          proposedPrice,
+          effectiveFrom: c.effectiveFrom || new Date(now).toISOString().slice(0, 10),
+          effectiveUntil: c.effectiveUntil || new Date(now + 30 * 86_400_000).toISOString().slice(0, 10),
+          reason: required(c.reason, "lý do đề xuất giá"),
+          status: "DRAFT",
+          createdBy: actor.id,
+          createdByPersonId: actorPerson,
+          history: [event(`Lập đề xuất giá v${prevVersion + 1}: ${proposedPrice.toLocaleString("vi-VN")} ₫`)],
+        });
+        id = propId;
+        message = `Đã lập đề xuất giá phiên bản ${prevVersion + 1} cho căn ${prop!.id}.`;
+      } else {
+        const rec = list.find((x) => x.id === c.id);
+        assert(rec, "404 · Không tìm thấy đề xuất giá.");
+        const todayStr = new Date(now + 7 * 3_600_000).toISOString().slice(0, 10);
+        if (rec!.effectiveUntil < todayStr && rec!.status !== "PUBLISHED") {
+          rec!.status = "EXPIRED";
+          throw Error("422 · Đề xuất giá đã hết hiệu lực, không thể tiếp tục phê duyệt hoặc mở bán.");
+        }
+        if (c.action === "legal-check") {
+          assert(actor.role === "legal", "403 · Chỉ Pháp chế (R10) được xác nhận điều kiện pháp lý bảng giá.");
+          assert(rec!.status === "DRAFT", "409 · Chỉ rà soát đề xuất ở trạng thái Bản nháp.");
+          const project = state.projects.find((p) => p.id === rec!.projectId);
+          assert(project?.file?.eligibility === "sample", "422 · Dự án chưa đủ hồ sơ pháp lý mô phỏng để mở giỏ.");
+          rec!.status = "LEGAL_CHECKED";
+          rec!.legalCheckedBy = actor.id;
+          rec!.legalCheckedPersonId = actorPerson;
+          rec!.legalNote = c.reason?.trim() || "Đủ hồ sơ pháp lý mô phỏng.";
+          rec!.history.push(event(`Pháp chế xác nhận điều kiện: ${rec!.legalNote}`));
+          id = rec!.id;
+          message = `Pháp chế đã xác nhận đề xuất giá ${rec!.propertyId} (v${rec!.version}).`;
+        } else if (c.action === "approve" || c.action === "reject") {
+          assert(
+            actor.role === "manager" || actor.role === "executive",
+            "403 · Chỉ Giám đốc kinh doanh (R02) hoặc Ban điều hành (R01) được phê duyệt giá.",
+          );
+          assert(rec!.status === "LEGAL_CHECKED", "409 · Cần Pháp chế xác nhận hồ sơ trước khi duyệt.");
+          assert(
+            !samePerson(
+              { id: actor.id, personId: actorPerson },
+              { id: rec!.createdBy, personId: rec!.createdByPersonId },
+            ),
+            "403 · Người lập bảng giá không được tự phê duyệt (Maker-Checker).",
+          );
+          const delta = Math.abs(rec!.proposedPrice - rec!.currentPrice);
+          if (c.action === "approve" && delta > approvalLimitFor(actor.role)) {
+            throw Error(
+              `403 · Chênh lệch giá ${delta.toLocaleString("vi-VN")} ₫ vượt hạn mức ${approvalLimitFor(actor.role).toLocaleString("vi-VN")} ₫ của ${actor.role}. Cần chuyển cấp Ban điều hành (R01).`,
+            );
+          }
+          rec!.status = c.action === "approve" ? "APPROVED" : "REJECTED";
+          rec!.approvedBy = actor.id;
+          rec!.approvedPersonId = actorPerson;
+          rec!.history.push(
+            event(
+              c.action === "approve"
+                ? `Đã phê duyệt phiên bản v${rec!.version} (${c.reason?.trim() || "Đúng hạn mức"})`
+                : `Từ chối đề xuất giá: ${required(c.reason, "lý do từ chối")}`,
+            ),
+          );
+          id = rec!.id;
+          message =
+            c.action === "approve"
+              ? `Đã duyệt giá mới căn ${rec!.propertyId} (v${rec!.version}). Chờ Sales Admin mở giỏ.`
+              : `Đã từ chối đề xuất giá ${rec!.propertyId}.`;
+        } else if (c.action === "publish") {
+          assert(
+            actor.role === "sales_admin",
+            "403 · Chỉ Sales Admin (R08) được mở giỏ và áp dụng giá đã duyệt.",
+          );
+          assert(
+            rec!.status === "APPROVED",
+            "409 · Không thể công bố bản giá chưa qua phê duyệt hoặc đang chờ rà soát.",
+          );
+          const prop = state.properties.find((p) => p.id === rec!.propertyId)!;
+          prop.price = rec!.proposedPrice;
+          rec!.status = "PUBLISHED";
+          rec!.publishedBy = actor.id;
+          rec!.history.push(event(`Sales Admin mở giỏ và cập nhật giá hiệu lực ${prop.price.toLocaleString("vi-VN")} ₫`));
+          id = rec!.id;
+          message = `Đã áp dụng giá phiên bản v${rec!.version} cho căn ${prop.id} trên toàn hệ thống.`;
+        }
+      }
+      break;
+    }
+    case "lead-duplicate": {
+      assert(
+        actor.role === "crm_coordinator" || actor.role === "leader",
+        "403 · Chỉ Điều phối CRM (R06) hoặc Trưởng nhóm (R03) được xử lý trùng nguồn khách.",
+      );
+      const dup = (state.leadDuplicates ?? []).find((x) => x.id === c.id);
+      assert(dup && dup.status === "OPEN", "404 · Không tìm thấy hồ sơ trùng đang mở.");
+      const primary = state.leads.find((l) => l.id === dup!.primaryLeadId);
+      const secondary = state.leads.find((l) => l.id === dup!.duplicateLeadId);
+      if (c.action === "merge") {
+        dup!.status = "MERGED";
+        dup!.resolvedBy = actor.id;
+        dup!.resolutionNote = c.note?.trim() || "Gộp về hồ sơ gốc, bảo toàn nguồn đăng ký đầu tiên.";
+        if (primary) {
+          if (c.assignee) primary.assignee = c.assignee;
+          primary.status = "Đã phân công";
+          primary.history.push(
+            event(`Gộp hồ sơ trùng ${dup!.duplicateLeadId} · ${dup!.resolutionNote}`),
+          );
+        }
+        if (secondary) {
+          secondary.status = "Đã gộp";
+          secondary.history.push(event(`Đã gộp vào ${dup!.primaryLeadId}, giữ lịch sử nguồn đại lý`));
+        }
+        message = `Đã gộp hồ sơ trùng ${dup!.customerName} và giữ nguyên dấu vết cả 2 nguồn.`;
+      } else {
+        dup!.status = "REJECTED";
+        dup!.resolvedBy = actor.id;
+        dup!.resolutionNote = required(c.note, "lý do giữ tách hồ sơ");
+        message = `Đã ghi nhận phân xử tranh chấp nguồn cho ${dup!.customerName}.`;
+      }
+      id = dup!.id;
+      break;
+    }
+    case "agency-allocation": {
+      const allocs = (state.agencyAllocations ??= []);
+      if (c.action === "register-lead") {
+        assert(
+          actor.role === "agency",
+          "403 · Chỉ Đại lý / Đối tác (R17) được đăng ký khách từ cổng đại lý.",
+        );
+        const actorAgencyId =
+          actor.agencyId ?? state.employees.find((e) => e.id === actor.id)?.agencyId;
+        const unitId = required(c.propertyId, "mã căn");
+        const validAlloc = allocs.find(
+          (a) =>
+            a.agencyId === actorAgencyId &&
+            a.status === "ACTIVE" &&
+            a.propertyIds.includes(unitId),
+        );
+        assert(
+          validAlloc,
+          "403 · Căn này không thuộc giỏ ủy quyền còn hiệu lực của đại lý bạn.",
+        );
+        const lid = newId("lead-agency");
+        state.leads.unshift({
+          id: lid,
+          name: required(c.leadName, "tên khách hàng"),
+          email: `${lid}@agency.example.test`,
+          phone: required(c.leadPhone, "số điện thoại khách"),
+          source: validAlloc!.agencyName,
+          channel: "Đại lý",
+          agencyId: actorAgencyId,
+          consentMarketing: true,
+          status: "Mới",
+          priority: "Cao",
+          assignee: actor.id,
+          budget: state.properties.find((p) => p.id === unitId)?.price ?? 8_000_000_000,
+          notes: c.note?.trim() || `Khách do ${validAlloc!.agencyName} đăng ký cho căn ${unitId}.`,
+          propertyId: unitId,
+          history: [event(`Đại lý ${validAlloc!.agencyName} đăng ký khách mới cho căn ${unitId}`)],
+        });
+        id = lid;
+        message = `Đã đăng ký khách ${c.leadName} vào giỏ ủy quyền ${unitId}.`;
+      } else {
+        assert(
+          actor.role === "channel_manager" || actor.role === "manager" || actor.role === "executive",
+          "403 · Chỉ Quản lý kênh đại lý (R09) hoặc cấp điều hành được quản trị phân giỏ.",
+        );
+        if (c.action === "create") {
+          const aid = newId("alloc");
+          allocs.unshift({
+            id: aid,
+            agencyId: required(c.agencyId, "mã đại lý"),
+            agencyName: required(c.agencyName, "tên đại lý"),
+            projectId: c.projectId || "stillwater",
+            propertyIds: c.propertyIds?.length ? c.propertyIds : ["B0303"],
+            validFrom: new Date(now).toISOString().slice(0, 10),
+            validUntil: c.validUntil || new Date(now + 21 * 86_400_000).toISOString().slice(0, 10),
+            commissionBps: 200,
+            status: "ACTIVE",
+            managerId: actor.id,
+            notes: c.note?.trim() || "Phân bổ giỏ mới qua kênh đại lý.",
+          });
+          id = aid;
+          message = `Đã phân giỏ mới cho ${c.agencyName}.`;
+        } else {
+          const rec = allocs.find((a) => a.id === c.id);
+          assert(rec, "404 · Không tìm thấy bản ghi phân giỏ đại lý.");
+          rec!.status = c.action === "revoke" ? "REVOKED" : "EXPIRED";
+          rec!.notes = c.note?.trim() || (c.action === "revoke" ? "Đã thu hồi quyền phân phối." : "Đã hết hạn ủy quyền.");
+          id = rec!.id;
+          message =
+            c.action === "revoke"
+              ? `Đã thu hồi giỏ của ${rec!.agencyName}. Cổng đại lý sẽ lập tức ngừng hiển thị các căn này.`
+              : `Đã đánh dấu hết hạn giỏ của ${rec!.agencyName}.`;
+        }
+      }
+      break;
+    }
+    case "reconcile-variance": {
+      const list = (state.reconciliations ??= []);
+      const rec = list.find((x) => x.id === c.id);
+      assert(rec, "404 · Không tìm thấy hồ sơ chênh lệch thanh toán.");
+      const actorPerson =
+        actor.personId ?? state.employees.find((e) => e.id === actor.id)?.personId ?? actor.id;
+      if (c.action === "confirm-partial" || c.action === "hold-variance" || c.action === "match-full") {
+        assert(
+          actor.role === "finance",
+          "403 · Chỉ Kế toán giao dịch & công nợ (R11) được đối chiếu chứng từ.",
+        );
+        if (c.action === "confirm-partial") {
+          assert(
+            rec!.status === "PENDING_RECONCILIATION",
+            "409 · Khoản chênh lệch này đã được đối chiếu trước đó, không ghi nhận trùng.",
+          );
+          assert(
+            rec!.allowPartial,
+            "422 · Quy tắc hiện hành không cho phép xác nhận một phần. Giữ nguyên trạng thái chờ đối soát.",
+          );
+          rec!.status = "PARTIAL_CONFIRMED";
+          rec!.handledBy = actor.id;
+          rec!.handledByPersonId = actorPerson;
+          rec!.note =
+            c.note?.trim() ||
+            `Đã xác nhận một phần ${rec!.receivedAmount.toLocaleString("vi-VN")} ₫; còn thiếu ${rec!.deltaAmount.toLocaleString("vi-VN")} ₫ chưa thanh toán (không tự lập hoàn).`;
+          rec!.history.push(event(rec!.note));
+          message = `Đã xác nhận thực thu ${rec!.receivedAmount.toLocaleString("vi-VN")} ₫ · Còn thiếu ${rec!.deltaAmount.toLocaleString("vi-VN")} ₫ chưa thanh toán.`;
+        } else if (c.action === "hold-variance") {
+          rec!.status = "DISPUTED";
+          rec!.handledBy = actor.id;
+          rec!.handledByPersonId = actorPerson;
+          rec!.note = required(c.note, "lý do giữ khoản chờ đối soát");
+          rec!.history.push(event(`Giữ trạng thái chờ đối soát: ${rec!.note}`));
+          message = `Đã giữ khoản ${rec!.receiptRef} ở trạng thái chờ bổ sung chứng từ.`;
+        } else {
+          assert(
+            rec!.status === "PENDING_RECONCILIATION" || rec!.status === "PARTIAL_CONFIRMED",
+            "409 · Khoản này đã khớp đủ trước đó.",
+          );
+          rec!.receivedAmount = rec!.dueAmount;
+          rec!.deltaAmount = 0;
+          rec!.status = "MATCHED";
+          rec!.handledBy = actor.id;
+          rec!.handledByPersonId = actorPerson;
+          rec!.note = c.note?.trim() || "Đã nhận đủ phần chênh lệch 20.000.000 ₫ và khớp công nợ kỳ.";
+          rec!.history.push(event(rec!.note));
+          message = `Đã khớp đủ ${rec!.dueAmount.toLocaleString("vi-VN")} ₫ cho căn ${rec!.propertyId}.`;
+        }
+      } else if (c.action === "approve-controller") {
+        assert(
+          actor.role === "finance_controller" || actor.role === "executive",
+          "403 · Chỉ Kiểm soát tài chính (R12) hoặc Ban điều hành (R01) được xác nhận kiểm soát độc lập.",
+        );
+        assert(
+          !samePerson(
+            { id: actor.id, personId: actorPerson },
+            { id: rec!.handledBy, personId: rec!.handledByPersonId },
+          ),
+          "403 · Không thể tự kiểm soát chứng từ do chính mình đối chiếu kể cả khi đổi vai (Maker-Checker).",
+        );
+        rec!.approvedBy = actor.id;
+        rec!.approvedByPersonId = actorPerson;
+        rec!.history.push(event(`Kiểm soát tài chính xác nhận đối chiếu: ${c.note?.trim() || "Hợp lệ"}`));
+        message = `Kiểm soát tài chính đã xác nhận hồ sơ đối soát ${rec!.receiptRef}.`;
+      }
+      id = rec!.id;
+      break;
+    }
+    case "access-request": {
+      const reqs = (state.accessRequests ??= []);
+      if (c.action === "request") {
+        const rid = newId("acc-req");
+        const target = state.employees.find((e) => e.id === c.employeeId);
+        assert(target, "404 · Không tìm thấy nhân sự.");
+        const conflictWarning =
+          target!.role === "finance" && c.targetRole === "finance_controller"
+            ? "Xung đột SoD: Nhân sự đang giữ vai lập chứng từ R11."
+            : undefined;
+        reqs.unshift({
+          id: rid,
+          employeeId: target!.id,
+          targetRole: c.targetRole ?? "sales",
+          scope: c.scope || "Theo phòng ban",
+          reason: required(c.reason, "lý do cấp quyền"),
+          expiresAt: c.expiresAt || new Date(now + 14 * 86_400_000).toISOString().slice(0, 10),
+          conflictWarning,
+          status: "PENDING",
+          createdAt: now,
+        });
+        id = rid;
+        message = "Đã tạo yêu cầu thay đổi quyền truy cập gửi Quản trị CNTT (R15).";
+      } else {
+        assert(actor.role === "admin", "403 · Chỉ Quản trị CNTT doanh nghiệp (R15) được cấp hoặc thu hồi quyền.");
+        const req = reqs.find((x) => x.id === c.id);
+        assert(req, "404 · Không tìm thấy yêu cầu cấp quyền.");
+        const emp = state.employees.find((e) => e.id === req!.employeeId);
+        assert(emp, "404 · Không tìm thấy nhân sự.");
+        if (c.action === "grant") {
+          req!.status = "APPROVED";
+          req!.handledBy = actor.id;
+          const setRoles = new Set([...(emp!.secondaryRoles ?? []), req!.targetRole]);
+          emp!.secondaryRoles = [...setRoles];
+          emp!.accessRevision = (emp!.accessRevision ?? 0) + 1;
+          message = `Đã cấp quyền tạm thời ${req!.targetRole} cho ${emp!.name} (đến ${req!.expiresAt}).`;
+        } else {
+          req!.status = "REVOKED";
+          req!.handledBy = actor.id;
+          emp!.secondaryRoles = (emp!.secondaryRoles ?? []).filter((r) => r !== req!.targetRole);
+          emp!.accessRevision = (emp!.accessRevision ?? 0) + 1;
+          message = `Đã thu hồi quyền ${req!.targetRole} của ${emp!.name} và vô hiệu phiên cũ.`;
+        }
+        id = req!.id;
+      }
       break;
     }
     case "reset":

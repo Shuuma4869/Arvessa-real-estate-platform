@@ -32,8 +32,8 @@ export default function ProjectPage({ id }: { id: string }) {
           height="1000"
         />
         <div>
-          <BackButton href="/discover" tone="dark" label="Bộ sưu tập" />
-          <p className="eyebrow" style={{ marginTop: 14 }}>ARVESSA / BỘ SƯU TẬP</p>
+          <BackButton href="/projects" tone="dark" label="Danh mục dự án" />
+          <p className="eyebrow" style={{ marginTop: 14 }}>ARVESSA · THÔNG TIN DỰ ÁN</p>
           <h1>{project.name}</h1>
           <p>{project.location} · {project.towers.length} tháp · {data.properties.filter(p=>p.projectId===id && p.availability==="AVAILABLE").length} căn trống trong demo</p>
           <nav aria-label="Khám phá dự án">
@@ -164,22 +164,24 @@ export default function ProjectPage({ id }: { id: string }) {
           </p>
         </section>
         <section id="progress" className="detail-section">
-          <SectionTitle title="Tiến trình dự án demo." />
+          <SectionTitle
+            eyebrow="TIẾN ĐỘ & QUY TRÌNH GIAO DỊCH MÔ PHỎNG"
+            title="Minh bạch từng cột mốc từ hồ sơ đến bàn giao."
+          />
+          <p className="fine-print" style={{ marginBottom: 16 }}>
+            Tiến độ thi công thực địa hiện chưa được cập nhật trên bản trình diễn; bốn cột mốc dưới đây mô tả quy trình phục vụ khách hàng đối với từng căn hộ trong dự án {project.name}.
+          </p>
           <div className="journey-grid">
             {[
-              "Nghiên cứu thiết kế",
-              "Dựng mô hình kiến trúc",
-              "Mở trải nghiệm demo",
-              "Thu thập phản hồi",
-            ].map((t, i) => (
+              ["Công bố hồ sơ & bảng giá", "Kiểm tra điều kiện mở bán mô phỏng và bảng giá hiệu lực trước khi đưa căn vào giỏ."],
+              ["Tham quan & báo giá", "Khảo sát căn mẫu, đối chiếu hướng nắng, mặt bằng tỷ lệ và nhận báo giá rõ thời hạn."],
+              ["Đặt cọc & hợp đồng", "Đối soát chứng từ theo từng đợt thanh toán, rà soát phiên bản hợp đồng cùng Pháp chế."],
+              ["Nghiệm thu & bàn giao", "Kiểm tra danh mục bàn giao, xử lý lỗi tồn theo hẹn SLA và xác nhận nhận chìa khóa."],
+            ].map(([t, desc], i) => (
               <article key={t}>
                 <span>0{i + 1}</span>
                 <h3>{t}</h3>
-                <p>
-                  {i < 3
-                    ? "Đã hoàn thành trong concept"
-                    : "Đang tiếp nhận trong phiên trình diễn"}
-                </p>
+                <p>{desc}</p>
               </article>
             ))}
           </div>
