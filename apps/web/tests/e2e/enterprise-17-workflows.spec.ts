@@ -94,6 +94,19 @@ test("P1.1 & P1.2 · Twenty saved views/drawer, Midday 500M/480M/20M variance, E
   await page.getByRole("button", { name: /Kiểm soát xác nhận độc lập/i }).click();
   await expect(page.locator(".md-feedback")).toContainText(/Kiểm soát tài chính|xác nhận/i);
 
+  // R01 Executive approves B0402 650M discount (> R02 500M limit), then R08 Sales Admin publishes
+  await page.getByLabel("Chuyển vai trò demo").selectOption("executive");
+  await expect(page.locator(".md-desk")).toContainText("B0402");
+  await page.getByRole("button", { name: "Phê duyệt giá", exact: true }).first().click();
+  await expect(page.locator(".md-feedback")).toContainText(/Đã duyệt giá mới căn B0402/i);
+
+  await page.getByLabel("Chuyển vai trò demo").selectOption("sales_admin");
+  await page
+    .locator("tr", { hasText: "B0402" })
+    .getByRole("button", { name: /Mở giỏ & áp dụng giá/i })
+    .click();
+  await expect(page.locator(".md-feedback")).toContainText(/Đã áp dụng giá.*B0402/i);
+
   // R17 Agency isolated portal: allocation table shows only Saigon Premier, NOT Westlake/C0201
   await page.getByLabel("Chuyển vai trò demo").selectOption("agency");
   await expect(page.locator(".md-desk table")).toContainText("B0201");

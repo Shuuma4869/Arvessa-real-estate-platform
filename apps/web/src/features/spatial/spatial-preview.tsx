@@ -41,7 +41,7 @@ export function SpatialPreview() {
         />
       ) : (
         <div className="spatial-start">
-          <ArtImage src="/spatial-flagships/Stillwater-day.webp" alt="Sa bàn The Stillwater, phối cảnh ban ngày" width={1600} height={1000} loading="lazy" />
+          <ArtImage src="/spatial-flagships/Stillwater-day.webp" alt="Sa bàn The Stillwater, phối cảnh ban ngày" width={1600} height={1000} loading="lazy" fetchPriority="low" />
           <span className="eyebrow">THE STILLWATER / ARCHITECTURAL MODEL</span>
           <Rotate3D size={64} strokeWidth={0.8} />
           <h3>

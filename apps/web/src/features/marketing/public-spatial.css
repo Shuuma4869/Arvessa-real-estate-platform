@@ -6,13 +6,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("/images/collection-light.webp") center top / 100% 500% no-repeat;
+  background: radial-gradient(ellipse 72% 58% at 50% 18%, rgba(215, 198, 165, 0.24), transparent 70%);
   pointer-events: none;
 }
-.collection-atmosphere[data-project="cedar"] { background-position-y: 25%; }
-.collection-atmosphere[data-project="horizon"] { background-position-y: 50%; }
-.collection-atmosphere[data-project="A0301"] { background-position-y: 75%; }
-.collection-atmosphere[data-project="A0302"] { background-position-y: 100%; }
+.collection-atmosphere[data-project="cedar"] {
+  background: radial-gradient(ellipse 72% 58% at 50% 18%, rgba(168, 192, 174, 0.22), transparent 70%);
+}
+.collection-atmosphere[data-project="horizon"] {
+  background: radial-gradient(ellipse 72% 58% at 50% 18%, rgba(164, 198, 212, 0.24), transparent 70%);
+}
+.collection-atmosphere[data-project="A0301"],
+.collection-atmosphere[data-project="A0302"] {
+  background: radial-gradient(ellipse 72% 58% at 50% 18%, rgba(210, 186, 146, 0.22), transparent 70%);
+}
 .coverflow-actions,
 .explorer-unit-actions {
   display: flex;

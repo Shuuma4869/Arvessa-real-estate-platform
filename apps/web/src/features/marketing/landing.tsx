@@ -206,10 +206,10 @@ export default function Landing() {
         </div>
         <figure className="arrival-study">
           <ArtImage
-            src="/images/signature/stillwater-arrival-lobby-4k.webp"
+            src="/images/signature/stillwater-arrival-lobby-card.webp"
             alt="Ảnh phối cảnh minh họa sảnh đón đá travertine và gỗ óc chó tại The Stillwater"
-            width={1600}
-            height={1000}
+            width={1280}
+            height={720}
             loading="lazy"
             fetchPriority="low"
             sizes="(max-width:900px) 92vw, 54vw"
@@ -312,6 +312,7 @@ export default function Landing() {
             width={1600}
             height={900}
             loading="lazy"
+            fetchPriority="low"
             sizes="(max-width:700px) 100vw, 50vw"
           />
           <span>THE STILLWATER / PRIVATE SPACES · A0302</span>
@@ -413,6 +414,7 @@ export default function Landing() {
             width={1600}
             height={900}
             loading="lazy"
+            fetchPriority="low"
             sizes="90vw"
           />
           <div
@@ -494,11 +496,12 @@ export default function Landing() {
           <article className="perspective-card">
             <div className="perspective-media">
               <ArtImage
-                src="/images/signature/stillwater-arrival-lobby-4k.webp"
+                src="/images/signature/stillwater-arrival-lobby-card.webp"
                 alt="Quy trình 4 bước xử lý lỗi bàn giao tại ARVESSA"
                 width={800}
                 height={450}
                 loading="lazy"
+                fetchPriority="low"
                 sizes="(max-width:768px) 92vw, 31vw"
               />
               <span className="perspective-icon" aria-hidden="true">
@@ -590,6 +593,7 @@ export default function Landing() {
         <div className="invitation-bg" aria-hidden="true">
           <img
             loading="lazy"
+            fetchPriority="low"
             src="/images/signature/stillwater-arrival-portecochere-4k.webp"
             alt=""
           />

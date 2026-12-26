@@ -14,7 +14,7 @@ export function ArtImage({ src, projectId, sizes, alt, ...props }: Props) {
       {...props}
       src={resolved}
       alt={alt ?? ""}
-      decoding={props.fetchPriority === "high" ? "sync" : "async"}
+      decoding="async"
       srcSet={
         responsive
           ? widths

@@ -190,6 +190,7 @@ export function ImmersivePropertyCarousel() {
                   width={800}
                   height={600}
                   loading="lazy"
+                  fetchPriority="low"
                   draggable={false}
                 />
                 {card.unit && offset === 0 && (
