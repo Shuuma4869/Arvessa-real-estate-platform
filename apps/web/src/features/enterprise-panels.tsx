@@ -90,7 +90,7 @@ export function BuyerTransactionStepper() {
           >
             {mine.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.propertyId} · {r.id}
+                {r.propertyId} · Hồ sơ #{r.id.replace(/^hold-/, "").slice(-6).toUpperCase()}
               </option>
             ))}
           </select>{" "}
@@ -347,22 +347,28 @@ export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
             </Field>
           </div>
           <div className="installment-list">
-            {ledger.map((entry) => (
+            {ledger.map((entry) => {
+              const actorName =
+                data.employees.find((e) => e.id === entry.actorId)?.name ??
+                data.customers.find((c) => c.id === entry.actorId)?.name ??
+                entry.actorId;
+              const metaParts = [
+                `Số dư đã ghi sổ ${money(balances.get(entry.id)!.before)} → ${money(balances.get(entry.id)!.after)}`,
+                entry.paymentId,
+                entry.installmentId,
+                entry.reason,
+                actorName,
+                dateTime(entry.at),
+                entry.referenceId ? `Liên kết ${entry.referenceId}` : "",
+                entry.reversed || reversed(entry.id) ? "Đã đảo" : "",
+              ].filter(Boolean);
+              return (
               <div key={entry.id} className="installment-item">
                 <div>
                   <strong title={entry.id}>
                     {LEDGER_LABELS[entry.kind] ?? entry.kind} · {entry.id}
                   </strong>
-                  <small>
-                    Số dư đã ghi sổ {money(balances.get(entry.id)!.before)} →{" "}
-                    {money(balances.get(entry.id)!.after)} · {entry.paymentId} ·{" "}
-                    {entry.installmentId} · {entry.reason} · {entry.actorId} ·{" "}
-                    {dateTime(entry.at)}
-                    {entry.referenceId
-                      ? ` · Liên kết ${entry.referenceId}`
-                      : ""}
-                    {entry.reversed || reversed(entry.id) ? " · Đã đảo" : ""}
-                  </small>
+                  <small>{metaParts.join(" · ")}</small>
                 </div>
                 <div className="actions">
                   <button
@@ -407,7 +413,7 @@ export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
                     )}
                 </div>
               </div>
-            ))}
+            );})}
           </div>
         </div>
       )}
@@ -543,15 +549,33 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
       target.current?.scrollIntoView({block:"center"});
     }
   },[record,session?.id]);
-  const reservation=session?.role==="buyer" && record
-    ? data.reservations.find(r=>r.id===record && r.buyerId===session.id)
-    : undefined;
-  const contract=reservation && data.contracts.find(c=>c.reservationId===reservation.id && c.status==="Đã ký demo");
   const handovers = (data.handovers ?? []).filter(
     (h) =>
       session?.role !== "buyer" ||
       (h.buyerId === session.id && (!record || h.reservationId === record)),
   );
+  const reservation =
+    session?.role === "buyer"
+      ? record
+        ? data.reservations.find(
+            (r) => r.id === record && r.buyerId === session.id,
+          )
+        : data.reservations.find(
+            (r) =>
+              r.buyerId === session.id &&
+              data.contracts.some(
+                (c) =>
+                  c.reservationId === r.id &&
+                  c.status === "Đã ký demo" &&
+                  !handovers.some((h) => h.contractId === c.id),
+              ),
+          )
+      : undefined;
+  const contract =
+    reservation &&
+    data.contracts.find(
+      (c) => c.reservationId === reservation.id && c.status === "Đã ký demo",
+    );
   if (
     !session ||
     !["support", "buyer", "legal", "manager", "admin"].includes(session.role)
@@ -871,8 +895,10 @@ export function PrivacyDsrPanel({
                 </small>
                 {r.resolutionNote && (
                   <small>
-                    Kết quả: {r.resolutionNote} · {r.reviewerId} ·{" "}
-                    {dateTime(r.updatedAt)}
+                    Kết quả: {r.resolutionNote} ·{" "}
+                    {data.employees.find((e) => e.id === r.reviewerId)?.name ??
+                      r.reviewerId}{" "}
+                    · {dateTime(r.updatedAt)}
                   </small>
                 )}
               </div>

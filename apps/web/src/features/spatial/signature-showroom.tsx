@@ -479,8 +479,9 @@ export default function SignatureShowroom() {
           <Link
             className="sig-webgl-link"
             href={`/showroom?view=cinema&unit=${activeUnit?.id ?? "A0302"}`}
+            aria-label="Mở mô hình 3D WebGL"
           >
-            <Box size={14} />
+            <Box size={14} aria-hidden="true" />
             <span>3D WebGL</span>
           </Link>
           <Link
@@ -538,7 +539,7 @@ export default function SignatureShowroom() {
 
           {/* Right Smoked-Glass Floor Selector Card */}
           <aside className="sig-floor-card" aria-label="Thông tin tầng đang chọn">
-            <small className="sig-eyebrow">CHOOSE YOUR FLOOR</small>
+            <small className="sig-eyebrow">CHỌN TẦNG KHÁM PHÁ</small>
             <div className="sig-floor-title">
               <strong>{activeBand.key === "PH" ? "A0604 · Tầng 6" : activeUnit?.id ?? "A0302"}</strong>
               <span>{activeBand.title}</span>
@@ -653,7 +654,7 @@ export default function SignatureShowroom() {
               }}
             >
               <div>
-                <small>CHOOSE A FLOOR</small>
+                <small>CHỌN TẦNG</small>
                 <strong>
                   {mode === "cutaway-penthouse"
                     ? "A0604 · Tầng 6 · Penthouse"

@@ -260,3 +260,52 @@ it("20 · timestamp distinguishes a late resolution", () => {
     deadline(state.tickets[0]),
   );
 });
+it("N10 · postSignature ignores lost opportunities when attributing commission", () => {
+  state.employees.push({
+    id: "staff-sales-2",
+    name: "Trần Hải Nam",
+    role: "sales",
+    team: "Kinh doanh",
+    branch: "Trụ sở",
+    active: true,
+  });
+  state.opportunities.unshift({
+    id: "opp-lost-old",
+    name: "Minh Anh · A0302 (cũ)",
+    customerId: "buyer-demo",
+    propertyId: "A0302",
+    stage: "Không thành công",
+    amount: price(),
+    expectedDate: "2026-12-01",
+    nextAction: "Đóng hồ sơ cũ",
+    lostReason: "Đổi nhu cầu",
+    assignee: "staff-sales-2",
+  });
+  const res = hold();
+  pay(res);
+  const id = run({ type: "contract", action: "draft", id: res }, "legal");
+  run(
+    {
+      type: "save",
+      entity: "contracts",
+      values: { id, version: "1", checklist: "Căn, Hồ sơ" },
+    },
+    "legal",
+  );
+  run({ type: "contract", action: "review", version: 2, id }, "legal");
+  run(
+    {
+      type: "approve",
+      id: state.approvals[0].id,
+      approve: true,
+      reason: "Hợp lệ",
+    },
+    "legal",
+    "staff-legal-2",
+  );
+  run({ type: "contract", action: "sign", version: 2, id }, "legal");
+  const comm = state.commissions!.find((c) => c.reservationId === res)!;
+  expect(comm.splits.find((s) => s.sharePercent === 60)?.employeeId).toBe(
+    "staff-sales",
+  );
+});

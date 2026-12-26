@@ -956,3 +956,142 @@
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+/* Shared Brand Tokens & Cross-App Chrome (SoundBar, Dialog, Toast, Badges) */
+:root {
+  --ivory: #f8f7f4;
+  --forest: #111418;
+  --ink: #14171b;
+  --muted: #555c68;
+  --bronze: #7c5e24;
+  --line: #e5e3dd;
+  --sand: #efede7;
+  --champagne: #c6a15b;
+  --atelier-paper: #ffffff;
+  --atelier-moss: #111418;
+  --atelier-gold: #c6a15b;
+}
+.sound-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(17, 20, 24, 0.05);
+  border: 1px solid rgba(17, 20, 24, 0.1);
+}
+.sound-bar.is-dark {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.sound-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+.sound-toggle-btn:hover {
+  background: rgba(198, 161, 91, 0.16);
+}
+.sound-toggle-btn.is-on {
+  background: #111418;
+  color: #dfc080;
+}
+.sound-bar.is-dark .sound-toggle-btn.is-on {
+  background: #c6a15b;
+  color: #111418;
+}
+.sound-controls-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 6px;
+}
+.sound-controls-inline input[type="range"] {
+  width: 64px;
+  height: 4px;
+  accent-color: #c6a15b;
+  cursor: pointer;
+}
+.sound-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 20, 24, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: #111418;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sound-bar.is-dark .sound-mini-btn {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8f7f4;
+}
+.sound-mini-btn.is-on {
+  background: #c6a15b;
+  color: #111418;
+  border-color: #c6a15b;
+}
+@media (max-width: 1160px) {
+  .sound-label,
+  .sound-controls-inline {
+    display: none;
+  }
+}
+.dialog {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 32px 84px rgba(5, 18, 26, 0.34);
+}
+.dialog::backdrop {
+  background: rgba(7, 22, 32, 0.56);
+  backdrop-filter: blur(8px);
+}
+.toast {
+  top: 84px !important;
+  bottom: auto !important;
+  right: 24px !important;
+  border-radius: 14px;
+  background: #111418 !important;
+  color: #f8f7f4 !important;
+  border: 1px solid rgba(198, 161, 91, 0.4) !important;
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.52) !important;
+}
+.toast button {
+  color: #dfc080 !important;
+}
+.badge {
+  border-radius: 999px;
+  font-weight: 600;
+  background: rgba(226, 238, 244, 0.85);
+  color: #163d4f;
+}
+.badge.positive {
+  background: #dcfce7;
+  color: #14532d;
+}
+.badge.warning {
+  background: #fef3c7;
+  color: #78350f;
+}
+.badge.negative {
+  background: #fee2e2;
+  color: #7f1d1d;
+}

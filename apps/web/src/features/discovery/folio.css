@@ -1,5 +1,5 @@
 .public-page.property-folio {
-  padding-top: clamp(1rem, 2.3vw, 2.8rem);
+  padding-top: clamp(96px, 8vw, 112px);
   color: #111418;
 }
 .folio-cover {
@@ -57,7 +57,8 @@
   letter-spacing: -0.045em;
   margin: 1rem 0 0;
   color: inherit;
-  font-variant-numeric: lining-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
 }
 .folio-identity h1 span {
   display: block;

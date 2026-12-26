@@ -457,24 +457,30 @@ export default function Dashboard({ scope }: { scope: Scope }) {
                   <Badge>{r.status}</Badge>
                 </div>
               ))
-            : data.tasks
-                .filter(
+            : (() => {
+                const openTasks = data.tasks.filter(
                   (t) =>
                     t.status !== "Hoàn thành" &&
-                    (["admin","manager"].includes(session?.role??"") || t.assignee === session?.id),
-                )
-                .map((t) => (
-                  <div className="activity-row" key={t.id}>
-                    <span className="activity-icon">
-                      <Clock />
-                    </span>
-                    <div>
-                      <h3>{t.title}</h3>
-                      <p>Hạn: {t.dueDate}</p>
+                    (["admin", "manager"].includes(session?.role ?? "") ||
+                      t.assignee === session?.id),
+                );
+                return openTasks.length ? (
+                  openTasks.map((t) => (
+                    <div className="activity-row" key={t.id}>
+                      <span className="activity-icon">
+                        <Clock />
+                      </span>
+                      <div>
+                        <h3>{t.title}</h3>
+                        <p>Hạn: {t.dueDate}</p>
+                      </div>
+                      <Badge>{t.priority}</Badge>
                     </div>
-                    <Badge>{t.priority}</Badge>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <Empty title="Không còn công việc đang mở" />
+                );
+              })()}
           {buyer && !reservations.length && (
             <Empty title="Hành trình đang mở">
               <Link href="/discover" className="underlined-link">

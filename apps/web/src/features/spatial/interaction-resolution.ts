@@ -50,7 +50,7 @@ export function interactionResolution(
       const { clientWidth, clientHeight } = renderer.domElement;
       const pixels = Math.max(1, clientWidth * clientHeight);
       scale(
-        Math.min(fullRatio, 0.75, Math.max(0.25, Math.sqrt(180000 / pixels))),
+        Math.min(fullRatio, 0.65, Math.max(0.25, Math.sqrt(115000 / pixels))),
       );
       if (!active) scheduleRestore();
     }

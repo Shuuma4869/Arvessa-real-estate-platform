@@ -168,17 +168,17 @@ export function Finance() {
               borderRadius: 999,
               overflow: "hidden",
               margin: "20px 0 12px",
-              background: "rgba(17,20,24,.08)",
+              background: "rgba(255,255,255,.14)",
             }}
           >
-            <i style={{ width: `${downPct}%`, background: "#15803d" }} />
-            <i style={{ width: `${prinPct}%`, background: "#111418" }} />
-            <i style={{ width: `${intPct}%`, background: "#c6a15b" }} />
+            <i style={{ width: `${downPct}%`, background: "#4ade80" }} />
+            <i style={{ width: `${prinPct}%`, background: "#94a3b8" }} />
+            <i style={{ width: `${intPct}%`, background: "#dfc080" }} />
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", fontSize: 12.5, marginBottom: 14 }}>
-            <span><b style={{ color: "#15803d" }}>●</b> Vốn tự có ({Math.round(downPct)}%)</span>
-            <span><b style={{ color: "#111418" }}>●</b> Gốc vay ({Math.round(prinPct)}%)</span>
-            <span><b style={{ color: "#9c7938" }}>●</b> Lãi dự kiến ({Math.round(intPct)}%)</span>
+            <span><b style={{ color: "#4ade80" }}>●</b> Vốn tự có ({Math.round(downPct)}%)</span>
+            <span><b style={{ color: "#94a3b8" }}>●</b> Gốc vay ({Math.round(prinPct)}%)</span>
+            <span><b style={{ color: "#dfc080" }}>●</b> Lãi dự kiến ({Math.round(intPct)}%)</span>
           </div>
           <hr />
           <p>
@@ -220,21 +220,27 @@ export function Compare() {
                 <th>Tiêu chí</th>
                 {properties.map((p) => (
                   <th key={p.id}>
-                    <ArtImage
-                      src={propertyVisual(p)}
-                      projectId={p.projectId}
-                      alt={`Nội thất ${p.id}`}
-                      width="180"
-                      height="112"
-                    />
-                    <img
-                      src={unitFloorplanThumb(p)}
-                      alt={`Mặt bằng ${p.beds}PN`}
-                      width="180"
-                      height="112"
-                      style={{ display: "block", margin: "8px auto", borderRadius: 8, objectFit: "cover", background: "#f5f2ea" }}
-                    />
-                    <Link href={`/properties/${p.id}`}>{p.name}</Link>
+                    <div className="compare-head-media">
+                      <ArtImage
+                        src={propertyVisual(p)}
+                        projectId={p.projectId}
+                        alt={`Nội thất ${p.id}`}
+                        width="220"
+                        height="138"
+                        fetchPriority="high"
+                      />
+                      <img
+                        src={unitFloorplanThumb(p)}
+                        alt={`Mặt bằng ${p.beds}PN`}
+                        width="220"
+                        height="138"
+                        decoding="sync"
+                        className="compare-head-plan"
+                      />
+                      <Link href={`/properties/${p.id}`} className="compare-head-link">
+                        {p.name}
+                      </Link>
+                    </div>
                   </th>
                 ))}
               </tr>
@@ -468,9 +474,6 @@ export function PublicAppointment() {
               : "Lịch hẹn chỉ là dữ liệu mô phỏng. Không có cuộc gọi, email hoặc nhân viên thật được điều phối."}
           </p>
           <p>Căn {property} · Giờ Việt Nam (UTC+7)</p>
-          <Link className="underlined-link" href="/discover">
-            Chọn căn khác
-          </Link>
           {saved && <p role="status">Mã lịch {saved}</p>}
           {room && (
             <p>
@@ -482,17 +485,22 @@ export function PublicAppointment() {
               </Link>
             </p>
           )}
-          {session && !canWrite(session.role, "appointments") ? (
-            <p role="status">Vai trò hiện tại không có quyền tạo lịch.</p>
-          ) : session ? (
-            <Button onClick={() => setOpen(true)}>
-              {saved ? "Đặt thêm lịch hẹn" : "Chọn lịch tham quan"}
-            </Button>
-          ) : (
-            <LinkButton href={"/sign-in?next=" + encodeURIComponent(target)}>
-              Đăng nhập demo để đặt lịch
-            </LinkButton>
-          )}
+          <div className="actions" style={{ marginTop: 18, gap: 16 }}>
+            {session && !canWrite(session.role, "appointments") ? (
+              <p role="status">Vai trò hiện tại không có quyền tạo lịch.</p>
+            ) : session ? (
+              <Button onClick={() => setOpen(true)}>
+                {saved ? "Đặt thêm lịch hẹn" : "Chọn lịch tham quan"}
+              </Button>
+            ) : (
+              <LinkButton href={"/sign-in?next=" + encodeURIComponent(target)}>
+                Đăng nhập demo để đặt lịch
+              </LinkButton>
+            )}
+            <Link className="underlined-link" href="/discover">
+              Chọn căn khác
+            </Link>
+          </div>
           {saved && (
             <p>
               <Link

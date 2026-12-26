@@ -66,7 +66,10 @@ export function postSignature(
   if (!commissions.some((c) => c.reservationId === r.id)) {
     const owner =
       state.opportunities.find(
-        (o) => o.customerId === r.buyerId && o.propertyId === r.propertyId,
+        (o) =>
+          o.customerId === r.buyerId &&
+          o.propertyId === r.propertyId &&
+          o.stage !== "Không thành công",
       )?.assignee ?? state.customers.find((c) => c.id === r.buyerId)?.assignee;
     const seller = state.employees.find(
       (e) => e.id === owner && e.active && e.role === "sales",

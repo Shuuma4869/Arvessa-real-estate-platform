@@ -139,3 +139,94 @@ test("14–16 · penthouse never borrows A0302 and unavailable WebGL returns to 
   await expect(dialog.getByRole("status")).toContainText("Không tải được");
   await expect(dialog).toContainText("Phòng khách");
 });
+test("N01–N11 · responsive layout non-overlap, dark parity, HR deck, and formatted filters", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.goto("/");
+  const ctaBoxes = await page.locator(".arrival-links a").evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, width: r.width };
+    }),
+  );
+  expect(ctaBoxes.length).toBeGreaterThanOrEqual(3);
+  for (const box of ctaBoxes) {
+    expect(box.right).toBeLessThanOrEqual(320.5);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/showroom");
+  await expect(page).toHaveTitle(/^Phòng trưng bày The Stillwater \| ARVESSA$/);
+  await expect(
+    page.getByRole("link", { name: /Mở mô hình 3D WebGL/i }),
+  ).toBeVisible();
+  await page.locator(".sig-open-cutaway-btn").click();
+  await expect(page.locator(".sig-back-pill")).toBeVisible();
+  const showroomBoxes = await page.evaluate(() => ({
+    bar: document.querySelector(".sig-topbar")!.getBoundingClientRect(),
+    back: document.querySelector(".sig-back-pill")!.getBoundingClientRect(),
+    dd: document.querySelector(".sig-floor-dropdown")!.getBoundingClientRect(),
+  }));
+  expect(showroomBoxes.back.top).toBeGreaterThanOrEqual(
+    showroomBoxes.bar.bottom - 1,
+  );
+  expect(showroomBoxes.dd.top).toBeGreaterThanOrEqual(
+    showroomBoxes.bar.bottom - 1,
+  );
+
+  await page.goto("/about");
+  const aboutBoxes = await page.evaluate(() => ({
+    header: document.querySelector(".public-header")!.getBoundingClientRect(),
+    eyebrow: document
+      .querySelector(".public-article .eyebrow")!
+      .getBoundingClientRect(),
+  }));
+  expect(aboutBoxes.eyebrow.top).toBeGreaterThanOrEqual(
+    aboutBoxes.header.bottom - 1,
+  );
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/appointments?property=B0402&light=golden");
+  const apptBoxes = await page.evaluate(() => {
+    const primary = document
+      .querySelector(".editorial-split .actions .button")!
+      .getBoundingClientRect();
+    const other = document
+      .querySelector(".editorial-split .actions .underlined-link")!
+      .getBoundingClientRect();
+    return { primary, other };
+  });
+  const separated =
+    apptBoxes.primary.right <= apptBoxes.other.left + 1 ||
+    apptBoxes.other.right <= apptBoxes.primary.left + 1 ||
+    apptBoxes.primary.bottom <= apptBoxes.other.top + 1;
+  expect(separated).toBe(true);
+
+  await page.goto("/discover?projectId=cedar&availability=AVAILABLE&minPrice=8");
+  const chips = page.locator(".r5-filter-chips");
+  await expect(chips).toContainText("Cedar House");
+  await expect(chips).toContainText("Còn trống");
+  await expect(chips).toContainText("8 tỷ");
+  await expect(chips).not.toContainText("AVAILABLE");
+
+  await live(page, "hr");
+  await expect(page.locator(".metric-grid .metric")).toHaveCount(4);
+  await expect(
+    page.getByRole("heading", { name: "Cơ cấu theo phòng ban" }),
+  ).toBeVisible();
+
+  await page.getByLabel("Chuyển vai trò demo").selectOption("admin");
+  await page.waitForURL("**/crm/dashboard");
+  await page.getByRole("button", { name: "Chuyển sang giao diện tối" }).click();
+  await expect(page.locator('[data-theme="dark"]')).toHaveCount(1);
+  const eyebrowBg = await page
+    .locator(".dashboard-welcome .eyebrow")
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(eyebrowBg).toBe("rgba(0, 0, 0, 0)");
+
+  await page.goto("/management/cms");
+  await expect(
+    page.locator('.workspace-main .panel img[alt="ARVESSA"]').first(),
+  ).toHaveAttribute("src", /arvessa-primary-inverse\.svg/);
+});

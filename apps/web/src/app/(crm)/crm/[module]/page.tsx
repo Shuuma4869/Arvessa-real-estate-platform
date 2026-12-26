@@ -11,4 +11,4 @@ export default async function Page({
   return <WorkspacePage scope="crm" module={module} />;
 }
 
-export async function generateMetadata({params}:{params:Promise<{module:string}>}){return {title:(moduleNames[(await params).module]||"Không tìm thấy")+" · crm"}}
+export async function generateMetadata({params}:{params:Promise<{module:string}>}){return {title:(moduleNames[(await params).module]||"Không tìm thấy")+" · Không gian CRM"}}
