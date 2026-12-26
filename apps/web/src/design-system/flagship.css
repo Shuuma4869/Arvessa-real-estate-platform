@@ -1,18 +1,4 @@
-/* Architectural Atelier: shared identity; cinematic styles are scoped to public features. */
-/* Authoritative ARVESSA Identity: Obsidian · Warm Alabaster · Burnished Champagne Gold */
-:root {
-  --ivory: #f8f7f4;
-  --forest: #111418;
-  --ink: #14171b;
-  --muted: #555c68;
-  --bronze: #7c5e24;
-  --line: #e5e3dd;
-  --sand: #efede7;
-  --champagne: #c6a15b;
-  --atelier-paper: #ffffff;
-  --atelier-moss: #111418;
-  --atelier-gold: #c6a15b;
-}
+/* Architectural Atelier: cinematic styles scoped to public routes. */
 .brand-specimen {
   margin: 64px 0;
   padding: 32px;
@@ -1838,51 +1824,6 @@
   font-size: 10px;
   color: var(--muted);
 }
-.workspace .reservation-card {
-  border-radius: 14px;
-}
-.workspace .timeline {
-  border-left-color: var(--line);
-}
-.workspace .metric-card {
-  border-radius: 12px;
-}
-.workspace .table-wrap {
-  border-radius: 12px;
-}
-
-.workspace-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 44;
-  border: 0;
-  background: rgb(13 31 25 / 45%);
-}
-.workspace.mobile-open .workspace-sidebar {
-  box-shadow: 12px 0 40px rgb(13 31 25 / 12%);
-}
-.workspace [aria-current="page"] {
-  font-weight: 700;
-}
-@media (max-width: 800px) {
-  .workspace-sidebar nav a,
-  .workspace .icon-button {
-    min-height: 44px;
-  }
-  .workspace .icon-button {
-    min-width: 44px;
-  }
-  .workspace.mobile-open .workspace-sidebar {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .workspace-sidebar {
-    transition-duration: 0s;
-  }
-}
-
 .residence-plan .plan-dimensions path {
   fill: none;
   stroke: #71674e;
@@ -1900,99 +1841,6 @@
 .plan-tools button[aria-pressed="true"] {
   background: #254438;
   color: #fffdf2;
-}
-.workspace .table-toolbar,.workspace td,.workspace th {font-variant-numeric:tabular-nums}
-.workspace .column-order,.workspace .table-clear{color:inherit;background:none;border:0;padding:6px 0;font:inherit;text-transform:inherit;letter-spacing:inherit}
-.workspace .column-order:hover,.workspace .table-clear{text-decoration:underline;text-underline-offset:4px}
-.workspace .table-scroll thead th{position:sticky;top:0;z-index:1;background:var(--paper)}
-.workspace .command-results a:has(small){display:flex;justify-content:space-between;align-items:center;gap:14px}
-.workspace .command-results small{white-space:nowrap}
-.workspace .table-toolbar{flex-wrap:wrap}
-
-/* ==========================================================================
-   ARVESSA Studio SoundBar (Light + Dark Variants)
-   ========================================================================== */
-.sound-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(17, 20, 24, 0.05);
-  border: 1px solid rgba(17, 20, 24, 0.1);
-}
-.sound-bar.is-dark {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.18);
-}
-.sound-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: background 180ms ease, color 180ms ease;
-}
-.sound-toggle-btn:hover {
-  background: rgba(198, 161, 91, 0.16);
-}
-.sound-toggle-btn.is-on {
-  background: #111418;
-  color: #dfc080;
-}
-.sound-bar.is-dark .sound-toggle-btn.is-on {
-  background: #c6a15b;
-  color: #111418;
-}
-.sound-controls-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-right: 6px;
-}
-.sound-controls-inline input[type="range"] {
-  width: 64px;
-  height: 4px;
-  accent-color: #c6a15b;
-  cursor: pointer;
-}
-.sound-mini-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 0 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(17, 20, 24, 0.14);
-  background: rgba(255, 255, 255, 0.72);
-  color: #111418;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.sound-bar.is-dark .sound-mini-btn {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.1);
-  color: #f8f7f4;
-}
-.sound-mini-btn.is-on {
-  background: #c6a15b;
-  color: #111418;
-  border-color: #c6a15b;
-}
-@media (max-width: 1160px) {
-  .sound-label,
-  .sound-controls-inline {
-    display: none;
-  }
 }
 
 /* ==========================================================================
@@ -2443,6 +2291,7 @@ body:has(.river-mp) .public-footer {
   color: #f8f7f4 !important;
 }
 .public-page,
+.public-article,
 .explorer-page,
 .flagship-review {
   padding-top: 112px !important;
@@ -2456,6 +2305,12 @@ body:has(.river-mp) .public-footer {
 }
 
 @media (max-width: 1000px) {
+  .public-page,
+  .public-article,
+  .explorer-page,
+  .flagship-review {
+    padding-top: 96px !important;
+  }
   .public-header,
   .public-header.on-hero,
   .public-header:not(.on-hero) {

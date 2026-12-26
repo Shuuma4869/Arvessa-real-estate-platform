@@ -1,0 +1,169 @@
+/* ARVESSA Public Discovery, Compare, Folio & Valuation Glass Polish */
+.public-header:not(.on-hero) {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid rgba(17, 20, 24, 0.08);
+  box-shadow: 0 8px 28px -14px rgba(17, 20, 24, 0.14);
+}
+.public-header:not(.on-hero) .header-account {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 161, 91, 0.22);
+  background: rgba(198, 161, 91, 0.07);
+  color: #111418;
+}
+.public-header:not(.on-hero) .header-account:hover {
+  background: rgba(198, 161, 91, 0.14);
+}
+.public-page {
+  background: var(--canvas-mesh);
+}
+.filter-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: var(--glass-shadow);
+}
+.results-toolbar {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 16px;
+  padding: 12px 18px;
+  box-shadow: 0 8px 24px -10px rgba(17, 20, 24, 0.09);
+  margin-bottom: 18px;
+}
+.property-card {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 20, 24, 0.08);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 10px 28px -10px rgba(17, 20, 24, 0.1);
+  transition:
+    transform 220ms var(--ease),
+    box-shadow 220ms var(--ease),
+    border-color 220ms var(--ease);
+}
+.property-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glass-shadow-hover);
+  border-color: rgba(198, 161, 91, 0.24);
+}
+.property-image {
+  border-radius: 12px;
+}
+.property-bottom strong {
+  color: #1c2128;
+}
+.compare-bar {
+  border-radius: 999px;
+  background: rgba(10, 30, 39, 0.84);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 18px 42px rgba(4, 15, 22, 0.36);
+}
+.compare-bar .button {
+  border-radius: 999px;
+  background: #f8f7f4;
+  color: #111418;
+}
+.detail-summary {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+}
+.finance-result {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(198, 161, 91, 0.28), transparent 55%),
+    linear-gradient(155deg, #14171b, #0c0f12);
+  border-radius: 20px;
+  box-shadow: 0 24px 52px -14px rgba(17, 20, 24, 0.28);
+}
+
+/* Valuation summary no-clip responsive cards */
+.valuation-summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)) !important;
+  gap: 10px !important;
+}
+.valuation-summary > div {
+  min-width: 0;
+  padding: 12px 14px !important;
+}
+.valuation-summary strong {
+  font-size: clamp(13.5px, 1.15vw, 16px) !important;
+  white-space: nowrap;
+}
+
+.sample-context {
+  margin: 16px auto;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sample-context button {
+  color: inherit;
+  background: none;
+  border: 0;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#matching-homes {
+  scroll-margin-top: 106px;
+}
+#matching-homes:focus:not(:focus-visible) {
+  outline: none;
+}
+.r5-project-showcase[hidden],
+.folio-mobile-book {
+  display: none !important;
+}
+.search-feedback {
+  margin: 14px 0;
+  font-size: 14px;
+}
+.search-feedback a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.property-folio :focus-visible {
+  scroll-margin-top: 110px;
+}
+@media (max-width: 900px) {
+  .property-folio .page-back-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .property-folio .folio-mobile-book {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 24px;
+    padding: 8px 13px;
+    background: #103534;
+    color: #fff;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .r5-discover-hero .page-heading {
+    margin-block: 12px;
+  }
+  .r5-discover-hero .page-heading h1 {
+    font-size: clamp(32px, 9vw, 40px);
+  }
+}

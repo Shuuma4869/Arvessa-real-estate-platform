@@ -614,12 +614,14 @@ main.flagship-landing {
     & .arrival-chapters button:hover{color:#fff;background:rgba(255,255,255,.1)}
     & .arrival-chapters button[aria-pressed=true]{background:#f8f7f4;color:#111418;font-weight:700}
     & .arrival-arrows{gap:10px;color:#f8f7f4}
+    & .arrival-arrows span{color:rgba(248,247,244,.86)}
     & .arrival-arrows button{border-color:rgba(255,255,255,.28)}
     & .arrival-arrows button:hover{background:#c6a15b;border-color:#c6a15b;color:#111418}
  }
 }
 @media(max-width:700px){
- .arrival[data-edition=v4] .arrival-links{justify-content:space-between;gap:6px}
- .arrival[data-edition=v4] .arrival-links a{padding:0 11px;font-size:13px;gap:5px}
+ .arrival[data-edition=v4] .arrival-links{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}
+ .arrival[data-edition=v4] .arrival-links a{padding:0 12px;font-size:13px;gap:5px;white-space:nowrap}
+ .arrival[data-edition=v4] .arrival-links a:first-child{padding-inline:15px}
  .arrival[data-edition=v4] .arrival-links a:not(:last-child) svg{display:none}
 }

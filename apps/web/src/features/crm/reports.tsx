@@ -1,6 +1,8 @@
 "use client";
 import {openOpportunity} from "@/domain/operations";
 import { balance, confirmed } from "@/domain/payment-balance";
+import { statusNames } from "@/domain/reservation";
+import type { Property } from "@/domain/types";
 import { council } from "@/lib/council";
 import { useNow } from "@/lib/use-now";
 import { useState } from "react";
@@ -51,17 +53,28 @@ export function Reports() {
   const forecast=data.opportunities.filter(o=>units.some(p=>p.id===o.propertyId) &&
     openOpportunity(o));
   if(trace)indicators.push(["Cơ hội mở · hiện tại",money(forecast.reduce((sum,o)=>sum+o.amount,0))]);
+  const projectName = (id: string) =>
+    data.projects.find((p) => p.id === id)?.name ?? id;
   const details = [
-    units.map(p=>p.id+" · "+p.projectId+" · Tầng "+p.floor),
-    reservations.map(r=>r.id+" · "+r.propertyId),
-    reservations.filter(r=>["HOLD_CANCELLED","HOLD_EXPIRED"].includes(r.status)).map(r=>r.id+" · "+r.status),
-    payments.filter(confirmed).map(p=>p.id+" · "+p.reservationId+" · "+money(balance(p))),
-    forecast.map(o=>o.id+" · "+o.stage+" · "+money(o.amount)),
+    units.map((p) => `${p.id} · ${projectName(p.projectId)} · Tầng ${p.floor}`),
+    reservations.map((r) => `${r.id} · ${r.propertyId}`),
+    reservations
+      .filter((r) => ["HOLD_CANCELLED", "HOLD_EXPIRED"].includes(r.status))
+      .map((r) => `${r.id} · ${statusNames[r.status] ?? r.status}`),
+    payments
+      .filter(confirmed)
+      .map((p) => `${p.id} · ${p.reservationId} · ${money(balance(p))}`),
+    forecast.map((o) => `${o.id} · ${o.stage} · ${money(o.amount)}`),
   ];
   const exportCsv = () => {
     const rows = [
       ["Mã căn", "Dự án", "Tình trạng", "Giá demo"],
-      ...units.map((p) => [p.id, p.projectId, p.availability, p.price]),
+      ...units.map((p) => [
+        p.id,
+        projectName(p.projectId),
+        statusNames[p.availability] ?? p.availability,
+        p.price,
+      ]),
     ];
     const blob = new Blob(
       ["\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n")],
@@ -104,12 +117,12 @@ export function Reports() {
             <option value="30">30 ngày gần nhất</option>
           </select>
         </div>
-        {trace&&<Button onClick={()=>setSnapshot({id:crypto.randomUUID(),scope:[new Date(now).toLocaleString("vi-VN"),project||"Mọi dự án",level?"Tầng "+level:"Mọi tầng",period==="all"?"Mọi kỳ":period+" ngày gần nhất"].join(" · "),rows:indicators.map(([label,value],i)=>({label:String(label),value:String(value),items:details[i]}))})}>Chốt báo cáo trong trang</Button>}
+        {trace&&<Button onClick={()=>setSnapshot({id:crypto.randomUUID().slice(0,8).toUpperCase(),scope:[new Date(now).toLocaleString("vi-VN"),project?projectName(project):"Mọi dự án",level?"Tầng "+level:"Mọi tầng",period==="all"?"Mọi kỳ":period+" ngày gần nhất"].join(" · "),rows:indicators.map(([label,value],i)=>({label:String(label),value:String(value),items:details[i]}))})}>Chốt báo cáo trong trang</Button>}
         <Button onClick={exportCsv}>Xuất giỏ hàng CSV</Button>
       </div>
       <p>Kỳ áp dụng cho ngày lập yêu cầu giữ căn và tiền cọc liên quan. Tồn kho và cơ hội tính tại thời điểm xem. CSV chỉ gồm tồn kho.</p>
-      {snapshot&&<section className="panel"><h3>Bản chốt tạm · {snapshot.id}</h3><p>{snapshot.scope} · Thay thế khi chốt lại, xóa khi rời trang</p>{snapshot.rows.map(row=><details key={row.label}><summary>{row.label} · {row.value}</summary>{row.items.map(line=><p key={line}>{line}</p>)}</details>)}</section>}
-      <div className="metric-grid">
+      {snapshot&&<section className="panel"><h3>Bản chốt tạm #{snapshot.id}</h3><p>{snapshot.scope} · Thay thế khi chốt lại, xóa khi rời trang</p>{snapshot.rows.map(row=><details key={row.label}><summary>{row.label} · {row.value}</summary>{row.items.map(line=><p key={line}>{line}</p>)}</details>)}</section>}
+      <div className="metric-grid" data-count={indicators.length}>
         {indicators.map(([label, n],index) => (
           <div key={label} className="metric">
             <small>{label}</small>
@@ -152,7 +165,15 @@ export function Reports() {
               );
             })}
           </div>
-          {trace && drill && <p role="status">{drill} · {units.filter(p=>p.availability===drill).map(p=>p.id).join(", ") || "Không có căn"}</p>}
+          {trace && drill && (
+            <p role="status">
+              {statusNames[drill as Property["availability"]] ?? drill} ·{" "}
+              {units
+                .filter((p) => p.availability === drill)
+                .map((p) => p.id)
+                .join(", ") || "Không có căn"}
+            </p>
+          )}
         </section>
         <section className="panel">
           <div className="panel-header">

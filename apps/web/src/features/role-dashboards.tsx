@@ -552,9 +552,9 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
           >
             {[
               ["Thu đã xác nhận", confSum, "#15803d"],
-              ["Đã phân bổ kỳ", allocSum, "#111418"],
+              ["Đã phân bổ kỳ", allocSum, "#52657a"],
               ["Cam kết hoàn", refSum, "#c6a15b"],
-              ["Khả dụng còn lại", availSum, "#7c5e24"],
+              ["Khả dụng còn lại", availSum, "#9a742c"],
             ].map(([lbl, val, clr], i) => {
               const num = Number(val);
               const w = Math.max(0, (num / maxVal) * 210);
@@ -632,12 +632,12 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
             <i
               style={{
                 width: (reserved * 100) / t + "%",
-                background: "#725739",
+                background: "#3b82f6",
               }}
               title={"Đã cọc " + reserved}
             />
             <i
-              style={{ width: `${(sold / t) * 100}%`, background: "#111418" }}
+              style={{ width: `${(sold / t) * 100}%`, background: "#64748b" }}
               title={`Đã bán: ${sold}`}
             />
           </div>
@@ -651,10 +651,11 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
               Đang giữ: <b>{held}</b>
             </span>
             <span>
-              Đã cọc <b>{reserved}</b>
+              <em style={{ background: "#3b82f6" }} />
+              Đã cọc: <b>{reserved}</b>
             </span>
             <span>
-              <em style={{ background: "#111418" }} />
+              <em style={{ background: "#64748b" }} />
               Đã bán: <b>{sold}</b>
             </span>
           </div>
@@ -748,7 +749,9 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
     );
   }
 
-  // Admin: 9-role RBAC matrix & audit stream
+  if (role === "hr") return null;
+
+  // Admin: 10-role RBAC matrix & audit stream
   const recentAudit = data.audit.slice(-3).reverse();
   return (
     <section

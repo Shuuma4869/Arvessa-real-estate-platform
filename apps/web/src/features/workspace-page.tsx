@@ -35,27 +35,127 @@ export default function WorkspacePage({
   record?: string;
 }) {
   const { session, sample, switchDataset, data } = useDemo();
-  if (module === "dashboard" && session?.role === "hr")
-    return (
-      <section className="panel">
-        <h2>Quản lý nhân sự</h2>
-        <p>
-          {data.employees.filter((e) => e.active).length} nhân sự hoạt động ·{" "}
-          {data.employees.filter((e) => !e.active).length} tạm dừng
-        </p>
-        <div className="actions">
-          <Link className="button" href="/management/teams">
-            Đội ngũ và điều chuyển
-          </Link>
-          <button
-            className="button secondary"
-            onClick={() => switchDataset(!sample)}
-          >
-            {sample ? "Về dữ liệu chính" : "Nạp Live Ops"}
-          </button>
-        </div>
-      </section>
+  if (module === "dashboard" && session?.role === "hr") {
+    const active = data.employees.filter((e) => e.active);
+    const paused = data.employees.filter((e) => !e.active);
+    const byTeam = Array.from(
+      data.employees.reduce((map, emp) => {
+        const cur = map.get(emp.team) ?? { active: 0, total: 0 };
+        cur.total += 1;
+        if (emp.active) cur.active += 1;
+        map.set(emp.team, cur);
+        return map;
+      }, new Map<string, { active: number; total: number }>()),
     );
+    const branches = Array.from(
+      new Set(data.employees.map((e) => e.branch || "Trụ sở")),
+    );
+    const staffName = (id: string) =>
+      data.employees.find((e) => e.id === id)?.name ?? id;
+    const recentTransfers = (data.transfers ?? []).slice(0, 5);
+    return (
+      <>
+        <section className="dashboard-welcome">
+          <div>
+            <p className="eyebrow">QUẢN TRỊ NHÂN SỰ · TỔ CHỨC &amp; ĐIỀU CHUYỂN</p>
+            <h2>Tổng quan tổ chức &amp; nhân sự ARVESSA</h2>
+            <p>
+              Theo dõi biến động nhân sự, cơ cấu phòng ban, chi nhánh và lịch sử
+              chuyển giao hồ sơ khách hàng.
+            </p>
+          </div>
+          <div className="actions">
+            <Link className="button" href="/management/teams">
+              Đội ngũ và điều chuyển
+            </Link>
+            <Link className="button secondary" href="/crm/personal">
+              Lịch cá nhân
+            </Link>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => switchDataset(!sample)}
+            >
+              {sample ? "Về dữ liệu chính" : "Nạp Live Ops"}
+            </button>
+          </div>
+        </section>
+        <div className="metric-grid">
+          <div className="metric">
+            <small>Tổng nhân sự</small>
+            <strong>{data.employees.length}</strong>
+            <span>Hồ sơ trong hệ thống</span>
+          </div>
+          <div className="metric">
+            <small>Đang hoạt động</small>
+            <strong>{active.length}</strong>
+            <span>Đủ quyền đăng nhập &amp; nhận việc</span>
+          </div>
+          <div className="metric">
+            <small>Tạm dừng</small>
+            <strong>{paused.length}</strong>
+            <span>Đã khóa tiếp nhận hồ sơ mới</span>
+          </div>
+          <div className="metric">
+            <small>Phòng ban / Chi nhánh</small>
+            <strong>
+              {byTeam.length} / {branches.length}
+            </strong>
+            <span>{branches.join(" · ")}</span>
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <section className="panel">
+            <div className="panel-header">
+              <h2>Cơ cấu theo phòng ban</h2>
+              <Link href="/management/teams">Quản lý đội ngũ ↗</Link>
+            </div>
+            <div className="installment-list">
+              {byTeam.map(([teamName, counts]) => (
+                <div key={teamName} className="installment-item">
+                  <div>
+                    <strong>{teamName}</strong>
+                    <small>
+                      {counts.active} hoạt động / {counts.total} nhân sự
+                    </small>
+                  </div>
+                  <strong>{counts.total}</strong>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="panel">
+            <div className="panel-header">
+              <h2>Lịch sử chuyển giao gần đây</h2>
+              <Link href="/management/teams">Thực hiện chuyển giao ↗</Link>
+            </div>
+            {recentTransfers.length ? (
+              <div className="installment-list">
+                {recentTransfers.map((t, i) => (
+                  <div key={i} className="installment-item">
+                    <div>
+                      <strong>
+                        {staffName(t.from)} → {staffName(t.to)}
+                      </strong>
+                      <small>
+                        {t.reason} · Thực hiện: {staffName(t.by)} ·{" "}
+                        {new Date(t.at).toLocaleString("vi-VN")}
+                      </small>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="fine-print">
+                Chưa có lượt chuyển giao nào trong phiên này. Mở mục Đội ngũ và
+                điều chuyển để bàn giao danh sách khách hàng, cơ hội và lịch hẹn.
+              </p>
+            )}
+          </section>
+        </div>
+      </>
+    );
+  }
   if (module === "dashboard")
     return (
       <>

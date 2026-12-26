@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import FlagshipReview from "@/features/spatial/flagship-review";
 export const metadata: Metadata = {
-  title: "Spatial Atelier — ARVESSA",
+  title: "Spatial Atelier",
   description: "The Stillwater & A0302. Architecture · Vision · Experience.",
   robots: { index: false, follow: false },
 };

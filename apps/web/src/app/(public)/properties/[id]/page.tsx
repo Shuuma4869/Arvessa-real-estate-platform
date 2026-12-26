@@ -12,4 +12,4 @@ export default async function Page({
   return <PropertyDetail id={id} />;
 }
 
-export async function generateMetadata({params}:{params:Promise<{id:string}>}){return {title:"Căn hộ · "+(await params).id}}
+export async function generateMetadata({params}:{params:Promise<{id:string}>}){const id=(await params).id;const item=items.find(x=>x.id===id);return {title:item?`Căn hộ ${item.id} · ${item.name}`:"Không tìm thấy căn hộ"}}

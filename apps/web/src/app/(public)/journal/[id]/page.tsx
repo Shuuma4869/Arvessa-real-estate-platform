@@ -11,4 +11,4 @@ export default async function Page({
   return <Journal id={id} />;
 }
 
-export async function generateMetadata({params}:{params:Promise<{id:string}>}){return {title:"Góc nhìn · "+(await params).id}}
+export async function generateMetadata({params}:{params:Promise<{id:string}>}){const id=(await params).id;const item=items.find(x=>x.id===id);return {title:item?item.title:"Không tìm thấy bài viết"}}

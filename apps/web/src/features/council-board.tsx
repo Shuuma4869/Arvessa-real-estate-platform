@@ -314,19 +314,29 @@ export function CouncilBoard({ module }: { module: string }) {
             lịch hôm nay · {pending.length} lịch đang mở · Giờ Việt Nam
           </p>
           {role === "leader" &&
-            data.employees
-              .filter((e) => e.role === "sales")
-              .map((e) => (
-                <div key={e.id} className="case-row">
-                  {e.name}
-                  <meter
-                    min="0"
-                    max={pending.length || 1}
-                    value={pending.filter((a) => a.staff === e.id).length}
-                  />
-                  {pending.filter((a) => a.staff === e.id).length} lịch
-                </div>
-              ))}
+            (() => {
+              const leaderTeam = data.employees.find(
+                (e) => e.id === session?.id,
+              )?.team;
+              return data.employees
+                .filter(
+                  (e) =>
+                    e.active &&
+                    e.role === "sales" &&
+                    (!leaderTeam || e.team === leaderTeam),
+                )
+                .map((e) => (
+                  <div key={e.id} className="case-row">
+                    {e.name}
+                    <meter
+                      min="0"
+                      max={pending.length || 1}
+                      value={pending.filter((a) => a.staff === e.id).length}
+                    />
+                    {pending.filter((a) => a.staff === e.id).length} lịch
+                  </div>
+                ));
+            })()}
           {buyer && upcoming && <div className="case-row">
             <strong>Lịch gần nhất · {upcoming.propertyId}</strong>
             <time>{dateTime(upcoming.date)}</time><span>{upcoming.status}</span>

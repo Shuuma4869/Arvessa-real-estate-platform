@@ -2135,6 +2135,21 @@ td strong {
   text-align: center;
   padding: 60px 24px;
 }
+[data-theme="dark"] .error-page {
+  background: #0c0f12;
+  color: #f4f2ec;
+  min-height: 100svh;
+}
+[data-theme="dark"] .error-page h1 {
+  color: #f8f7f4;
+}
+[data-theme="dark"] .error-page p {
+  color: #c4cad4;
+}
+[data-theme="dark"] .error-page .button {
+  background: #dfc080;
+  color: #111418;
+}
 .error-page h1 {
   font-size: 60px;
 }
@@ -2147,12 +2162,37 @@ td strong {
 .compare-table {
   min-width: 600px;
 }
+.compare-table thead th {
+  vertical-align: top;
+}
 .compare-table td {
   min-width: 180px;
 }
+.compare-head-media {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 210px;
+}
 .compare-table img {
-  width: 180px;
-  margin-bottom: 15px;
+  display: block;
+  width: 220px;
+  height: 138px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #e9e4d9;
+  margin-bottom: 0;
+}
+.compare-table .compare-head-plan {
+  background: #f5f2ea;
+  border: 1px solid rgba(17, 20, 24, 0.08);
+}
+.compare-head-link {
+  font-size: 13px;
+  font-weight: 650;
+  color: #111418;
+  white-space: normal;
 }
 .report-filter {
   display: flex;

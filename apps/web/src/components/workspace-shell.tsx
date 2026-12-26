@@ -2,6 +2,7 @@
 import {council} from "@/lib/council";
 import {CouncilBoard} from "@/features/council-board";
 import {RoleExecutiveDeck} from "@/features/role-dashboards";
+import "@/features/enterprise-ui.css";
 import "@/features/council-board.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {statusNames} from "@/domain/reservation";
@@ -91,7 +92,7 @@ export function WorkspaceShell({
   scope: Scope;
   children: ReactNode;
 }) {
-  const { data, session, ready, login, logout } = useDemo();
+  const { data, session, ready, login, logout, sample, switchDataset } = useDemo();
   const path = usePathname(),
     router = useRouter(),
     moduleKey = path.split("/")[2] || "dashboard";
@@ -370,7 +371,7 @@ export function WorkspaceShell({
               <ShieldCheck size={16} />
               <span>
                 {scope === "management"
-                  ? "Sales Workspace"
+                  ? workspaceBreadcrumbs[session.role]
                   : "Management Console"}
               </span>
             </Link>
@@ -408,7 +409,10 @@ export function WorkspaceShell({
             </button>
           </div>
           <div className="actions">
-            <SoundBar compact tone="light" />
+            <SoundBar
+              compact
+              tone={data.preferences.theme === "dark" ? "dark" : "light"}
+            />
             <button
               type="button"
               className="icon-button"
@@ -505,7 +509,15 @@ export function WorkspaceShell({
               <h1>{moduleNames[moduleKey]}</h1>
             </div>
             <div className="workspace-heading-meta">
-              {session.role==="platform"&&useDemo.getState().sample&&<button onClick={()=>useDemo.getState().switchDataset(false)}>Về dữ liệu chính</button>}
+              {session.role === "platform" && sample && (
+                <button
+                  type="button"
+                  className="button secondary ws-dataset-reset"
+                  onClick={() => void switchDataset(false)}
+                >
+                  Về dữ liệu chính
+                </button>
+              )}
               <span className="role-identity-pill">{roleNames[session.role]}</span>
               <span className="demo-label">
                 {session.role === "buyer"

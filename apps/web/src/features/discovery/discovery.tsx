@@ -91,6 +91,19 @@ export default function Discovery() {
     window.history.replaceState(null, "", `/discover?${next}`);
   };
 
+  const publishedProjects = data.projects.filter((p) => p.published);
+  const formatChipValue = (key: string, value: string) => {
+    if (key === "projectId")
+      return data.projects.find((p) => p.id === value)?.name ?? value;
+    if (key === "availability")
+      return statusNames[value as Property["availability"]] ?? value;
+    if (key === "minPrice" || key === "maxPrice") return `${value} tỷ`;
+    if (key === "minArea" || key === "maxArea") return `${value} m²`;
+    if (key === "beds") return `${value} PN`;
+    if (key === "baths") return `${value} PT`;
+    if (key === "floor") return `Tầng ${value}`;
+    return value;
+  };
   const activeChips = Object.keys(FILTER_LABELS)
     .map((k) => ({ key: k, value: params.get(k) || "" }))
     .filter((item) => item.value.length > 0);
@@ -209,7 +222,7 @@ export default function Discovery() {
           {luxFilter(
             "Dự án / Địa điểm",
             "projectId",
-            data.projects.map((p) => ({
+            publishedProjects.map((p) => ({
               value: p.id,
               label: `${p.name} · ${p.location.split(" · ")[1] || p.location}`,
             })),
@@ -318,17 +331,21 @@ export default function Discovery() {
 
           {activeChips.length > 0 && (
             <div className="r5-filter-chips" aria-label="Bộ lọc đang áp dụng">
-              {activeChips.map((chip) => (
+              {activeChips.map((chip) => {
+                const label = formatChipValue(chip.key, chip.value);
+                return (
                 <button
                   key={chip.key}
                   type="button"
+                  aria-label={`Xóa bộ lọc ${FILTER_LABELS[chip.key]}: ${label}`}
                   onClick={() => change(chip.key, "")}
                 >
                   <span>{FILTER_LABELS[chip.key]}:</span>
-                  <b>{chip.value}</b>
-                  <X size={13} />
+                  <b>{label}</b>
+                  <X size={13} aria-hidden="true" />
                 </button>
-              ))}
+                );
+              })}
               <button
                 type="button"
                 className="r5-chip-clear"
@@ -355,7 +372,7 @@ export default function Discovery() {
                 <span><i className="is-reserved" /> Đã đặt cọc</span>
                 <span><i className="is-sold" /> Đã bán</span>
               </div>
-              {data.projects.map((project) => {
+              {publishedProjects.map((project) => {
                 const units = filtered.filter((unit) => unit.projectId === project.id);
                 if (!units.length) return null;
                 return (

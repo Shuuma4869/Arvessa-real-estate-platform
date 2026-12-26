@@ -3,8 +3,6 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/cormorant-garamond";
 import "./globals.css";
 import "../design-system/visual.css";
-import "../design-system/flagship.css";
-import "../features/enterprise-ui.css";
 import Providers from "@/components/providers";
 import { brand } from "@/lib/brand";
 export const metadata: Metadata = {

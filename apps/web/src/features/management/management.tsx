@@ -2,6 +2,7 @@
 import {canReceive} from "@/domain/operations";
 import { ContractChanges } from "../crm/contract-changes";
 import { council } from "@/lib/council";
+import { brand } from "@/lib/brand";
 import { ArtImage } from "@/components/art-image";
 import { useNow } from "@/lib/use-now";
 import { useState } from "react";
@@ -158,6 +159,8 @@ export function Teams() {
     [to, setTo] = useState("staff-leader");
   const now=useNow();
   const [reason,setReason]=useState("Điều phối hồ sơ");
+  const staffName = (id: string) =>
+    data.employees.find((e) => e.id === id)?.name ?? id;
   const team=data.employees.find(e=>e.id===session?.id)?.team;
   const people=data.employees.filter(e=>!council || session?.role!=="leader" || (!!team && e.team===team));
   const visits=data.appointments.filter(a=>Date.parse(a.date)>=now && ["Chờ xác nhận","Đã xác nhận"].includes(a.status));
@@ -182,7 +185,7 @@ export function Teams() {
             label: "Nhân sự",
             render: (e) => <strong>{e.name}</strong>,
           },
-          {key:"branch",label:"Chi nhánh",render:e=><>{e.branch||"Trụ sở"}{e.moves?.length?<details><summary>Lịch sử</summary>{e.moves.map((m,i)=><p key={i}>{m.from} → {m.to} · {new Date(m.at).toLocaleString("vi-VN")} · {m.by}</p>)}</details>:null}</>},
+          {key:"branch",label:"Chi nhánh",render:e=><>{e.branch||"Trụ sở"}{e.moves?.length?<details><summary>Lịch sử</summary>{e.moves.map((m,i)=><p key={i}>{m.from} → {m.to} · {new Date(m.at).toLocaleString("vi-VN")} · {staffName(m.by)}</p>)}</details>:null}</>},
           { key: "team", label: "Phòng ban", render: (e) => e.team },
           { key: "role", label: "Vai trò", render: (e) => roleNames[e.role] },
           {
@@ -230,7 +233,7 @@ export function Teams() {
         </div>
         <Field label="Lý do bàn giao"><input value={reason} onChange={e=>setReason(e.target.value)}/></Field>
         {!to&&<p role="status">Chưa có người nhận cùng nhóm đủ quyền xử lý.</p>}
-        {data.transfers?.filter(t=>people.some(p=>p.id===t.from)).slice(0,3).map((t,i)=><p key={i}>{t.from} → {t.to} · {t.reason} · {t.by} · {new Date(t.at).toLocaleString("vi-VN")}</p>)}
+        {data.transfers?.filter(t=>people.some(p=>p.id===t.from)).slice(0,3).map((t,i)=><p key={i}>{staffName(t.from)} → {staffName(t.to)} · {t.reason} · {staffName(t.by)} · {new Date(t.at).toLocaleString("vi-VN")}</p>)}
         {council && <p role="status">Sẽ chuyển {data.leads.filter(l=>l.assignee===from).length} lead, {data.customers.filter(l=>l.assignee===from).length} khách, {data.opportunities.filter(l=>l.assignee===from).length} cơ hội, {moving.length} lịch sắp tới, {data.tickets.filter(t=>t.assignee===from&&t.status!=="Đã giải quyết").length} phiếu, {data.handovers?.filter(h=>h.assignee===from&&h.status!=="DELIVERED").length??0} bàn giao và {data.tasks.filter(t=>t.assignee===from&&t.status!=="Hoàn thành").length} việc mở. Giữ nguyên lịch sử.
           {from===to?" Chọn hai nhân sự khác nhau.":clash?" Trùng giờ. Đổi lịch trước khi chuyển.":""}</p>}
         <div className="form-actions">
@@ -461,7 +464,11 @@ export function Cms({ settings = false }: { settings?: boolean }) {
           ) : (
             <>
               <ArtImage
-                src="/brand/arvessa-primary.svg"
+                src={
+                  data.preferences.theme === "dark"
+                    ? brand.inverse
+                    : brand.primary
+                }
                 alt="ARVESSA"
                 width="300"
                 height="60"

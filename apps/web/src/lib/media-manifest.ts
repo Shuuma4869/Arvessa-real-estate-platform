@@ -46,7 +46,6 @@ export const arrival: Record<"lake" | "home" | "pool", Media> = {
     type: "video",
     desktopSource: {
       mp4: "/media/stillwater-hero-orbit.mp4",
-      webm: "/media/stillwater-hero-orbit.webm",
     },
     mobileSource: {
       mp4: "/media/stillwater-hero-orbit-mobile.mp4",

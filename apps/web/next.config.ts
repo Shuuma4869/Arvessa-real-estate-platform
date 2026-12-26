@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
-  // Deliver the initial styles in the HTML so the hero can paint before hydration.
-  experimental: { inlineCss: true },
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {

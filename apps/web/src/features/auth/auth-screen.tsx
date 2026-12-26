@@ -26,6 +26,7 @@ import { useDemo } from "@/services/store";
 import { brand } from "@/lib/brand";
 import { sound } from "@/lib/sound";
 import { Button, Field } from "@/components/ui";
+import "@/features/enterprise-ui.css";
 import { BackButton } from "@/components/back-button";
 import { LuxurySelect } from "@/components/luxury-select";
 
@@ -437,7 +438,8 @@ export default function AuthScreen({ mode }: { mode: string }) {
                   setError("");
                   try {
                     if(!await useDemo.getState().switchDataset(true)) throw Error("Không thể mở bộ mẫu. Vui lòng thử lại.");
-                    enter(!sample && !selected);
+                    selectStaff("");
+                    enter(!sample);
                     router.push(
                       role === "buyer" ? "/buyer/dashboard" : "/crm/dashboard",
                     );

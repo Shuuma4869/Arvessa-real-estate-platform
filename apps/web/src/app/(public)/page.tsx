@@ -9,6 +9,13 @@ export default function Page() {
         media="(max-width: 700px)"
         fetchPriority="high"
       />
+      <link
+        rel="preload"
+        as="image"
+        href="/images/signature/stillwater-aerial-masterplan.webp"
+        media="(min-width: 701px)"
+        fetchPriority="high"
+      />
       <Landing />
     </>
   );

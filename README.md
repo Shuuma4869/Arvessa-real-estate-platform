@@ -2,9 +2,9 @@
 
 ![Next.js](https://img.shields.io/badge/Next.js-16.4.6-111418?style=flat-square&logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-111418?style=flat-square&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-111418?style=flat-square&logo=typescript)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-111418?style=flat-square&logo=typescript)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL%20%26%20HDRI-C6A15B?style=flat-square&logo=threedotjs)
-![Vitest](https://img.shields.io/badge/Vitest-120%2B%20Unit%20Tests-15803D?style=flat-square&logo=vitest)
+![Vitest](https://img.shields.io/badge/Vitest-132%2B%20Unit%20Tests-15803D?style=flat-square&logo=vitest)
 ![Playwright](https://img.shields.io/badge/Playwright-Chromium%20%7C%20Firefox%20%7C%20WebKit-15803D?style=flat-square&logo=playwright)
 
 ![Deploy](https://img.shields.io/badge/Production-Vercel%20Live-111418?style=flat-square&logo=vercel)
@@ -15,7 +15,7 @@ ARVESSA là nền tảng trình diễn và điều hành bất động sản cao
 
 - **Showroom Kiến trúc 3D Điện ảnh (`/showroom`):** Chuyển cảnh bay camera 3D mượt từ mặt đứng tháp vào mặt cắt từng nhóm tầng (*Garden Terrace T1–T2*, *River Signature T3–T5*, *Crown Penthouse A0604 tầng 6*), hiệu ứng nghiêng chiều sâu parallax theo con trỏ, thanh trượt Ngày ↔ Đêm khớp điểm ảnh, cửa sổ **Ảnh phối cảnh và ảnh cầu 360° của A0302**, sảnh đón *Arrival* 3 góc nhìn QHD và chuyển đổi 1 chạm sang WebGL GLB.
 - **Sa bàn Tổng thể River-Residence (`/explorer?mode=aerial`) & Mô hình khối 3D (`/explorer`):** 5 góc nhìn maquette độc lập (`Toàn khu`, `Hướng Bắc`, `Hướng Nam`, `Hướng Đông`, `Hướng Tây`), lọc kính mờ đa điều kiện, mặt bằng 3D từng loại căn, phản xạ bầu trời HDRI thực (`daylight.hdr`, `belfast_sunset_puresky-1024.hdr`), 3 kiến trúc khối 3D khác biệt và **Bottom Sheet tương thích di động**.
-- **Hệ thống Quản trị & CRM 9 Vai trò (`/buyer/*`, `/crm/*`, `/management/*`):** Phủ trọn chu trình từ khám phá, giữ chỗ nguyên tử, đặt cọc, **Quỹ số dư chung Q-04**, sổ cái bất biến (reversal-only), chia hoa hồng **60/40**, phê duyệt **Maker-Checker**, hợp đồng có so sánh phiên bản, bàn giao/snag đến yêu cầu quyền dữ liệu cá nhân (**PDPL 91/2025**).
+- **Hệ thống Quản trị & CRM 10 Vai trò (`/buyer/*`, `/crm/*`, `/management/*`):** Phủ trọn chu trình từ khám phá, giữ chỗ nguyên tử, đặt cọc, **Quỹ số dư chung Q-04**, sổ cái bất biến (reversal-only), chia hoa hồng **60/40**, phê duyệt **Maker-Checker**, hợp đồng có so sánh phiên bản, bàn giao/snag đến yêu cầu quyền dữ liệu cá nhân (**PDPL 91/2025**).
 - **Nền tảng API v1 sẵn sàng ghép Backend (`/api/v1/*`):** Chuẩn hóa hợp đồng REST/OpenAPI và `Idempotency-Key` để kết nối trực tiếp PostgreSQL & JWT/RBAC server-side mà không phải viết lại tầng giao diện.
 
 | Liên kết nhanh | Địa chỉ |

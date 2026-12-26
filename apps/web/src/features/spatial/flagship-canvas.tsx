@@ -1082,24 +1082,26 @@ export default function FlagshipCanvas({
         }
         if (interior && bridge) bridge.model = gltf.scene;
         scene.add(gltf.scene);
-        if (!interior && softwareAuto) {
+        if (!interior && software) {
           building = gltf.scene;
           motionModel = orbitDetail(building);
           scene.add(motionModel.shell);
         }
-        const bounds = new THREE.Box3().setFromObject(gltf.scene);
-        const footprint = contactFootprint(
-          renderer,
-          gltf.scene,
-          bounds,
-          studio.position.y + 0.002,
-          interior,
-        );
-        contactTarget = footprint.target;
-        contactPlane = footprint.plane;
-        scene.add(footprint.plane);
+        if (!(outdoors && garden)) {
+          const bounds = new THREE.Box3().setFromObject(gltf.scene);
+          const footprint = contactFootprint(
+            renderer,
+            gltf.scene,
+            bounds,
+            studio.position.y + 0.002,
+            interior,
+          );
+          contactTarget = footprint.target;
+          contactPlane = footprint.plane;
+          scene.add(footprint.plane);
+          disposeTree(footprint.plane);
+        }
         updateShell();
-        disposeTree(footprint.plane);
         let estimatedTextureBytes = 0;
         textures.forEach((texture) => {
           if (texture instanceof THREE.Data3DTexture) return;
@@ -1780,11 +1782,20 @@ export default function FlagshipCanvas({
       } else if (building && motionModel?.shell.children.length &&
                  resolution.moving() && !flight && !inset && !throughGlass &&
                  !benchmarkStart && !renderer.shadowMap.needsUpdate) {
+        const hadGarden = garden ? garden.mesh.visible : false;
+        const hadContact = contactPlane ? contactPlane.visible : false;
+        const hadShadows = renderer.shadowMap.enabled;
         building.visible = false;
         motionModel.shell.visible = true;
+        if (garden) garden.mesh.visible = false;
+        if (contactPlane) contactPlane.visible = false;
+        renderer.shadowMap.enabled = false;
         try {
           renderer.render(scene, camera);
         } finally {
+          renderer.shadowMap.enabled = hadShadows;
+          if (contactPlane) contactPlane.visible = hadContact;
+          if (garden) garden.mesh.visible = hadGarden;
           motionModel.shell.visible = false;
           building.visible = true;
         }
