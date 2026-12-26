@@ -1,3 +1,4 @@
+import { checkDeposit } from "./council";
 import type { DemoState, Employee, Opportunity, Reservation } from "./types";
 import { canModule } from "./permissions";
 import { paymentPoolSummary } from "./receivables";
@@ -181,4 +182,28 @@ export function sceneHref(p: { id: string; projectId: string }) {
 }
 export function mayHold(project: DemoState["projects"][number]) {
   return project.published && project.policy.eligible;
+}
+
+export function refundQueues(state: DemoState) {
+  const queue = (status:"REFUND_REQUESTED"|"REFUND_APPROVED") => {
+    const rows=state.payments.filter(p=>p.status===status);
+    const amount=rows.reduce((sum,p)=>sum+paymentPoolSummary(p,state.ledger).refundCommitted-refunded(p),0);
+    return {count:rows.length, amount};
+  };
+  return {requested:queue("REFUND_REQUESTED"),approved:queue("REFUND_APPROVED")};
+}
+
+export function depositBlock(project: DemoState["projects"][number],price:number,now:number) {
+  if (!mayHold(project)) return "Chưa mở cọc";
+  if (!now) return "Đang kiểm tra hồ sơ";
+  try {
+    checkDeposit(project.file,project.id,price,0,project.policy.amount,now);
+    return "";
+  } catch(error) {
+    return error instanceof Error ? error.message.replace(/^422 · /,"") : "Cần rà soát hồ sơ.";
+  }
+}
+export function projectDepositBlock(data:DemoState,project:DemoState["projects"][number],now:number){
+  const prices=data.properties.filter(p=>p.projectId===project.id).map(p=>p.price);
+  return prices.length ? depositBlock(project,Math.min(...prices),now) : "Chưa có căn";
 }

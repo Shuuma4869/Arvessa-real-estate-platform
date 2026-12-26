@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { roles } from "../../src/domain/types";
 import AxeBuilder from "@axe-core/playwright";
 import path from "node:path";
 
@@ -16,7 +17,10 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     expect(health.status()).toBe(200);
     const body = await health.json();
     expect(body.status).toBe("ok");
+    // The v1 preview reports its legacy scope. HR is part of the frontend roster.
     expect(body.capabilities.rbacRoles).toBe(9);
+    expect(new Set(roles).size).toBe(10);
+    expect(roles).toContain("hr");
 
     const projects = await request.get("/api/v1/projects");
     expect(projects.status()).toBe(200);

@@ -64,37 +64,7 @@ async function approve(page: Page, kind: string, approved = true) {
 test("deposit → legal version → independent approval → signed contract → buyer", async ({
   page,
 }) => {
-  await deposit(page);
-  await login(page, "legal");
-  await page.goto("/crm/contracts");
-  await page.getByRole("button", { name: "Tạo dự thảo" }).click();
-  await page.getByRole("button", { name: /Mở hồ sơ/ }).click();
-  await page
-    .getByRole("button", { name: "Cập nhật checklist / phiên bản" })
-    .click();
-  await page
-    .getByLabel("Mục đã kiểm tra, phân cách bằng dấu phẩy")
-    .fill("Hồ sơ khách hàng,Điều khoản dự án");
-  await page.getByLabel("Nhận xét", { exact: true }).fill("Đủ hồ sơ demo");
-  await page.getByRole("button", { name: "Lưu hồ sơ demo" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: /Mở hồ sơ/ }).click();
-  await page.getByRole("button", { name: "Gửi rà soát và phê duyệt" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Chờ duyệt");
-  await approve(page, "Duyệt hợp đồng");
-  await login(page, "legal");
-  await page.goto("/crm/contracts");
-  await page.getByRole("button", { name: /Mở hồ sơ/ }).click();
-  await page.getByRole("button", { name: "Ký hợp đồng mô phỏng" }).click();
-  await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
-  await expect(page.getByRole("dialog").first()).toContainText("Đã ký demo");
-  await login(page);
-  await page.goto("/buyer/contracts");
-  await expect(page.getByRole("table")).toContainText("Đã ký demo");
-  await page.goto("/properties/A0302");
-  await expect(
-    page.locator(".badge").filter({ hasText: "Đã bán" }).first(),
-  ).toBeVisible();
+  await signFromDeposit(page);
 });
 async function requestFullRefund(page: Page) {
   if (!council) {
@@ -128,10 +98,14 @@ test("refund rejection then approval updates linked buyer payment and stock", as
   ).toBeVisible();
   await approve(page, "Hoàn tiền demo");
   if (council) {
-    await page.goto("/crm/payments");
+    await page.goto("/crm/dashboard");
+    await page.getByRole("link",{name:/Đã duyệt, chờ chi · 1 hồ sơ/}).click();
+    await expect(page.getByRole("combobox",{name:"Đối soát",exact:true})).toHaveValue("Đã duyệt, chờ chi");
     await page.getByText("Ghi nhận kết quả hoàn demo", { exact: true }).click();
     await page.getByRole("button", { name: "Xác nhận đã hoàn mô phỏng" }).click();
     await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+    await expect(page.getByText("0 / 1 giao dịch",{exact:true})).toBeVisible();
+    await page.getByRole("button",{name:"Xóa bộ lọc"}).click();
     await expect(page.getByText("Đã hoàn mô phỏng", { exact: true }).first()).toBeVisible();
   }
   await login(page);
@@ -285,6 +259,7 @@ test("extended accessibility, responsive workspace and visual evidence", async (
 }) => {
   test.setTimeout(180000);
   await mkdir("../../docs/qa-evidence", { recursive: true });
+  await mkdir("../../.cache/e2e", { recursive: true });
   const results: unknown[] = [];
   for (const path of [
     "/sign-up",
@@ -589,4 +564,139 @@ test("V5 · bản thay thế phải quay lại hàng phê duyệt trước khi k
   await expect(sign).toBeDisabled();
   await submit();
   await expect(sign).toBeEnabled();
+});
+
+async function signFromDeposit(page:Page) {
+  await deposit(page);
+  await login(page, "legal");
+  await page.goto("/crm/contracts");
+  await page.getByRole("button", { name: "Tạo dự thảo" }).click();
+  await page.getByRole("button", { name: /Mở hồ sơ/ }).click();
+  await page
+    .getByRole("button", { name: "Cập nhật checklist / phiên bản" })
+    .click();
+  await page
+    .getByLabel("Mục đã kiểm tra, phân cách bằng dấu phẩy")
+    .fill("Hồ sơ khách hàng,Điều khoản dự án");
+  await page.getByLabel("Nhận xét", { exact: true }).fill("Đủ hồ sơ demo");
+  await page.getByRole("button", { name: "Lưu hồ sơ demo" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: /Mở hồ sơ/ }).click();
+  await page.getByRole("button", { name: "Gửi rà soát và phê duyệt" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Chờ duyệt");
+  await approve(page, "Duyệt hợp đồng");
+  await login(page, "legal");
+  await page.goto("/crm/contracts");
+  await page.getByRole("button", { name: /Mở hồ sơ/ }).click();
+  await page.getByRole("button", { name: "Ký hợp đồng mô phỏng" }).click();
+  await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await expect(page.getByRole("dialog").first()).toContainText("Đã ký demo");
+  await login(page);
+  await page.goto("/buyer/contracts");
+  await expect(page.getByRole("table")).toContainText("Đã ký demo");
+  await page.goto("/properties/A0302");
+  await expect(
+    page.locator(".badge").filter({ hasText: "Đã bán" }).first(),
+  ).toBeVisible();
+}
+
+test("L01 L02 L09 · reassignment, independent beneficiaries and delivery before scheduling",async({page})=>{
+  test.setTimeout(110000);
+  await login(page,"hr");
+  await page.goto("/management/teams");
+  await page.getByRole("button",{name:"Chuyển giao hồ sơ demo"}).click();
+  await page.getByRole("button",{name:"Xác nhận",exact:true}).click();
+  const dialog=page.getByRole("dialog");
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("row").filter({hasText:"Linh Trần"}).getByRole("button",{name:/Mở hồ sơ/}).click();
+  await dialog.locator("select").first().selectOption("leader");
+  await dialog.getByRole("button",{name:"Lưu hồ sơ demo"}).click();
+  await expect(dialog).toHaveCount(0);
+  await page.goto("/sign-in");
+  await page.getByLabel("Vai trò trình diễn").selectOption("sales");
+  const enter=page.getByRole("button",{name:"Vào không gian demo"});
+  await enter.click();
+  await expect(page.getByRole("alert").filter({hasText:/chọn một nhân viên/})).toBeVisible();
+  await expect(page).toHaveURL(/sign-in/);
+  await page.getByLabel("Nhân viên đăng nhập").selectOption("staff-sales-2");
+  await enter.click();
+  await expect(page.locator(".workspace-heading")).toBeVisible();
+  await expect(page.getByRole("button",{name:/Đổi nhân viên/})).toContainText("Hà Mai");
+  await signFromDeposit(page);
+  await page.goto("/buyer/dashboard");
+  await page.locator('.buyer-step[href*="#delivery"]').click();
+  await expect(page.locator("#delivery")).toContainText("Chờ CSKH lập lịch");
+  await page.locator("#delivery a").click();
+  await expect(page.getByText(/Yêu cầu lịch bàn giao/)).toBeVisible();
+  await login(page,"finance");
+  await page.goto("/crm/payments");
+  await expect(page.getByText("Chờ phân công",{exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Duyệt quỹ"})).toHaveCount(0);
+  await page.locator('select[name="seller"]').selectOption("staff-sales-2");
+  await page.locator('select[name="leader"]').selectOption("staff-leader");
+  await page.getByRole("button",{name:"Lưu phân công"}).click();
+  const row=page.locator(".installment-item").filter({hasText:"Quỹ 82.400.000"});
+  await expect(row).toContainText("Hà Mai");
+  await expect(row).toContainText("Quang Phạm");
+  await page.getByRole("button",{name:"Duyệt quỹ"}).click();
+  await expect(page.getByRole("button",{name:"Xác nhận chi"})).toBeDisabled();
+  await page.goto("/crm/dashboard");
+  await page.getByRole("button",{name:/Đổi nhân viên/}).click();
+  await expect(page.getByRole("button",{name:/Đổi nhân viên/})).toContainText("Duy An");
+  await page.goto("/crm/payments");
+  await page.getByRole("button",{name:"Xác nhận chi"}).click();
+  await expect(row).toContainText("Đã chi");
+  await page.reload();
+  await expect(row).toContainText("Đã chi");
+});
+
+test("L10 · frozen clock matches the early deposit decision",async({page})=>{
+  await login(page,"legal");
+  await page.locator(".ops-trigger").click();
+  await page.getByRole("button",{name:"02/07/2027",exact:true}).click();
+  await expect(page.locator(".ops-trigger")).toContainText("02/07/2027");
+  await login(page);
+  await page.goto("/reserve/A0302");
+  await expect(page.getByText(/Có thể giữ căn, chưa thể thu cọc/)).toBeVisible();
+  const next=page.getByRole("button",{name:"Tiếp tục",exact:true});
+  await next.click();await next.click();
+  await page.getByLabel("Tôi đã đọc điều khoản demo").check();
+  await next.click();
+  await page.getByLabel("Tôi xác nhận hồ sơ demo").check();
+  await page.getByRole("button",{name:"Gửi yêu cầu giữ căn demo"}).click();
+  await expect(page.locator(".countdown")).toContainText("15:00");
+  await expect(page.getByRole("button",{name:"Tiếp tục thanh toán demo"})).toHaveCount(0);
+});
+
+test("L04 L05 · mobile lookup and return from a sample unit",async({page})=>{
+  await page.setViewportSize({width:390,height:820});
+  await page.goto("/discover");
+  const q=page.getByPlaceholder("Ví dụ A0302, C0102…");
+  await q.fill("A0302");await q.press("Enter");
+  await expect(page.locator("#matching-homes")).toBeFocused();
+  await expect(page.locator('#matching-homes a[href="/properties/A0302"]').first()).toBeInViewport();
+  await page.goto("/showroom?unit=B0402&view=photo");
+  await page.getByRole("button",{name:/Residence A0302/}).first().click();
+  await expect(page.getByRole("link",{name:/Đặt lịch xem căn B0402/})).toHaveAttribute("href","/appointments?property=B0402");
+  await page.getByRole("button",{name:/Trở lại căn B0402/}).click();
+  await expect(page.getByRole("link",{name:"Khám phá căn B0402"})).toBeVisible();
+});
+
+test("L07 L12 · readable dark buyer journey and keyboard focus",async({page})=>{
+  await page.setViewportSize({width:768,height:1024});
+  await page.goto("/sign-in");
+  await page.locator(".auth-liveops-btn").click();
+  await page.getByRole("button",{name:"Chuyển sang giao diện tối"}).click();
+  await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme","dark");
+  for(const path of ["dashboard","properties","reservations"]){
+    await page.goto("/buyer/"+path);
+    await expect(page.locator(".workspace-heading")).toBeVisible();
+    const scan=await new AxeBuilder({page}).withRules(["color-contrast"]).analyze();
+    expect(scan.violations).toEqual([]);
+  }
+  await page.setViewportSize({width:390,height:820});
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip-link")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main")).toBeInViewport();
 });

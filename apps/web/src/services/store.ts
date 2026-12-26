@@ -1,8 +1,9 @@
 "use client";
+import { activeStaff } from "@/domain/staff";
 import { create } from "zustand";
 import { DemoState, Role, Session } from "@/domain/types";
 import { Command, CommandResult } from "./contracts/commands";
-import { currentActor, executeCommand, expireHolds } from "./mocks/engine";
+import { currentActor, expireHolds } from "./mocks/session";
 import { effectiveNow } from "@/domain/clock";
 import { createCorrelationId, ApiError } from "./contracts/gateway";
 import {
@@ -21,13 +22,13 @@ interface Store {
   session: Session | null;
   ready: boolean;
   sample: boolean;
-  switchDataset: (target: boolean) => void;
+  switchDataset: (target: boolean) => Promise<boolean>;
   journey: string;
   chooseJourney: (journey: string) => void;
   notice: string;
   storageWarning: string;
   initialize: () => () => void;
-  login: (role: Role, second?: boolean) => void;
+  login: (role: Role, employeeId?: string) => boolean;
   logout: () => void;
   run: (command: Command) => Promise<CommandResult>;
   notify: (message: string) => void;
@@ -144,35 +145,43 @@ export const useDemo = create<Store>((set, get) => ({
   journey: "",
   chooseJourney: (journey) => set({ journey }),
   sample: false,
-  switchDataset: (target) => {
-    if (target === sample) return;
-    const fixture = target
-      ? executeCommand(
-          createSeed(),
-          { type: "reset", confirmed: true, sample: "live-ops" },
-          { role: "admin", id: "staff-admin" },
-        ).state
-      : undefined;
-    snapshots.set(sample, get().data);
-    sample = target;
-    const data = read() ?? snapshots.get(target) ?? fixture ?? createSeed();
+  switchDataset: async (target) => {
+    if (target === sample) return true;
+    const origin = get().session;
     try {
-      sessionStorage.setItem(MODE_KEY, target ? "sample" : "main");
-    } catch {}
-    const previous = get().session;
-    get().logout();
-    expireHolds(data, effectiveNow(data.demoClock));
-    set({
-      sample,
-      data,
-      journey: "",
-      storageWarning: persist(data),
-      notice: target
-        ? "Live Ops · Dữ liệu mẫu trong thẻ này."
-        : "Đã trở về dữ liệu chính.",
-    });
-    if (previous && currentActor(data, previous))
-      get().login(previous.role, previous.id.endsWith("-2"));
+      const fixture = target
+        ? (await import("./mocks/engine")).executeCommand(
+            createSeed(),
+            { type: "reset", confirmed: true, sample: "live-ops" },
+            { role: "admin", id: "staff-admin" },
+          ).state
+        : undefined;
+      if (target === sample || get().session !== origin) return false;
+      snapshots.set(sample, get().data);
+      sample = target;
+      const data = read() ?? snapshots.get(target) ?? fixture ?? createSeed();
+      try {
+        sessionStorage.setItem(MODE_KEY, target ? "sample" : "main");
+      } catch {}
+      const previous = get().session;
+      get().logout();
+      expireHolds(data, effectiveNow(data.demoClock));
+      set({
+        sample,
+        data,
+        journey: "",
+        storageWarning: persist(data),
+        notice: target
+          ? "Live Ops · Dữ liệu mẫu trong thẻ này."
+          : "Đã trở về dữ liệu chính.",
+      });
+      if (previous && currentActor(data, previous))
+        get().login(previous.role, previous.id);
+      return true;
+    } catch {
+      get().notify("Không thể nạp dữ liệu. Vui lòng thử lại.");
+      return false;
+    }
   },
   notice: "",
   storageWarning: "",
@@ -240,16 +249,17 @@ export const useDemo = create<Store>((set, get) => ({
       window.removeEventListener("storage", onStorage);
     };
   },
-  login: (role, second = false) => {
-    const staffId = `staff-${role}${second ? "-2" : ""}`;
-    const employee = get().data.employees.find((e) => e.id === staffId);
-    if (
-      council &&
-      role !== "buyer" &&
-      (!employee?.active || employee.role !== role)
-    ) {
-      set({ notice: "Tài khoản chưa hoạt động hoặc đã đổi vai trò." });
-      return;
+  login: (role, employeeId) => {
+    const staffId = employeeId ?? "staff-" + role;
+    const employee = activeStaff(get().data.employees, role).find(
+      (e) => e.id === staffId,
+    );
+    if (role !== "buyer" && !employee) {
+      set({
+        notice:
+          "Chưa có nhân viên phù hợp. Vui lòng chọn lại nhân viên tại trang đăng nhập.",
+      });
+      return false;
     }
     const session = {
       role,
@@ -265,7 +275,8 @@ export const useDemo = create<Store>((set, get) => ({
     try {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
     } catch {}
-    set({ session });
+    set({ session, journey: "", notice: "" });
+    return true;
   },
   logout: () => {
     try {
@@ -281,6 +292,7 @@ export const useDemo = create<Store>((set, get) => ({
   run: async (command) => {
     const dataset = sample;
     const origin = get().session;
+    const { executeCommand } = await import("./mocks/engine");
     const execute = async () => {
       if (["hold", "pay", "reconcile", "approve"].includes(command.type))
         await new Promise((resolve) => setTimeout(resolve, 160));

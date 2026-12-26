@@ -1,6 +1,8 @@
+import type { Employee } from "./types";
 import { checkedVnd } from "./inventory";
 
-export type CommissionStatus = "ELIGIBLE" | "ACCRUED" | "APPROVED" | "PAID" | "CLAWBACK";
+export type CommissionStatus =
+  "UNASSIGNED" | "ELIGIBLE" | "ACCRUED" | "APPROVED" | "PAID" | "CLAWBACK";
 
 export interface CommissionSplit {
   employeeId: string;
@@ -36,11 +38,9 @@ export function calculateCommission(
   leaderId: string,
   rateBps = 100,
 ): { totalPool: number; splits: CommissionSplit[] } {
-  checkedVnd(basePrice, 1);
-  if (!Number.isInteger(rateBps) || rateBps < 1 || rateBps > 1500) {
-    throw new Error("422 · Tỷ lệ hoa hồng (bps) không hợp lệ.");
-  }
-  const totalPool = Math.floor((basePrice * rateBps + 5000) / 10000);
+  if (!primarySalesId || !leaderId || primarySalesId === leaderId)
+    throw Error("422 · Cần hai người thụ hưởng khác nhau.");
+  const totalPool = commissionPool(basePrice, rateBps);
   const leaderShare = Math.floor((totalPool * 40 + 50) / 100);
   const primaryShare = totalPool - leaderShare;
 
@@ -61,4 +61,33 @@ export function calculateCommission(
       },
     ],
   };
+}
+
+export function commissionPool(basePrice: number, rateBps = 100) {
+  checkedVnd(basePrice, 1);
+  if (!Number.isInteger(rateBps) || rateBps < 1 || rateBps > 1500)
+    throw Error("422 · Tỷ lệ hoa hồng không hợp lệ.");
+  return Math.floor((basePrice * rateBps + 5000) / 10000);
+}
+
+export function commissionPartiesValid(
+  employees: Employee[],
+  record: Pick<CommissionRecord, "splits">,
+) {
+  const [seller, leader] = record.splits;
+  if (record.splits.length !== 2 || seller.employeeId === leader.employeeId)
+    return false;
+  const sales = employees.find(
+    (e) => e.id === seller.employeeId && e.active && e.role === "sales",
+  );
+  return (
+    !!sales?.team &&
+    employees.some(
+      (e) =>
+        e.id === leader.employeeId &&
+        e.active &&
+        e.role === "leader" &&
+        e.team === sales.team,
+    )
+  );
 }

@@ -71,10 +71,22 @@ export function Pipeline() {
           ]}
         />
       ) : (
+        <>
+        <label className="pipeline-jump">Chuyển cột · vuốt ngang để xem thêm
+          <select aria-label="Chuyển đến giai đoạn" defaultValue="" onChange={event=>{
+            const column=document.getElementById("stage-"+event.target.value);
+            column?.focus({preventScroll:true});
+            column?.scrollIntoView({block:"nearest",inline:"start"});
+            event.target.value="";
+          }}>
+            <option value="">Chọn giai đoạn</option>
+            {stages.map((name,i)=><option value={i} key={name}>{name} ({rows.filter(o=>o.stage===name).length})</option>)}
+          </select>
+        </label>
         <div className="kanban">
           {stages.map((stage) => (
             <section
-              className="kanban-column"
+              id={"stage-"+stages.indexOf(stage)} tabIndex={-1} className="kanban-column"
               key={stage}
               onDragOver={(e) => {
                 if (writable) e.preventDefault();
@@ -133,6 +145,7 @@ export function Pipeline() {
             </section>
           ))}
         </div>
+        </>
       )}
       <p className="fine-print">
         Kéo thẻ giữa các cột hoặc dùng danh sách giai đoạn bằng bàn phím. Chốt

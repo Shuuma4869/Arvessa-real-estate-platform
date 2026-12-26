@@ -8,7 +8,7 @@ export type Command =
   | { type: "clock"; preset: DemoClockPresetId }
   | { type: "allocate"; paymentId: string; installmentId: string; amount: number; reason: string; key: string }
   | { type: "reverse-ledger"; entryId: string; reason: string; key: string }
-  | { type: "commission"; id: string; action: "approve" | "pay" | "clawback"; reason?: string; payoutRef?: string }
+  | { type: "commission"; id: string; action: "approve" | "pay" | "clawback" | "assign"; sellerId?: string; leaderId?: string; reason?: string; payoutRef?: string }
   | { type: "handover"; id?: string; contractId?: string; assignee?:string; action: "assign" | "schedule" | "add-snag" | "resolve-snag" | "complete-delivery"; date?: string; room?: string; note?: string; severity?: SnagSeverity; snagId?: string }
   | { type: "privacy-request"; id?: string; action: "submit" | "resolve"; kind?: PrivacyRequestKind; reason?: string; status?: PrivacyRequestStatus; resolutionNote?: string }
   | {

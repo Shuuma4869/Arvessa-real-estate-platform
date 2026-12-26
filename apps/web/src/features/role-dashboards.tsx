@@ -20,7 +20,8 @@ import { useDemo } from "@/services/store";
 import { isHttpApiEnabled } from "@/services/adapters";
 import { useNow } from "@/lib/use-now";
 import { propertyVisual } from "@/lib/visual-assets";
-import { checkDeposit } from "@/domain/council";
+import { refundQueues } from "@/domain/operations";
+import { projectDepositBlock } from "@/domain/operations";
 import { canApprove } from "@/domain/permissions";
 import { deadline } from "@/domain/support";
 import { buyerJourney, fundTotals } from "@/domain/operations";
@@ -469,26 +470,7 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
   if (role === "legal") {
     const checks = [
       ...data.projects.map((p) => {
-        let note = "Chưa mở cọc";
-        if (p.published && p.policy.eligible) {
-          try {
-            checkDeposit(
-              p.file,
-              p.id,
-              Math.min(
-                ...units
-                  .filter((u) => u.projectId === p.id)
-                  .map((u) => u.price),
-              ),
-              0,
-              p.policy.amount,
-              now,
-            );
-            note = "Đủ hồ sơ mẫu";
-          } catch (e) {
-            note = (e as Error).message;
-          }
-        }
+        const note = projectDepositBlock(data,p,now) || "Đủ hồ sơ mẫu";
         return [p.name, note, "Bản " + (p.file?.revision ?? "—")];
       }),
       [
@@ -552,6 +534,7 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
       settled,
       available: availSum,
     } = fundTotals(data);
+    const queues = refundQueues(data);
     const maxVal = Math.max(1, confSum, allocSum, refSum, availSum);
     return (
       <section
@@ -570,7 +553,7 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
             {[
               ["Thu đã xác nhận", confSum, "#15803d"],
               ["Đã phân bổ kỳ", allocSum, "#111418"],
-              ["Yêu cầu hoàn", refSum, "#c6a15b"],
+              ["Cam kết hoàn", refSum, "#c6a15b"],
               ["Khả dụng còn lại", availSum, "#7c5e24"],
             ].map(([lbl, val, clr], i) => {
               const num = Number(val);
@@ -602,7 +585,8 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
             <Wallet size={18} />
           </span>
           <small>Đã hoàn {money(settled)}</small>
-          <small>Chờ hoàn {money(refSum)}</small>
+          <Link href="/crm/payments?refund=requested">Đề nghị chờ duyệt · {queues.requested.count} hồ sơ · {money(queues.requested.amount)}</Link>
+          <Link href="/crm/payments?refund=approved">Đã duyệt, chờ chi · {queues.approved.count} hồ sơ · {money(queues.approved.amount)}</Link>
           <small>Khả dụng {money(availSum)}</small>
           <small>Chờ đối soát</small>
           <strong>
@@ -708,8 +692,8 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
         aria-label="Kiến trúc đa tổ chức"
       >
         <div>
-          <p className="eyebrow">NỀN TẢNG ĐA TỔ CHỨC · PHASE 4 API READY</p>
-          <h3>Trạng thái Workspace, Sandbox 02 &amp; Hexagonal Gateway</h3>
+          <p className="eyebrow">QUẢN TRỊ NỀN TẢNG</p>
+          <h3>Trạng thái dịch vụ và môi trường thử</h3>
           <HealthPingBadge />
           <p>
             {!useDemo.getState().sample && isHttpApiEnabled()
@@ -721,7 +705,7 @@ export function RoleExecutiveDeck({ scope }: { scope: Scope }) {
               <Server size={16} />
               <div>
                 <strong>arvessa-premier</strong>
-                <small>Primary Workspace · Active</small>
+                <small>Không gian chính · Hoạt động</small>
               </div>
             </div>
             <div className="exec-matrix-item">

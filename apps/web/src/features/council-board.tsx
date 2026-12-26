@@ -1,9 +1,10 @@
 "use client";
-import {openOpportunity} from "@/domain/operations";
+import {openOpportunity, projectDepositBlock} from "@/domain/operations";
 import { useState } from "react";
 import Link from "next/link";
 import { Action } from "@/components/ui";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { activeStaff } from "@/domain/staff";
 import { useDemo } from "@/services/store";
 import { dateTime, money } from "@/domain/format";
 import { mayEmail, quoteState } from "@/domain/council";
@@ -103,7 +104,7 @@ export function CouncilBoard({ module }: { module: string }) {
       ["Bàn giao", `${(data.handovers ?? []).length}`],
     ],
     legal: [
-      ["Dự án đủ mẫu", `${data.projects.filter((p) => p.file?.eligibility === "sample").length}/${data.projects.length}`],
+      ["Dự án mở cọc", `${data.projects.filter((p) => !projectDepositBlock(data,p,now)).length}/${data.projects.length}`],
       ["Hợp đồng duyệt", `${approvals.length}`],
       ["DSR mở", `${(data.privacyRequests ?? []).filter((r) => r.status === "OPEN").length}`],
     ],
@@ -144,7 +145,12 @@ export function CouncilBoard({ module }: { module: string }) {
           </div>
         </div>
         {["finance", "legal", "sales"].includes(role) && (
-          <button onClick={() => login(role, !id.endsWith("-2"))}>
+          <button onClick={() => {
+            const choices = activeStaff(data.employees, role);
+            const next = choices[(choices.findIndex(e=>e.id===id)+1)%choices.length];
+            if (next && next.id !== id) login(role,next.id);
+            else useDemo.getState().notify("Không có nhân viên khác đang hoạt động trong vai này.");
+          }}>
             {session.name} · Đổi nhân viên
           </button>
         )}
@@ -269,19 +275,13 @@ export function CouncilBoard({ module }: { module: string }) {
               <div className="case-row" key={p.id}>
                 <strong>{p.name}</strong>
                 <span>
-                  {p.file
-                    ? "Bản " +
-                      p.file.revision +
-                      " · " +
-                      (p.file.eligibility === "sample"
-                        ? "Đủ dữ liệu giả lập"
-                        : "Thiếu hồ sơ")
-                    : "Chưa xác định loại tài sản"}
+                  {p.file && "Bản " + p.file.revision + " · "}
+                  {projectDepositBlock(data,p,now) || "Đủ dữ liệu giả lập"}
                 </span>
                 <details><summary>Kiểm tra hồ sơ</summary>
                   {p.file?<><p>{p.file.source} · Hiệu lực {dateTime(p.file.effective)}</p>
                     <p>Công bố · {p.file.disclosure==="sample"?"Có tài liệu mẫu":"Chưa xác minh"}</p>
-                    <p>Điều kiện thu · {p.file.eligibility==="sample"&&p.file.scope===p.id?"Có hồ sơ mô phỏng":"Cần bổ sung hồ sơ đúng dự án"}</p></>:<p>Chưa có tài liệu. Chưa thể thu cọc.</p>}
+                    <p>Điều kiện thu · {projectDepositBlock(data,p,now)||"Có hồ sơ mô phỏng"}</p></>:<p>Chưa có tài liệu. Chưa thể thu cọc.</p>}
                 </details>
                 {p.file &&
                   action(

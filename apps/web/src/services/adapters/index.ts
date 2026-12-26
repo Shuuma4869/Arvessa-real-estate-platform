@@ -1,6 +1,6 @@
 import { HttpGatewayAdapter } from "./http-adapter";
 import { ApiError, type ArvessaGateway, type CommandEnvelope } from "../contracts/gateway";
-import { executeCommand } from "../mocks/engine";
+
 import type { DemoState } from "@/domain/types";
 
 export function createMockGateway(
@@ -11,6 +11,7 @@ export function createMockGateway(
     mode: "mock",
     async execute(envelope: CommandEnvelope) {
       try {
+        const {executeCommand}=await import("../mocks/engine");
         const { state, result } = executeCommand(getState(), envelope.command, envelope.actor);
         commitState(state, result.message);
         return result;

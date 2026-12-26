@@ -23,6 +23,7 @@ import {
 import { canApprove, canWrite, isPrivileged } from "@/domain/permissions";
 import { createSeed } from "./seed";
 import { balance } from "@/domain/payment-balance";
+import { calculateCommission, commissionPartiesValid } from "@/domain/commission";
 import { checkDeposit, quoteState } from "@/domain/council";
 import { council } from "@/lib/council";
 import { z } from "zod";
@@ -37,27 +38,8 @@ const required = (s: string | undefined, label: string) => {
 const assert = (condition: unknown, message: string) => {
   if (!condition) throw new Error(message);
 };
-export function expireHolds(state: DemoState, now: number) {
-  for (const r of state.reservations)
-    if (expirableStatuses.includes(r.status) && r.expiresAt <= now) {
-      r.status = transition(r.status, "HOLD_EXPIRED");
-      r.history.push({
-        at: now,
-        text: "Hết thời gian giữ căn demo",
-        actor: "Hệ thống demo",
-      });
-      const p = state.properties.find((p) => p.id === r.propertyId);
-      if (p && (!council || (p.availability === "HELD" && !state.reservations.some(other =>
-          other.id !== r.id && other.propertyId === r.propertyId && activeStatuses.includes(other.status)))))
-        p.availability = "AVAILABLE";
-    }
-}
-export function currentActor(state: DemoState, actor: Actor) {
-  if (!council) return true;
-  if (actor.role === "buyer") return !state.employees.some(e => e.id === actor.id);
-  return state.employees.some(e => e.id === actor.id && e.active && e.role === actor.role && (e.accessRevision??0)===(actor.accessRevision??0));
-}
-
+import { currentActor, expireHolds } from "./session";
+export { currentActor, expireHolds };
 export function executeCommand(
   input: DemoState,
   c: Command,
@@ -298,6 +280,19 @@ export function executeCommand(
       assert(rec, "404 · Không tìm thấy hồ sơ hoa hồng.");
       assert(actor.role === "finance", "403 · Chỉ Tài chính quản lý duyệt/chi hoa hồng.");
       if(c.action!=="clawback") assert(state.contracts.some(ct=>ct.id===rec!.contractId&&ct.status==="Đã ký demo")&&state.payments.some(p=>p.reservationId===rec!.reservationId&&p.status==="CONFIRMED"&&balance(p)>0),"422 · Chưa có hợp đồng hiệu lực và cọc đã xác nhận.");
+      const valid = commissionPartiesValid(state.employees,rec!);
+      if (c.action==="assign") {
+        assert(!valid && ["ACCRUED","APPROVED","UNASSIGNED"].includes(rec!.status),"409 · Chỉ phân công lại quỹ đang thiếu người hợp lệ.");
+        const parts=calculateCommission(rec!.basePrice,c.sellerId??"",c.leaderId??"",rec!.rateBps);
+        assert(commissionPartiesValid(state.employees,parts),"422 · Người thụ hưởng phải đúng vai, đang hoạt động và cùng nhóm.");
+        rec!.splits=parts.splits;
+        rec!.status="ACCRUED";
+        delete rec!.approvedById;
+        id=rec!.id;
+        message="Đã phân công lại. Cần duyệt trước khi chi.";
+        break;
+      }
+      if(c.action!=="clawback") assert(valid,"422 · Cần phân công lại người thụ hưởng trước khi duyệt hoặc chi.");
       if (c.action === "approve") {
         assert(rec!.status === "ACCRUED", "409 · Chỉ duyệt hoa hồng đã đủ điều kiện trích lập.");
         assert(rec!.splits.every((s) => s.employeeId !== actor.id), "403 · Không được tự duyệt hoa hồng của mình.");

@@ -1,8 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import "./enterprise-ui.css";
 import { useDemo } from "@/services/store";
+import { commissionPartiesValid } from "@/domain/commission";
+import { activeStaff } from "@/domain/staff";
 import { money, dateTime } from "@/domain/format";
 import { buyerDues, buyerJourney } from "@/domain/operations";
 import { paymentPoolSummary } from "@/domain/receivables";
@@ -30,6 +32,7 @@ const LEDGER_LABELS: Record<string, string> = {
   REVERSAL: "Bút toán đảo",
 };
 const COMMISSION_LABELS: Record<string, string> = {
+  UNASSIGNED: "Chờ phân công",
   ACCRUED: "Tạm tính",
   APPROVED: "Đã duyệt",
   CLAWBACK: "Thu hồi",
@@ -421,7 +424,10 @@ export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
             </Field>
           </div>
           <div className="installment-list">
-            {commissions.map((comm) => (
+            {commissions.map((comm) => {
+              const valid = commissionPartiesValid(data.employees,comm);
+              const pending = !valid && !["PAID","CLAWBACK"].includes(comm.status);
+              return (
               <div key={comm.id} className="installment-item">
                 <div>
                   <strong>
@@ -431,14 +437,28 @@ export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
                     {comm.splits
                       .map(
                         (s) =>
-                          `${s.roleLabel} (${s.sharePercent}%): ${money(s.amount)}`,
+                          `${s.roleLabel} · ${data.employees.find(e=>e.id===s.employeeId)?.name ?? "Chưa xác định"} [${s.employeeId}] (${s.sharePercent}%): ${money(s.amount)}`,
                       )
                       .join(" · ")}
                     {comm.payoutRef ? ` · ${comm.payoutRef}` : ""}
                   </small>
                 </div>
                 <div className="actions">
-                  <Badge>{COMMISSION_LABELS[comm.status] ?? comm.status}</Badge>
+                  <Badge>{pending ? "Chờ phân công" : COMMISSION_LABELS[comm.status] ?? comm.status}</Badge>
+                  {!valid && !pending && <small>Đối chiếu người hưởng với lịch sử nhân sự trước khi xử lý.</small>}
+                  {pending && <form className="actions" onSubmit={e=>{
+                    e.preventDefault();
+                    const form=new FormData(e.currentTarget);
+                    void run({type:"commission",id:comm.id,action:"assign",sellerId:String(form.get("seller")),leaderId:String(form.get("leader"))}).catch(e=>notify(e.message))
+                  }}>
+                    {(["sales","leader"] as const).map((role,i)=><Field key={role} label={i?"Trưởng nhóm nhận 40%":"Chuyên viên nhận 60%"}>
+                      <select name={i?"leader":"seller"} required defaultValue="">
+                        <option value="">Chọn người hưởng</option>
+                        {activeStaff(data.employees,role).map(e=><option key={e.id} value={e.id}>{e.name} · {e.team} · {e.id}</option>)}
+                      </select>
+                    </Field>)}
+                    <Button type="submit">Lưu phân công</Button>
+                  </form>}
                   {comm.clawbackReason}
                   {comm.status === "PAID" && (
                     <form
@@ -463,7 +483,7 @@ export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
                       <Button type="submit">Thu hồi</Button>
                     </form>
                   )}
-                  {session?.role === "finance" && comm.status === "ACCRUED" && (
+                  {valid && comm.status === "ACCRUED" && (
                     <Button
                       className="secondary"
                       onClick={() => {
@@ -483,8 +503,7 @@ export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
                       Duyệt quỹ
                     </Button>
                   )}
-                  {session?.role === "finance" &&
-                    comm.status === "APPROVED" && (
+                  {valid && comm.status === "APPROVED" && (
                       <Button
                         disabled={comm.approvedById === session.id}
                         onClick={() => {
@@ -507,7 +526,7 @@ export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
                     )}
                 </div>
               </div>
-            ))}
+            )})}
           </div>
         </div>
       )}
@@ -517,6 +536,17 @@ export function FinanceReceivablesWorkbench({ record }: { record?: string }) {
 
 export function HandoverWarrantyPanel({ record }: { record?: string }) {
   const { data, session, run, notify } = useDemo();
+  const target = useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if (location.hash === "#delivery") {
+      target.current?.focus({preventScroll:true});
+      target.current?.scrollIntoView({block:"center"});
+    }
+  },[record,session?.id]);
+  const reservation=session?.role==="buyer" && record
+    ? data.reservations.find(r=>r.id===record && r.buyerId===session.id)
+    : undefined;
+  const contract=reservation && data.contracts.find(c=>c.reservationId===reservation.id && c.status==="Đã ký demo");
   const handovers = (data.handovers ?? []).filter(
     (h) =>
       session?.role !== "buyer" ||
@@ -534,11 +564,11 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
           !handovers.some((h) => h.contractId === c.id),
       )
     : [];
-  if (!handovers.length && !unscheduled.length) return null;
+  if (!handovers.length && !unscheduled.length && session.role!=="buyer") return null;
 
   return (
     <section
-      id="delivery"
+      ref={target} tabIndex={-1} id="delivery"
       className="panel"
       style={{ marginTop: 24 }}
       aria-label="Bàn giao căn hộ và bảo hành 24 tháng"
@@ -550,6 +580,12 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
         </div>
         <Badge>{handovers.length} hồ sơ</Badge>
       </div>
+      {session.role==="buyer" && !handovers.length && <div className="delivery-state">
+        <h3>{contract ? "Chờ CSKH lập lịch" : record && !reservation ? "Không tìm thấy hồ sơ" : "Chưa có lịch bàn giao"}</h3>
+        {reservation && <p>Căn {reservation.propertyId} · {reservation.id}</p>}
+        {contract ? <Link href={"/buyer/support?handover="+encodeURIComponent(contract.id)}>Liên hệ CSKH về hợp đồng {contract.id} →</Link>
+        : <p>Lịch bàn giao sẽ hiển thị sau khi hợp đồng được ký và CSKH xác nhận ngày hẹn. <Link href="/buyer/dashboard">Xem tiến trình</Link></p>}
+      </div>}
       {unscheduled.map((c) => (
         <form
           key={c.id}

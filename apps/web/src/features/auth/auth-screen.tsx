@@ -20,6 +20,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { z } from "zod";
+import { activeStaff } from "@/domain/staff";
 import { roles, Role, roleNames } from "@/domain/types";
 import { useDemo } from "@/services/store";
 import { brand } from "@/lib/brand";
@@ -103,6 +104,14 @@ export default function AuthScreen({ mode }: { mode: string }) {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
 
+  const employees = useDemo(s=>s.data.employees);
+  const [selected, selectStaff] = useState("");
+  const staff = activeStaff(employees,role);
+  const staffId = selected || (staff.find(e=>e.id==="staff-"+role)?.id ?? "");
+  const enter = (sampleStart=false) => {
+    const employeeId = sampleStart ? "staff-"+role : staffId;
+    if (!login(role,employeeId)) throw Error("Hãy chọn một nhân viên đang hoạt động hoặc đổi vai. Phiên trước vẫn được giữ nếu còn hợp lệ.");
+  };
   const nextPage = params.get("next") ?? "";
   const targetId = nextPage.startsWith("/appointments?")
     ? new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property")
@@ -152,7 +161,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
         router.push("/verify");
         return;
       }
-      login(role);
+      enter();
       sound("success");
       if (mode === "verify") {
         const draft = sessionStorage.getItem("arvessa.signup.v1");
@@ -352,7 +361,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
                     value={role}
                     onChange={(val) => {
                       const next = val as Role;
-                      setRole(next);
+                      selectStaff(""); setError(""); setRole(next);
                       setEmail(roleEmails[next]);
                     }}
                     options={roles.map((r) => ({
@@ -363,6 +372,13 @@ export default function AuthScreen({ mode }: { mode: string }) {
                   />
                 </div>
 
+                {role !== "buyer" && <label className="auth-select-field">
+                  <span className="auth-field-caption">Nhân viên đăng nhập</span>
+                  <select value={staffId} onChange={e=>{selectStaff(e.target.value);setError("")}}>
+                    <option value="">{staff.length ? "Chọn nhân viên" : "Chưa có nhân viên hoạt động"}</option>
+                    {staff.map(e=><option key={e.id} value={e.id}>{e.name} · {e.branch || e.team}</option>)}
+                  </select>
+                </label>}
                 <div className="auth-role-grid-box" role="status">
                   <p className="auth-role-desc">
                     <strong>{roleNames[role]}:</strong> {roleSummary[role]}
@@ -378,7 +394,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
                           className={`auth-persona-card ${active ? "is-active" : ""}`}
                           aria-pressed={active}
                           onClick={() => {
-                            setRole(r);
+                            selectStaff(""); setError(""); setRole(r);
                             setEmail(roleEmails[r]);
                             sound("selection");
                           }}
@@ -420,8 +436,8 @@ export default function AuthScreen({ mode }: { mode: string }) {
                   setBusy(true);
                   setError("");
                   try {
-                    useDemo.getState().switchDataset(true);
-                    login(role);
+                    if(!await useDemo.getState().switchDataset(true)) throw Error("Không thể mở bộ mẫu. Vui lòng thử lại.");
+                    enter(!sample && !selected);
                     router.push(
                       role === "buyer" ? "/buyer/dashboard" : "/crm/dashboard",
                     );

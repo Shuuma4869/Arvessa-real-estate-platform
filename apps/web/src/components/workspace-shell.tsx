@@ -33,6 +33,7 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
+import { activeStaff } from "@/domain/staff";
 import { useDemo } from "@/services/store";
 import { Role, roles, roleNames, Scope } from "@/domain/types";
 import {
@@ -94,6 +95,7 @@ export function WorkspaceShell({
   const path = usePathname(),
     router = useRouter(),
     moduleKey = path.split("/")[2] || "dashboard";
+  const [chooseRole,setChooseRole]=useState<Role>();
   const [collapsed, setCollapsed] = useState(false),
     [mobile, setMobile] = useState(false),
     [search, setSearch] = useState(false),
@@ -239,6 +241,15 @@ export function WorkspaceShell({
   const properties = query && session.role!=="hr"&& (!council||session.role!=="platform")
     ? data.properties.filter((p) => normalize([p.id,p.name,data.projects.find(project=>project.id===p.projectId)?.name].join(" ")).includes(query)).slice(0, 5)
     : [];
+  function switchRole(role:Role,id?:string) {
+    if (!login(role,id)) return;
+    setChooseRole(undefined);
+    setNotifications(false);
+    setSearch(false);
+    setQ("");
+    const area=role==="buyer"?"buyer":scope==="management" && canEnter(role,"management")?"management":"crm";
+    router.push("/"+area+"/dashboard");
+  }
   return (
     <div
       data-council={council || undefined}
@@ -431,10 +442,11 @@ export function WorkspaceShell({
                 onChange={(val) => {
                   const role = val as Role;
                   sound("selection");
-                  setNotifications(false); setSearch(false); setQ(""); login(role);
-                  router.push(
-                    `/${role === "buyer" ? "buyer" : scope === "management" && canEnter(role, "management") ? "management" : "crm"}/dashboard`,
-                  );
+                  if(role!=="buyer" && !activeStaff(data.employees,role).some(e=>e.id==="staff-"+role)){
+                    setChooseRole(role);
+                    return;
+                  }
+                  switchRole(role);
                 }}
                 options={roles.map((r) => ({ value: r, label: roleNames[r] }))}
               />
@@ -561,6 +573,12 @@ export function WorkspaceShell({
           {(!council||session.role!=="platform")&&<div key={session.id} style={{display:"contents"}}>{children}</div>}
         </main>
       </div>
+      {chooseRole && <Modal title={"Chọn nhân viên · "+roleNames[chooseRole]} onClose={()=>setChooseRole(undefined)}>
+        <div className="actions">
+          {!activeStaff(data.employees,chooseRole).length && <p>Không có nhân viên hoạt động. Đóng để tiếp tục phiên hiện tại.</p>}
+          {activeStaff(data.employees,chooseRole).map(person=><button className="button" key={person.id} onClick={()=>switchRole(chooseRole,person.id)}>{person.name} · {person.team}</button>)}
+        </div>
+      </Modal>}
       {search && (
         <Modal title="Tìm trong không gian" onClose={() => setSearch(false)}>
           <label className="search-field" style={{ marginBottom: 20 }}>
