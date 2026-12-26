@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="vi" data-scroll-behavior="smooth">
       <body>
-        <a className="skip-link" href="#main">
+        <a className="skip-link" href="#main" tabIndex={0}>
           Chuyển đến nội dung
         </a>
         <Providers>{children}</Providers>
