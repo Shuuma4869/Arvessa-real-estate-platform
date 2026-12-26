@@ -24,6 +24,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1rem;
+  min-width: 0;
 }
 .folio-project,
 .folio-project a,
@@ -167,6 +168,8 @@
   border: 1px solid rgba(15, 42, 54, 0.08);
   border-radius: 16px;
   padding: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 .valuation-panel h3 {
   margin: 0 0 16px;
@@ -181,18 +184,27 @@
   font-size: 13px;
   color: #36505c;
   margin-bottom: 14px;
+  min-width: 0;
 }
 .valuation-controls input[type="range"] {
   accent-color: #c6a15b;
   min-height: 28px;
+  width: 100%;
 }
 .valuation-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+@media (max-width: 420px) {
+  .valuation-row {
+    grid-template-columns: 1fr;
+  }
 }
 .valuation-controls select {
   min-height: 44px;
+  width: 100%;
+  max-width: 100%;
   border: 1px solid rgba(15, 42, 54, 0.16);
   border-radius: 10px;
   padding: 0 12px;
@@ -247,11 +259,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   padding: 12px 14px;
   border-radius: 12px;
   background: #ffffff;
   border: 1px solid rgba(15, 42, 54, 0.07);
+}
+.installment-item > div {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .installment-item strong {
   display: block;
@@ -266,11 +284,22 @@
 }
 .installment-amount {
   text-align: right;
+  min-width: 0;
+  max-width: 100%;
+}
+.installment-amount strong {
   white-space: nowrap;
 }
 .installment-amount small {
   color: #1c2128;
   font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .installment-amount {
+    text-align: left;
+  }
 }
 .folio-appointments a:hover,
 .folio-view:hover {
@@ -308,6 +337,7 @@
   isolation: isolate;
   overflow: hidden;
   background: #1d2d23;
+  min-width: 0;
 }
 .folio-photo,
 .folio-photo img,
@@ -415,6 +445,9 @@
 .folio-story p {
   margin: 0 0 1em;
   line-height: 1.65;
+}
+.folio-story > * {
+  min-width: 0;
 }
 @media (max-width: 850px) {
   .folio-cover,

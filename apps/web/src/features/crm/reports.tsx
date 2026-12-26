@@ -68,9 +68,10 @@ export function Reports() {
   ];
   const exportCsv = () => {
     const rows = [
-      ["Mã căn", "Dự án", "Tình trạng", "Giá demo"],
+      ["Mã căn", "Mã dự án", "Dự án", "Tình trạng", "Giá demo"],
       ...units.map((p) => [
         p.id,
+        p.projectId,
         projectName(p.projectId),
         statusNames[p.availability] ?? p.availability,
         p.price,
