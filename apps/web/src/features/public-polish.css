@@ -119,7 +119,7 @@
 #matching-homes {
   scroll-margin-top: 106px;
 }
-#matching-homes:focus:not(:focus-visible) {
+#matching-homes:focus {
   outline: none;
 }
 .r5-project-showcase[hidden],
