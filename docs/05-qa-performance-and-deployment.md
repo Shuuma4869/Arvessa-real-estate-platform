@@ -19,6 +19,13 @@
   - Dung lượng GLB chính được kiểm soát dưới ngưỡng giới hạn nền tảng (tệp lớn nhất `Stillwater.glb` ~30.28 MB; tầng `light` chỉ 4.76–5.72 MB).
 - **Mục tiêu khả năng tiếp cận** theo WCAG 2.1 AA, vùng chạm tối thiểu `44 × 44 CSS px` trên di động, điều hướng đầy đủ bằng bàn phím (`Tab`, `Enter`, `Escape`, phím mũi tên) và không phụ thuộc hoàn toàn vào màu sắc.
 
+### Đo lại L11 và L07
+
+- Chạy `npm run test:e2e -- performance.spec.ts` trong `apps/web`. Hồ sơ ghi URL, TTFB, dung lượng HTML truyền qua mạng, FCP, LCP và CLS cho ba ngữ cảnh mới mỗi cấu hình. So sánh cả lượt đầu và lượt kế tiếp. Giữ ngưỡng cho từng lượt. Cấu hình Next.js nhúng CSS để trình duyệt có thể vẽ trước khi tải xong các gói JS. Theo dõi thêm kích thước HTML do CSS có thể lặp trên nhiều trang.
+- Chạy `npm run test:e2e -- photoreal.spec.ts`. Trên màn hình dưới 768 px, chế độ tự động ưu tiên GLB nhẹ. Chỉ nạp trước nội thất A0302 trên máy tính có kết nối phù hợp. Khi dùng SwiftShader ở chế độ tự động, kéo sa bàn sẽ tạm giảm chi tiết, khôi phục khi dừng. Kiểm tra lại ảnh tĩnh, vùng chọn căn, phím mũi tên, + và −. Chế độ đi trong căn có điều khiển riêng.
+- Mở `/spatial-review?review=1`, chọn Mô hình 3D, chọn 60 giây rồi Đo hiệu năng xoay. Bài đo tự xoay giữ mô hình đầy đủ của mức chất lượng đã chọn. Đo riêng thao tác kéo thật. Ghi tên renderer, thiết bị, kích thước, mức chất lượng, p95, số khung, bộ nhớ và lỗi. Không quy đổi số liệu dựng bằng phần mềm sang FPS trên GPU thật.
+- Dùng trình đọc màn hình trên thiết bị đích để thử thanh tìm, lỗi biểu mẫu, bảng duyệt, điều khiển mô hình và trả tiêu điểm sau khi đóng hộp thoại. Kết quả kiểm tra cây trợ năng không thay cho nghe đọc và ký nghiệm thu.
+
 ## 3. Quy trình nhánh Git & Triển khai Vercel
 
 - **Hai nhánh duy nhất tồn tại trên GitHub (`origin`):**

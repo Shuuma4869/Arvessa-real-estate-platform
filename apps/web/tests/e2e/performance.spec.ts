@@ -7,7 +7,7 @@ test("production lab performance: LCP, CLS and interaction timing", async ({
 }) => {
   test.setTimeout(180000);
   const records: Record<string, unknown>[] = [];
-  for (const profile of ["desktop-local", "mobile-lab-4x-cpu"]) {
+  for (const profile of ["desktop", "mobile-lab-4x-cpu"]) {
     for (let run = 1; run <= 3; run++) {
       const context = await browser.newContext({
         baseURL,
@@ -84,7 +84,15 @@ test("production lab performance: LCP, CLS and interaction timing", async ({
           ),
         resources: performance.getEntriesByType("resource").length,
       }));
-      records.push({ profile, run, ...metrics });
+      const navigation = await page.evaluate(() => {
+        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+        return {
+          ttfb: nav.responseStart,
+          documentBytes: nav.transferSize,
+          fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
+        };
+      });
+      records.push({ profile, run, ...navigation, ...metrics });
       expect
         .soft(Number(metrics.lcp), `${profile} run ${run}: LCP`)
         .toBeGreaterThan(0);
@@ -104,9 +112,10 @@ test("production lab performance: LCP, CLS and interaction timing", async ({
       {
         date: new Date().toISOString().slice(0, 10),
         browser: browser.version(),
-        kind: "Local lab only; event durations are not field INP",
+        baseURL,
+        kind: "Browser lab only. Event durations are not field INP.",
         conditions:
-          "Production loopback; 3 cold browser contexts each. Mobile: 390x844, CPU x4, RTT 100ms, download 200000 B/s. Desktop: 1440x1000, unthrottled. DPR 1. No field samples.",
+          "3 cold browser contexts per profile. Mobile: 390x844, CPU x4, RTT 100ms, download 200000 B/s. Desktop: 1440x1000, unthrottled. DPR 1. No field samples.",
         records,
       },
       null,

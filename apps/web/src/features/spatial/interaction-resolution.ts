@@ -4,10 +4,13 @@ import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 export function graphicsAdapter(renderer: WebGLRenderer) {
   const gl = renderer.getContext();
   const debug = gl.getExtension("WEBGL_debug_renderer_info");
-  const device = String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
-  const software = /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
-    device,
+  const device = String(
+    gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
   );
+  const software =
+    /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
+      device,
+    );
   return { device, software };
 }
 
@@ -18,7 +21,7 @@ export function interactionResolution(
   invalidate: () => void,
 ) {
   const { device, software } = graphicsAdapter(renderer);
-  const fullRatio = renderer.getPixelRatio();
+  let fullRatio = renderer.getPixelRatio();
   let active = false;
   let restore: ReturnType<typeof setTimeout> | undefined;
   renderer.domElement.dataset.renderer = device;
@@ -37,13 +40,18 @@ export function interactionResolution(
     }, 240);
   };
   const start = () => {
+    if (!active && restore === undefined) fullRatio = renderer.getPixelRatio();
     active = true;
     clearTimeout(restore);
     restore = undefined;
   };
   const change = () => {
     if (software && (active || restore !== undefined)) {
-      scale(Math.min(fullRatio, 0.65));
+      const { clientWidth, clientHeight } = renderer.domElement;
+      const pixels = Math.max(1, clientWidth * clientHeight);
+      scale(
+        Math.min(fullRatio, 0.75, Math.max(0.25, Math.sqrt(180000 / pixels))),
+      );
       if (!active) scheduleRestore();
     }
   };
@@ -54,10 +62,13 @@ export function interactionResolution(
   controls.addEventListener("start", start);
   controls.addEventListener("change", change);
   controls.addEventListener("end", end);
-  return () => {
-    clearTimeout(restore);
-    controls.removeEventListener("start", start);
-    controls.removeEventListener("change", change);
-    controls.removeEventListener("end", end);
+  return {
+    moving: () => software && renderer.getPixelRatio() < fullRatio,
+    dispose: () => {
+      clearTimeout(restore);
+      controls.removeEventListener("start", start);
+      controls.removeEventListener("change", change);
+      controls.removeEventListener("end", end);
+    },
   };
 }

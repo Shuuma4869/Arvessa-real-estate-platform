@@ -147,13 +147,14 @@ export default function ResidenceCinema() {
   // A deep link to A0302 already expresses intent. On a desktop connection the
   // apartment can decode while the first exterior frame compiles. The camera
   // still waits for BOTH onReady signals. Do not prefetch every inventory item.
+  // Mobile and metered connections mount the interior only on entry.
   const [parallel, setParallel] = useState(false);
   useEffect(() => {
     const network = (navigator as Navigator & {connection?: {saveData?:boolean;effectiveType?:string}}).connection;
     if (council && window.innerWidth >= 1024 && !network?.saveData &&
         (!network?.effectiveType || network.effectiveType === "4g")) setParallel(true);
   }, []);
-  const warm = council && !visited && !!unit && unit === sample && (towerReady || parallel) && !failed;
+  const warm = council && !visited && !!unit && unit === sample && parallel && !failed;
   if (!warm && prepared && !interior) setPrepared(false);
   if (prepared && warm && stage === "loading" && interior) setStage("ready");
   if (!walk && quiet) setQuiet(false);

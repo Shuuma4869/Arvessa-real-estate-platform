@@ -25,6 +25,16 @@ test("flagship exterior loads a real GLB, rotates, and keeps inventory links", a
     .poll(async () => Number(await model.getAttribute("data-triangles")))
     .toBeGreaterThan(10000);
   await expect(page.getByRole("button", { name: "Đo hiệu năng xoay" })).toHaveCount(0);
+  const canvas = model.locator("canvas");
+  await expect(canvas).toHaveAccessibleDescription(/phím mũi tên/);
+  await canvas.focus();
+  const start = await model.getAttribute("data-camera");
+  await page.keyboard.press("ArrowRight");
+  await expect(model).not.toHaveAttribute("data-camera", start || "");
+  const rotated = await model.getAttribute("data-camera");
+  await page.keyboard.press("=");
+  await expect(model).not.toHaveAttribute("data-camera", rotated || "");
+  await expect(canvas).toBeFocused();
   const before = await model.getAttribute("data-camera");
   const box = await model.boundingBox();
   if (!box) throw Error("Missing GLB viewport");
@@ -192,4 +202,25 @@ test("A0302 walk mode loads its enclosure on demand and recovers in the same roo
   await camera.selectOption("walk");
   await expect(model).toHaveAttribute("data-shell-visible", "true");
   expect(requests).toHaveLength(2);
+});
+
+test("L07 · mobile loads only the light exterior until the visitor enters A0302", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const assets: string[] = [];
+  page.on("request", request => {
+    if (request.url().endsWith(".glb")) assets.push(new URL(request.url()).pathname);
+  });
+  await page.goto("/showroom?view=cinema&unit=A0302");
+  const tower = page.locator(".tower .flagship-model");
+  await expect(tower).toHaveAttribute("data-loaded", "true", { timeout: 35000 });
+  await expect(tower).toHaveAttribute("data-quality", "light");
+  await expect(page.locator(".apartment .flagship-model")).toHaveCount(0);
+  expect(assets).toContain("/spatial-flagships/Stillwater-light.glb");
+  expect(assets.some(path => path.includes("/A0302"))).toBe(false);
+  await page.getByRole("button", { name: "Vào A0302", exact: true }).click();
+  await expect(page.locator("main.cinema")).toHaveAttribute("data-inside", "true", { timeout: 40000 });
+  await expect(page.locator(".apartment .flagship-model")).toHaveAttribute("data-quality", "light");
+  expect(assets).toContain("/spatial-flagships/A0302-light.glb");
 });
