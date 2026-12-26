@@ -109,7 +109,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
             "payments",
           ],
           [
-            "Chờ hoàn",
+            "Đề nghị chờ duyệt",
             data.payments.filter((p) => p.status === "REFUND_REQUESTED").length,
             "Yêu cầu phê duyệt",
             Bookmark,
@@ -237,7 +237,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
               : "Một góc nhìn rõ hơn để bắt đầu ngày làm việc."}
           </p>
         </div>
-        <div style={{ minWidth: 160 }}><small>Lịch hẹn sắp tới</small>
+        {data.preferences.widgets.includes("visits") && (buyer || can("crm","appointments")) && <div style={{ minWidth: 160 }}><small>Lịch hẹn sắp tới</small>
           <LuxurySelect
             ariaLabel="Khoảng thời gian dashboard cho lịch hẹn"
             value={String(days)}
@@ -248,7 +248,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
               { value: "90", label: "90 ngày tới" },
             ]}
           />
-        </div>
+        </div>}
       </div>
       {useDemo.getState().sample?<div className="r5-liveops-banner"><strong>Live Ops · Dữ liệu riêng trong thẻ này</strong><button onClick={()=>useDemo.getState().switchDataset(false)}>Về dữ liệu chính</button></div>:data.reservations.length === 0 && (
         <div className="r5-liveops-banner" role="region" aria-label="Nạp dữ liệu vận hành mẫu">
@@ -315,7 +315,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
             scope === "management" && path === "reservations"
               ? "approvals"
               : String(path);
-          const href = `/${targetScope}/${target}`;
+          const href = `/${targetScope}/${target}` + (label==="Đề nghị chờ duyệt"?"?refund=requested":"");
           const content = (
             <>
               <small>

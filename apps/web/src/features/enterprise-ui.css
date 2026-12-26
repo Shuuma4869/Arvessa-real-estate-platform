@@ -1980,3 +1980,49 @@ a.metric:hover {
  .r5-discover-hero .page-heading{margin-block:12px}
  .r5-discover-hero .page-heading h1{font-size:clamp(32px,9vw,40px)}
 }
+
+/* Make the foreground and its surface travel together in the workspace. */
+[data-theme="dark"] .workspace {
+  --desk-ink:#f3f6fa;
+  --desk-muted:#c9d2df;
+  --desk-accent:#efd098;
+}
+[data-theme="dark"] .workspace :is(.countdown,.exec-deck .eyebrow,.dashboard-welcome .eyebrow,.exec-link-row a,.exec-role-pills span,.info-box) {
+  color:var(--desk-ink)!important;
+  background-color:#212b37!important;
+  opacity:1;
+}
+[data-theme="dark"] .workspace .eyebrow,
+[data-theme="dark"] .workspace .exec-deck .eyebrow {
+  color:var(--desk-accent)!important;
+  background:#151920!important;
+  opacity:1;
+}
+[data-theme="dark"] .workspace .countdown {font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:10px;width:fit-content}
+[data-theme="dark"] .workspace .r5-property-card :is(.r5-card-body,.property-spec,.property-meta,.property-bottom,.property-bottom .actions) {background:#19212b!important;color:var(--desk-ink)!important}
+[data-theme="dark"] .workspace .r5-card-body :is(a,span,strong,small,h3,.icon-button),
+[data-theme="dark"] .workspace .exec-link-row a {background:#19212b!important;color:var(--desk-ink)!important;opacity:1}
+[data-theme="dark"] .workspace .buyer-stepper .buyer-step:is([data-state="pending"],[data-state="current"]) {background:#19212b!important;color:var(--desk-ink)!important}
+[data-theme="dark"] .workspace .buyer-stepper .buyer-step[data-state="current"] {outline:2px solid #dcb877}
+[data-theme="dark"] .workspace .buyer-stepper .buyer-step small {background:transparent!important;color:var(--desk-muted)!important}
+[data-theme="dark"] .workspace .buyer-stepper .buyer-step strong {color:var(--desk-ink)!important}
+.workspace .delivery-state {padding:20px;overflow-wrap:anywhere}
+.delivery-state a,.sample-context button,.search-feedback a {text-decoration:underline;text-underline-offset:4px}
+.sample-context {margin:16px auto;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sample-context button {color:inherit;background:none;border:0;min-height:44px}
+#matching-homes {scroll-margin-top:106px}
+.r5-project-showcase[hidden], .folio-mobile-book {display:none!important}
+.search-feedback {margin:14px 0;font-size:14px}
+.search-feedback a {display:inline-flex;align-items:center;min-height:44px}
+.auth-select-field select {width:100%;padding:12px 14px;border-radius:10px;background:#fff;color:#172126;border:1px solid #bfc5c5}
+.workspace .pipeline-jump {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0;font-size:13px}
+.pipeline-jump select {width:auto;max-width:100%;min-height:44px}
+.kanban-column:focus {outline:3px solid #987131;outline-offset:-3px}
+.exec-side-kpi a {overflow-wrap:anywhere}
+@media(max-width:700px){
+  .property-folio .page-back-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .property-folio .folio-mobile-book {display:inline-flex!important;align-items:center;min-height:44px;border-radius:24px;padding:8px 13px;background:#103534;color:#fff;font-size:13px}
+  .workspace .pipeline-jump select{width:100%}
+  .workspace .installment-item .actions {flex-wrap:wrap;max-width:100%}
+  .workspace .installment-item :is(small,strong) {overflow-wrap:anywhere}
+}

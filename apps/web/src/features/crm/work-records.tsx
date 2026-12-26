@@ -270,6 +270,8 @@ export function Support() {
   const rows = council ? visibleTickets(data.tickets, session) : data.tickets.filter(
     (t) => session?.role !== "buyer" || t.customerId === session.id,
   );
+  const contractId=useSearchParams().get("handover");
+  const linked=session?.role==="buyer" && data.contracts.find(c=>c.id===contractId && c.status==="Đã ký demo" && data.reservations.some(r=>r.id===c.reservationId && r.buyerId===session.id));
   const [urgent,setUrgent]=useState(false);
   const t = rows.find((t) => t.id === selected);
   const internal = council && (session?.role === "support" || session?.role === "manager");
@@ -283,6 +285,7 @@ export function Support() {
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
         {internal && <Button className="secondary" aria-pressed={urgent} onClick={()=>setUrgent(!urgent)}>{urgent?"Xem tất cả phiếu":"Quá hạn SLA · "+rows.filter(t=>overdue(t,now)).length}</Button>}
+        {linked && <p>Yêu cầu lịch bàn giao · Hợp đồng {linked.id}</p>}
         <Button onClick={() => setEdit(null)}>Tạo yêu cầu hỗ trợ</Button>
       </div>
       <DataTable
@@ -388,6 +391,7 @@ export function Support() {
       {edit !== undefined && (
         <EntityForm
           entity="tickets"
+          defaults={!edit && linked ? {title:"Lịch bàn giao · "+linked.id, message:"Tôi muốn xác nhận lịch bàn giao cho hợp đồng "+linked.id+"."} : undefined}
           title={edit ? "Cập nhật yêu cầu hỗ trợ" : "Tạo yêu cầu hỗ trợ"}
           record={edit || undefined}
           onClose={() => setEdit(undefined)}

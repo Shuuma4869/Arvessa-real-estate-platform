@@ -28,7 +28,7 @@ const landingFaqs = [
   },
   {
     q: "Làm thế nào để trải nghiệm đầy đủ 10 vai trò vận hành doanh nghiệp?",
-    a: "Truy cập trang Đăng nhập (/sign-in) và chọn bất kỳ vai trò nào từ Khách mua, Tư vấn viên, Trưởng nhóm, CSKH, Pháp chế, Tài chính, Giám đốc kinh doanh đến Quản trị công ty và Quản trị nền tảng để vào bảng điều khiển chuyên biệt.",
+    a: "Truy cập trang Đăng nhập (/sign-in) và chọn bất kỳ vai trò nào từ Khách mua, Tư vấn viên, Trưởng nhóm, CSKH, Pháp chế, Tài chính, Nhân sự, Giám đốc kinh doanh đến Quản trị công ty và Quản trị nền tảng để vào bảng điều khiển chuyên biệt.",
   },
 ];
 

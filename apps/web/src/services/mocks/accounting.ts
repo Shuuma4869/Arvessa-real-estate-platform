@@ -3,7 +3,7 @@ import {
   paymentPoolSummary,
   buildInstallmentSchedule,
 } from "@/domain/receivables";
-import { calculateCommission } from "@/domain/commission";
+import { calculateCommission, commissionPool } from "@/domain/commission";
 import { updateDeal } from "@/domain/operations";
 
 export function credit(
@@ -68,25 +68,31 @@ export function postSignature(
       state.opportunities.find(
         (o) => o.customerId === r.buyerId && o.propertyId === r.propertyId,
       )?.assignee ?? state.customers.find((c) => c.id === r.buyerId)?.assignee;
-    const seller =
-      state.employees.find(
-        (e) => e.id === owner && e.active && e.role === "sales",
-      ) ?? state.employees.find((e) => e.id === "staff-sales" && e.active);
-    const lead = state.employees.find(
-      (e) => e.active && e.role === "leader" && e.team === seller?.team,
+    const seller = state.employees.find(
+      (e) => e.id === owner && e.active && e.role === "sales",
     );
-    if (seller && lead)
-      commissions.unshift({
-        id: "comm-" + r.id,
-        reservationId: r.id,
-        contractId,
-        propertyId: r.propertyId,
-        basePrice: r.price,
-        rateBps: 100,
-        ...calculateCommission(r.price, seller.id, lead.id),
-        status: "ACCRUED",
-        at,
-      });
+    const leads = state.employees.filter(
+      (e) =>
+        seller?.team &&
+        e.active &&
+        e.role === "leader" &&
+        e.team === seller.team,
+    );
+    const assigned =
+      seller && leads.length === 1
+        ? calculateCommission(r.price, seller.id, leads[0].id)
+        : { totalPool: commissionPool(r.price), splits: [] };
+    commissions.unshift({
+      id: "comm-" + r.id,
+      reservationId: r.id,
+      contractId,
+      propertyId: r.propertyId,
+      basePrice: r.price,
+      rateBps: 100,
+      ...assigned,
+      status: assigned.splits.length ? "ACCRUED" : "UNASSIGNED",
+      at,
+    });
   }
   updateDeal(state, r, "Thành công");
 }

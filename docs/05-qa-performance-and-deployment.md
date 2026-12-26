@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Kiểm tra kiểu tĩnh | TypeScript 6 (`strict`) | `npm run typecheck` | Toàn bộ `src/` và `tests/` |
 | Phân tích mã nguồn | ESLint 9 + Next rules | `npm run lint` | Chất lượng React, Hooks, TS |
-| Kiểm thử đơn vị & nghiệp vụ | Vitest 4 + Testing Library | `npm test` | **120 tests / 12 files** (domain, enterprise, council, business-rules, glazing, walk, residence, components) |
+| Kiểm thử đơn vị & nghiệp vụ | Vitest 4 + Testing Library | `npm test` | **132 tests / 14 files** (domain, enterprise, council, business-rules, glazing, walk, residence, components) |
 | Build sản phẩm | Next.js 16 Turbopack/SWC | `npm run build` | Xác nhận đóng gói SSR/Static sạch |
 | Kiểm thử E2E & WCAG | Playwright + `@axe-core/playwright` | `npm run test:e2e` | Hành trình Buyer/CRM/Management, Spatial 3D, Responsive & Accessibility |
 
@@ -31,3 +31,13 @@
   4. Push `origin main` và xác minh deployment `READY` trên Vercel.
   5. Quay lại `nguyen-trong-tuan/frontend-demo` cho đợt nâng cấp tiếp theo.
 - **GitHub Actions CI:** Workflow `.github/workflows/frontend.yml` tự động chạy `typegen`, `typecheck`, `lint`, `test`, `build` và Playwright (Chromium, Firefox, WebKit) cho mọi push/PR vào `main`.
+
+## Kiểm tra bản demo trên tên miền phát hành
+
+Phiên bản giao diện có 10 vai, bao gồm Nhân sự. Giá trị rbacRoles bằng 9 tại đường dẫn xem trước v1 là phạm vi mô phỏng cũ. Bài kiểm thử đăng nhập phải đi qua đủ mười vai của frontend. Các thay đổi không yêu cầu dịch vụ hoặc cơ sở dữ liệu.
+
+1. Dùng hồ sơ trình duyệt mới. Chuyển giao công việc trước khi đổi vai nhân sự. Kiểm tra người dùng mới, phiên đã hết hiệu lực và tình huống không còn nhân viên hợp lệ.
+2. Ký A0302 sau điều chuyển. Nếu người phụ trách không phải chuyên viên hợp lệ, vào Tài chính, chọn chuyên viên và trưởng nhóm cùng nhóm. Xác nhận mã hai người khác nhau. Duyệt và ghi nhận chi bằng hai nhân viên Tài chính riêng biệt. Không thay đổi hồ sơ đã chi.
+3. Mở Bàn giao trước khi lên lịch. Tạo phiếu từ liên kết và đối chiếu mã hợp đồng. Duyệt đề nghị hoàn ở giao dịch chưa ký, đối chiếu hai hàng đợi và số dư.
+4. So sánh giao diện sáng và tối ở cùng chiều rộng. Kiểm tra điều hướng phím, phóng to 200%, căn mẫu, quay lại căn đang chọn và đồng hồ ở bốn mốc. Đo ba lượt LCP, CLS cho mỗi cấu hình bằng bộ nhớ đệm mới, tách kết quả CI khỏi kết quả trên tên miền.
+5. Nghiệm thu riêng với người dùng từng vai, NVDA hoặc VoiceOver, Pixel 7 và RTX 3060. Quay cảnh 60 giây ở 1080p, ghi thời gian khung hình và bộ nhớ. Lưu mã commit, thiết bị, trình duyệt, dữ liệu mẫu và trạng thái thực tế cho từng ca. Kết quả tự động không thay cho xác nhận này.

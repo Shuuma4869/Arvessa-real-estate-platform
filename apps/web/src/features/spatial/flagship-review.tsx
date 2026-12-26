@@ -158,10 +158,11 @@ function Showroom({ customer }: { customer: boolean }) {
     setError("Không mở được WebGL. Bạn vẫn có thể xem phối cảnh từng phòng.");
     updateShowroom({ view: "photo" });
   }, []);
+  const unitsForReturn = data.properties.find(p=>p.id===params.get("returnUnit") && p.projectId==="stillwater");
   const changeScene = (next: "Stillwater" | "A0302", nextMode = mode === "photo" ? "photo" : "model") => {
     setEntering(false);
     const camera = next === "Stillwater" ? params.get("outside") ?? "perspective" : "perspective";
-    updateShowroom({ camera, scene: next, view: nextMode, photo: "0", ...(next==="A0302"?{unit:"A0302"}:{room:""}),
+    updateShowroom({ camera, scene: next, view: nextMode, photo: "0", ...(next==="A0302"?{unit:"A0302",returnUnit:unit}:{room:"",unit:unitsForReturn?.id??unit,returnUnit:""}),
       ...(scene === "Stillwater" ? { outside: view } : {}) }, true);
     setError("");
   };
@@ -193,9 +194,10 @@ function Showroom({ customer }: { customer: boolean }) {
           aria-pressed={scene === "A0302"}
           onClick={() => scene !== "A0302" && changeScene("A0302")}
         >
-          <small>02 / INTERIOR</small>Residence A0302
+          <small>02 / CĂN MẪU</small>Residence A0302
         </button>
       </nav>
+      {scene==="A0302" && unitsForReturn && unitsForReturn.id!=="A0302" && <p className="sample-context">Bạn đang xem căn mẫu A0302. <button onClick={()=>changeScene("Stillwater")}>Trở lại căn {unitsForReturn.id} →</button></p>}
       <div className="flagship-workspace" data-mode={mode} data-review={review} ref={panel}>
         <div className="flagship-stage">
           {approach && <div className="flagship-approach" role="status">
@@ -534,7 +536,7 @@ function Showroom({ customer }: { customer: boolean }) {
               <Link className="flagship-cta" href={`/properties/A0302?view=${mode === "tour" ? "tour" : mode === "model" ? "dollhouse" : "plan"}&room=${room}#residence`}>
                 Xem hồ sơ căn A0302 ↗
               </Link>
-              <Link href="/appointments?property=A0302">Đặt lịch xem căn →</Link>
+              <Link href={"/appointments?property="+(unitsForReturn?.id??"A0302")}>Đặt lịch xem căn {unitsForReturn?.id??"A0302"} →</Link>
               <Link href="/reserve/A0302">Đi tới quy trình giữ căn →</Link>
             </>
           )}

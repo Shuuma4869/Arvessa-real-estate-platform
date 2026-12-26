@@ -1,5 +1,6 @@
 "use client";
-import {mayHold} from "@/domain/operations";
+import {useNow} from "@/lib/use-now";
+import {mayHold,depositBlock} from "@/domain/operations";
 import { council } from "@/lib/council";
 import { ArtImage } from "@/components/art-image";
 import { ResidenceExperience } from "../spatial/residence-experience";
@@ -30,6 +31,7 @@ import {
 import { PropertyCard } from "./property-card";
 export default function PropertyDetail({ id }: { id: string }) {
   const thumbs = useRef<HTMLDivElement>(null);
+  const now=useNow();
   const { data, run, ready, notify } = useDemo();
   const p = data.properties.find((p) => p.id === id);
   const [picture, setPicture] = useState(0),
@@ -53,6 +55,7 @@ export default function PropertyDetail({ id }: { id: string }) {
       </main>
     );
   const project = data.projects.find((x) => x.id === p.projectId)!;
+  const block=depositBlock(project,p.price,now);
   const profile = residenceVisualProfile(p, project.image);
   const authored = profile.representationType === "dedicated-residence";
   const images = [
@@ -93,6 +96,7 @@ export default function PropertyDetail({ id }: { id: string }) {
     <main id="main" className="public-page container property-folio">
       <div className="page-back-row">
         <BackButton href="/discover" tone="light" label="Quay lại bộ sưu tập" />
+        <Link className="folio-mobile-book" href={"/appointments?property="+id}>Đặt lịch · {id} ↗</Link>
       </div>
       <div className="folio-cover">
         <section className="folio-identity">
@@ -216,6 +220,7 @@ export default function PropertyDetail({ id }: { id: string }) {
         <Link href={`/finance?price=${p.price}`}>
           Dự tính phương án tài chính <ArrowUpRight size={16} />
         </Link>
+        {mayHold(project) && block && <p role="status">Có thể giữ căn khi còn trống. Chưa thể thu cọc · {block}</p>}
         {!mayHold(project)?<Link href={"/appointments?property="+p.id}>Chưa mở giữ căn · Đặt lịch tư vấn</Link>:council && p.availability !== "AVAILABLE" ? (
           <Link href={`/projects/${project.id}?view=district#masterplan`}>
             Xem các căn khác <ArrowUpRight size={16} />

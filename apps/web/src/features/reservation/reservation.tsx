@@ -1,11 +1,12 @@
 "use client";
-import {mayHold} from "@/domain/operations";
+import {effectiveNow} from "@/domain/clock";
+import {mayHold,depositBlock} from "@/domain/operations";
 import {council} from "@/lib/council";
 import { propertyVisual } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { PropertyPreview } from "@/components/property-preview";
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { useDemo } from "@/services/store";
@@ -26,17 +27,20 @@ import {
   LinkButton,
 } from "@/components/ui";
 export function Countdown({ expiresAt }: { expiresAt: number }) {
+  const clock=useDemo(s=>s.data.demoClock);
   const [now, setNow] = useState(0);
   useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    setNow(effectiveNow(clock));
+    if(clock?.overrideAt!=null)return;
+    const t = setInterval(() => setNow(effectiveNow(clock)), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [clock]);
   const seconds = remainingSeconds(expiresAt, now || expiresAt);
   return (
     <div className="countdown" aria-label="Thời gian giữ căn còn lại">
       {String(Math.floor(seconds / 60)).padStart(2, "0")}:
       {String(seconds % 60).padStart(2, "0")}
+      {clock?.overrideAt!=null && <small> · Đồng hồ mô phỏng đang dừng</small>}
     </div>
   );
 }
@@ -47,6 +51,7 @@ export default function ReservationWizard({
 }) {
   const { data, session, run } = useDemo();
   const router = useRouter();
+  const now = useNow();
   const [step, setStep] = useState(0),
     [accepted, setAccepted] = useState(false),
     [confirmed, setConfirmed] = useState(false),
@@ -65,6 +70,7 @@ export default function ReservationWizard({
         <LinkButton href="/discover">Chọn căn khác</LinkButton>
       </main>
     );
+  const block = depositBlock(project,p.price,now);
   const r = data.reservations.find((x) => x.id === result);
   const request = async () => {
     if (busy) return;
@@ -127,7 +133,7 @@ export default function ReservationWizard({
               <h2>Kiểm tra điều kiện demo</h2>
               <p>
                 {mayHold(project)
-                  ? "Dự án được cấu hình cho phép giữ căn và đặt cọc mô phỏng."
+                  ? block ? "Có thể giữ căn, chưa thể thu cọc. "+block : "Dự án được cấu hình cho phép giữ căn và đặt cọc mô phỏng."
                   : "Dự án chưa mở giữ căn/đặt cọc demo."}
               </p>
               <div className="info-box">
@@ -141,7 +147,7 @@ export default function ReservationWizard({
                 Thời hạn: {project.policy.holdMinutes} phút · Số tiền mô phỏng:{" "}
                 {money(project.policy.amount)}
               </p>
-              {!mayHold(project) && (
+              {block && (
                 <LinkButton href={`/appointments?property=${p.id}`}>
                   Đặt lịch tư vấn
                 </LinkButton>
@@ -334,6 +340,9 @@ export function ReservationCard({
   const key = useRef("");
   const allowed = ["TEMPORARILY_HELD", "PAYMENT_FAILED"].includes(r.status);
   const property = data.properties.find((p) => p.id === r.propertyId);
+  const project=data.projects.find(p=>p.id===property?.projectId);
+  const now=useNow();
+  const block=project?depositBlock(project,r.price,now):"Chưa xác định dự án";
   const canCancel =
     ["TEMPORARILY_HELD", "EXTENSION_REQUESTED", "PAYMENT_FAILED"].includes(
       r.status,
@@ -380,7 +389,8 @@ export function ReservationCard({
         </p>
       )}
       <div className="actions">
-        {session?.role === "buyer" && allowed && (
+        {allowed && block && <p role="status">Chưa thể thu cọc · {block} <Link href={"/appointments?property="+r.propertyId}>Đặt lịch tư vấn</Link></p>}
+        {session?.role === "buyer" && allowed && !block && (
           <Button
             onClick={() => {
               key.current = crypto.randomUUID();
@@ -441,7 +451,7 @@ export function ReservationCard({
           />
         </details>
       )}
-      {pay && (
+      {pay && !block && (
         <Modal title="Đặt cọc mô phỏng" onClose={() => setPay(false)}>
           <div className="info-box">
             DEMO ONLY · Không nhập thông tin thẻ, không chuyển khoản thật.
@@ -587,7 +597,8 @@ export function PaymentList({record}:{record?:string}) {
     [adjustAmount, setAdjustAmount] = useState(0),
     [adjustReason, setAdjustReason] = useState("");
   const desk = council && session?.role==="finance";
-  const [filter,setFilter]=useState("Tất cả");
+  const queue = useSearchParams().get("refund");
+  const [filter,setFilter]=useState(queue==="approved"?"Đã duyệt, chờ chi":queue==="requested"?"Đề nghị chờ duyệt":"Tất cả");
   const [query,setQuery]=useState("");
   const rows = data.payments.filter(
     (p) =>
@@ -599,6 +610,8 @@ export function PaymentList({record}:{record?:string}) {
   const visible = desk ? rows.filter(p=>{
     if(![p.incomingRef,p.id,p.reservationId].some(id=>id?.toLowerCase().includes(query.trim().toLowerCase())))return false;
     if(filter==="Tất cả")return true;
+    if(filter==="Đề nghị chờ duyệt")return p.status==="REFUND_REQUESTED";
+    if(filter==="Đã duyệt, chờ chi")return p.status==="REFUND_APPROVED";
     if(filter==="Trùng mã")return repeated(p,rows);
     return p.status==="VERIFICATION" && (filter==="Quá hạn"?late(p):filter==="Chờ xác minh"||filter===discrepancy(p));
   }) : rows;
@@ -608,7 +621,7 @@ export function PaymentList({record}:{record?:string}) {
       {desk && <section className="ledger-tools" aria-label="Bộ lọc đối soát">
         <Field label="Tham chiếu hoặc mã hồ sơ"><input type="search" value={query} onChange={e=>setQuery(e.target.value)} /></Field>
         <Field label="Đối soát"><select value={filter} onChange={e=>setFilter(e.target.value)}>
-          {["Tất cả","Chờ xác minh","Thiếu","Thừa","Chưa báo","Khớp","Quá hạn","Trùng mã"].map(v=><option key={v}>{v}</option>)}
+          {["Tất cả","Đề nghị chờ duyệt","Đã duyệt, chờ chi","Chờ xác minh","Thiếu","Thừa","Chưa báo","Khớp","Quá hạn","Trùng mã"].map(v=><option key={v}>{v}</option>)}
         </select></Field>
         <span role="status">{visible.length} / {rows.length} giao dịch</span>
         {(query||filter!=="Tất cả")&&<Button className="secondary" onClick={()=>{setFilter("Tất cả");setQuery("")}}>Xóa bộ lọc</Button>}

@@ -122,10 +122,19 @@ export default function Discovery() {
             <input
               value={params.get("q") || ""}
               onChange={(e) => change("q", e.target.value)}
+              onKeyDown={e=>{
+                if(e.key!=="Enter" || e.nativeEvent.isComposing)return;
+                e.preventDefault();
+                const results=document.getElementById("matching-homes");
+                results?.focus({preventScroll:true});
+                results?.scrollIntoView({block:"start"});
+              }}
+              aria-controls="matching-homes"
               placeholder="Ví dụ A0302, C0102…"
             />
           </Field>
-        <nav className="r5-project-showcase" aria-label="Lọc nhanh theo dự án">
+        {params.get("q") && <p className="search-feedback" role="status">{filtered.length ? filtered.length+" kết quả" : "Không có căn phù hợp"} · <a href="#matching-homes">Xem kết quả ↓</a></p>}
+        <nav className="r5-project-showcase" hidden={!!params.get("q")} aria-label="Lọc nhanh theo dự án">
           {data.projects
             .filter((project) => project.published)
             .map((project) => {
@@ -152,7 +161,7 @@ export default function Discovery() {
                     sizes="(max-width:900px) 92vw, 31vw"
                   />
                   <div className="r5-proj-overlay">
-                    <span className="r5-proj-avail">{avail}/{units.length} căn trống</span>
+                    <span className="r5-proj-avail">{avail}/{units.length} căn trống{!project.policy.eligible && " · Chưa mở cọc"}</span>
                     <strong>{project.name}</strong>
                     <small>{project.location}</small>
                     <div className="r5-proj-meta">
@@ -242,7 +251,7 @@ export default function Discovery() {
           </Button>
         </aside>
 
-        <section className="discovery-results">
+        <section id="matching-homes" tabIndex={-1} aria-label="Kết quả tìm căn" className="discovery-results">
           <div className="results-toolbar r5-results-toolbar">
             <p aria-live="polite" aria-atomic="true">
               <strong>{filtered.length}</strong> không gian phù hợp ·{" "}
