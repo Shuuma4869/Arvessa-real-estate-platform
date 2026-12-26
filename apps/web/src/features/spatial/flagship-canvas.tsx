@@ -16,6 +16,7 @@ import { GroundedSkybox } from "three/addons/objects/GroundedSkybox.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { profileFrame } from "./profile-frame";
+import { orbitDetail } from "./orbit-detail";
 import { graphicsAdapter, interactionResolution } from "./interaction-resolution";
 import {
   galleryRoom,
@@ -105,7 +106,7 @@ export default function FlagshipCanvas({
     delete el.dataset.benchmark;
     el.dataset.frames = "0";
     const connection = (
-      navigator as Navigator & { connection?: { saveData?: boolean } }
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
     ).connection;
     const start = performance.now();
     let renderer: THREE.WebGLRenderer;
@@ -123,7 +124,8 @@ export default function FlagshipCanvas({
     const softwareAuto = !quality && software;
     const tier =
       quality ??
-      (softwareAuto || connection?.saveData
+      (softwareAuto || connection?.saveData || window.innerWidth < 768 ||
+       /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "")
         ? "light"
         : "high");
     el.dataset.quality = tier;
@@ -158,8 +160,28 @@ export default function FlagshipCanvas({
         : "Mô hình GLB Stillwater, kéo để xoay và chọn căn",
     );
     renderer.domElement.setAttribute("tabindex", "0");
+    renderer.domElement.setAttribute("role", "group");
     el.append(renderer.domElement);
     const controls = new OrbitControls(camera, renderer.domElement);
+    // Arrows orbit without requiring a modifier. Shift + arrows keeps native pan.
+    const orbitKey = (event: KeyboardEvent) => {
+      if (!controls.enabled || pose.current.view === "walk" || event.altKey ||
+          event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const step = Math.PI / 24;
+      switch (event.key) {
+        case "ArrowLeft": controls.rotateLeft(step); break;
+        case "ArrowRight": controls.rotateLeft(-step); break;
+        case "ArrowUp": controls.rotateUp(step); break;
+        case "ArrowDown": controls.rotateUp(-step); break;
+        case "+": case "=": zoom.current(.83); break;
+        case "-": zoom.current(1.2); break;
+        default: return;
+      }
+      poseStart = -1;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    renderer.domElement.addEventListener("keydown", orbitKey);
     controls.listenToKeyEvents(renderer.domElement);
     controls.enableDamping = false;
     controls.minDistance = interior ? 6 : 35;
@@ -306,6 +328,14 @@ export default function FlagshipCanvas({
       const preset = pose.current.view;
       targetGoal.copy(target);
       const walk = interior && preset === "walk";
+      const canvas = renderer.domElement;
+      if (walk) {
+        canvas.removeAttribute("aria-keyshortcuts");
+        canvas.removeAttribute("aria-description");
+      } else {
+        canvas.setAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight ArrowUp ArrowDown Plus -");
+        canvas.setAttribute("aria-description", "Dùng phím mũi tên để xoay, phím cộng hoặc trừ để thu phóng.");
+      }
       controls.minDistance = walk ? 0.05 : interior ? 6 : 35;
       controls.maxDistance = walk ? 0.05 : interior ? 30 : 170;
       controls.maxPolarAngle = walk ? Math.PI * 0.92 : Math.PI * 0.49;
@@ -413,7 +443,9 @@ export default function FlagshipCanvas({
       dirty = true;
     };
     controls.addEventListener("change", invalidate);
-    const releaseResolution = interactionResolution(
+    let motionModel: ReturnType<typeof orbitDetail> | undefined;
+    let building: THREE.Group | undefined;
+    const resolution = interactionResolution(
       renderer,
       controls,
       invalidate,
@@ -1050,6 +1082,11 @@ export default function FlagshipCanvas({
         }
         if (interior && bridge) bridge.model = gltf.scene;
         scene.add(gltf.scene);
+        if (!interior && softwareAuto) {
+          building = gltf.scene;
+          motionModel = orbitDetail(building);
+          scene.add(motionModel.shell);
+        }
         const bounds = new THREE.Box3().setFromObject(gltf.scene);
         const footprint = contactFootprint(
           renderer,
@@ -1740,6 +1777,17 @@ export default function FlagshipCanvas({
           () => renderer.render(scene, camera),
         );
         el.dataset.frameProfile = JSON.stringify(sample);
+      } else if (building && motionModel?.shell.children.length &&
+                 resolution.moving() && !flight && !inset && !throughGlass &&
+                 !benchmarkStart && !renderer.shadowMap.needsUpdate) {
+        building.visible = false;
+        motionModel.shell.visible = true;
+        try {
+          renderer.render(scene, camera);
+        } finally {
+          motionModel.shell.visible = false;
+          building.visible = true;
+        }
       } else {
         renderer.render(scene, camera);
       }
@@ -1789,7 +1837,9 @@ export default function FlagshipCanvas({
       window.clearTimeout(fieldTimeout);
       cancelAnimationFrame(frame);
       resize.disconnect();
-      releaseResolution();
+      resolution.dispose();
+      motionModel?.dispose();
+      renderer.domElement.removeEventListener("keydown", orbitKey);
       request?.abort();
       stride.current = () => {};
       vanity?.geometry.dispose();
@@ -1877,7 +1927,7 @@ export default function FlagshipCanvas({
         </div>
       )}
       <p className="flagship-model-caption">
-        {view === "walk" ? "Kéo để quan sát từ điểm đứng" : "Kéo để xoay · Chụm hai ngón hoặc cuộn để thu phóng"} {diagnostics && <span>{metrics}</span>}
+        {view === "walk" ? "Kéo để quan sát từ điểm đứng" : "Kéo hoặc dùng phím mũi tên để xoay · Chụm, cuộn hoặc nhấn + / − để thu phóng"} {diagnostics && <span>{metrics}</span>}
       </p>
       {diagnostics && !status && (
         <div className="flagship-benchmark">
@@ -1888,6 +1938,7 @@ export default function FlagshipCanvas({
           >
             <option value={5}>5 giây</option>
             <option value={30}>30 giây</option>
+            <option value={60}>60 giây</option>
           </select>
           <button
             onClick={() => {

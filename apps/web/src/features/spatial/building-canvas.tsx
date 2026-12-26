@@ -583,7 +583,7 @@ export default function BuildingCanvas({
       cancelAnimationFrame(frame);
       garden?.dispose();
       resize.disconnect();
-      releaseResolution();
+      releaseResolution.dispose();
       controls.dispose();
       controls.removeEventListener("start", cancelTransition);
       horizon?.mesh.geometry.dispose();
