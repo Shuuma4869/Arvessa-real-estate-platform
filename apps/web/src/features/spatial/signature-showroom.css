@@ -1083,7 +1083,8 @@ body:has(.sig-showroom) .public-footer {
 .sig-band-badge small {
   font-size: 10px;
   font-weight: 500;
-  opacity: 0.78;
+  color: rgba(248, 247, 244, 0.88);
+  opacity: 1;
 }
 .sig-floor-band.is-active {
   box-shadow: 0 0 0 1.5px rgba(223, 192, 128, 0.85), inset 0 0 34px rgba(223, 192, 128, 0.22);

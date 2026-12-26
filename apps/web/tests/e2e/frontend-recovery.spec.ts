@@ -229,4 +229,12 @@ test("N01–N11 · responsive layout non-overlap, dark parity, HR deck, and form
   await expect(
     page.locator('.workspace-main .panel img[alt="ARVESSA"]').first(),
   ).toHaveAttribute("src", /arvessa-primary-inverse\.svg/);
+
+  await page.getByLabel("Chuyển vai trò demo").selectOption("platform");
+  await expect(page.locator(".exec-matrix-item small").first()).toBeVisible();
+  const matrixSmallBg = await page
+    .locator(".exec-matrix-item small")
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(matrixSmallBg).toBe("rgba(0, 0, 0, 0)");
 });
