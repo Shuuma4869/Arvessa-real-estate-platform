@@ -2101,7 +2101,8 @@ a.metric:hover {
     padding: 12px 14px 40px !important;
   }
   .auth-twenty-stage .auth-top-bar {
-    margin-bottom: 12px !important;
+    position: static !important;
+    margin-bottom: 10px !important;
   }
   .auth-portal-grid.auth-mobile-form-first {
     grid-template-columns: 1fr;
@@ -2737,10 +2738,30 @@ a.metric:hover {
 }
 
 /* Dark Mode Sync for Midday/Twenty Desks */
-[data-theme="dark"] .workspace :is(.md-kpi-card, .md-card, .tw-view-bar, .tw-kanban-card, .md-decision-item) {
-  background: rgba(22, 27, 34, 0.92);
+[data-theme="dark"] .workspace :is(.md-kpi-card, .md-card, .tw-view-bar, .tw-kanban-card, .md-decision-item, .tw-drawer, .md-desk-head) {
+  background: rgba(22, 27, 34, 0.94);
   border-color: rgba(255, 255, 255, 0.12);
   color: #f3f6fa;
+}
+[data-theme="dark"] .workspace :is(.tw-saved-view, .md-chip-btn, .tw-drawer-head button) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e5ebf3;
+}
+[data-theme="dark"] .workspace .tw-saved-view.is-active {
+  background: #efd098;
+  color: #111418;
+  border-color: #efd098;
+}
+[data-theme="dark"] .workspace .md-role-code {
+  background: rgba(239, 208, 152, 0.16);
+  color: #efd098;
+  border-color: rgba(239, 208, 152, 0.35);
+}
+[data-theme="dark"] .workspace .md-banner {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fde68a;
 }
 [data-theme="dark"] .workspace .tw-kanban-col {
   background: rgba(15, 19, 25, 0.85);
@@ -2771,10 +2792,42 @@ a.metric:hover {
   color: #86efac;
 }
 .dashboard-welcome .eyebrow {
-  background: transparent;
+  background: transparent !important;
+  color: #103534 !important;
+  font-weight: 800;
   padding: 0 6px 0 0;
   border: 0;
 }
+[data-theme="dark"] .dashboard-welcome .eyebrow {
+  color: #efd098 !important;
+}
 @media (max-width:900px) {
   .workspace-main, .workspace-main :focus-visible {scroll-margin-top:152px}
+}
+@media (max-width: 600px) {
+  .workspace,
+  .workspace-shell,
+  .workspace-main,
+  .workspace-topbar {
+    max-width: 100vw;
+    overflow-x: clip;
+  }
+  .workspace-topbar select {
+    max-width: 126px !important;
+    min-width: 0 !important;
+    text-overflow: ellipsis;
+  }
+  .workspace-main .results-toolbar,
+  .workspace-main .results-toolbar .actions,
+  .workspace-main .table-toolbar,
+  .workspace-main .panel,
+  .workspace-main .panel-header {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .workspace-main .results-toolbar .actions > div {
+    min-width: 0 !important;
+    flex: 1 1 150px;
+  }
 }

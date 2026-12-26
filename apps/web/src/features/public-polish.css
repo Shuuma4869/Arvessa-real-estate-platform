@@ -213,7 +213,7 @@
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #14191e;
+  background: #ebe7de;
 }
 .project-dir-media img {
   width: 100%;
@@ -455,4 +455,8 @@
   .journal-featured-body {
     padding: 20px;
   }
+}
+.flagship-landing > :is(.atelier-story, .atelier-journey, .atelier-spatial, .atelier-living, .atelier-amenities, .atelier-perspectives, .atelier-faq-band, .atelier-invitation) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }

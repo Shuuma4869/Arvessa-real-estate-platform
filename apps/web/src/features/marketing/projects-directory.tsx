@@ -86,6 +86,8 @@ export default function ProjectsDirectory() {
                   alt={`Phối cảnh minh họa ${project.name} — ${project.location}`}
                   width={1200}
                   height={750}
+                  loading="eager"
+                  fetchPriority="high"
                   sizes="(max-width: 900px) 100vw, 33vw"
                 />
                 <span className="project-dir-caption">Ảnh phối cảnh minh họa</span>

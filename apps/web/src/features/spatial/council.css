@@ -772,4 +772,7 @@
   .cinema.council .pano-hint {
     display: none;
   }
+  .cinema.council .flagship-loading > span {
+    bottom: 184px !important;
+  }
 }

@@ -94,6 +94,16 @@ const read = (): DemoState | null => {
       if (!restored.reconciliations?.length) restored.reconciliations = structuredClone(defaults.reconciliations);
       if (!restored.accessRequests?.length) restored.accessRequests = structuredClone(defaults.accessRequests);
     }
+    for (const defProp of defaults.priceProposals ?? []) {
+      const existingProp = restored.priceProposals?.find((p) => p.id === defProp.id);
+      if (
+        existingProp &&
+        existingProp.status !== "PUBLISHED" &&
+        existingProp.effectiveUntil < defProp.effectiveUntil
+      ) {
+        existingProp.effectiveUntil = defProp.effectiveUntil;
+      }
+    }
     for (const unit of restored.properties) {
       const project = restored.projects.find((p) => p.id === unit.projectId);
       if (!project) throw new Error("unknown-project");
