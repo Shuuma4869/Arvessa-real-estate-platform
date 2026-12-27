@@ -1,3 +1,4 @@
+import { allocationActive } from "@/domain/allocations";
 import {populateFixture} from "./fixtures";
 import { advance, checkTicketRevision, deadline, overdue, serviceWindow } from "@/domain/support";
 import { initialPrice, unitType, checkedVnd } from "@/domain/inventory";
@@ -28,7 +29,7 @@ import { checkDeposit, quoteState } from "@/domain/council";
 import { council } from "@/lib/council";
 import { z } from "zod";
 import { repeated } from "@/domain/settlement";
-import { appointmentStatus } from "@/domain/appointments";
+import { appointmentStatus, visitInstant, visitDuration, inOfficeHours } from "@/domain/appointments";
 
 const email = z.email("Email không hợp lệ.");
 const required = (s: string | undefined, label: string) => {
@@ -337,6 +338,7 @@ export function executeCommand(
         assert(c.date&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&Number.isFinite(Date.parse(c.date))&&new Date(c.date).toISOString().slice(0,10)===c.date&&c.date>=new Date(now+7*3600000).toISOString().slice(0,10),"422 · Ngày hẹn không hợp lệ hoặc đã qua.");
         if (existing) {
           assert(existing.status==="SCHEDULED","409 · Đã bắt đầu nghiệm thu.");
+          existing.revision=(existing.revision??1)+1;
           existing.scheduledDate = required(c.date, "ngày bàn giao");
           existing.status = "SCHEDULED";
           id = existing.id;
@@ -358,7 +360,28 @@ export function executeCommand(
       } else {
         const record = handovers.find((h) => h.id === c.id);
         assert(record, "404 · Không tìm thấy hồ sơ bàn giao.");
-        if(c.action==="assign"){
+        assert(c.revision===undefined || c.revision===(record!.revision??1),"409 · Hồ sơ đã đổi. Tải lại trước khi xác nhận.");
+        if(c.action==="checklist"){
+          assert(["support","manager"].includes(actor.role) && record!.status!=="DELIVERED","403 · Không thể cập nhật biên bản.");
+          const keys=required(c.keys,"số chìa khóa");
+          assert(/^\d{1,2}$/.test(keys),"422 · Kiểm tra số chìa khóa.");
+          record!.readings={keys,water:required(c.water,"chỉ số nước"),power:required(c.power,"chỉ số điện"),equipment:required(c.equipment,"thiết bị và số sê-ri")};
+          message="Đã lưu danh mục bàn giao.";
+        }else if(c.action==="accept-snag" || c.action==="reopen-snag"){
+          assert(actor.role==="buyer" && actor.id===record!.buyerId,"403 · Chỉ người nhận căn được phản hồi.");
+          const item=record!.snags.find(s=>s.id===c.snagId);
+          assert(item && item.status==="RESOLVED" && record!.status!=="DELIVERED","409 · Kiểm tra trạng thái bàn giao.");
+          if(c.action==="accept-snag"){
+            assert(!item!.acceptedAt,"409 · Đã xác nhận.");
+            item!.acceptedAt=now;
+            message="Khách đã xác nhận khắc phục.";
+          }else{
+            message="Yêu cầu xử lý lại · "+required(c.note,"lý do mở lại");
+            item!.status="OPEN";
+            delete item!.acceptedAt;
+          }
+          (item!.changes??=[]).push({at:now,actor:actor.id,message});
+        }else if(c.action==="assign"){
           assert(["support","manager"].includes(actor.role)&&record!.status!=="DELIVERED"&&state.employees.some(e=>e.id===c.assignee&&e.active&&e.role==="support"),"403 · Chọn nhân viên CSKH đang hoạt động.");
           record!.assignee=c.assignee;
         }else if (c.action === "add-snag") {
@@ -384,7 +407,9 @@ export function executeCommand(
           const snag = record!.snags.find((s) => s.id === c.snagId);
           assert(snag, "404 · Không tìm thấy hạng mục tồn tại.");
           assert(snag!.status==="OPEN","409 · Đã xử lý.");
+          assert(record!.status!=="DELIVERED","409 · Biên bản đã đóng.");
           snag!.status = "RESOLVED";
+          (snag!.changes??=[]).push({at:now,actor:actor.id,message:"CSKH đã khắc phục, chờ kiểm tra."});
           snag!.resolvedById = actor.id;
           snag!.resolvedAt = now;
           message = "Đã đánh dấu hoàn tất khắc phục tồn tại.";
@@ -393,11 +418,15 @@ export function executeCommand(
           assert(record!.status!=="DELIVERED","409 · Đã bàn giao.");
           const openHigh = record!.snags.some((s) => s.status === "OPEN" && s.severity === "HIGH");
           assert(!openHigh, "422 · Còn hạng mục mức Cao chưa khắc phục trước khi bàn giao.");
+          assert(record!.scheduledDate <= new Date(now+7*3600000).toISOString().slice(0,10),"422 · Chưa đến ngày bàn giao.");
+          assert(record!.snags.every(item=>item.status==="RESOLVED" && item.acceptedAt),"422 · Cần khách xác nhận từng hạng mục.");
+          assert(record!.readings && record!.assignee,"422 · Cần người phụ trách và biên bản kiểm đếm.");
           record!.status = "DELIVERED";
           record!.deliveredAt = now;
           record!.warrantyUntil = computeWarrantyUntil(now);
           message = "Đã hoàn tất bàn giao căn hộ và kích hoạt bảo hành 24 tháng (mô phỏng).";
         }
+        record!.revision=(record!.revision??1)+1;
         id = record!.id;
       }
       break;
@@ -1345,8 +1374,8 @@ export function executeCommand(
         case "appointments": {
           required(v.date, "lịch hẹn");
           assert(
-            Number.isFinite(new Date(v.date).getTime()) &&
-              (new Date(v.date).getTime() > now ||
+            Number.isFinite(visitInstant(v.date)) &&
+              (visitInstant(v.date) > now ||
                 (old && "date" in old && old.date === v.date)),
             "Lịch hẹn phải ở tương lai.",
           );
@@ -1382,7 +1411,9 @@ export function executeCommand(
             customerId,
             staff,
           );
-          const slot = Date.parse(v.date);
+          const slot = visitInstant(v.date);
+          if (status !== "Đã hủy" && (!previous || visitInstant(previous.date) !== slot))
+            assert(inOfficeHours(v.date), "Mỗi buổi xem kéo dài 30 phút. Chọn giờ bắt đầu từ 08:30 đến 19:30 (UTC+7).");
           assert(
             state.customers.some((customer) => customer.id === customerId),
             "Khách hàng không tồn tại.",
@@ -1402,7 +1433,7 @@ export function executeCommand(
                 (a) =>
                   a.id !== id &&
                   a.status !== "Đã hủy" &&
-                  Date.parse(a.date) === slot &&
+                  Math.abs(visitInstant(a.date) - slot) < visitDuration &&
                   (a.staff === staff || a.customerId === customerId),
               ),
             "Trùng lịch hẹn của khách hàng hoặc nhân viên. Chọn giờ khác.",
@@ -1444,7 +1475,9 @@ export function executeCommand(
             date: v.date,
             staff,
             status,
-            feedback: v.feedback || "",
+            guests: /^[1-6]$/.test(v.guests) ? v.guests : previous?.guests ?? "1",
+            assistance: (v.assistance ?? previous?.assistance ?? "").trim().slice(0,500),
+            feedback: actor.role==="buyer" ? previous?.feedback ?? "" : v.feedback || "",
           };
           break;
         }
@@ -2139,8 +2172,8 @@ export function executeCommand(
         const validAlloc = allocs.find(
           (a) =>
             a.agencyId === actorAgencyId &&
-            a.status === "ACTIVE" &&
-            a.propertyIds.includes(unitId),
+            allocationActive(a,now) &&
+            a.propertyIds.includes(unitId) && state.properties.some(p=>p.id===unitId && p.projectId===a.projectId),
         );
         assert(
           validAlloc,
@@ -2208,11 +2241,20 @@ export function executeCommand(
       assert(rec, "404 · Không tìm thấy hồ sơ chênh lệch thanh toán.");
       const actorPerson =
         actor.personId ?? state.employees.find((e) => e.id === actor.id)?.personId ?? actor.id;
+      assert(c.revision === undefined || c.revision === rec!.history.length,
+        "409 · Chứng từ đã thay đổi. Tải lại để kiểm tra phiên bản mới.");
       if (c.action === "confirm-partial" || c.action === "hold-variance" || c.action === "match-full") {
         assert(
           actor.role === "finance",
           "403 · Chỉ Kế toán giao dịch & công nợ (R11) được đối chiếu chứng từ.",
         );
+        assert(rec!.status !== "MATCHED" && !(c.action === "hold-variance" && rec!.status === "DISPUTED"),
+          "409 · Hồ sơ đã xử lý, không ghi nhận trùng.");
+        if (rec!.approvedBy) {
+          rec!.history.push(event("Hủy hiệu lực kiểm soát của " + rec!.approvedBy + " do thay đổi chứng từ."));
+          delete rec!.approvedBy;
+          delete rec!.approvedByPersonId;
+        }
         if (c.action === "confirm-partial") {
           assert(
             rec!.status === "PENDING_RECONCILIATION",
@@ -2222,6 +2264,9 @@ export function executeCommand(
             rec!.allowPartial,
             "422 · Quy tắc hiện hành không cho phép xác nhận một phần. Giữ nguyên trạng thái chờ đối soát.",
           );
+          assert(rec!.receivedAmount>0 && rec!.receivedAmount<rec!.dueAmount &&
+            rec!.deltaAmount===rec!.dueAmount-rec!.receivedAmount,
+            "422 · Cần đối chiếu lại số thực thu và số còn thiếu.");
           rec!.status = "PARTIAL_CONFIRMED";
           rec!.handledBy = actor.id;
           rec!.handledByPersonId = actorPerson;
@@ -2239,15 +2284,17 @@ export function executeCommand(
           message = `Đã giữ khoản ${rec!.receiptRef} ở trạng thái chờ bổ sung chứng từ.`;
         } else {
           assert(
-            rec!.status === "PENDING_RECONCILIATION" || rec!.status === "PARTIAL_CONFIRMED",
+            rec!.status === "DISPUTED" || rec!.status === "PARTIAL_CONFIRMED",
             "409 · Khoản này đã khớp đủ trước đó.",
           );
+          const change = rec!.dueAmount - rec!.receivedAmount;
+          assert(change > 0, "422 · Không có khoản thiếu để bổ sung.");
           rec!.receivedAmount = rec!.dueAmount;
           rec!.deltaAmount = 0;
           rec!.status = "MATCHED";
           rec!.handledBy = actor.id;
           rec!.handledByPersonId = actorPerson;
-          rec!.note = c.note?.trim() || "Đã nhận đủ phần chênh lệch 20.000.000 ₫ và khớp công nợ kỳ.";
+          rec!.note = c.note?.trim() || `Đã bổ sung ${change.toLocaleString("vi-VN")} ₫ và khớp chứng từ.`;
           rec!.history.push(event(rec!.note));
           message = `Đã khớp đủ ${rec!.dueAmount.toLocaleString("vi-VN")} ₫ cho căn ${rec!.propertyId}.`;
         }
@@ -2256,6 +2303,9 @@ export function executeCommand(
           actor.role === "finance_controller" || actor.role === "executive",
           "403 · Chỉ Kiểm soát tài chính (R12) hoặc Ban điều hành (R01) được xác nhận kiểm soát độc lập.",
         );
+        assert(rec!.handledBy && rec!.handledByPersonId && !rec!.approvedBy &&
+          ["MATCHED", "PARTIAL_CONFIRMED"].includes(rec!.status),
+          "409 · Cần kế toán đối chiếu trước và chỉ duyệt một lần mỗi phiên bản.");
         assert(
           !samePerson(
             { id: actor.id, personId: actorPerson },

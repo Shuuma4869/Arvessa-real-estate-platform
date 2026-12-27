@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { council } from "@/lib/council";
-import { appointmentStatuses } from "@/domain/appointments";
+import { appointmentStatuses, inOfficeHours, visitInstant, visitDuration } from "@/domain/appointments";
 import { canModule, crmModules, managementModules, moduleNames } from "@/domain/permissions";
 import { roles } from "@/domain/types";
 import { Entity, EntityRecord } from "@/domain/types";
@@ -85,6 +85,8 @@ const fields: Record<Entity, FormField[]> = {
         "Đã hủy",
       ],
     },
+    { key: "guests", label: "Số người tham quan", options:["1","2","3","4","5","6"] },
+    { key: "assistance", label: "Nhu cầu hỗ trợ (nếu có)", type: "textarea" },
     { key: "feedback", label: "Kết quả / phản hồi", type: "textarea" },
   ],
   tasks: [
@@ -195,7 +197,7 @@ export function EntityForm({
     ...Object.fromEntries(
       Object.entries(record || {}).filter(([k]) => entity !== "tickets" || k !== "messages").map(([k, v]) => [
         k,
-        k==="date"&&entity==="appointments"?String(v).slice(0,16):Array.isArray(v) ? v.join(",") : String(v),
+        k==="date"&&entity==="appointments"?new Date(visitInstant(String(v))+7*3600000).toISOString().slice(0,16):Array.isArray(v) ? v.join(",") : String(v),
       ]),
     ),
   }));
@@ -209,7 +211,7 @@ export function EntityForm({
     try {
       // datetime-local has no offset. Preserve the original on a status-only update.
       const original=record&&"date" in record?record.date:undefined;
-      const payload=entity==="appointments"&&values.date?{...values,date:original&&original.slice(0,16)===values.date?original:values.date+":00+07:00"}:values;
+      const payload=entity==="appointments"&&values.date?{...values,date:original&&visitInstant(original)===visitInstant(values.date)?original:values.date+":00+07:00"}:values;
       const result = await run({ type: "save", entity, values:payload });
       onSaved?.(result.id);
       onClose();
@@ -227,8 +229,9 @@ export function EntityForm({
     const staff = session?.role === "sales" ? session.id : values.staff || "staff-sales";
     for (let step = 1; step <= 48; step++) {
       const candidate = start + step * 30 * 60000;
+      if (!inOfficeHours(new Date(candidate).toISOString())) continue;
       if (data.appointments.some(a => a.id !== record?.id && a.status !== "Đã hủy" &&
-        (a.customerId === customer || a.staff === staff) && Date.parse(a.date) === candidate)) continue;
+        (a.customerId === customer || a.staff === staff) && Math.abs(visitInstant(a.date) - candidate) < visitDuration)) continue;
       return new Date(candidate + 7 * 3600000).toISOString().slice(0, 16);
     }
   }
@@ -241,6 +244,7 @@ export function EntityForm({
   const proposed=roles.find(role=>role===values.role);
   const displayed = fields[entity].filter(
     (f) =>
+      !(entity === "appointments" && session?.role==="buyer" && (f.key==="feedback" || (!record && f.key==="status"))) &&
       !(entity === "tickets" && record && (f.key === "message" || (council && f.key === "customerId"))) &&
       !(
         entity === "tickets" &&
@@ -256,7 +260,7 @@ export function EntityForm({
   return (
     <Modal title={title} onClose={onClose}>
       <p className="fine-print">
-        {entity==="appointments"&&"Giờ Việt Nam (UTC+7). "}Chỉ nhập dữ liệu giả lập. Không gửi thông tin ra ngoài trình duyệt.
+        {entity==="appointments"&&"Mỗi buổi 30 phút · bắt đầu 08:30–19:30 (UTC+7). "}Chỉ nhập dữ liệu giả lập. Không gửi thông tin ra ngoài trình duyệt.
       </p>
       {council && entity==="employees" && proposed && <details open className="panel">
         <summary>Quyền sau khi lưu · {values.active==="false"?"Tạm khóa":values.team}</summary>

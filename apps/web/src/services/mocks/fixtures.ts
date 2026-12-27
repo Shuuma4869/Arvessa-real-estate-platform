@@ -176,7 +176,13 @@ export function populateFixture(
     signed.status = "CONTRACT_COMPLETED";
     state.properties.find((p) => p.id === signed.propertyId)!.availability =
       "SOLD";
-    postSignature(state, signed, contractA204Id, now, "staff-finance");
+    // The inspected sample predates the handover milestone. Keep its cash history in that period.
+    const signedAt = now - 271 * 86_400_000;
+    const deposit = state.payments.find(p=>p.reservationId===heldA204)!;
+    deposit.createdAt = signedAt;
+    for(const entry of [...deposit.history,...signed.history]) entry.at = signedAt;
+    for(const row of state.ledger ?? []) if(row.paymentId===deposit.id) row.at = signedAt;
+    postSignature(state, signed, contractA204Id, signedAt, "staff-finance");
     state.handovers = [
       {
         id: "handover-A0204",
@@ -184,7 +190,9 @@ export function populateFixture(
         contractId: contractA204Id,
         propertyId: unitA204.id,
         buyerId: buyer.id,
-        scheduledDate: new Date(now + 2 * 86_400_000)
+        assignee: "staff-support",
+        readings:{keys:"3",power:"0126 kWh",water:"5 m³",equipment:"Bếp từ · AV-A0204-01, khóa cửa · AV-A0204-02 (mẫu)"},
+        scheduledDate: new Date(now - 15_000_000 + 7 * 3_600_000)
           .toISOString()
           .slice(0, 10),
         status: "INSPECTED",

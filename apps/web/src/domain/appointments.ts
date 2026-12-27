@@ -44,7 +44,7 @@ export function appointmentStatus(
     throw new Error("Không thể chuyển lịch hẹn sang trạng thái này.");
   const changed =
     previous &&
-    (Date.parse(previous.date) !== Date.parse(date) ||
+    (visitInstant(previous.date) !== visitInstant(date) ||
       previous.propertyId !== propertyId ||
       previous.customerId !== customerId ||
       previous.staff !== staff);
@@ -52,4 +52,17 @@ export function appointmentStatus(
     throw new Error("Lịch đã đóng hoặc check-in. Hãy tạo lịch mới.");
   if (changed && role === "buyer" && status === confirmed) return pending;
   return status;
+}
+
+// Legacy wall-clock strings without a zone are times at the sales office.
+export const visitDuration = 30 * 60_000;
+export function visitInstant(value: string) {
+  return Date.parse(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(value)
+    ? value + "+07:00" : value);
+}
+export function inOfficeHours(value: string) {
+  const local = new Date(visitInstant(value) + 7 * 3600000);
+  const minutes = local.getUTCHours() * 60 + local.getUTCMinutes();
+  return local.getUTCSeconds() === 0 && local.getUTCMilliseconds() === 0 &&
+    minutes >= 510 && minutes + visitDuration / 60000 <= 1200;
 }

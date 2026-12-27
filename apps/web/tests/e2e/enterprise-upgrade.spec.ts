@@ -92,10 +92,12 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     await capture(page, "r5-landing-mobile-390.png");
   });
 
-  test("Discover overhaul: 3 large project showcase cards, LuxurySelect & color-coded Stacking Plan", async ({ page }) => {
+  test("Discover overhaul: 3 compact project filters, LuxurySelect & color-coded Stacking Plan", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/discover", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".r5-project-showcase")).toBeVisible({ timeout: 15000 });
+    const projects = page.getByRole("navigation", {name:"Lọc nhanh theo dự án"});
+    await expect(projects).toBeVisible({ timeout: 15000 });
+    await expect(projects.getByRole("button")).toHaveCount(3);
     await page.waitForTimeout(700);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
     await capture(page, "r5-discover-1440.png");
@@ -111,7 +113,7 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     await capture(page, "r5-discover-stacking-1440.png");
   });
 
-  test("Signature Showroom: Garden T1-T2 cutaway, Penthouse popover, 360° Live View Firepit & Jacuzzi, Arrival", async ({
+  test("Signature Showroom: Garden T1-T2 cutaway, Penthouse popover, room preview and terrace, Arrival", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -127,7 +129,7 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     await page.waitForTimeout(900);
     await capture(page, "r5-showroom-garden-1440.png");
 
-    // Click pin 01 -> photoreal 360° Firepit Live View
+    // Click pin 01 -> interactive living room
     await page.locator(".sig-room-pin", { hasText: "01" }).first().click();
     await page.waitForTimeout(700);
     await capture(page, "r5-showroom-360-firepit-1440.png");
@@ -146,7 +148,7 @@ test.describe("ARVESSA Round 5 Ultra-Luxury E2E & Visual Verification", () => {
     expect(box).not.toBeNull();
     expect(box!.y).toBeGreaterThanOrEqual(60);
 
-    // Click pin 02 -> photoreal 360° Sky Spa Jacuzzi
+    // Click pin 02 -> editorial terrace preview
     await pin02.click();
     await page.waitForTimeout(700);
     await capture(page, "r5-showroom-360-jacuzzi-1440.png");

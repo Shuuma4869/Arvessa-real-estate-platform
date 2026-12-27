@@ -148,6 +148,7 @@ test("xuất báo cáo theo dự án và kỳ, lưu cấu hình quản trị qua
 }) => {
   await signIn(page, "manager");
   await page.goto("/management/dashboard");
+  await page.getByText("Tra cứu toàn kỳ · Tất cả dự án",{exact:true}).click();
   const stock = page.getByRole("link", { name: /Căn còn trống/ });
   const available = await stock.locator("strong").innerText();
   expect(Number(available)).toBeGreaterThan(0);

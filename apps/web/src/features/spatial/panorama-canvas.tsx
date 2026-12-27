@@ -1,4 +1,5 @@
 "use client";
+import { detailedLiving, livingSource, zoomDelta } from "./wheel";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import stationData from "./a0302-tour.json";
@@ -123,7 +124,7 @@ export default function PanoramaCanvas({
       const originStation = conceptStation(current);
       const origin = new THREE.Vector3(originStation.x, 1.55, originStation.z);
       const name = tourAsset || `${layout.beds}br`;
-      const full = revised?`/spatial-flagships/tour/v5/A0302-${room}-360.webp`:newLiving?"/spatial-flagships/tour/A0302-living-v4.webp":apartmentTour
+      const full = revised?`/spatial-flagships/tour/v5/A0302-${room}-360.webp`:newLiving?livingSource:apartmentTour
         ? `/spatial-flagships/tour/A0302-${room}-360.webp`
         : `/images/tours/${name}-${room}.webp`;
       const atelier = council && apartmentTour && editorial && !!station;
@@ -166,6 +167,7 @@ export default function PanoramaCanvas({
             ? 0
             : 1;
         renderer.domElement.style.visibility="";
+        renderer.domElement.dataset.yaw=String(yaw);
         renderer.domElement.dataset.room = room;
         renderer.domElement.dataset.panoramaWidth = String(
           (incoming.image as HTMLImageElement).naturalWidth,
@@ -190,8 +192,15 @@ export default function PanoramaCanvas({
           upgrade?.();
       };
       upgrade = () => {
-        if (atelier || revised || newLiving || !ready || detailed || renderer.capabilities.maxTextureSize < 4096)
+        if (atelier || revised || !ready || detailed || renderer.capabilities.maxTextureSize < 4096)
           return;
+        if (newLiving) {
+          const detail=detailedLiving(el.clientWidth,renderer.capabilities.maxTextureSize);
+          if(!detail)return;
+          detailed=true;
+          loader.load(detail,t=>display(t,false),undefined,()=>{ /* Keep the 4K source. */ });
+          return;
+        }
         detailed = true;
         if (!apartmentTour) {
           loader.load(
@@ -311,13 +320,15 @@ export default function PanoramaCanvas({
       pointers.delete(e.pointerId);
       down = null;
     };
+    let targetFov:number | undefined;
+    let lastZoom=0;
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * 0.04, 35, 95);
-      camera.updateProjectionMatrix();
+      targetFov = THREE.MathUtils.clamp((targetFov ?? camera.fov) + zoomDelta(e), 35, 95);
       invalidate();
     };
     zoomAction.current = (step) => {
+      targetFov=undefined;
       camera.fov = THREE.MathUtils.clamp(camera.fov - step * 12, 35, 95);
       camera.updateProjectionMatrix();
       invalidate();
@@ -368,6 +379,15 @@ export default function PanoramaCanvas({
     function animate() {
       frame = 0;
       if (!el || disposed) return;
+      if (targetFov !== undefined) {
+        const t=performance.now();
+        const gain=1-Math.exp(-Math.min(48,lastZoom?t-lastZoom:16)/46);
+        lastZoom=t;
+        camera.fov+=(targetFov-camera.fov)*gain;
+        if(Math.abs(targetFov-camera.fov)<.035){camera.fov=targetFov;targetFov=undefined;lastZoom=0;}
+        else invalidate();
+        camera.updateProjectionMatrix();
+      }
       camera.lookAt(
         Math.sin(yaw) * Math.cos(pitch),
         Math.sin(pitch),

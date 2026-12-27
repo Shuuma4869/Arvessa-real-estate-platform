@@ -1,8 +1,8 @@
 "use client";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff, ArrowUpRight, Search, Wrench } from "lucide-react";
+import { Eye, EyeOff, Search, Wrench } from "lucide-react";
 import { z } from "zod";
 import { activeStaff } from "@/domain/staff";
 import {
@@ -42,9 +42,25 @@ const ROLE_GROUPS: Array<{ label: string; items: Role[] }> = [
   { label: "Khách hàng", items: ["buyer"] },
 ];
 
+function AppointmentDestination() {
+  const params = useSearchParams();
+  const nextPage = params.get("next") ?? "";
+  const targetId = nextPage.startsWith("/appointments?")
+    ? new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property")
+    : null;
+  const destination = useDemo((state) =>
+    state.data.properties.find((p) => p.id === targetId),
+  );
+  return destination ? (
+    <p role="status" className="auth-destination-note">
+      Tiếp tục đặt lịch xem căn <strong>{destination.id}</strong> sau khi đăng nhập.
+    </p>
+  ) : null;
+}
+
 export default function AuthScreen({ mode }: { mode: string }) {
   const router = useRouter();
-  const params = useSearchParams();
+  const ready = useDemo((s) => s.ready);
   const sample = useDemo((s) => s.sample);
   const login = useDemo((s) => s.login);
   const run = useDemo((s) => s.run);
@@ -88,14 +104,6 @@ export default function AuthScreen({ mode }: { mode: string }) {
     }
   };
 
-  const nextPage = params.get("next") ?? "";
-  const targetId = nextPage.startsWith("/appointments?")
-    ? new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property")
-    : null;
-  const destination = useDemo((state) =>
-    state.data.properties.find((p) => p.id === targetId),
-  );
-
   const filteredGroups = useMemo(() => {
     const q = roleQuery.trim().toLocaleLowerCase("vi");
     if (!q) return ROLE_GROUPS;
@@ -118,7 +126,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
   ].filter(Boolean).length;
 
   const destinationRoute = (targetRole: Role) => {
-    const next = params.get("next");
+    const next = new URLSearchParams(window.location.search).get("next");
     if (next?.startsWith("/") && !next.startsWith("//") && !next.includes("\\")) {
       return next;
     }
@@ -206,7 +214,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
       <div className="auth-stage-scrim" aria-hidden="true" />
 
       <div className="auth-top-bar">
-        <BackButton href="/" tone="dark" label="Trang chủ" />
+        <BackButton href="/" tone="light" label="Trang chủ" />
         <Link href="/" aria-label="ARVESSA — Trang chủ">
           <img
             src={brand.inverse}
@@ -261,11 +269,9 @@ export default function AuthScreen({ mode }: { mode: string }) {
             </div>
           )}
 
-          {destination && (
-            <p role="status" className="auth-destination-note">
-              Tiếp tục đặt lịch xem căn <strong>{destination.id}</strong> sau khi đăng nhập.
-            </p>
-          )}
+          <Suspense fallback={null}>
+            <AppointmentDestination />
+          </Suspense>
 
           <form className="form-stack auth-compact-form" onSubmit={submit}>
             {mode === "sign-up" && (
@@ -345,6 +351,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
                   <span className="auth-field-caption">Vai trò trình diễn</span>
                   <select
                     aria-label="Vai trò trình diễn"
+                    disabled={!ready || busy}
                     value={role}
                     onChange={(e) => {
                       const next = e.target.value as Role;
@@ -403,7 +410,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
               </p>
             )}
 
-            <Button type="submit" disabled={busy} className="auth-submit-btn">
+            <Button type="submit" disabled={!ready || busy} className="auth-submit-btn">
               {busy
                 ? "Đang mở không gian…"
                 : mode === "sign-in"
@@ -521,32 +528,15 @@ export default function AuthScreen({ mode }: { mode: string }) {
           )}
 
           <p className="auth-footnote">
-            Phiên mô phỏng cục bộ (60 phút) · Không gửi dữ liệu ra máy chủ ngoài · {businessRoles.length} vai trò doanh nghiệp.
+            Phiên trải nghiệm 60 phút · {businessRoles.length} vai trò doanh nghiệp.
           </p>
         </section>
 
         {/* Secondary Architectural Editorial Showcase (Desktop side panel, below form on mobile) */}
         <aside className="auth-showcase-glass auth-brand-secondary">
-          <p className="auth-kicker">ARVESSA · ĐỒNG HÀNH TỪ BUỔI XEM NHÀ ĐẾN NGÀY NHẬN CHÌA KHÓA</p>
-          <h2>
-            Thông tin rõ ràng cho khách mua.
-            <br />
-            <em>Trách nhiệm mạch lạc cho từng đội ngũ.</em>
-          </h2>
-          <p className="auth-showcase-copy">
-            Khách hàng theo dõi đúng lịch tham quan, báo giá, tiến độ thanh toán và bàn giao theo từng mã căn. Đội ngũ kinh doanh, pháp chế, kế toán và đại lý xử lý công việc trên cùng một hồ sơ thống nhất.
-          </p>
-          <div className="auth-quick-preview-links">
-            <Link href="/projects">
-              Xem danh mục dự án <ArrowUpRight size={14} />
-            </Link>
-            <Link href="/showroom">
-              Mở Showroom 3D <ArrowUpRight size={14} />
-            </Link>
-            <Link href="/explorer?mode=aerial">
-              Tổng mặt bằng <ArrowUpRight size={14} />
-            </Link>
-          </div>
+          <p className="auth-kicker">Bộ sưu tập kiến trúc · 01</p>
+          <h2>The Stillwater</h2>
+          <p className="auth-showcase-copy">Sảnh đón · Phối cảnh minh họa</p>
         </aside>
       </div>
     </main>

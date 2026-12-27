@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin, Building2, Compass, Layers } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { compactMoney } from "@/domain/format";
-import { ArtImage } from "@/components/art-image";
+import Image from "next/image";
 import { BackButton } from "@/components/back-button";
 import { Badge } from "@/components/ui";
 
@@ -62,7 +62,7 @@ export default function ProjectsDirectory() {
       </header>
 
       <div className="projects-dir-grid">
-        {visibleProjects.map((project) => {
+        {visibleProjects.map((project, index) => {
           const units = data.properties.filter((u) => u.projectId === project.id);
           const available = units.filter((u) => u.availability === "AVAILABLE");
           const minPrice = units.length ? Math.min(...units.map((u) => u.price)) : 0;
@@ -80,14 +80,13 @@ export default function ProjectsDirectory() {
           return (
             <article key={project.id} className="project-dir-card">
               <Link href={`/projects/${project.id}`} className="project-dir-media">
-                <ArtImage
+                <Image
                   src={meta.image}
-                  projectId={project.id}
                   alt={`Phối cảnh minh họa ${project.name} — ${project.location}`}
                   width={1200}
                   height={750}
-                  loading="eager"
-                  fetchPriority="high"
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
                   sizes="(max-width: 900px) 100vw, 33vw"
                 />
                 <span className="project-dir-caption">Ảnh phối cảnh minh họa</span>

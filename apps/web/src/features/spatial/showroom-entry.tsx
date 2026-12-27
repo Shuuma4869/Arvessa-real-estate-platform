@@ -1,8 +1,24 @@
 "use client";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import FlagshipReview from "./flagship-review";
+import dynamic from "next/dynamic";
+import { TowerElevation } from "./tower-elevation";
 import SignatureShowroom from "./signature-showroom";
+
+const FlagshipReview = dynamic(() => import("./flagship-review"), {
+  loading: () => <ShowroomCover />,
+});
+
+function ShowroomCover() {
+  return (
+    <div className="sig-showroom" role="status" aria-label="Đang mở phòng trưng bày">
+      <div className="sig-stage sig-tower-stage">
+        <TowerElevation />
+        <div className="sig-tower-scrim" />
+      </div>
+    </div>
+  );
+}
 
 function ShowroomSwitch() {
   const params = useSearchParams();
@@ -21,28 +37,13 @@ function ShowroomSwitch() {
   if (hasWebGLParam) {
     return <FlagshipReview customer />;
   }
-  return <SignatureShowroom />;
+  const sample=params.get("sample") ?? undefined;
+  return <SignatureShowroom initialUnit={sample}/>;
 }
 
 export function ShowroomEntry() {
   return (
-    <Suspense
-      fallback={
-        <div
-          style={{
-            minHeight: "100vh",
-            display: "grid",
-            placeItems: "center",
-            background: "#111418",
-            color: "#f8f7f4",
-            fontSize: "0.95rem",
-            letterSpacing: "0.08em",
-          }}
-        >
-          ĐANG TẢI PHÒNG TRƯNG BÀY THE STILLWATER…
-        </div>
-      }
-    >
+    <Suspense fallback={<ShowroomCover />}>
       <ShowroomSwitch />
     </Suspense>
   );

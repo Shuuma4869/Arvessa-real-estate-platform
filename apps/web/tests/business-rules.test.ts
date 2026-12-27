@@ -104,13 +104,24 @@ describe("ARVESSA Enterprise Business Rules", () => {
       executeCommand(state, { type: "handover", id: handover.id, action: "complete-delivery" }, support, now),
     ).toThrow(/422/);
 
-    // Support resolves snag -> delivery succeeds with 24-month warranty
+    // Repair alone does not authorize delivery.
     state = executeCommand(
       state,
       { type: "handover", id: handover.id, action: "resolve-snag", snagId: highSnag.id },
       support,
       now,
     ).state;
+    expect(()=>executeCommand(state,{type:"handover",id:handover.id,action:"complete-delivery"},support,now)).toThrow(/422/);
+    for (const item of state.handovers![0].snags){
+      if(item.status==="OPEN")state=executeCommand(state,{type:"handover",id:handover.id,action:"resolve-snag",snagId:item.id},support,now).state;
+      state=executeCommand(state,{type:"handover",id:handover.id,action:"accept-snag",snagId:item.id},buyer,now).state;
+    }
+    const reopen={type:"handover" as const,id:handover.id,action:"reopen-snag" as const,snagId:highSnag.id,note:"Cửa chưa kín"};
+    expect(()=>executeCommand(state,reopen,{...buyer,id:"other"},now)).toThrow(/403/);
+    state=executeCommand(state,reopen,buyer,now).state;
+    expect(()=>executeCommand(state,{type:"handover",id:handover.id,action:"complete-delivery"},support,now)).toThrow(/422/);
+    state=executeCommand(state,{...reopen,action:"resolve-snag"},support,now).state;
+    state=executeCommand(state,{...reopen,action:"accept-snag"},buyer,now).state;
     state = executeCommand(state, { type: "handover", id: handover.id, action: "complete-delivery" }, support, now).state;
     expect(state.handovers![0].status).toBe("DELIVERED");
     expect(state.handovers![0].warrantyUntil).toBeGreaterThan(now + 700 * 86_400_000);

@@ -236,6 +236,7 @@ export function ResidenceExperience({ property: p }: { property: Property }) {
             />
           ) : mode === "dollhouse" ? (
             <Dollhouse
+              unitId={p.id}
               layout={layout}
               selected={room}
               onSelect={choose}

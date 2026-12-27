@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -20,26 +20,45 @@ import {
 } from "lucide-react";
 import { useDemo } from "@/services/store";
 import { compactMoney, dateTime, money } from "@/domain/format";
-import { openOpportunity } from "@/domain/operations";
+import { buyerDues, buyerJourney, openOpportunity } from "@/domain/operations";
 import { balance, confirmed } from "@/domain/payment-balance";
 import { statusNames } from "@/domain/reservation";
 import { roleCatalog, Role, Scope } from "@/domain/types";
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, Modal } from "@/components/ui";
+import { allocationActive, projectedCommission } from "@/domain/allocations";
 import { useNow } from "@/lib/use-now";
 
-type PeriodKey = "7d" | "30d" | "q4" | "all";
+import { deskScope, leadActivity, type PeriodKey } from "@/domain/desk-scope";
 type SalesView = "table" | "kanban" | "calendar";
 
 export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
-  const { data, session, run, notify } = useDemo();
+  const { data, session, run, notify, journey, sample } = useDemo();
   const now = useNow();
   const role: Role = session?.role ?? "buyer";
   const meta = roleCatalog[role];
 
-  const [period, setPeriod] = useState<PeriodKey>("30d");
-  const [projectFilter, setProjectFilter] = useState<string>("");
-  const [salesView, setSalesView] = useState<SalesView>("table");
+  const storageKey=["arvessa.desk",sample,scope,role,session?.id].join(".");
+  const [view,setView]=useState(()=>{
+    const defaults={period:"all" as PeriodKey,projectFilter:"",salesView:"table" as SalesView};
+    try {
+      const saved=JSON.parse(sessionStorage.getItem(storageKey) || "{}");
+      if (["all","7d","30d","q4"].includes(saved.period)) defaults.period=saved.period;
+      if (["table","kanban","calendar"].includes(saved.salesView)) defaults.salesView=saved.salesView;
+      if (data.projects.some(p=>p.id===saved.projectFilter)) defaults.projectFilter=saved.projectFilter;
+    } catch { /* Browser storage may be unavailable. */ }
+    return defaults;
+  });
+  const {period,projectFilter,salesView}=view;
+  function updateView(change:Partial<typeof view>){
+    const next={...view,...change};
+    setView(next);
+    setDrawerLeadId("");
+    setFeedback("");
+    try { sessionStorage.setItem(storageKey,JSON.stringify(next)); } catch { /* Memory only */ }
+  }
+  const setSalesView=(salesView:SalesView)=>updateView({salesView});
   const [drawerLeadId, setDrawerLeadId] = useState<string>("");
+  const [detail,setDetail]=useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [newPropUnit, setNewPropUnit] = useState("A0302");
@@ -66,42 +85,26 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
     }
   };
 
-  const scopedProps = useMemo(
-    () =>
-      data.properties.filter(
-        (p) => !projectFilter || p.projectId === projectFilter,
-      ),
-    [data.properties, projectFilter],
-  );
-  const scopedOpps = useMemo(
-    () =>
-      data.opportunities.filter(
-        (o) =>
-          (!projectFilter ||
-            data.properties.find((p) => p.id === o.propertyId)?.projectId ===
-              projectFilter) &&
-          (role !== "sales" || o.assignee === session?.id),
-      ),
-    [data.opportunities, data.properties, projectFilter, role, session?.id],
-  );
-
+  const seller = role === "sales" ? session?.id : undefined;
+  const desk = deskScope(data, projectFilter, period, now, seller);
+  const { properties: scopedProps, opportunities: scopedOpps, variances: reconciliations } = desk;
   const signedValue = scopedOpps
     .filter((o) => o.stage === "Thành công" || o.stage === "Hợp đồng")
     .reduce((s, o) => s + o.amount, 0);
   const openPipelineValue = scopedOpps
     .filter(openOpportunity)
     .reduce((s, o) => s + o.amount, 0);
-  const confirmedCash = data.payments
+  const confirmedCash = desk.payments
     .filter(confirmed)
     .reduce((s, p) => s + balance(p), 0);
-  const reconciliations = data.reconciliations ?? [];
+
   const pendingVariances = reconciliations.filter(
-    (r) => r.status === "PENDING_RECONCILIATION",
+    (r) => r.status !== "MATCHED",
   );
   const totalVarianceDelta = reconciliations
     .filter((r) => r.status !== "MATCHED")
     .reduce((s, r) => s + r.deltaAmount, 0);
-  const priceProposals = data.priceProposals ?? [];
+  const priceProposals = ["manager","executive"].includes(role) ? desk.proposals : data.priceProposals ?? [];
   const agencyAllocations = data.agencyAllocations ?? [];
   const leadDuplicates = data.leadDuplicates ?? [];
   const accessRequests = data.accessRequests ?? [];
@@ -113,18 +116,18 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
   const absorptionPct = scopedProps.length
     ? Math.round((absorbedCount / scopedProps.length) * 100)
     : 0;
-  const expiringHolds = data.reservations.filter(
+  const expiringHolds = desk.holds.filter(
     (r) =>
       ["TEMPORARILY_HELD", "EXTENSION_REQUESTED"].includes(r.status) &&
       r.expiresAt > now,
   );
-  const pendingApprovals = data.approvals.filter((a) => a.status === "PENDING");
+  const pendingApprovals = desk.approvals;
 
   const periodLabel = {
     "7d": "7 ngày gần nhất",
     "30d": "30 ngày gần nhất",
     q4: "Quý 4/2026",
-    all: "Toàn bộ kỳ demo",
+    all: "Toàn kỳ",
   }[period];
 
   const renderHeaderStrip = ({
@@ -145,12 +148,12 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
         <p className="md-role-mission">{meta.mission}</p>
       </div>
       <div className="md-desk-controls">
-        {showFilters && (
+        {showFilters && ["leader","sales","finance","finance_controller","manager","executive"].includes(role) && (
           <>
             <select
               aria-label="Kỳ theo dõi"
               value={period}
-              onChange={(e) => setPeriod(e.target.value as PeriodKey)}
+              onChange={(e) => updateView({period:e.target.value as PeriodKey})}
             >
               <option value="7d">7 ngày</option>
               <option value="30d">30 ngày</option>
@@ -160,15 +163,16 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <select
               aria-label="Phạm vi dự án"
               value={projectFilter}
-              onChange={(e) => setProjectFilter(e.target.value)}
+              onChange={(e) => updateView({projectFilter:e.target.value})}
             >
-              <option value="">Tất cả 3 dự án</option>
+              <option value="">Tất cả dự án</option>
               {data.projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
             </select>
+            {(period!=="all"||projectFilter) && <button type="button" className="button secondary" onClick={()=>updateView({period:"all",projectFilter:""})}>Xóa bộ lọc</button>}
           </>
         )}
         {primaryAction && (
@@ -182,59 +186,71 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
 
   // R01 Ban điều hành & R02 Giám đốc kinh doanh — Midday Executive + Approvals
   if (role === "executive" || role === "manager") {
+    const rows:Record<string,string[]>={
+      "Cơ hội đến bước hợp đồng": scopedOpps.filter(o=>["Thành công","Hợp đồng"].includes(o.stage)).map(o=>[o.propertyId,o.name,o.expectedDate,money(o.amount)].join(" · ")),
+      "Giỏ hàng hiện tại":scopedProps.map(p=>[p.id,statusNames[p.availability],money(p.price)].join(" · ")),
+      "Cọc và chứng từ": [
+        ...desk.payments.filter(confirmed).map(p=>[data.reservations.find(r=>r.id===p.reservationId)?.propertyId,"Cọc",dateTime(p.createdAt),money(balance(p))].join(" · ")),
+        ...pendingVariances.map(v=>[v.propertyId,v.receiptRef,"Chênh lệch",money(-v.deltaAmount)].join(" · ")),
+      ],
+      "Lệnh giữ và ngoại lệ":[...expiringHolds.map(r=>r.propertyId+" · Hết hạn "+dateTime(r.expiresAt)),
+        ...pendingApprovals.map(a=>a.reason),
+        ...priceProposals.filter(p=>p.status==="LEGAL_CHECKED").map(p=>p.propertyId+" · "+p.reason)],
+    };
     const targetVnd = projectFilter ? 35_000_000_000 : 80_000_000_000;
     const progressPct = Math.min(100, Math.round((signedValue / targetVnd) * 100));
     const actionablePrices = priceProposals.filter(
       (p) => p.status === "LEGAL_CHECKED",
     );
     return (
-      <section className="md-desk" aria-label="Bàn điều hành kinh doanh chuẩn Midday">
-        {renderHeaderStrip({
-          primaryAction: {
-            label: `Mở chờ duyệt (${pendingApprovals.length + actionablePrices.length})`,
-            href: "/management/approvals",
-          },
-        })}
+      <section className="md-desk" aria-label="Điều hành kinh doanh">
+        {renderHeaderStrip({primaryAction:{label:"Trung tâm phê duyệt",href:"/management/approvals"}})}
+        <small>Cơ hội theo ngày dự kiến · Cọc theo ngày thu · Đề nghị và đối soát theo hoạt động gần nhất</small>
+        {detail && <Modal title={detail} onClose={()=>setDetail("")}>
+          <p>{periodLabel} · {data.projects.find(p=>p.id===projectFilter)?.name ?? "Tất cả dự án"}</p>
+          {!rows[detail]?.length && <p>Chưa có bản ghi phù hợp.</p>}
+          {rows[detail]?.map((row,i)=><p className="record-sheet" key={i}>{row}</p>)}
+        </Modal>}
         {feedback && <p className="md-feedback" role="status">{feedback}</p>}
 
         <div className="md-kpi-grid">
-          <Link className="md-kpi-card" href="/crm/pipeline">
-            <small>GIÁ TRỊ ĐÃ KÝ &amp; HỢP ĐỒNG · {periodLabel.toUpperCase()}</small>
+          <button type="button" className="md-kpi-card" onClick={()=>setDetail("Cơ hội đến bước hợp đồng")}>
+            <small>CƠ HỘI ĐẾN BƯỚC HỢP ĐỒNG · {periodLabel.toUpperCase()}</small>
             <strong title={money(signedValue)}>{compactMoney(signedValue)}</strong>
             <p>
               Đạt <b>{progressPct}%</b> so với chỉ tiêu mẫu {compactMoney(targetVnd)} ({money(signedValue)}).
             </p>
             <span>Mở danh sách cơ hội →</span>
-          </Link>
-          <Link className="md-kpi-card" href="/management/inventory">
-            <small>HẤP THỤ GIỎ HÀNG (ĐÃ CỌC + ĐÃ BÁN / TỔNG)</small>
+          </button>
+          <button type="button" className="md-kpi-card" onClick={()=>setDetail("Giỏ hàng hiện tại")}>
+            <small>GIỎ HIỆN TẠI · ĐÃ CỌC HOẶC BÁN</small>
             <strong>
               {absorbedCount} / {scopedProps.length} căn ({absorptionPct}%)
             </strong>
             <p>
               Còn trống <b>{availableCount}</b> căn · Tách riêng với lượt giữ chỗ tạm thời.
             </p>
-            <span>Mở bảng hàng theo đợt →</span>
-          </Link>
-          <Link className="md-kpi-card" href="/crm/reports">
-            <small>THỰC THU SO VỚI DỰ BÁO ĐÃ KÝ</small>
+            <span>Xem tình trạng từng căn →</span>
+          </button>
+          <button type="button" className="md-kpi-card" onClick={()=>setDetail("Cọc và chứng từ")}>
+            <small>CỌC THỰC THU TRONG KỲ</small>
             <strong title={money(confirmedCash)}>{compactMoney(confirmedCash)}</strong>
             <p>
               Dự báo mở {compactMoney(openPipelineValue)} · Lệch chưa khớp{" "}
-              <b className="md-delta-neg">{money(totalVarianceDelta)}</b>.
+              <b className="md-delta-neg">{money(-totalVarianceDelta)}</b>.
             </p>
             <span>Truy ngược khoản lệch →</span>
-          </Link>
-          <Link className="md-kpi-card" href="/crm/reservations">
+          </button>
+          <button type="button" className="md-kpi-card" onClick={()=>setDetail("Lệnh giữ và ngoại lệ")}>
             <small>GIỮ CHỖ SẮP HẾT &amp; ĐỀ NGHỊ NGOẠI LỆ</small>
             <strong>
               {expiringHolds.length} giữ · {actionablePrices.length + pendingApprovals.length} duyệt
             </strong>
             <p>
-              Hạn mức duyệt giá {role === "executive" ? "Toàn quyền TGĐ" : "Tối đa 500 triệu ₫ (trên 500tr chuyển R01)"}.
+              Hạn mức duyệt giá {role === "executive" ? "Toàn quyền TGĐ" : "500 triệu ₫ · Vượt mức chuyển Ban điều hành"}.
             </p>
             <span>Xem lệnh giữ &amp; hạn mức →</span>
-          </Link>
+          </button>
         </div>
 
         <div className="md-exec-split">
@@ -257,10 +273,10 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.projects.map((proj) => {
+                  {data.projects.filter(p=>!projectFilter || projectFilter===p.id).map((proj) => {
                     const pUnits = data.properties.filter((u) => u.projectId === proj.id);
                     const pAvail = pUnits.filter((u) => u.availability === "AVAILABLE").length;
-                    const pOpen = data.opportunities
+                    const pOpen = scopedOpps
                       .filter(
                         (o) =>
                           openOpportunity(o) &&
@@ -286,8 +302,8 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                           {compactMoney(pOpen)}
                         </td>
                         <td className="num">
-                          {pVar > 0 ? (
-                            <span className="md-delta-neg">-{money(pVar)}</span>
+                          {pVar !== 0 ? (
+                            <span className="md-delta-neg">{pVar<0?"Thu dư ":""}{money(-pVar)}</span>
                           ) : (
                             "0 ₫"
                           )}
@@ -334,7 +350,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                       </small>
                       <div className="md-decision-actions">
                         <Button
-                          disabled={busy}
+                          disabled={busy || (role==="manager" && exceedsR02)}
                           onClick={() =>
                             void exec({
                               type: "price-proposal",
@@ -347,7 +363,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                             })
                           }
                         >
-                          Phê duyệt giá
+                          {role==="manager" && exceedsR02 ? "Chờ Ban điều hành duyệt" : "Phê duyệt giá"}
                         </Button>
                         <Button
                           className="secondary"
@@ -379,7 +395,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
   if (role === "finance" || role === "finance_controller") {
     const dueTotal = reconciliations.reduce((s, r) => s + r.dueAmount, 0);
     const receivedTotal = reconciliations.reduce((s, r) => s + r.receivedAmount, 0);
-    const refundWaiting = data.payments.filter(
+    const refundWaiting = desk.payments.filter(
       (p) => p.status === "REFUND_REQUESTED" || p.status === "REFUND_APPROVED",
     );
     return (
@@ -394,35 +410,35 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
 
         <div className="md-kpi-grid md-kpi-5">
           <div className="md-kpi-card">
-            <small>PHẢI THU KỲ ĐẾN HẠN</small>
+            <small>GIÁ TRỊ ĐỐI CHIẾU</small>
             <strong title={money(dueTotal)}>{money(dueTotal)}</strong>
-            <p>Đợt thanh toán theo hợp đồng hiệu lực</p>
+            <p>Theo chứng từ, chưa phân bổ vào hợp đồng</p>
           </div>
           <div className="md-kpi-card">
-            <small>THỰC THU ĐÃ GHI NHẬN</small>
-            <strong title={money(receivedTotal + confirmedCash)}>
+            <small>BÁO CÓ TRÊN CHỨNG TỪ</small>
+            <strong title={money(receivedTotal)}>
               {money(receivedTotal)}
             </strong>
             <p>Cọc đã xác nhận riêng: {money(confirmedCash)}</p>
           </div>
           <a className="md-kpi-card is-alert" href="#variance-desk">
-            <small>CHỜ ĐỐI SOÁT CHÊNH LỆCH</small>
+            <small>PHIẾU CHƯA KHỚP</small>
             <strong>
-              {pendingVariances.length} khoản · -{money(totalVarianceDelta)}
+              {pendingVariances.length} khoản · {money(-totalVarianceDelta)}
             </strong>
-            <p>Chênh lệch công nợ (không tự chuyển thành hoàn tiền)</p>
+            <p>Chênh lệch ròng của các phiếu đang mở</p>
             <span>Mở đúng khoản chênh lệch ↓</span>
           </a>
           <Link className="md-kpi-card" href="/crm/payments">
             <small>QUÁ HẠN / CHỜ XÁC MINH CỌC</small>
             <strong>
-              {data.payments.filter((p) => p.status === "VERIFICATION").length} giao dịch
+              {desk.payments.filter((p) => p.status === "VERIFICATION").length} giao dịch
             </strong>
             <p>Chứng từ đặt cọc cần đối chiếu</p>
             <span>Xem chứng từ cọc →</span>
           </Link>
           <Link className="md-kpi-card" href="/management/approvals">
-            <small>HÀNG ĐỢI HOÀN TIỀN (MAKER-CHECKER)</small>
+            <small>HÀNG ĐỢI HOÀN TIỀN</small>
             <strong>{refundWaiting.length} hồ sơ</strong>
             <p>Tách biệt danh tính lập (R11) &amp; duyệt (R12)</p>
             <span>Mở trung tâm duyệt →</span>
@@ -432,12 +448,12 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
         <div id="variance-desk" className="md-card">
           <div className="md-card-head">
             <h2>
-              <Wallet size={17} /> Đối chiếu chênh lệch thanh toán theo kỳ (Mẫu 500tr / 480tr)
+              <Wallet size={17} /> Đối chiếu chứng từ · {periodLabel}
             </h2>
             <small>
               {role === "finance"
                 ? "R11 Kế toán đối chiếu — không tự duyệt hoàn"
-                : "R12 Kiểm soát tài chính — chặn tự duyệt theo personId kể cả khi đổi vai"}
+                : "Kiểm soát độc lập sau khi kế toán đối chiếu"}
             </small>
           </div>
           <div className="table-scroll">
@@ -446,7 +462,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                 <tr>
                   <th>Chứng từ / Kỳ</th>
                   <th>Mã căn &amp; Khách</th>
-                  <th className="num">Phải thu đợt</th>
+                  <th className="num">Đối chiếu</th>
                   <th className="num">Chứng từ đến</th>
                   <th className="num">Chênh lệch</th>
                   <th>Trạng thái</th>
@@ -454,6 +470,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                 </tr>
               </thead>
               <tbody>
+                {!reconciliations.length && <tr><td colSpan={7}>Không có chứng từ trong phạm vi đã chọn.</td></tr>}
                 {reconciliations.map((v) => {
                   const buyerName =
                     data.customers.find((c) => c.id === v.buyerId)?.name ?? v.buyerId;
@@ -472,6 +489,8 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                       <td className="num">
                         {v.deltaAmount > 0 ? (
                           <strong className="md-delta-neg">-{money(v.deltaAmount)}</strong>
+                        ) : v.deltaAmount < 0 ? (
+                          <strong className="md-delta-neg">Thu dư {money(-v.deltaAmount)}</strong>
                         ) : (
                           <strong className="md-delta-pos">0 ₫ (Khớp đủ)</strong>
                         )}
@@ -486,34 +505,35 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                                 ? "Đã khớp đủ"
                                 : "Đang giữ đối soát"}
                         </Badge>
-                        {v.approvedBy && <small>Đã kiểm soát độc lập</small>}
+                        {v.approvedBy && v.handledBy && v.status!=="PENDING_RECONCILIATION" && <small>Đã kiểm soát độc lập</small>}
+                        <details><summary>Lịch sử · {v.history.length}</summary>{v.history.map((entry,i)=><p key={i}>{dateTime(entry.at)} · {entry.actor} · {entry.text}</p>)}</details>
                       </td>
                       <td>
                         <div className="md-inline-actions">
                           {role === "finance" && v.status === "PENDING_RECONCILIATION" && (
                             <>
                               <Button
-                                disabled={busy}
+                                disabled={busy || !v.allowPartial || v.deltaAmount<=0 || v.receivedAmount<=0}
                                 onClick={() =>
                                   void exec({
-                                    type: "reconcile-variance",
+                                    type: "reconcile-variance", revision: v.history.length,
                                     action: "confirm-partial",
                                     id: v.id,
                                     key: `partial-${v.id}`,
                                   })
                                 }
                               >
-                                Xác nhận 1 phần (còn 20tr)
+                                Xác nhận 1 phần · {money(v.receivedAmount)}
                               </Button>
                               <Button
                                 className="secondary"
                                 disabled={busy}
                                 onClick={() =>
                                   void exec({
-                                    type: "reconcile-variance",
+                                    type: "reconcile-variance", revision: v.history.length,
                                     action: "hold-variance",
                                     id: v.id,
-                                    note: "Thiếu 20.000.000 ₫ so với đợt 1, chờ bổ sung UNC",
+                                    note: `Chờ bổ sung chứng từ · chênh lệch ${money(v.deltaAmount)}`,
                                   })
                                 }
                               >
@@ -521,26 +541,27 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                               </Button>
                             </>
                           )}
-                          {role === "finance" && v.status === "PARTIAL_CONFIRMED" && (
+                          {role === "finance" && v.deltaAmount > 0 && ["PARTIAL_CONFIRMED","DISPUTED"].includes(v.status) && (
                             <Button
                               disabled={busy}
                               onClick={() =>
                                 void exec({
-                                  type: "reconcile-variance",
+                                  type: "reconcile-variance", revision: v.history.length,
                                   action: "match-full",
                                   id: v.id,
                                 })
                               }
                             >
-                              Ghi nhận phần còn thiếu 20tr
+                              Bổ sung {money(v.deltaAmount)}
                             </Button>
                           )}
-                          {role === "finance_controller" && !v.approvedBy && (
+                          {role==="finance_controller" && !v.handledBy && <small>Chờ kế toán đối chiếu</small>}
+                          {role === "finance_controller" && !!v.handledBy && ["PARTIAL_CONFIRMED","MATCHED"].includes(v.status) && !v.approvedBy && (
                             <Button
                               disabled={busy}
                               onClick={() =>
                                 void exec({
-                                  type: "reconcile-variance",
+                                  type: "reconcile-variance", revision: v.history.length,
                                   action: "approve-controller",
                                   id: v.id,
                                   note: "Kiểm soát tài chính xác nhận đối chiếu độc lập",
@@ -570,32 +591,19 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
 
   // R04 Sales & R03 Leader — Twenty CRM Saved Views (Table / Kanban / Calendar) + Side Record Drawer
   if (role === "sales" || role === "leader") {
-    const visibleLeads = data.leads.filter(
-      (l) => role === "leader" || l.assignee === session?.id,
-    );
-    const activeLead =
-      visibleLeads.find((l) => l.id === drawerLeadId) ?? null;
-    const activeUnit = activeLead
-      ? data.properties.find((p) => p.id === activeLead.propertyId)
-      : null;
-    const activeVisits = activeLead
-      ? data.appointments.filter(
-          (a) =>
-            a.customerId === activeLead.customerId ||
-            a.propertyId === activeLead.propertyId,
-        )
-      : [];
-    const activeQuotes = activeLead
-      ? (data.quotes ?? []).filter((q) => q.unit === activeLead.propertyId)
-      : [];
-
+    const visibleLeads = desk.leads;
+    const activeLead = visibleLeads.find(l=>l.id===drawerLeadId);
+    const activeUnit = data.properties.find(p=>p.id===activeLead?.propertyId);
+    const {visits:activeVisits, quotes:activeQuotes} = activeLead
+      ? leadActivity(data, activeLead, seller) : {visits:[],quotes:[]};
     return (
-      <section className="md-desk" aria-label="Bàn làm việc kinh doanh chuẩn Twenty CRM">
+      <section className="md-desk" aria-label="Hồ sơ kinh doanh">
         {renderHeaderStrip({
-          primaryAction: { label: "Tạo khách tiềm năng", href: "/crm/leads?create=1" },
+          primaryAction: { label: "Thêm khách", href: "/crm/leads?create=1" },
         })}
         {feedback && <p className="md-feedback" role="status">{feedback}</p>}
 
+        <small>Hồ sơ theo hoạt động gần nhất · Cơ hội theo ngày dự kiến · Lịch theo ngày hẹn (UTC+7)</small>
         <div className="tw-view-bar">
           <div className="tw-view-tabs" role="tablist" aria-label="Chế độ xem hồ sơ cùng nguồn dữ liệu">
             <button
@@ -620,12 +628,12 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
               aria-selected={salesView === "calendar"}
               onClick={() => setSalesView("calendar")}
             >
-              <CalendarDays size={14} /> Lịch &amp; hạn giữ ({data.appointments.length})
+              <CalendarDays size={14} /> Lịch hẹn ({desk.visits.length})
             </button>
           </div>
           <div className="tw-view-meta">
             <span>
-              <Filter size={13} /> Một nguồn dữ liệu duy nhất · giữ nguyên ngữ cảnh khi mở chi tiết
+              <Filter size={13} /> {periodLabel} · {data.projects.find(p=>p.id===projectFilter)?.name ?? "Tất cả dự án"}
             </span>
           </div>
         </div>
@@ -693,7 +701,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
 
             {salesView === "kanban" && (
               <div className="tw-kanban-row">
-                {["Tư vấn", "Tham quan", "Đặt cọc", "Hợp đồng", "Thành công"].map(
+                {Array.from(new Set(["Tư vấn", "Tham quan", "Đặt cọc", "Hợp đồng", "Thành công", ...scopedOpps.map(o=>o.stage)])).map(
                   (stage) => {
                     const cards = scopedOpps.filter((o) => o.stage === stage);
                     return (
@@ -725,7 +733,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
 
             {salesView === "calendar" && (
               <div className="tw-timeline-list">
-                {data.appointments.map((a) => {
+                {desk.visits.map((a) => {
                   const cust =
                     data.customers.find((c) => c.id === a.customerId)?.name ??
                     a.customerId;
@@ -783,10 +791,15 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                   <dd>{activeVisits.length} lịch</dd>
                 </div>
                 <div>
-                  <dt>Báo giá hiện hành</dt>
+                  <dt>Báo giá theo lịch</dt>
                   <dd>{activeQuotes.length} bản</dd>
                 </div>
               </dl>
+              {activeVisits.map(a=><details key={a.id}>
+                <summary>{dateTime(a.date)} · {a.status}</summary>
+                <Link href={"/crm/appointments?visit="+encodeURIComponent(a.id)}>Mở lịch {a.propertyId} ↗</Link>
+                {activeQuotes.filter(q=>q.visit===a.id).map(q=><p key={q.id}>Báo giá v{q.version} · {money(q.price)} · Hạn {dateTime(q.expires)}</p>)}
+              </details>)}
               <p className="tw-drawer-note">{activeLead.notes}</p>
               <div className="tw-drawer-actions">
                 <Link
@@ -1036,14 +1049,14 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
   // R09 Channel Manager & R17 External Agency Partner (E08 Strict Isolation)
   if (role === "channel_manager" || role === "agency") {
     const myAgencyId = session?.agencyId;
-    const visibleAllocs =
-      role === "agency"
-        ? agencyAllocations.filter(
-            (a) => a.agencyId === myAgencyId && a.status === "ACTIVE",
-          )
-        : agencyAllocations;
-    const myUnitIds = new Set(visibleAllocs.flatMap((a) => a.propertyIds));
-    const visibleUnits = data.properties.filter((p) => myUnitIds.has(p.id));
+    const activeAllocs = agencyAllocations.filter(a=>allocationActive(a,now) &&
+      (role!=="agency" || a.agencyId===myAgencyId));
+    const visibleAllocs = role==="agency" ? activeAllocs : agencyAllocations;
+    const visibleUnits = data.properties.filter(p=>activeAllocs.some(a=>
+      a.projectId===p.projectId && a.propertyIds.includes(p.id)));
+    const selectedUnit=visibleUnits.find(p=>p.id===agencyUnitId)?.id ?? visibleUnits[0]?.id ?? "";
+    const expires = activeAllocs.map(a=>a.validUntil).sort()[0];
+    const validContact=agencyLeadName.trim().length>=2 && /^(?:0|\+84)[35789]\d{8}$/.test(agencyLeadPhone.trim().replace(/[ .-]/g,""));
     const myLeads =
       role === "agency"
         ? data.leads.filter((l) => l.agencyId === myAgencyId)
@@ -1060,8 +1073,8 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <strong>{visibleUnits.length} căn</strong>
             <p>
               {role === "agency"
-                ? `Cô lập tuyệt đối theo đơn vị ${session?.name}`
-                : `${agencyAllocations.filter((a) => a.status === "ACTIVE").length} hợp đồng phân giỏ đang mở`}
+                ? `Phân phối bởi ${session?.name}`
+                : `${activeAllocs.length} hợp đồng phân giỏ đang mở`}
             </p>
           </div>
           <div className="md-kpi-card">
@@ -1073,17 +1086,17 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <small>HOA HỒNG KÊNH DỰ KIẾN (DEMO)</small>
             <strong>
               {compactMoney(
-                visibleUnits.reduce((s, u) => s + Math.round(u.price * 0.02), 0),
+                projectedCommission(activeAllocs,visibleUnits),
               )}
             </strong>
-            <p>Tính theo chính sách mẫu 2,0% trên giỏ ủy quyền</p>
+            <p>Theo đơn giá và tỷ lệ trong từng hợp đồng còn hiệu lực. Chưa ghi nhận chi trả.</p>
           </div>
           <div className="md-kpi-card">
             <small>HIỆU LỰC ỦY QUYỀN</small>
             <strong>
-              {visibleAllocs[0]?.validUntil ?? "Không còn giỏ hiệu lực"}
+              {expires ? expires.split("-").reverse().join("/") : "Không còn giỏ hiệu lực"}
             </strong>
-            <p>Thu hồi hoặc hết hạn sẽ lập tức đóng quyền đăng ký</p>
+            <p>Ngày hết hạn gần nhất · Giờ Việt Nam</p>
           </div>
         </div>
 
@@ -1101,7 +1114,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <div className="md-inline-form" style={{ marginBottom: 16 }}>
               <select
                 aria-label="Chọn căn thuộc giỏ đại lý"
-                value={agencyUnitId}
+                value={selectedUnit} disabled={!visibleUnits.length}
                 onChange={(e) => setAgencyUnitId(e.target.value)}
               >
                 {visibleUnits.map((u) => (
@@ -1109,7 +1122,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                     {u.id} · {compactMoney(u.price)} ({statusNames[u.availability]})
                   </option>
                 ))}
-                <option value="C0201">C0201 (Thử căn ngoài phạm vi đại lý — phải bị chặn)</option>
+                {!visibleUnits.length && <option value="">Chưa có căn được ủy quyền</option>}
               </select>
               <input
                 aria-label="Họ tên khách hàng đại lý đăng ký"
@@ -1123,15 +1136,16 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                 value={agencyLeadPhone}
                 onChange={(e) => setAgencyLeadPhone(e.target.value)}
               />
+              {(agencyLeadName||agencyLeadPhone)&&!validContact && <small role="status">Nhập họ tên và số di động Việt Nam hợp lệ.</small>}
               <Button
-                disabled={busy}
+                disabled={busy || !selectedUnit || !validContact}
                 onClick={() =>
                   void exec({
                     type: "agency-allocation",
                     action: "register-lead",
-                    propertyId: agencyUnitId,
-                    leadName: agencyLeadName || "Khách mẫu đại lý",
-                    leadPhone: agencyLeadPhone || "0900112233",
+                    propertyId: selectedUnit,
+                    leadName: agencyLeadName.trim(),
+                    leadPhone: agencyLeadPhone.trim().replace(/[ .-]/g,""),
                   })
                 }
               >
@@ -1165,10 +1179,11 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                       {a.validFrom} → {a.validUntil}
                     </td>
                     <td>
-                      <Badge>{a.status}</Badge>
+                      <Badge>{a.status==="REVOKED"?"Đã thu hồi":allocationActive(a,now)?"Đang mở":a.status==="EXPIRED"||Date.parse(a.validUntil+"T23:59:59.999+07:00")<now?"Hết hạn":"Chưa đến kỳ"}</Badge>
+                      <small>{(a.commissionBps/100).toLocaleString("vi-VN")}%</small>
                     </td>
                     <td>
-                      {role === "channel_manager" && a.status === "ACTIVE" ? (
+                      {role === "channel_manager" && allocationActive(a,now) ? (
                         <Button
                           className="secondary"
                           disabled={busy}
@@ -1354,10 +1369,13 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
   // R16 Buyer — Distinct Account-Wide Schedule vs Unit-Specific Progress (A0302 vs A0204)
   if (scope === "buyer" || role === "buyer") {
     const myVisits = data.appointments.filter(
-      (a) => a.customerId === session?.id && a.status !== "Đã hủy",
-    );
-    const myRes = data.reservations.filter((r) => r.buyerId === session?.id);
-    const myVariance = reconciliations.find((r) => r.buyerId === session?.id);
+      a=>a.customerId===session?.id && ["Chờ xác nhận","Đã xác nhận"].includes(a.status) && Date.parse(a.date)>=now
+    ).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+    const { mine: myRes, res, ended } = buyerJourney(data, session?.id ?? "", journey);
+    const due = !ended && res ? buyerDues(data, res.buyerId)
+      .filter(d => d.reservationId===res.id && d.allocatedAmount<d.plannedAmount)
+      .sort((a,b)=>a.sequence-b.sequence)[0] : undefined;
+    const suffix = res ? "?record=" + encodeURIComponent(res.id) : "";
     return (
       <section className="md-desk" aria-label="Cổng khách hàng theo từng mã căn">
         {renderHeaderStrip({
@@ -1372,7 +1390,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             </strong>
             <p>
               {myVisits[0]
-                ? `Thời gian: ${dateTime(myVisits[0].date)} (Tách biệt với tiến độ hợp đồng căn khác)`
+                ? `Thời gian: ${dateTime(myVisits[0].date)}`
                 : "Bạn chưa có lịch xem nào sắp tới."}
             </p>
             <Link href="/buyer/appointments">Xem toàn bộ lịch hẹn →</Link>
@@ -1383,23 +1401,17 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
               {myRes.length ? myRes.map((r) => r.propertyId).join(", ") : "Chưa giữ căn"}
             </strong>
             <p>
-              Mỗi mã căn có lịch thanh toán, chứng từ và bàn giao tách bạch (không trộn A0302 với A0204).
+              {res ? "Đang xem căn " + res.propertyId : "Hồ sơ sẽ xuất hiện sau khi bạn giữ căn."}
             </p>
-            <Link href="/buyer/reservations">Mở hồ sơ từng căn →</Link>
+            <Link href={"/buyer/reservations"+suffix}>Mở hồ sơ từng căn →</Link>
           </div>
           <div className="md-kpi-card">
-            <small>KỲ THANH TOÁN TIẾP THEO (MINH HỌA)</small>
+            <small>KỲ THANH TOÁN TIẾP THEO</small>
             <strong>
-              {myVariance
-                ? `${myVariance.propertyId} · Còn ${money(myVariance.deltaAmount)}`
-                : "Chưa phát sinh kỳ thu"}
+              {due ? `${due.propertyId} · Còn ${money(due.plannedAmount-due.allocatedAmount)}` : "Không có kỳ thu còn thiếu"}
             </strong>
-            <p>
-              {myVariance
-                ? `Đợt 1 ${money(myVariance.dueAmount)} · Đã nhận ${money(myVariance.receivedAmount)}`
-                : "Theo dõi tiến độ thanh toán khi hợp đồng hiệu lực."}
-            </p>
-            <Link href="/buyer/payments">Xem lịch &amp; chứng từ →</Link>
+            <p>{due ? `${due.label} · ${money(due.plannedAmount)} · Đã phân bổ ${money(due.allocatedAmount)} · Hạn ${due.dueDate}` : "Lịch thanh toán được lập khi ký hợp đồng."}</p>
+            {res && <Link href={"/buyer/payments"+suffix}>Xem lịch &amp; chứng từ →</Link>}
           </div>
           <div className="md-kpi-card">
             <small>HỖ TRỢ &amp; BÀN GIAO</small>
@@ -1407,7 +1419,8 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
               {data.tickets.filter((t) => t.customerId === session?.id).length} phiếu hỗ trợ
             </strong>
             <p>Ghi nhận lịch sửa lỗi bàn giao và xác nhận nghiệm thu rõ người phụ trách.</p>
-            <Link href="/buyer/support">Mở hỗ trợ &amp; bàn giao →</Link>
+            <Link href={"/buyer/support"+suffix}>Mở hỗ trợ →</Link>
+            <Link href={"/buyer/contracts"+suffix+"#delivery"}>Hồ sơ bàn giao →</Link>
           </div>
         </div>
       </section>

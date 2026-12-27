@@ -111,5 +111,7 @@ test("P1.1 & P1.2 · Twenty saved views/drawer, Midday 500M/480M/20M variance, E
   await page.getByLabel("Chuyển vai trò demo").selectOption("agency");
   await expect(page.locator(".md-desk table")).toContainText("B0201");
   await expect(page.locator(".md-desk table")).not.toContainText("Westlake");
-  await expect(page.locator(".md-desk table")).not.toContainText("C0201");
+  await expect(page.locator(".md-desk")).not.toContainText("C0201");
+  await expect(page.getByLabel("Chọn căn thuộc giỏ đại lý").locator("option")).toHaveCount(4);
+  await expect(page.getByRole("button",{name:"Đăng ký khách vào giỏ"})).toBeDisabled();
 });

@@ -25,3 +25,9 @@ export function csvCell(value: unknown) {
   const s = String(value ?? "");
   return `"${s.replace(/^[=+@-]/, "'$&").replaceAll('"', '""')}"`;
 }
+
+// Stable across reloads and revisions. Keep the original id for lookups.
+export function contractCode(id:string) {
+  const match=/^contract-(\d{12,})-(\d+)$/.exec(id);
+  return match ? "HĐ-"+Number(match[1]).toString(36).toUpperCase()+"-"+match[2].padStart(2,"0") : id;
+}

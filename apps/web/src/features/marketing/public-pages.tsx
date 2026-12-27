@@ -5,6 +5,7 @@ import { Inquiry } from "./inquiry";
 import { propertyVisual, unitFloorplanThumb } from "@/lib/visual-assets";
 import { BackButton } from "@/components/back-button";
 import { ArtImage } from "@/components/art-image";
+import { useNow } from "@/lib/use-now";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -472,6 +473,13 @@ export function PublicAppointment() {
     { session, data } = useDemo();
   const [open, setOpen] = useState(false),
     [saved, setSaved] = useState("");
+  const now=useNow();
+  const [day,setDay]=useState("");
+  const [time,setTime]=useState("");
+  const tomorrow=now ? new Date(now + 31*3600000).toISOString().slice(0,10) : "";
+  const chosenDay=day || tomorrow;
+  const prefill=params.get("slot") ?? "";
+  const slot=time ? chosenDay+"T"+time : !day && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(prefill) ? prefill : "";
   const project = params.get("project");
   const ambiguous = ["project", "property", "room"].some(
     (k) => params.getAll(k).length > 1,
@@ -526,20 +534,14 @@ export function PublicAppointment() {
   const target =
     "/appointments?property=" +
     property +
-    (room ? "&room=" + room.id + "&light=" + encodeURIComponent(light) : "");
+    (room ? "&room=" + room.id + "&light=" + encodeURIComponent(light) : "") +
+    (slot ? "&slot="+encodeURIComponent(slot) : "");
+  const unit=choices.find(p=>p.id===property)!;
   return (
-    <main id="main" className="public-page container">
+    <main id="main" className="public-page container visit-page">
       <div className="page-heading">
-        <p className="eyebrow">YOUR VISIT</p>
-        <h1>
-          Trải nghiệm không gian.
-          <br />
-          Theo thời gian của bạn.
-        </h1>
-        <p>
-          Chọn lịch hẹn demo. Hệ thống kiểm tra trùng lịch và cập nhật đồng thời
-          Buyer Portal, CRM và Customer 360°.
-        </p>
+        <p className="eyebrow">{data.projects.find(p=>p.id===unit.projectId)?.name} · Căn {property}</p>
+        <h1>Đặt lịch tham quan</h1>
       </div>
       <div className="editorial-split" style={{ paddingTop: 0 }}>
         <ArtImage
@@ -553,15 +555,19 @@ export function PublicAppointment() {
           height="625"
         />
         <div>
-          <h2>
-            {saved ? "Lịch hẹn đã được lưu." : "Một cuộc hẹn có ý nghĩa."}
-          </h2>
-          <p>
-            {saved
-              ? "Bạn có thể đổi lịch, hủy hoặc xem tiến trình trong không gian cá nhân."
-              : "Lịch hẹn chỉ là dữ liệu mô phỏng. Không có cuộc gọi, email hoặc nhân viên thật được điều phối."}
-          </p>
-          <p>Căn {property} · Giờ Việt Nam (UTC+7)</p>
+          <h2>{saved ? "Đã nhận yêu cầu hẹn xem" : "Chọn thời gian"}</h2>
+          <p>{unit.beds} phòng ngủ · {unit.area} m² · 30 phút tại dự án</p>
+          <label>Ngày tham quan
+            <input type="date" value={slot.slice(0,10)||chosenDay} min={now?new Date(now+7*3600000).toISOString().slice(0,10):undefined}
+              onChange={e=>{setDay(e.target.value);setTime("");}} />
+          </label>
+          <div className="visit-slots" role="group" aria-label="Giờ gợi ý">
+            {["08:30","10:00","11:30","14:00","16:30","19:30"].map(hour=>
+              <button key={hour} type="button" aria-pressed={slot.endsWith("T"+hour)}
+                disabled={!chosenDay || Date.parse(chosenDay+"T"+hour+":00+07:00")<=now}
+                onClick={()=>{setDay(slot.slice(0,10)||chosenDay);setTime(hour)}}>{hour}</button>)}
+          </div>
+          <p>Căn {property} · Giờ Việt Nam (UTC+7) · Có thể đổi giờ trước khi gửi. Lịch mô phỏng, chờ chuyên viên xác nhận.</p>
           {saved && <p role="status">Mã lịch {saved}</p>}
           {room && (
             <p>
@@ -608,6 +614,7 @@ export function PublicAppointment() {
           title="Đặt lịch tham quan"
           defaults={{
             propertyId: property,
+            date: slot,
             sourceRoom:room?.id??"",
             staff: "staff-sales",
             customerId: "buyer-demo",

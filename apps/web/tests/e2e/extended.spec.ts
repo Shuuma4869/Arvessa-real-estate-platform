@@ -638,7 +638,8 @@ test("L01 L02 L09 · reassignment, independent beneficiaries and delivery before
   await page.locator('.buyer-step[href*="#delivery"]').click();
   await expect(page.locator("#delivery")).toContainText("Chờ CSKH lập lịch");
   await page.locator("#delivery a").click();
-  await expect(page.getByText(/Yêu cầu lịch bàn giao/)).toBeVisible();
+  await expect(page.getByText(/Hỗ trợ bàn giao · Căn A0302 · HĐ-[0-9A-Z]+-\d+ · v2/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Tạo yêu cầu hỗ trợ"})).toBeEnabled();
   await login(page,"finance");
   await page.goto("/crm/payments");
   await expect(page.getByText("Chờ phân công",{exact:true})).toBeVisible();

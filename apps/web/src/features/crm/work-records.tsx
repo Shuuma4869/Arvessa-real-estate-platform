@@ -7,6 +7,7 @@ import { appointmentInScope } from "@/domain/appointments";
 import { useNow } from "@/lib/use-now";
 import {useSearchParams} from "next/navigation";
 import { useState } from "react";
+import { contractCode } from "@/domain/format";
 import { useDemo } from "@/services/store";
 import { Appointment, Task, Ticket, Campaign, Contract } from "@/domain/types";
 import { canWrite } from "@/domain/permissions";
@@ -120,7 +121,7 @@ export function Appointments() {
           {
             key: "feedback",
             label: "Phản hồi",
-            render: (a) => a.feedback || "Chưa có",
+            render: (a) => <>{a.guests && <small>{a.guests} khách · {a.assistance || "Không yêu cầu hỗ trợ"}</small>}{a.feedback || "Chưa có"}</>,
           },
         ]}
       />
@@ -272,6 +273,7 @@ export function Support() {
   );
   const contractId=useSearchParams().get("handover");
   const linked=session?.role==="buyer" && data.contracts.find(c=>c.id===contractId && c.status==="Đã ký demo" && data.reservations.some(r=>r.id===c.reservationId && r.buyerId===session.id));
+  const linkedLabel=linked ? "Căn "+data.reservations.find(r=>r.id===linked.reservationId)?.propertyId+" · "+contractCode(linked.id)+" · v"+linked.version : "";
   const [urgent,setUrgent]=useState(false);
   const t = rows.find((t) => t.id === selected);
   const internal = council && (session?.role === "support" || session?.role === "manager");
@@ -285,7 +287,7 @@ export function Support() {
     <>
       <div className="form-actions" style={{ marginTop: 0, marginBottom: 24 }}>
         {internal && <Button className="secondary" aria-pressed={urgent} onClick={()=>setUrgent(!urgent)}>{urgent?"Xem tất cả phiếu":"Quá hạn SLA · "+rows.filter(t=>overdue(t,now)).length}</Button>}
-        {linked && <p>Yêu cầu lịch bàn giao · Hợp đồng {linked.id}</p>}
+        {linked && <p>Hỗ trợ bàn giao · {linkedLabel}</p>}
         <Button onClick={() => setEdit(null)}>Tạo yêu cầu hỗ trợ</Button>
       </div>
       <DataTable
@@ -391,7 +393,7 @@ export function Support() {
       {edit !== undefined && (
         <EntityForm
           entity="tickets"
-          defaults={!edit && linked ? {title:"Lịch bàn giao · "+linked.id, message:"Tôi muốn xác nhận lịch bàn giao cho hợp đồng "+linked.id+"."} : undefined}
+          defaults={!edit && linked ? {title:"Bàn giao · "+linkedLabel, message:"Tôi cần hỗ trợ về hồ sơ bàn giao "+linkedLabel+"."} : undefined}
           title={edit ? "Cập nhật yêu cầu hỗ trợ" : "Tạo yêu cầu hỗ trợ"}
           record={edit || undefined}
           onClose={() => setEdit(undefined)}
@@ -525,6 +527,7 @@ export function Contracts({record}:{record?:string}) {
   const rows = data.contracts.filter(
     (c) => session?.role !== "buyer" || (c.customerId === session.id&&(!record||c.reservationId===record)),
   );
+  const unitFor=(c:Contract)=>data.reservations.find(r=>r.id===c.reservationId)?.propertyId;
   const c = rows.find((c) => c.id === selected);
   const [replacement, setReplacement] = useState("");
   const writable = council ? session?.role === "legal" : ["legal", "manager", "admin", "platform"].includes(
@@ -556,7 +559,7 @@ export function Contracts({record}:{record?:string}) {
       )}
       <DataTable
         rows={rows}
-        searchText={(c) => `${c.id} ${c.status}`}
+        searchText={(c) => [c.id,contractCode(c.id),unitFor(c),c.status,data.customers.find(x=>x.id===c.customerId)?.name].join(" ")}
         onSelect={(c) => setSelected(c.id)}
         columns={[
           {
@@ -564,7 +567,8 @@ export function Contracts({record}:{record?:string}) {
             label: "Mã hợp đồng",
             render: (c) => (
               <span title={c.id} style={{ whiteSpace: "nowrap", fontWeight: 600 }}>
-                {c.id.length > 16 ? `HĐ-${c.id.split("-").pop()?.padStart(2, "0")}` : c.id}
+                {contractCode(c.id)}
+                <small style={{display:"block"}}>Căn {unitFor(c) ?? "chưa xác định"}</small>
               </span>
             ),
           },
@@ -600,7 +604,7 @@ export function Contracts({record}:{record?:string}) {
         </p>
       )}
       {c && (
-        <Modal wide title={`Hợp đồng ${c.id}`} onClose={() => {setReplacement(""); setSelected("");}}>
+        <Modal wide title={`Hợp đồng ${contractCode(c.id)}`} onClose={() => {setReplacement(""); setSelected("");}}>
           <div className="detail-grid">
             <div className="document-preview">
               <ArtImage
@@ -623,9 +627,16 @@ export function Contracts({record}:{record?:string}) {
                 }
               </p>
               <p>Trạng thái: {c.status}</p>
+              <a className="underlined-link" download={`ARVESSA-${contractCode(c.id)}-v${c.version}.txt`}
+                href={"data:text/plain;charset=utf-8,"+encodeURIComponent([
+                  "ARVESSA · HỒ SƠ MÔ PHỎNG · KHÔNG CÓ GIÁ TRỊ PHÁP LÝ",
+                  `Hợp đồng ${contractCode(c.id)} · Phiên bản ${c.version} · ${c.status}`,
+                  "Căn "+data.reservations.find(r=>r.id===c.reservationId)?.propertyId,
+                  "Người mua "+data.customers.find(x=>x.id===c.customerId)?.name,
+                  ...c.checklist, c.comment,
+                ].join("\n"))}>Tải bản tóm tắt phiên bản {c.version}</a>
               <p>
-                Đây là bản xem trước để thử quy trình soạn thảo, rà soát, phê
-                duyệt và ký mô phỏng. Không phải hợp đồng mua bán.
+                {c.status === "Đã ký demo" ? "Bản đã ký trong phiên trải nghiệm." : "Bản xem trước · chưa có hiệu lực."}
               </p>
               <p>Nhận xét: {c.comment || "Chưa có nhận xét."}</p>
               <p>Tệp demo: {c.attachment || "Chưa đính kèm"}</p>
@@ -656,8 +667,12 @@ export function Contracts({record}:{record?:string}) {
               )}
               <h3>Hành động cần thực hiện</h3>
               <p>
-                Kiểm tra hồ sơ khách hàng và điều khoản dự án trước khi gửi
-                duyệt. Phê duyệt thực hiện tại Management Console.
+                {c.status === "Đã ký demo" ? "Đã hoàn tất ký. Xem lịch thanh toán và liên hệ bộ phận chăm sóc khách hàng để xác nhận ngày bàn giao."
+                  : c.status.includes("hủy") ? "Hồ sơ đã đóng. Giữ bản này để đối chiếu."
+                  : c.status === "Chờ ký" ? "Kiểm tra phiên bản và thông tin người mua trước khi ký."
+                  : c.status.includes("Chờ") ? "Phòng pháp chế đang rà soát hồ sơ."
+                  : writable ? "Rà soát điều khoản và bổ sung đủ tài liệu trước khi gửi duyệt."
+                  : "Phòng pháp chế đang hoàn thiện bản dự thảo. Liên hệ chuyên viên nếu thông tin chưa chính xác."}
               </p>
               {writable &&
                 !["Đã ký demo", "Đã hủy sau hoàn cọc"].includes(c.status) && (

@@ -1,7 +1,7 @@
 "use client";
 import {sceneHref} from "@/domain/operations";
 import { council } from "@/lib/council";
-import { floorTierLabel, propertyVisual, resolveVisual, unitFloorplanThumb } from "@/lib/visual-assets";
+import { floorTierLabel, propertyVisual, unitFloorplanThumb } from "@/lib/visual-assets";
 import { ArtImage } from "@/components/art-image";
 import { BackButton } from "@/components/back-button";
 import { LuxurySelect } from "@/components/luxury-select";
@@ -133,18 +133,13 @@ export default function Discovery() {
       <div className="page-back-row">
         <BackButton href="/" tone="light" label="Trang chủ" />
         <Link className="underlined-link" href="/explorer?mode=aerial">
-          Mở sa bàn tổng thể River View <ArrowUpRight size={15} />
+          Xem tổng mặt bằng <ArrowUpRight size={15} />
         </Link>
       </div>
 
       <section className="r5-discover-hero">
         <div className="page-heading">
-          <p className="eyebrow">CURATED RESIDENCES / BỘ SƯU TẬP ĐA DỰ ÁN</p>
-          <h1>{address?.name ?? "Bộ sưu tập không gian sống"}</h1>
-          <p>
-            {address?.location ??
-              "Ba dấu ấn kiến trúc tại TP.HCM, Hà Nội và Đà Nẵng — phân tầng rõ rệt từ Garden Suite, River Corner đến Crown Penthouse."}
-          </p>
+          <h1>{address?.name ?? "Tìm căn phù hợp"}</h1>
         </div>
 
           <Field label="Tên hoặc mã căn">
@@ -163,7 +158,7 @@ export default function Discovery() {
             />
           </Field>
         {params.get("q") && <p className="search-feedback" role="status">{filtered.length ? filtered.length+" kết quả" : "Không có căn phù hợp"} · <a href="#matching-homes">Xem kết quả ↓</a></p>}
-        <nav className="r5-project-showcase" hidden={!!params.get("q")} aria-label="Lọc nhanh theo dự án">
+        <nav className="project-selector" hidden={!!params.get("q")} aria-label="Lọc nhanh theo dự án">
           {data.projects
             .filter((project) => project.published)
             .map((project) => {
@@ -175,29 +170,12 @@ export default function Discovery() {
                 <button
                   key={project.id}
                   type="button"
-                  className={`r5-proj-card ${active ? "is-active" : ""}`}
+                  className="project-choice"
                   aria-pressed={active}
                   onClick={() => change("projectId", active ? "" : project.id)}
                 >
-                  <ArtImage
-                    src={resolveVisual(project.image, project.id)}
-                    projectId={project.id}
-                    alt={project.name}
-                    width={640}
-                    height={360}
-                    loading="eager"
-                    fetchPriority="high"
-                    sizes="(max-width:900px) 92vw, 31vw"
-                  />
-                  <div className="r5-proj-overlay">
-                    <span className="r5-proj-avail">{avail}/{units.length} căn trống{!project.policy.eligible && " · Chưa mở cọc"}</span>
-                    <strong>{project.name}</strong>
-                    <small>{project.location}</small>
-                    <div className="r5-proj-meta">
-                      <span>{project.towers.length} tháp · {project.floors} tầng</span>
-                      <b>Từ {compactMoney(minPrice)}</b>
-                    </div>
-                  </div>
+                  <strong>{project.name}</strong>
+                  <span>{avail}/{units.length} căn trống · Từ {compactMoney(minPrice)}{!project.policy.eligible && " · Chưa mở cọc"}</span>
                 </button>
               );
             })}
@@ -281,6 +259,9 @@ export default function Discovery() {
         </aside>
 
         <section ref={resultsRef} id="matching-homes" tabIndex={-1} aria-label="Kết quả tìm căn" className="discovery-results">
+          {filtered[0] && <Link className="first-match" href={"/properties/"+filtered[0].id}>
+            <b>{filtered[0].id}</b><span>{filtered[0].beds} PN · {filtered[0].area} m²</span><strong>{compactMoney(filtered[0].price)} ↗</strong>
+          </Link>}
           <div className="results-toolbar r5-results-toolbar">
             <p aria-live="polite" aria-atomic="true">
               <strong>{filtered.length}</strong> không gian phù hợp ·{" "}
@@ -489,7 +470,7 @@ export default function Discovery() {
               </dl>
               <div className="r5-quick-actions">
                 <LinkButton href={`/properties/${quick.id}`}>
-                  Mở hồ sơ &amp; CAD 1:50 <ArrowUpRight size={15} />
+                  Xem chi tiết căn <ArrowUpRight size={15} />
                 </LinkButton>
                 <Link
                   className="button secondary"

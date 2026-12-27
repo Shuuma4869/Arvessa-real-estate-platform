@@ -11,7 +11,7 @@ const lightFurniture = new Set([
 ]);
 
 /** Original furnished geometry. The same scene supplies dollhouse and room panoramas. */
-export function createInterior(layout: ResidenceLayout, enclosed = false, light = false) {
+export function createInterior(layout: ResidenceLayout, enclosed = false, light = false, unit = "") {
   const root = new THREE.Group();
   root.position.set(-layout.width / 2, 0, -layout.depth / 2);
   const buckets = new Map<THREE.Material, THREE.BufferGeometry[]>(),
@@ -99,6 +99,8 @@ export function createInterior(layout: ResidenceLayout, enclosed = false, light 
       }
     }));
   }
+  const tier = /^([AB])0[1-6]0[1-4]$/.test(unit) ? Number(unit[2]) : 0;
+  const west = unit.startsWith("B");
   const living = layout.rooms.find(r => r.kind === "living")!;
   const kitchen = layout.rooms.find(r => r.kind === "kitchen")!;
   const tableX = kitchen.x + kitchen.w/2;
@@ -115,7 +117,7 @@ export function createInterior(layout: ResidenceLayout, enclosed = false, light 
   // The two beds come from ARVESSA's fitted A0302 scene. Use family-specific
   // joinery in the primary bedroom and alternate it in secondary bedrooms.
   const bedrooms = layout.rooms.filter(room => room.kind === "bedroom");
-  const primaryWalnut = layout.family === "gallery" || layout.family === "terrace";
+  const primaryWalnut = tier ? (tier>=4)!==west : layout.family === "gallery" || layout.family === "terrace";
   for (const walnut of [false, true]) {
     const placements = bedrooms.flatMap((bedroom, index) => {
       if ((index % 2 === 0 ? primaryWalnut : !primaryWalnut) !== walnut) return [];
@@ -430,6 +432,51 @@ export function createInterior(layout: ResidenceLayout, enclosed = false, light 
     for (const x of [1.2, layout.width - 1.2]) {
       box(1.75, 0.35, 0.68, stone, x, 0.23, end);
       for (let n = 0; n < 3; n++) plant(x - 0.54 + n * 0.51, end, 0.76 + n * 0.12);
+    }
+  }
+  // Each scheme uses the same metric shell for its cutaway, orbit and camera.
+  if (tier) {
+    const fabrics=[0,0x8eae87,0xe0cfb1,0x57708d,0xbb8869,0x69605e,0xe4d9c8];
+    const textile=mat(fabrics[tier]);
+    rug.color.setHex(fabrics[tier]);
+    const left=west ? layout.width-2.2 : 4.3;
+    const z=deckCentre;
+    if (tier===1) {
+      round(1.85,.34,.56,stone,left,.24,z);
+      for(const dx of [-.6,0,.6]) plant(left+dx,z,west?.8:1.04);
+    } else if (tier===2) {
+      round(1.65,.38,.68,oak,left,.25,z);
+      round(1.66,.12,.68,textile,left,.5,z);
+      cyl(.24,.5,wood,left+1.1,.31,z);
+      cyl(.12,.024,cream,left+1.1,.57,z);
+    } else if(tier===3){
+      cyl(.5,.32,stone,left,.23,z);
+      cyl(.49,.13,textile,left,.45,z);
+      plant(left+.85,z,.83);
+    } else if(tier===4) {
+      for(const dx of [-.57,0,.57]){
+        const h=1.05+dx*.46;
+        box(.41,h,.41,stone,left+dx,h/2+.06,z);
+        ball(left+dx,h+.27,z,dx===0?textile:bronze,.17,.22,.15);
+      }
+    } else if(tier===5) {
+      box(1.48,.07,.5,wood,left,.81,z);
+      for(const dx of [-.65,.65])box(.05,.72,.45,bronze,left+dx,.42,z);
+      box(.52,.03,.29,black,left,.86,z);
+      box(.52,.32,.025,black,left,1.02,z+.14);
+      cyl(.22,.4,textile,left,.26,z-.5);
+    } else {
+      for(const dx of [-1,1]) for(const dz of [-.9,.9]) box(.055,2.42,.055,bronze,left+dx,1.25,z+dz);
+      for(let i=-5;i<=5;i++)box(.1,.06,2.1,oak,left+i*.2,2.49,z);
+      round(1.65,.4,.78,textile,left,.27,z);
+    }
+    // Composition differs by tower within each floor collection.
+    if(west) {
+      round(.65,.46,.65,textile,3.9,.31,8.96);
+      plant(4.6,8.9,.8);
+    } else {
+      cyl(.25,.48,bronze,living.w-1.94,.3,8.8);
+      cyl(.33,.055,stone,living.w-1.94,.56,8.8);
     }
   }
   // Surroundings appear through the real glazing in panorama mode.

@@ -9,7 +9,7 @@ export type Command =
   | { type: "allocate"; paymentId: string; installmentId: string; amount: number; reason: string; key: string }
   | { type: "reverse-ledger"; entryId: string; reason: string; key: string }
   | { type: "commission"; id: string; action: "approve" | "pay" | "clawback" | "assign"; sellerId?: string; leaderId?: string; reason?: string; payoutRef?: string }
-  | { type: "handover"; id?: string; contractId?: string; assignee?:string; action: "assign" | "schedule" | "add-snag" | "resolve-snag" | "complete-delivery"; date?: string; room?: string; note?: string; severity?: SnagSeverity; snagId?: string }
+  | { type: "handover"; id?: string; contractId?: string; assignee?:string; action: "assign" | "schedule" | "add-snag" | "resolve-snag" | "accept-snag" | "reopen-snag" | "checklist" | "complete-delivery"; revision?:number; water?:string; power?:string; keys?:string; equipment?:string; date?: string; room?: string; note?: string; severity?: SnagSeverity; snagId?: string }
   | { type: "privacy-request"; id?: string; action: "submit" | "resolve"; kind?: PrivacyRequestKind; reason?: string; status?: PrivacyRequestStatus; resolutionNote?: string }
   | {
       type: "support-access";
@@ -117,6 +117,7 @@ export type Command =
     }
   | {
       type: "reconcile-variance";
+      revision?: number;
       action: "confirm-partial" | "hold-variance" | "match-full" | "approve-controller";
       id: string;
       note?: string;

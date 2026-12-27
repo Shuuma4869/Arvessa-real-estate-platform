@@ -11,6 +11,8 @@ export interface HandoverSnag {
   reportedAt: number;
   resolvedById?: string;
   resolvedAt?: number;
+  acceptedAt?: number;
+  changes?: {at:number; actor:string; message:string}[];
 }
 
 export interface HandoverRecord {
@@ -23,6 +25,8 @@ export interface HandoverRecord {
   assignee?:string;
   status: HandoverStatus;
   snags: HandoverSnag[];
+  revision?: number;
+  readings?: {water:string; power:string; keys:string; equipment:string};
   deliveredAt?: number;
   warrantyUntil?: number;
 }

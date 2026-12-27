@@ -25,7 +25,7 @@ import { RoleExecutiveDeck } from "../role-dashboards";
 import { EnterpriseRoleDesk } from "../enterprise-desks";
 export default function Dashboard({ scope }: { scope: Scope }) {
   const now = useNow();
-  const { data, session } = useDemo();
+  const { data, session,sample } = useDemo();
   const days = 30;
   const buyer = scope === "buyer";
   const role = session?.role || "buyer";
@@ -226,7 +226,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
     : funnel;
   return (
     <>
-      <EnterpriseRoleDesk scope={scope} />
+      <EnterpriseRoleDesk key={session?.id+"-"+role+"-"+sample} scope={scope} />
       {useDemo.getState().sample ? (
         <div className="r5-liveops-banner">
           <strong>Đang mở bộ tình huống mẫu riêng thẻ này</strong>
@@ -236,13 +236,13 @@ export default function Dashboard({ scope }: { scope: Scope }) {
         </div>
       ) : !buyer ? (
         <div className="r5-liveops-banner is-empty">
-          <span>Đang xem phiên khởi tạo trống · Dữ liệu tách riêng theo phiên</span>
+          <span>Đang xem phiên khởi tạo trống · Chưa nạp bộ giao dịch liên phòng</span>
           <button type="button" onClick={() => useDemo.getState().switchDataset(true)}>
             Nạp Live Ops
           </button>
         </div>
       ) : null}
-      <RoleExecutiveDeck scope={scope} />
+      {["platform","admin","buyer","support","legal","leader","sales","finance"].includes(role) && <RoleExecutiveDeck scope={scope} />}
       {buyer && (
         <Link
           className="buyer-preview"
@@ -280,6 +280,8 @@ export default function Dashboard({ scope }: { scope: Scope }) {
           </div>
         </Link>
       )}
+      {(buyer || ["support","legal","finance","sales","leader","manager"].includes(role)) && <details className="desk-details" open={buyer||role==="sales"}>
+        <summary>{buyer ? "Tất cả hồ sơ và lịch hẹn" : "Tra cứu toàn kỳ · Tất cả dự án"}</summary>
       <div className="metric-grid">
         {metrics.map(([label, value, note, Icon, path]) => {
           const I = Icon as typeof Users;
@@ -507,6 +509,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
           ))}
         </section>
       </div>
+      </details>}
     </>
   );
 }
