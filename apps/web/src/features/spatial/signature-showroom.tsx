@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { TowerElevation } from "./tower-elevation";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -392,19 +393,13 @@ export default function SignatureShowroom({ initialUnit }: {initialUnit?: string
         </div>
       </div>
 
-      {/* VIEW 1: 6-Story Waterfront Elevation Matching Stillwater.glb 1-to-1 */}
+      {/* Six-storey illustrative elevation with tower-specific floor targets */}
       {mode === "tower" && (
         <section
           className={`sig-stage sig-tower-stage is-tower-${tower.toLowerCase()} ${flightClass}`.trim()}
           aria-label="Chọn 6 tầng mẫu The Stillwater"
         >
-          <img
-            src="/images/signature/stillwater-hero-landscape.webp"
-            alt="Phối cảnh mặt đứng The Stillwater với hai khối tháp A và B ven hồ"
-            className="sig-bg-plate"
-            fetchPriority="high"
-            decoding="sync"
-          />
+          <TowerElevation />
           <div className="sig-tower-scrim" />
 
           {/* Interactive glowing floor hitbands aligned to Tháp A / Tháp B */}

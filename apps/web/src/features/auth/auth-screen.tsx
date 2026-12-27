@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Search, Wrench } from "lucide-react";
@@ -42,9 +42,24 @@ const ROLE_GROUPS: Array<{ label: string; items: Role[] }> = [
   { label: "Khách hàng", items: ["buyer"] },
 ];
 
+function AppointmentDestination() {
+  const params = useSearchParams();
+  const nextPage = params.get("next") ?? "";
+  const targetId = nextPage.startsWith("/appointments?")
+    ? new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property")
+    : null;
+  const destination = useDemo((state) =>
+    state.data.properties.find((p) => p.id === targetId),
+  );
+  return destination ? (
+    <p role="status" className="auth-destination-note">
+      Tiếp tục đặt lịch xem căn <strong>{destination.id}</strong> sau khi đăng nhập.
+    </p>
+  ) : null;
+}
+
 export default function AuthScreen({ mode }: { mode: string }) {
   const router = useRouter();
-  const params = useSearchParams();
   const ready = useDemo((s) => s.ready);
   const sample = useDemo((s) => s.sample);
   const login = useDemo((s) => s.login);
@@ -89,14 +104,6 @@ export default function AuthScreen({ mode }: { mode: string }) {
     }
   };
 
-  const nextPage = params.get("next") ?? "";
-  const targetId = nextPage.startsWith("/appointments?")
-    ? new URLSearchParams(nextPage.slice(nextPage.indexOf("?"))).get("property")
-    : null;
-  const destination = useDemo((state) =>
-    state.data.properties.find((p) => p.id === targetId),
-  );
-
   const filteredGroups = useMemo(() => {
     const q = roleQuery.trim().toLocaleLowerCase("vi");
     if (!q) return ROLE_GROUPS;
@@ -119,7 +126,7 @@ export default function AuthScreen({ mode }: { mode: string }) {
   ].filter(Boolean).length;
 
   const destinationRoute = (targetRole: Role) => {
-    const next = params.get("next");
+    const next = new URLSearchParams(window.location.search).get("next");
     if (next?.startsWith("/") && !next.startsWith("//") && !next.includes("\\")) {
       return next;
     }
@@ -262,11 +269,9 @@ export default function AuthScreen({ mode }: { mode: string }) {
             </div>
           )}
 
-          {destination && (
-            <p role="status" className="auth-destination-note">
-              Tiếp tục đặt lịch xem căn <strong>{destination.id}</strong> sau khi đăng nhập.
-            </p>
-          )}
+          <Suspense fallback={null}>
+            <AppointmentDestination />
+          </Suspense>
 
           <form className="form-stack auth-compact-form" onSubmit={submit}>
             {mode === "sign-up" && (
