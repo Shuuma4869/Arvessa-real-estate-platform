@@ -24,7 +24,7 @@ export function PropertyCard({
   property: Property;
   onQuick?: (p: Property) => void;
 }) {
-  const { data, run } = useDemo();
+  const { ready, data, run } = useDemo();
   const project = data.projects.find((x) => x.id === p.projectId);
   const tier = floorTierLabel(p);
   const statusClass =
@@ -58,6 +58,7 @@ export function PropertyCard({
         <button
           className={`favorite-button ${data.favorites.includes(p.id) ? "selected" : ""}`}
           aria-label={`${data.favorites.includes(p.id) ? "Bỏ yêu thích" : "Yêu thích"} ${p.id}`}
+          disabled={!ready}
           aria-pressed={data.favorites.includes(p.id)}
           onClick={() => void run({ type: "favorite", id: p.id })}
         >
@@ -108,6 +109,7 @@ export function PropertyCard({
             <button
               className="icon-button"
               title="So sánh"
+              disabled={!ready}
               aria-pressed={data.comparisons.includes(p.id)}
               aria-label={`So sánh ${p.id}`}
               onClick={() =>

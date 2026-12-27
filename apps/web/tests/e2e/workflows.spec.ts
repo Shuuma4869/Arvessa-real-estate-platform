@@ -102,7 +102,17 @@ test("buyer cannot open CRM and sales cannot open financial moduleKey", async ({
     page.getByRole("heading", { name: "Quyền truy cập giới hạn." }),
   ).toBeVisible();
 });
-test("buyer favorites persist across reload", async ({ page }) => {
+test("buyer favorites persist across reload", async ({ page, browser, baseURL }) => {
+  // The first HTML must not accept mutations until the demo store is ready.
+  const initial = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    await initial.goto("/properties/A0101", { waitUntil: "domcontentloaded" });
+    for (const name of ["Yêu thích", "So sánh"]) {
+      await expect(initial.getByRole("button", { name, exact: true })).toBeDisabled();
+    }
+  } finally {
+    await initial.close();
+  }
   await login(page);
   await page.goto("/properties/A0101");
   await page.getByRole("button", { name: "Yêu thích", exact: true }).click();

@@ -416,7 +416,6 @@ export default function SignatureShowroom({ initialUnit }: {initialUnit?: string
                   type="button"
                   className={`sig-floor-band ${selected ? "is-active" : ""}`}
                   style={{ top: `${band.top}%`, height: `${band.height}%` }}
-                  aria-label={`Chọn ${band.label} (${band.title})`}
                   aria-pressed={selected}
                   onClick={() => {
                     selectBand(band.key);
@@ -424,7 +423,7 @@ export default function SignatureShowroom({ initialUnit }: {initialUnit?: string
                   }}
                 >
                   <span className="sig-band-badge">
-                    <b>{band.label}</b>
+                    <b>{band.label}</b>{" "}
                     <small>{band.title}</small>
                   </span>
                 </button>

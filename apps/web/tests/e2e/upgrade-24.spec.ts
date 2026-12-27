@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test,expect,type Page } from "@playwright/test";
 async function login(page:Page, role:string){
  await page.goto("/sign-in");
@@ -59,4 +60,23 @@ test("AG06/15 · outside office hours never creates a booking",async({page})=>{
  await dialog.locator("button[type=submit]").click();
  await expect(dialog).toContainText("Chọn giờ bắt đầu từ 08:30");
  await expect(dialog.getByText("Kết quả / phản hồi")).toHaveCount(0);
+});
+
+test("AG23 · dark sales tabs and visible showroom labels at 360px", async ({page}) => {
+  await page.setViewportSize({width:360,height:800});
+  await page.goto("/showroom");
+  await expect(page.locator(".sig-floor-band.is-active")).toHaveAccessibleName(/Tầng 3 · A0302.*Căn mẫu 3D/);
+  const labels = await new AxeBuilder({page}).withRules(["label-content-name-mismatch"]).analyze();
+  expect(labels.violations).toEqual([]);
+  await login(page,"sales");
+  await page.getByRole("button",{name:"Chuyển sang giao diện tối"}).click();
+  const tabs = page.locator(".tw-view-tabs [role=tab]");
+  await tabs.first().focus();
+  for (const [key, index] of [["ArrowRight",1],["End",2],["ArrowRight",0],["ArrowLeft",2],["Home",0]] as const) {
+    await page.keyboard.press(key);
+    await expect(tabs.nth(index)).toBeFocused();
+    await expect(tabs.nth(index)).toHaveAttribute("aria-selected","true");
+  }
+  const contrast = await new AxeBuilder({page}).include(".tw-view-bar").withRules(["color-contrast"]).analyze();
+  expect(contrast.violations).toEqual([]);
 });

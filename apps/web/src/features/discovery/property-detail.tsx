@@ -140,10 +140,12 @@ export default function PropertyDetail({ id }: { id: string }) {
           </div>
           <div className="folio-tools">
             <Action
+              disabled={!ready}
               label={data.favorites.includes(id) ? "Bỏ yêu thích" : "Yêu thích"}
               action={() => run({ type: "favorite", id })}
             />
             <Action
+              disabled={!ready}
               label={data.comparisons.includes(id) ? "Bỏ so sánh" : "So sánh"}
               action={() => run({ type: "compare", id })}
             />

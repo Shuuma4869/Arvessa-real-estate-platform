@@ -2748,6 +2748,20 @@ a.metric:hover {
   border-color: rgba(255, 255, 255, 0.14);
   color: #e5ebf3;
 }
+[data-theme="dark"] .workspace :is(.tw-view-tabs button, .tw-view-meta) {
+  color: #c3ceda;
+}
+[data-theme="dark"] .workspace .tw-view-tabs button:hover {
+  background: #28353f;
+}
+[data-theme="dark"] .workspace .tw-view-tabs button[aria-selected="true"] {
+  background: #bce5d9;
+  color: #103534;
+}
+.tw-view-tabs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
 [data-theme="dark"] .workspace .tw-saved-view.is-active {
   background: #efd098;
   color: #111418;
@@ -2859,7 +2873,14 @@ a.metric:hover {
 }
 @media(max-width:960px){.auth-twenty-stage .auth-brand-secondary{display:none}}
 
-.auth-stage-r4 .auth-top-bar a:first-child{background:#102523e6;color:white;padding:9px 16px;border-radius:24px}
+.auth-stage-r4 .auth-top-bar .arv-back-btn {
+  background: #102523ed;
+  color: white;
+  padding: 10px 16px;
+  border: 1px solid #ffffff38;
+  border-radius: 24px;
+}
+.auth-stage-r4 .auth-top-bar .arv-back-btn:hover {background: #1a4541}
 @media(min-width:1180px){
  .workspace[data-council] .workspace-topbar>.actions:first-child{flex:1 1 380px;min-width:0;flex-wrap:nowrap}
  .workspace[data-council] .workspace-topbar .search-trigger span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
