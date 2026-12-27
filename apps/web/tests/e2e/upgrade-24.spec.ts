@@ -44,7 +44,7 @@ test("AG01/02/03 · scope and preparer guard",async({page})=>{
 test("AG17 · keyboard-only lookup",async({page})=>{
  await login(page,"sales");
  await page.keyboard.press("Control+k");
- await expect(page.getByLabel("Tìm chức năng hoặc mã căn")).toBeFocused();
+ await expect(page.getByLabel("Tìm chức năng hoặc mã căn",{exact:true})).toBeFocused();
  await page.keyboard.type("A0302");
  await page.keyboard.press("Enter");
  await expect(page).toHaveURL(/properties\/A0302/);

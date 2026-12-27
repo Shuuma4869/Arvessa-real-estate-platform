@@ -419,7 +419,7 @@ export function WorkspaceShell({
             >
               <PanelLeftClose size={18} />
             </button>
-            <button className="search-trigger" aria-label="Tìm trong không gian… ⌘ K" onClick={() => {setQ("");setSearch(true)}}>
+            <button className="search-trigger" aria-label="Tìm chức năng hoặc mã căn · ⌘ K" aria-keyshortcuts="Control+k Meta+k" onClick={() => {setQ("");setSearch(true)}}>
               <Search size={17} />
               <span>Tìm chức năng hoặc mã căn</span>
               <kbd>⌘ K</kbd>
