@@ -350,6 +350,8 @@ export interface Opportunity {
   lostReason: string;
 }
 export interface Appointment {
+  guests?:string;
+  assistance?:string;
   id: string;
   customerId: string;
   propertyId: string;

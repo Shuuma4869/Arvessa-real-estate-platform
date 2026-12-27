@@ -238,10 +238,10 @@ export function createSeed(now = Date.now()): DemoState {
         receivedAmount: 480_000_000,
         deltaAmount: 20_000_000,
         receiptRef: "UNC-VCB-2612-480M",
-        period: "Tháng 12/2026",
+        period: "Đối soát độc lập",
         allowPartial: true,
         status: "PENDING_RECONCILIATION",
-        note: "Khách Minh Anh chuyển đợt 1 căn A0204 thiếu 20.000.000 ₫ so với kỳ đến hạn 500.000.000 ₫. Không tự chuyển thành yêu cầu hoàn.",
+        note: "Chứng từ mẫu chưa phân bổ vào hợp đồng. Chênh lệch này không làm thay đổi công nợ.",
         history: [
           {
             at: now - 3_600_000,
@@ -395,7 +395,7 @@ export function createSeed(now = Date.now()): DemoState {
         id: "visit-1",
         customerId: "buyer-demo",
         propertyId: "A0302",
-        date: `${date(1)}T09:00`,
+        date: `${date(1)}T09:00:00+07:00`,
         staff: "staff-sales",
         status: "Đã xác nhận",
         feedback: "",

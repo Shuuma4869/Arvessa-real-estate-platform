@@ -236,6 +236,19 @@ describe("E06 & P1.1a · Lệch tiền 500M vs 480M (20M) và Maker-Checker theo
     personId: "person-ngoc-chau",
   };
 
+  it("AG02 · requires a preparer and invalidates approval on a new receipt", () => {
+    const id=state.reconciliations![0].id;
+    const check=()=>run({type:"reconcile-variance", id, action:"approve-controller"},ngocController);
+    expect(check).toThrow(/409/);
+    run({type:"reconcile-variance", id, action:"confirm-partial"},haFinance);
+    check();
+    expect(check).toThrow(/409/);
+    run({type:"reconcile-variance",id,action:"match-full"},haFinance);
+    expect(state.reconciliations![0].approvedBy).toBeUndefined();
+    check();
+    expect(state.reconciliations![0].approvedBy).toBe(ngocController.id);
+  });
+
   it("đối soát lệch 20.000.000 ₫ (500M phải thu vs 480M thực nhận), chặn tự duyệt theo personId, cho phép R12 độc lập duyệt", () => {
     const rec = state.reconciliations!.find((r) => r.id === "var-500m-a0204")!;
     expect(rec.dueAmount).toBe(500_000_000);

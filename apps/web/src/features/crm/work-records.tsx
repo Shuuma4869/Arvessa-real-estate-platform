@@ -120,7 +120,7 @@ export function Appointments() {
           {
             key: "feedback",
             label: "Phản hồi",
-            render: (a) => a.feedback || "Chưa có",
+            render: (a) => <>{a.guests && <small>{a.guests} khách · {a.assistance || "Không yêu cầu hỗ trợ"}</small>}{a.feedback || "Chưa có"}</>,
           },
         ]}
       />
@@ -623,9 +623,16 @@ export function Contracts({record}:{record?:string}) {
                 }
               </p>
               <p>Trạng thái: {c.status}</p>
+              <a className="underlined-link" download={`ARVESSA-${c.id}-v${c.version}.txt`}
+                href={"data:text/plain;charset=utf-8,"+encodeURIComponent([
+                  "ARVESSA · HỒ SƠ MÔ PHỎNG · KHÔNG CÓ GIÁ TRỊ PHÁP LÝ",
+                  `Hợp đồng ${c.id} · Phiên bản ${c.version} · ${c.status}`,
+                  "Căn "+data.reservations.find(r=>r.id===c.reservationId)?.propertyId,
+                  "Người mua "+data.customers.find(x=>x.id===c.customerId)?.name,
+                  ...c.checklist, c.comment,
+                ].join("\n"))}>Tải bản tóm tắt phiên bản {c.version}</a>
               <p>
-                Đây là bản xem trước để thử quy trình soạn thảo, rà soát, phê
-                duyệt và ký mô phỏng. Không phải hợp đồng mua bán.
+                {c.status === "Đã ký demo" ? "Bản đã ký trong phiên trải nghiệm." : "Bản xem trước · chưa có hiệu lực."}
               </p>
               <p>Nhận xét: {c.comment || "Chưa có nhận xét."}</p>
               <p>Tệp demo: {c.attachment || "Chưa đính kèm"}</p>
@@ -656,8 +663,12 @@ export function Contracts({record}:{record?:string}) {
               )}
               <h3>Hành động cần thực hiện</h3>
               <p>
-                Kiểm tra hồ sơ khách hàng và điều khoản dự án trước khi gửi
-                duyệt. Phê duyệt thực hiện tại Management Console.
+                {c.status === "Đã ký demo" ? "Đã hoàn tất ký. Xem lịch thanh toán và liên hệ bộ phận chăm sóc khách hàng để xác nhận ngày bàn giao."
+                  : c.status.includes("hủy") ? "Hồ sơ đã đóng. Giữ bản này để đối chiếu."
+                  : c.status === "Chờ ký" ? "Kiểm tra phiên bản và thông tin người mua trước khi ký."
+                  : c.status.includes("Chờ") ? "Phòng pháp chế đang rà soát hồ sơ."
+                  : writable ? "Rà soát điều khoản và bổ sung đủ tài liệu trước khi gửi duyệt."
+                  : "Phòng pháp chế đang hoàn thiện bản dự thảo. Liên hệ chuyên viên nếu thông tin chưa chính xác."}
               </p>
               {writable &&
                 !["Đã ký demo", "Đã hủy sau hoàn cọc"].includes(c.status) && (

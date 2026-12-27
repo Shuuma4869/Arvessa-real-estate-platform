@@ -116,6 +116,7 @@ export function BuyerTransactionStepper() {
             >
               <small>Bước {i + 1}</small>
               <strong>{step.label}</strong>
+              <small>{step.done?"Hoàn tất":ended?"Đã đóng":i===1||i===2?"Tùy chọn":i===currentIdx?"Bước tiếp theo":"Chưa đến bước"}</small>
             </Link>
           );
         })}
@@ -636,7 +637,22 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
           <Button type="submit">Lập lịch bàn giao</Button>
         </form>
       ))}
-      {handovers.map((h) => (
+      {handovers.map((h) => {
+        const version=h.revision??1;
+        const owner=data.employees.find(e=>e.id===h.assignee)?.name ?? "Chờ phân công";
+        const recordText=[
+          "ARVESSA · BIÊN BẢN MÔ PHỎNG · KHÔNG CÓ GIÁ TRỊ PHÁP LÝ",
+          `Căn ${h.propertyId} · Hợp đồng ${h.contractId} · Bản ${version}`,
+          "Người nhận · "+(data.customers.find(c=>c.id===h.buyerId)?.name ?? "Chưa xác minh"),
+          `Lịch hẹn ${h.scheduledDate} · Phụ trách ${owner}`,
+          handoverStatusNames[h.status],
+          h.deliveredAt ? "Đã bàn giao "+dateTime(h.deliveredAt) : "Đang chuẩn bị bàn giao",
+          h.readings ? `Điện ${h.readings.power} · Nước ${h.readings.water} · ${h.readings.keys} chìa khóa\n${h.readings.equipment}` : "Chưa kiểm đếm vật tư",
+          ...h.snags.flatMap((s,i)=>[`${i+1}. ${s.room} · ${s.note} · ${s.acceptedAt?"Đã nghiệm thu":s.status==="OPEN"?"Đang mở":"Chờ khách xác nhận"}`,
+             ...(s.changes??[]).map(c=>dateTime(c.at)+" · "+c.message)]),
+          h.warrantyUntil ? "Bảo hành đến "+dateTime(h.warrantyUntil) : "Bảo hành 24 tháng từ ngày bàn giao",
+        ].join("\n");
+        return (
         <article
           key={h.id}
           style={{
@@ -671,7 +687,7 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
                     void run({
                       type: "handover",
                       id: h.id,
-                      action: "complete-delivery",
+                      action: "complete-delivery",revision:version,
                     }).catch((e) =>
                       notify(
                         e instanceof Error
@@ -685,6 +701,21 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
                 </Button>
               )}
           </div>
+          <details className="record-sheet">
+            <summary>Biên bản căn {h.propertyId} · Bản {version} · {owner}</summary>
+            <pre>{recordText}</pre>
+            <a download={`Ban-giao-${h.propertyId}-v${version}.txt`} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(recordText)}>Tải biên bản mẫu</a>
+            {session.role==="buyer" && <> · <Link href={"/buyer/support?handover="+encodeURIComponent(h.contractId)}>Liên hệ CSKH</Link></>}
+          </details>
+          {["support","manager"].includes(session.role) && h.status!=="DELIVERED" &&
+            <form className="record-sheet" onSubmit={e=>{
+              e.preventDefault();
+              const fd=new FormData(e.currentTarget);
+              void run({type:"handover",id:h.id,revision:version,action:"checklist",keys:String(fd.get("keys")),power:String(fd.get("power")),water:String(fd.get("water")),equipment:String(fd.get("equipment"))}).then(r=>notify(r.message)).catch(e=>notify(e.message));
+            }}>
+              <div className="form-grid">{(["keys","power","water","equipment"] as const).map((k,i)=><label key={k}>{["Số chìa khóa","Điện (kWh)","Nước (m³)","Thiết bị và số sê-ri"][i]}<input name={k} required defaultValue={h.readings?.[k]} maxLength={180}/></label>)}</div>
+              <Button type="submit" className="secondary">Lưu kiểm đếm</Button>
+            </form>}
           {["support", "manager"].includes(session.role) &&
             h.status !== "DELIVERED" && (
               <label>
@@ -722,6 +753,17 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
                     {SEVERITY_LABELS[s.severity] ?? s.severity}
                   </strong>
                   <small>{s.note}</small>
+                  <small>{dateTime(s.reportedAt)} · {owner}</small>
+                  {s.resolvedAt && <small>Khắc phục gần nhất · {dateTime(s.resolvedAt)}</small>}
+                  {s.acceptedAt && <small>Đã nghiệm thu · {dateTime(s.acceptedAt)}</small>}
+                  {session.role==="buyer" && s.status==="RESOLVED" && h.status!=="DELIVERED" && <>
+                    {!s.acceptedAt && <Button type="button" onClick={()=>void run({type:"handover",id:h.id,snagId:s.id,revision:version,action:"accept-snag"}).catch(e=>notify(e.message))}>Xác nhận đã sửa</Button>}
+                    <form onSubmit={e=>{
+                      e.preventDefault();
+                      const note=String(new FormData(e.currentTarget).get("reason"));
+                      void run({type:"handover",id:h.id,snagId:s.id,revision:version,action:"reopen-snag",note}).catch(e=>notify(e.message));
+                    }}><input aria-label={"Lý do mở lại "+s.room} required name="reason" placeholder="Lý do mở lại"/><Button type="submit" className="secondary">Yêu cầu sửa lại</Button></form>
+                  </>}
                 </div>
                 <div className="actions">
                   <Badge>
@@ -736,7 +778,7 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
                           void run({
                             type: "handover",
                             id: h.id,
-                            action: "resolve-snag",
+                            action: "resolve-snag",revision:version,
                             snagId: s.id,
                           }).catch((e) =>
                             notify(
@@ -801,7 +843,7 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
               </form>
             )}
         </article>
-      ))}
+      );})}
     </section>
   );
 }

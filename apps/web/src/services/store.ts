@@ -157,13 +157,26 @@ const persist = (data: DemoState) => {
     return storageMessage;
   }
 };
+const journeyKey=(session:Session)=>"arvessa.record."+Number(sample)+"."+session.id;
+function restoredRecord(session:Session|null,data:DemoState) {
+  if(session?.role!=="buyer") return "";
+  try {
+    const id=sessionStorage.getItem(journeyKey(session));
+    return id && data.reservations.some(r=>r.id===id && r.buyerId===session.id)?id:"";
+  } catch { return ""; }
+}
 let queue: Promise<unknown> = Promise.resolve();
 export const useDemo = create<Store>((set, get) => ({
   data: structuredClone(defaults),
   session: null,
   ready: false,
   journey: "",
-  chooseJourney: (journey) => set({ journey }),
+  chooseJourney: (journey) => {
+    const {session}=get();
+    if (session?.role!=="buyer") return;
+    try {sessionStorage.setItem(journeyKey(session),journey)} catch { /* memory only */ }
+    set({journey});
+  },
   sample: false,
   switchDataset: async (target) => {
     if (target === sample) return true;
@@ -224,7 +237,7 @@ export const useDemo = create<Store>((set, get) => ({
         sessionStorage.removeItem(SESSION_KEY);
       }
     } catch {}
-    set({ sample, data, session, ready: true, storageWarning: persist(data) });
+    set({ sample, data, session, journey:restoredRecord(session,data), ready: true, storageWarning: persist(data) });
     const onStorage = (e: StorageEvent) => {
       if (!sample && e.key === DATA_KEY) {
         const d = read();
@@ -301,7 +314,7 @@ export const useDemo = create<Store>((set, get) => ({
     try {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
     } catch {}
-    set({ session, journey: "", notice: "" });
+    set({ session, journey: restoredRecord(session,get().data), notice: "" });
     return true;
   },
   logout: () => {
