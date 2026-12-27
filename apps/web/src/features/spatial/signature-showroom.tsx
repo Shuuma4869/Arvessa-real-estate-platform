@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -14,6 +14,7 @@ import {
   Box,
   Compass,
 } from "lucide-react";
+import variantPins from "./variant-pins.json";
 import { useDemo } from "@/services/store";
 import { compactMoney } from "@/domain/format";
 import { statusNames } from "@/domain/reservation";
@@ -34,7 +35,6 @@ interface RoomPin {
   num: string;
   id: string;
   titleVi: string;
-  titleEn: string;
   subtitle: string;
   x: number;
   y: number;
@@ -42,189 +42,42 @@ interface RoomPin {
   equirect?: string;
 }
 
-const GARDEN_ROOMS: RoomPin[] = [
-  {
-    num: "01",
-    id: "living",
-    titleVi: "Phòng khách sân vườn",
-    titleEn: "Garden living salon",
-    subtitle: "Lò sưởi dài · Kính mở thẳng ra hiên gỗ",
-    x: 36,
-    y: 44,
-    image360: "/images/signature/stillwater-river-2br-4k.webp",
-  },
-  {
-    num: "02",
-    id: "plunge",
-    titleVi: "Hồ bơi sân vườn riêng",
-    titleEn: "Private plunge pool",
-    subtitle: "Bể sục nước tràn · Sàn đá travertine",
-    x: 24,
-    y: 72,
-    image360: "/images/signature/stillwater-pool-4k.webp",
-  },
-  {
-    num: "03",
-    id: "pergola",
-    titleVi: "Giàn pergola & BBQ",
-    titleEn: "Garden pergola",
-    subtitle: "Bàn tiệc ngoài trời dưới tán cây xanh",
-    x: 13,
-    y: 50,
-    image360: "/images/signature/stillwater-garden-1br-4k.webp",
-  },
-  {
-    num: "04",
-    id: "kitchen",
-    titleVi: "Bếp đảo & Bàn ăn gỗ óc chó",
-    titleEn: "Kitchen & dining",
-    subtitle: "Đảo bếp Calacatta · Bếp ẩn đồng bộ",
-    x: 47,
-    y: 31,
-    image360: "/images/signature/stillwater-360-dining.webp",
-  },
-  {
-    num: "05",
-    id: "master",
-    titleVi: "Master Suite hướng hồ",
-    titleEn: "Master suite",
-    subtitle: "Cửa lùa sát sàn ra hiên lửa trại riêng",
-    x: 56,
-    y: 57,
-    image360: "/images/signature/stillwater-360-master.webp",
-  },
-  {
-    num: "06",
-    id: "bath",
-    titleVi: "Phòng tắm đá cẩm thạch",
-    titleEn: "Marble spa bath",
-    subtitle: "Bồn tắm độc lập · Đôi lavabo soi gương sáng",
-    x: 78,
-    y: 36,
-    image360: "/images/signature/stillwater-360-spa.webp",
-  },
+const collections=[
+  ["Vườn nhiệt đới","Gỗ sáng và cụm cây bên hiên"],
+  ["Ven sông","Ghế đọc sách và bàn tròn"],
+  ["Đương đại","Vải xanh chàm và đá ấm"],
+  ["Phòng tranh","Bộ ba tác phẩm điêu khắc"],
+  ["Tầng cao","Góc làm việc cạnh loggia"],
+  ["Tầng mái","Giàn lam và ghế nghỉ ngoài trời"],
 ];
-
-const UNIT_ROOMS: RoomPin[] = [
-  {
-    num: "01",
-    id: "living",
-    titleVi: "Phòng khách",
-    titleEn: "Living room",
-    subtitle: "Sofa cong âm sàn · Tầm nhìn công viên & sông",
-    x: 61,
-    y: 38,
-    image360: "/images/signature/pano-living-firepit.webp",
-    equirect: "/spatial-flagships/tour/A0302-living-v4.webp",
-  },
-  {
-    num: "02",
-    id: "master",
-    titleVi: "Phòng ngủ chính",
-    titleEn: "Master suite",
-    subtitle: "Đá cẩm thạch backlit · Góc kính toàn cảnh",
-    x: 65,
-    y: 59,
-    image360: "/images/signature/stillwater-360-master.webp",
-    equirect: "/spatial-flagships/tour/v5/A0302-bedroom-1-360.webp",
-  },
-  {
-    num: "03",
-    id: "bath",
-    titleVi: "Phòng tắm thư giãn",
-    titleEn: "Marble spa bath",
-    subtitle: "Bồn tắm đá nguyên khối · Nội thất đồng xước",
-    x: 47,
-    y: 70,
-    image360: "/images/signature/stillwater-360-spa.webp",
-    equirect: "/spatial-flagships/tour/A0302-bath-1-360.webp",
-  },
-  {
-    num: "04",
-    id: "dining",
-    titleVi: "Phòng ăn & Bếp đảo",
-    titleEn: "Dining & kitchen",
-    subtitle: "Bàn ăn gỗ sồi 10 ghế · Đảo bếp Calacatta",
-    x: 31,
-    y: 41,
-    image360: "/images/signature/stillwater-360-dining.webp",
-    equirect: "/spatial-flagships/tour/v5/A0302-kitchen-360.webp",
-  },
-  {
-    num: "05",
-    id: "terrace",
-    titleVi: "Sân hiên Piano",
-    titleEn: "Grand piano terrace",
-    subtitle: "Ban công sâu thoáng gió · Ánh nắng tự nhiên",
-    x: 84,
-    y: 41,
-    image360: "/images/signature/stillwater-360-living.webp",
-    equirect: "/spatial-flagships/tour/A0302-balcony-360.webp",
-  },
-  {
-    num: "06",
-    id: "guest",
-    titleVi: "Sân lửa trại & Nghỉ dưỡng",
-    titleEn: "Firepit lounge",
-    subtitle: "Sofa cong âm sàn · Không gian tiếp khách riêng",
-    x: 76,
-    y: 73,
-    image360: "/images/signature/stillwater-duplex-4k.webp",
-  },
-];
-
-const PENTHOUSE_ROOMS: RoomPin[] = [
-  {
-    num: "01",
-    id: "salon",
-    titleVi: "Grand Salon & Piano",
-    titleEn: "Living salon",
-    subtitle: "Sofa cong ivory · Đàn grand piano trắng",
-    x: 42,
-    y: 59,
-    image360: "/images/signature/stillwater-360-living.webp",
-  },
-  {
-    num: "02",
-    id: "spa",
-    titleVi: "Hồ bơi Jacuzzi trên không",
-    titleEn: "Sky infinity spa",
-    subtitle: "Bể sục nước ấm · Tầm nhìn đường chân trời",
-    x: 75,
-    y: 27,
-    image360: "/images/signature/pano-penthouse-jacuzzi.webp",
-  },
-  {
-    num: "03",
-    id: "firepit",
-    titleVi: "Sân lửa trại hoàng hôn",
-    titleEn: "Sunset firepit lounge",
-    subtitle: "Không gian tiệc tối ngoài trời riêng tư",
-    x: 79,
-    y: 66,
-    image360: "/images/signature/pano-living-firepit.webp",
-  },
-  {
-    num: "04",
-    id: "dining",
-    titleVi: "Phòng ăn & Quầy bar",
-    titleEn: "Dining & bar",
-    subtitle: "Bàn tròn gỗ óc chó · Quầy bar đá cẩm thạch",
-    x: 56,
-    y: 52,
-    image360: "/images/signature/stillwater-360-dining.webp",
-  },
-  {
-    num: "05",
-    id: "master",
-    titleVi: "Master Suite",
-    titleEn: "Master bedroom",
-    subtitle: "Ban công riêng · Phòng tắm view toàn cảnh",
-    x: 24,
-    y: 39,
-    image360: "/images/signature/stillwater-360-master.webp",
-  },
-];
+const gallery: Record<string,Record<string,number[]>>=variantPins;
+function roomsFor(unit:string,beds:number,area:number):RoomPin[]{
+  const pins=gallery[unit];
+  if(!pins)return [];
+  const tier=Number(unit[2]);
+  const special=unit==="A0302";
+  const series=collections[tier-1];
+  const study=unit.startsWith("A")?"A":"B";
+  const living=["tier-garden-living","stillwater-river-2br-4k","stillwater-360-living","stillwater-river-corner-4k","tier-sky-living","stillwater-penthouse-interior-4k"][tier-1];
+  const bedroom= tier>=5?"tier-sky-bedroom":tier===2?"tier-river-bedroom":"stillwater-360-master";
+  const balcony=tier===6?"pano-penthouse-jacuzzi":tier>=4?"tier-sky-balcony":"tier-garden-balcony";
+  const items=[
+    ["living","Phòng khách",living,"A0302-living-v4"],
+    ["balcony",tier===6?"Sân hiên · Ý tưởng Jacuzzi":"Ban công",balcony,"A0302-balcony-360"],
+    ["kitchen","Bếp và phòng ăn",tier>=4?"tier-sky-kitchen":"tier-river-kitchen","v5/A0302-kitchen-360"],
+    ["bedroom-1","Phòng ngủ chính",bedroom,"v5/A0302-bedroom-1-360"],
+    ["bath-1","Phòng tắm","stillwater-360-spa","A0302-bath-1-360"],
+  ];
+  return items.map(([id,titleVi,art,sphere],i)=>{
+    const [x,y]=pins[id];
+    return {num:String(i+1).padStart(2,"0"), id,titleVi,x,y,
+      subtitle:series[0]+" · "+study+" · "+(id==="balcony"?series[1]:"Phối cảnh tham khảo"),
+      image360:special && id==="living"?"/images/residences/A0302-interior.webp":special?"/spatial-flagships/tour/A0302-"+id+".webp":"/images/signature/"+art+".webp",
+      equirect:special?"/spatial-flagships/tour/"+sphere+".webp":
+        ["living","kitchen","bedroom-1"].includes(id)?"model:"+[unit,beds,area,id].join(":"):undefined,
+    };
+  });
+}
 
 const ARRIVAL_SPOTS = [
   {
@@ -272,10 +125,10 @@ const TOWER_FLOOR_BANDS: Record<
   }>
 > = {
   A: [
-    { key: "PH", unitId: "A0604", label: "Tầng 6 · A0604", title: "The Crown", top: 10, height: 11, hint: "Tầng mái · Sân hiên pergola" },
-    { key: "T5", unitId: "A0502", label: "Tầng 5 · A0502", title: "Horizon Suite", top: 21, height: 12, hint: "Tầm nhìn toàn sông" },
+    { key: "PH", unitId: "A0604", label: "Tầng 6 · A0604", title: "Căn tầng mái", top: 10, height: 11, hint: "Tầng mái · Sân hiên pergola" },
+    { key: "T5", unitId: "A0502", label: "Tầng 5 · A0502", title: "Horizon Suite", top: 21, height: 12, hint: "Góc làm việc cạnh loggia" },
     { key: "T4", unitId: "A0402", label: "Tầng 4 · A0402", title: "Garden Gallery", top: 33, height: 11, hint: "Ban công vòm sâu thoáng" },
-    { key: "T3", unitId: "A0302", label: "Tầng 3 · A0302", title: "Căn mẫu 3D", top: 44, height: 10, hint: "Căn mẫu 3D & 360° chuẩn xác" },
+    { key: "T3", unitId: "A0302", label: "Tầng 3 · A0302", title: "Căn mẫu 3D", top: 44, height: 10, hint: "Mô hình và ảnh cầu 360°" },
     { key: "T2", unitId: "A0202", label: "Tầng 2 · A0202", title: "River Terrace", top: 54, height: 10, hint: "Gần hồ cảnh quan" },
     { key: "T1", unitId: "A0102", label: "Tầng 1 · A0102", title: "Park Residence", top: 64, height: 10, hint: "Sân vườn tầng trệt riêng tư" },
   ],
@@ -284,7 +137,7 @@ const TOWER_FLOOR_BANDS: Record<
     { key: "T5", unitId: "B0501", label: "Tầng 5 · B0501", title: "River Corner", top: 36, height: 7, hint: "Góc nhìn sông thoáng" },
     { key: "T4", unitId: "B0402", label: "Tầng 4 · B0402", title: "Loggia Suite", top: 43, height: 7, hint: "Vòm travertine hướng vườn" },
     { key: "T3", unitId: "B0302", label: "Tầng 3 · B0302", title: "Courtyard Residence", top: 50, height: 6.5, hint: "Nhìn trục sân nội khu" },
-    { key: "T2", unitId: "B0201", label: "Tầng 2 · B0201", title: "Terrace Suite", top: 56.5, height: 6.5, hint: "Cận mặt nước trung tâm" },
+    { key: "T2", unitId: "B0201", label: "Tầng 2 · B0201", title: "Terrace Suite", top: 56.5, height: 6.5, hint: "Góc đọc cạnh hiên" },
     { key: "T1", unitId: "B0102", label: "Tầng 1 · B0102", title: "Garden Suite", top: 63, height: 6.5, hint: "Lối ra vườn nội khu" },
   ],
 };
@@ -298,12 +151,14 @@ function formatSolarTime(pct: number): string {
   return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
-export default function SignatureShowroom() {
+export default function SignatureShowroom({ initialUnit }: {initialUnit?: string}) {
+  const initialTower = initialUnit?.startsWith("B") ? "B" : "A";
+  const requested = TOWER_FLOOR_BANDS[initialTower].find(b=>b.unitId===initialUnit);
   const { data } = useDemo();
   const [mode, setMode] = useState<Mode>("tower");
-  const [tower, setTower] = useState<"A" | "B">("A");
-  const [activeBandKey, setActiveBandKey] = useState("T3");
-  const [solar, setSolar] = useState(52);
+  const [tower, setTower] = useState<"A" | "B">(initialTower);
+  const [activeBandKey, setActiveBandKey] = useState(requested?.key ?? "T3");
+  const [solar, setSolar] = useState(0);
   const [hoverPin, setHoverPin] = useState<string | null>(null);
   const [floorMenuOpen, setFloorMenuOpen] = useState(false);
   const [arrivalIdx, setArrivalIdx] = useState(1);
@@ -316,7 +171,7 @@ export default function SignatureShowroom() {
   const [fov, setFov] = useState(72);
   const [hintHidden, setHintHidden] = useState(false);
   const [flightClass, setFlightClass] = useState("");
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
   const dragRef = useRef<{ active: boolean; startX: number; startYaw: number }>({
     active: false,
     startX: 0,
@@ -325,22 +180,46 @@ export default function SignatureShowroom() {
 
   const floorBands = TOWER_FLOOR_BANDS[tower];
   const activeBand = floorBands.find((b) => b.key === activeBandKey) ?? floorBands[3];
-  const isGardenTier = activeBandKey === "T1" || activeBandKey === "T2";
-  const activeUnit = useMemo(() => {
-    return (
-      data.properties.find((p) => p.id === activeBand.unitId) ??
-      data.properties.find((p) => p.id === "A0302") ??
-      data.properties[0]
-    );
-  }, [data.properties, activeBand.unitId]);
+  const isGardenTier = activeBandKey === "T1";
+  const activeUnit = data.properties.find(p=>p.id===activeBand.unitId);
+  const menu = useRef<HTMLDivElement>(null);
+  const [sheet, setSheet] = useState<"low"|"mid"|"full">("mid");
+  useEffect(()=>{
+    if (!floorMenuOpen) return;
+    const box = menu.current;
+    const trigger = box?.querySelector("button");
+    const items = Array.from(box?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    const selected = items.find(b=>b.classList.contains("is-selected"));
+    (selected ?? items[0])?.focus();
+    function outside(e:PointerEvent) {
+      if (!box?.contains(e.target as Node)) setFloorMenuOpen(false);
+    }
+    function navigate(e:KeyboardEvent) {
+      if (e.key==="Escape" || e.key==="Tab") {
+        setFloorMenuOpen(false);
+        if(e.key==="Escape"){e.preventDefault();trigger?.focus();}
+        return;
+      }
+      const i=items.indexOf(document.activeElement as HTMLButtonElement);
+      const index=({ArrowDown:i+1,ArrowUp:i-1,Home:0,End:items.length-1} as Record<string, number>)[e.key];
+      if(index!==undefined){e.preventDefault();items[(index+items.length)%items.length]?.focus();}
+    }
+    document.addEventListener("pointerdown",outside);
+    document.addEventListener("keydown",navigate);
+    return ()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",navigate);};
+  },[floorMenuOpen]);
+  function selectBand(key:string, nextTower=tower){
+    const next=TOWER_FLOOR_BANDS[nextTower].find(b=>b.key===key);
+    if(!next)return;
+    setTower(nextTower);
+    setActiveBandKey(key);
+    const url=new URL(location.href);
+    url.searchParams.set("sample",next.unitId);
+    history.replaceState(history.state,"",url);
+  }
   const isSampleUnit = activeUnit?.id === "A0302";
 
-  const rooms =
-    mode === "cutaway-penthouse"
-      ? PENTHOUSE_ROOMS
-      : isGardenTier
-        ? GARDEN_ROOMS
-        : UNIT_ROOMS;
+  const rooms = activeUnit ? roomsFor(activeUnit.id,activeUnit.beds,activeUnit.area) : [];
   const activePinData = rooms.find((r) => r.num === hoverPin) ?? null;
 
   useEffect(() => {
@@ -391,7 +270,8 @@ export default function SignatureShowroom() {
     } else {
       setFlightClass("sig-fly-pullback");
     }
-    setTilt({ x: 0, y: 0 });
+
+    if (floorMenuOpen) menu.current?.querySelector("button")?.focus();
     setMode(next);
     setHoverPin(null);
     setFloorMenuOpen(false);
@@ -422,19 +302,9 @@ export default function SignatureShowroom() {
   };
 
   const panoOffset = ((yaw % 360) / 360) * 100;
-  const dayImg =
-    mode === "cutaway-penthouse"
-      ? "/images/signature/stillwater-penthouse-day.webp"
-      : isGardenTier
-        ? "/images/signature/stillwater-cutaway-garden-day.webp"
-        : "/images/signature/stillwater-cutaway-day.webp";
-  const nightImg =
-    mode === "cutaway-penthouse"
-      ? "/images/signature/stillwater-penthouse-night.webp"
-      : isGardenTier
-        ? "/images/signature/stillwater-cutaway-garden-night.webp"
-        : "/images/signature/stillwater-cutaway-night.webp";
-
+  const plate="/images/residences/"+activeBand.unitId;
+  const dayImg=plate+"-day.webp";
+  const nightImg=plate+"-night.webp";
   const statusColor =
     activeUnit?.availability === "AVAILABLE"
       ? "#22c55e"
@@ -455,6 +325,9 @@ export default function SignatureShowroom() {
     };
   };
 
+  if (!activeUnit || (initialUnit && !requested)) return <main id="main" className="container public-page">
+    <h1>Chưa có mẫu cho căn này</h1><Link href="/showroom">Chọn lại tầng</Link> · <Link href="/discover">Tìm căn</Link>
+  </main>;
   return (
     <main id="main" className="sig-showroom" data-mode={mode}>
       {/* Floating Smoked-Glass Showroom Command Bar */}
@@ -467,10 +340,10 @@ export default function SignatureShowroom() {
               {mode === "tower"
                 ? `THE STILLWATER · ${activeBand.label}`
                 : mode === "cutaway-penthouse"
-                  ? "A0604 · Tầng 6 · THE CROWN"
+                  ? `${activeUnit.id} · Tầng 6 · ${activeBand.title.toUpperCase()}`
                   : mode === "arrival"
-                    ? "THE STILLWATER · ARRIVAL"
-                    : `${activeUnit?.id ?? "A0302"} · ${activeBand.title.toUpperCase()}`}
+                    ? "THE STILLWATER · SẢNH ĐÓN"
+                    : `${activeUnit.id} · ${activeBand.title.toUpperCase()}`}
             </span>
           </div>
         </div>
@@ -487,13 +360,7 @@ export default function SignatureShowroom() {
             type="button"
             aria-pressed={mode === "cutaway-unit" || mode === "cutaway-penthouse"}
             onClick={() => {
-              if (mode === "cutaway-unit") {
-                openMode("cutaway-penthouse");
-              } else {
-                setTower("A");
-                setActiveBandKey("T3");
-                openMode("cutaway-unit");
-              }
+              openMode(activeBand.key==="PH" ? "cutaway-penthouse" : "cutaway-unit");
             }}
           >
             Tham quan căn mẫu
@@ -510,7 +377,7 @@ export default function SignatureShowroom() {
         <div className="sig-top-actions">
           <Link
             className="sig-webgl-link"
-            href={`/showroom?view=cinema&unit=${activeUnit?.id ?? "A0302"}`}
+            href={activeUnit.id==="A0302"?"/showroom?view=cinema&unit=A0302":"/properties/"+activeUnit.id+"?view=dollhouse#residence"}
             aria-label="Mở mô hình 3D WebGL"
           >
             <Box size={14} aria-hidden="true" />
@@ -518,7 +385,7 @@ export default function SignatureShowroom() {
           </Link>
           <Link
             className="sig-cta-pill"
-            href={`/appointments?property=${activeUnit?.id ?? "A0302"}`}
+            href={`/appointments?property=${activeUnit.id}`}
           >
             Đặt lịch xem
           </Link>
@@ -529,11 +396,11 @@ export default function SignatureShowroom() {
       {mode === "tower" && (
         <section
           className={`sig-stage sig-tower-stage is-tower-${tower.toLowerCase()} ${flightClass}`.trim()}
-          aria-label="Mặt đứng 6 tầng The Stillwater"
+          aria-label="Chọn 6 tầng mẫu The Stillwater"
         >
           <img
             src="/images/signature/stillwater-hero-landscape.webp"
-            alt="Phối cảnh thực tế mặt đứng 6 tầng The Stillwater với hai khối tháp A và B ven hồ"
+            alt="Phối cảnh mặt đứng The Stillwater với hai khối tháp A và B ven hồ"
             className="sig-bg-plate"
             fetchPriority="high"
             decoding="sync"
@@ -556,14 +423,8 @@ export default function SignatureShowroom() {
                   style={{ top: `${band.top}%`, height: `${band.height}%` }}
                   aria-label={`Chọn ${band.label} (${band.title})`}
                   aria-pressed={selected}
-                  onMouseEnter={() => {
-                    if (activeBandKey !== band.key) {
-                      setActiveBandKey(band.key);
-                      sound("ui.tap");
-                    }
-                  }}
                   onClick={() => {
-                    setActiveBandKey(band.key);
+                    selectBand(band.key);
                     openMode(band.key === "PH" ? "cutaway-penthouse" : "cutaway-unit");
                   }}
                 >
@@ -577,7 +438,11 @@ export default function SignatureShowroom() {
           </div>
 
           {/* Right Smoked-Glass Floor Selector Card */}
-          <aside className="sig-floor-card" aria-label="Thông tin tầng đang chọn">
+          <aside className="sig-floor-card" data-sheet={sheet} aria-label="Thông tin tầng đang chọn">
+            <div className="sig-sheet-buttons">
+              <button type="button" onClick={()=>setSheet(sheet==="low"?"mid":"low")}>{sheet==="low"?"Xem nhanh":"Thu gọn"}</button>
+              <button type="button" onClick={()=>setSheet(sheet==="full"?"mid":"full")}>{sheet==="full"?"Xem nhanh":"Chi tiết"}</button>
+            </div>
             <div className="sig-tower-switch" role="group" aria-label="Chọn khối tháp">
               {(["A", "B"] as const).map((t) => (
                 <button
@@ -585,7 +450,7 @@ export default function SignatureShowroom() {
                   type="button"
                   aria-pressed={tower === t}
                   onClick={() => {
-                    setTower(t);
+                    selectBand(activeBand.key,t);
                     sound("spatial.floor");
                   }}
                 >
@@ -597,13 +462,13 @@ export default function SignatureShowroom() {
               CHỌN CĂN THEO TẦNG (T1–T6) · THÁP {tower}
             </small>
             <div className="sig-floor-title">
-              <strong>{activeUnit?.id ?? activeBand.unitId}</strong>
-              <span>{activeBand.title}</span>
+              <strong>{activeUnit.id}</strong>
+              <span>{collections[activeUnit.floor-1]?.[0]}</span>
             </div>
             <p className="sig-floor-meta">
-              {activeUnit?.area ?? 107} m² · {activeUnit?.beds ?? 2} PN · Tầng{" "}
-              {activeUnit?.floor ?? 3} · Hướng {activeUnit?.direction ?? "Tây Bắc"} ·{" "}
-              {activeUnit?.view ?? "Vườn"}
+              {activeUnit.area} m² · {activeUnit.beds} PN · Tầng{" "}
+              {activeUnit.floor} · Hướng {activeUnit.direction} ·{" "}
+              {activeUnit.view}
             </p>
             <div className="sig-floor-status">
               <span className="sig-status-dot" style={{ background: statusColor }} />
@@ -614,8 +479,8 @@ export default function SignatureShowroom() {
             </div>
             <p className="sig-unit-honesty">
               {isSampleUnit
-                ? "Căn mẫu 3D & cầu 360° Cycles chuẩn xác theo bản vẽ kỹ thuật A0302."
-                : `Mặt bằng 2D chính xác của ${activeUnit?.id ?? activeBand.unitId}; mặt cắt phối cảnh tham chiếu theo căn mẫu.`}
+                ? "Khám phá căn mẫu A0302 qua mô hình 3D và ảnh cầu 360°."
+                : `Mặt cắt và bố trí nội thất minh họa cho ${activeUnit.id}. Xem mô hình để khám phá từng phòng.`}
             </p>
             <div className="sig-card-cta-stack">
               <button
@@ -628,7 +493,7 @@ export default function SignatureShowroom() {
                 <span>
                   {isSampleUnit
                     ? "Mở mặt cắt căn mẫu A0302"
-                    : `Mở mặt cắt minh họa (${activeUnit?.id ?? activeBand.unitId})`}
+                    : `Mở mặt cắt minh họa (${activeUnit.id})`}
                 </span>
                 <ArrowUpRight size={16} />
               </button>
@@ -637,12 +502,12 @@ export default function SignatureShowroom() {
                 href={
                   isSampleUnit
                     ? "/showroom?view=cinema&unit=A0302"
-                    : `/properties/${activeUnit?.id ?? activeBand.unitId}?view=plan#residence`
+                    : `/properties/${activeUnit.id}?view=plan#residence`
                 }
               >
                 {isSampleUnit
                   ? "Khám phá mô hình 3D WebGL A0302 ↗"
-                  : `Xem mặt bằng 2D chính xác ${activeUnit?.id ?? activeBand.unitId} ↗`}
+                  : `Xem mặt bằng 2D ${activeUnit.id} ↗`}
               </Link>
             </div>
             <div className="sig-floor-tabs" role="group" aria-label="Chọn nhanh tầng">
@@ -652,7 +517,7 @@ export default function SignatureShowroom() {
                   type="button"
                   aria-pressed={b.key === activeBandKey}
                   onClick={() => {
-                    setActiveBandKey(b.key);
+                    selectBand(b.key);
                     sound("spatial.floor");
                   }}
                 >
@@ -663,7 +528,7 @@ export default function SignatureShowroom() {
           </aside>
 
           <p className="sig-bottom-hint">
-            THE STILLWATER · 6 TẦNG TRAVERTINE · CHỌN THÁP A/B &amp; TẦNG T1–T6
+            THE STILLWATER · VỊ TRÍ TẦNG MINH HỌA · 12 CĂN MẪU
           </p>
         </section>
       )}
@@ -675,33 +540,24 @@ export default function SignatureShowroom() {
           className={`sig-stage sig-cutaway-stage ${flightClass}`}
           aria-label={
             mode === "cutaway-penthouse"
-              ? "Mặt cắt Penthouse A0604 · Tầng 6"
+              ? `Mặt cắt Penthouse ${activeUnit.id} · Tầng 6`
               : isGardenTier
-                ? `Mặt cắt Garden Suite ${activeUnit?.id ?? "A0102"}`
-                : `Mặt cắt căn hộ ${activeUnit?.id ?? "A0302"}`
+                ? `Mặt cắt Garden Suite ${activeUnit.id}`
+                : `Mặt cắt căn hộ ${activeUnit.id}`
           }
-          onPointerMove={(e) => {
-            if (e.pointerType === "touch") return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            const nx = (e.clientX - rect.left) / rect.width - 0.5;
-            const ny = (e.clientY - rect.top) / rect.height - 0.5;
-            setTilt({ x: -ny * 3.2, y: nx * 3.8 });
-          }}
-          onPointerLeave={() => setTilt({ x: 0, y: 0 })}
         >
-          <div
-            className="sig-cutaway-rig"
-            style={{
-              transform: `perspective(1600px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(1.045)`,
-            }}
-          >
+          <div className="sig-cutaway-rig">
             <img
               src={dayImg}
-              alt="Mặt cắt kiến trúc ban ngày"
+              srcSet={plate+"-day-mobile.webp 1440w, "+dayImg+" 3840w"}
+              sizes="(max-width: 600px) 145vw, 180vw"
+              alt={"Mặt cắt minh họa ban ngày · "+activeUnit.id}
               className="sig-bg-plate"
             />
             <img
               src={nightImg}
+              srcSet={plate+"-night-mobile.webp 1440w, "+nightImg+" 3840w"}
+              sizes="(max-width: 600px) 145vw, 180vw"
               alt=""
               aria-hidden="true"
               className="sig-bg-plate sig-night-layer"
@@ -709,6 +565,11 @@ export default function SignatureShowroom() {
             />
           </div>
           <div className="sig-cutaway-vignette" />
+          <div className="variant-caption">
+            <strong>{activeUnit.id} · {collections[activeUnit.floor-1]?.[0]}</strong>
+            <span>{collections[activeUnit.floor-1]?.[1]} · Minh họa</span>
+            <Link href={"/properties/"+activeUnit.id+"?view=dollhouse#residence"}>Xoay mô hình 3D ↗</Link>
+          </div>
 
           {/* Top-left Return Pill */}
           <button
@@ -721,10 +582,10 @@ export default function SignatureShowroom() {
           </button>
 
           {/* Top-right Animated Floor Switcher Dropdown */}
-          <div className="sig-floor-dropdown">
+          <div className="sig-floor-dropdown" ref={menu}>
             <button
               type="button"
-              className="sig-dropdown-btn"
+              className="sig-dropdown-btn" aria-haspopup="menu"
               aria-expanded={floorMenuOpen}
               onClick={() => {
                 setFloorMenuOpen((v) => !v);
@@ -735,8 +596,8 @@ export default function SignatureShowroom() {
                 <small>CHỌN TẦNG</small>
                 <strong>
                   {mode === "cutaway-penthouse"
-                    ? "A0604 · Tầng 6 · Penthouse"
-                    : `${activeUnit?.id ?? "A0302"} · ${activeBand.title}`}
+                    ? `${activeUnit.id} · Tầng 6 · Penthouse`
+                    : `${activeUnit.id} · ${activeBand.title}`}
                 </strong>
               </div>
               <ChevronDown
@@ -744,7 +605,7 @@ export default function SignatureShowroom() {
                 className={`sig-dd-chevron ${floorMenuOpen ? "is-open" : ""}`}
               />
             </button>
-            <div className={`sig-dropdown-menu ${floorMenuOpen ? "is-open" : ""}`} role="menu">
+            <div className={`sig-dropdown-menu ${floorMenuOpen ? "is-open" : ""}`} role="menu" hidden={!floorMenuOpen}>
               {floorBands.map((band) => (
                 <button
                   key={band.key}
@@ -752,7 +613,7 @@ export default function SignatureShowroom() {
                   role="menuitem"
                   className={band.key === activeBandKey ? "is-selected" : ""}
                   onClick={() => {
-                    setActiveBandKey(band.key);
+                    selectBand(band.key);
                     openMode(band.key === "PH" ? "cutaway-penthouse" : "cutaway-unit");
                   }}
                 >
@@ -774,9 +635,6 @@ export default function SignatureShowroom() {
           {/* Numbered Interactive Room Hotspots with 3D Parallax Depth */}
           <div
             className="sig-pins-layer"
-            style={{
-              transform: `translate3d(${tilt.y * 2.2}px, ${-tilt.x * 2.2}px, 0)`,
-            }}
           >
             {rooms.map((pin) => (
               <button
@@ -791,6 +649,7 @@ export default function SignatureShowroom() {
                 }}
                 onMouseLeave={() => setHoverPin(null)}
                 onFocus={() => setHoverPin(pin.num)}
+                onBlur={() => setHoverPin(null)}
                 onClick={() => openRoom(pin)}
               >
                 {pin.num}
@@ -837,7 +696,7 @@ export default function SignatureShowroom() {
           {/* Bottom-right Hint Pill */}
           <div className="sig-bottom-right-pill">
             <span>{rooms.length} không gian · Chọn số thứ tự để xem phối cảnh</span>
-            <Link href={`/properties/${activeUnit?.id ?? "A0302"}`}>Hồ sơ căn ↗</Link>
+            <Link href={`/properties/${activeUnit.id}`}>Hồ sơ căn ↗</Link>
           </div>
         </section>
       )}
@@ -896,7 +755,7 @@ export default function SignatureShowroom() {
           aria-label={`Góc nhìn ${activeRoom.titleVi}`}
         >
           <div className="sig-pano-frame">
-            {panoMode === "sphere" && activeUnit?.id==="A0302"&&activeRoom.equirect ? (
+            {panoMode === "sphere" && activeRoom.equirect ? (
               <EquirectSphereView
                 onFallback={()=>{setFallback(true);setYaw(68);setPanoMode("editorial")}}
                 src={activeRoom.equirect}
@@ -948,7 +807,7 @@ export default function SignatureShowroom() {
               </svg>
               <div>
                 <strong>{Math.round(yaw)}°</strong>
-                <small>{panoMode === "sphere" ? "360° SPHERE · WEBGL" : "ẢNH PHỐI CẢNH"}</small>
+                <small>{panoMode === "sphere" ? "GÓC NHÌN 360°" : "ẢNH PHỐI CẢNH"}</small>
               </div>
             </div>
 
@@ -962,21 +821,21 @@ export default function SignatureShowroom() {
             )}
 
             <div className="sig-pano-top-right">
-              {activeUnit?.id==="A0302"&&activeRoom.equirect && (
+              {activeRoom.equirect && (
                 <button
                   type="button"
                   className="sig-pano-mode-btn"
                   onClick={() => {
                     setFallback(false);
-                    const angles:Record<string,number>={living:window.innerWidth<600?290:269,master:328,dining:45,terrace:276,bath:0};
-                    setYaw(panoMode==="sphere"?68:angles[activeRoom.id]??0);
+                    const angles:Record<string,number>={living:window.innerWidth<600?290:269,"bedroom-1":328,kitchen:45,balcony:276,"bath-1":0};
+                    setYaw(panoMode==="sphere"?68:activeRoom.equirect?.startsWith("model:")?330:angles[activeRoom.id]??0);
                     setPitch(0);
                     setPanoMode(panoMode==="sphere"?"editorial":"sphere");
                     sound("ui.toggle");
                   }}
                 >
                   <Compass size={14} />
-                  <span>{panoMode === "sphere" ? "Ảnh phối cảnh" : "Cầu 360° WebGL"}</span>
+                  <span>{panoMode === "sphere" ? "Ảnh phối cảnh" : isSampleUnit?"Cầu 360° WebGL":"Xoay trong mô hình 360°"}</span>
                 </button>
               )}
               <button
@@ -995,7 +854,7 @@ export default function SignatureShowroom() {
             <div className="sig-pano-footer">
               <div>
                 <small>
-                  {mode === "cutaway-penthouse" ? "A0604 · Tầng 6 · THE CROWN" : `${activeUnit?.id ?? "A0302"} · ${activeBand.title.toUpperCase()}`} · ROOM {activeRoom.num}
+                  {mode === "cutaway-penthouse" ? `${activeUnit.id} · Tầng 6 · ${activeBand.title.toUpperCase()}` : `${activeUnit.id} · ${activeBand.title.toUpperCase()}`} · Góc {activeRoom.num}
                 </small>
                 <h2>
                   {activeRoom.titleVi} <span>{activeRoom.subtitle}</span>
@@ -1010,7 +869,7 @@ export default function SignatureShowroom() {
                 </button>
                 <Link
                   className="sig-cta-pill"
-                  href={`/appointments?property=${activeUnit?.id ?? "A0302"}`}
+                  href={`/appointments?property=${activeUnit.id}`}
                 >
                   Đặt lịch xem
                 </Link>

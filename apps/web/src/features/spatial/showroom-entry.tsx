@@ -21,7 +21,8 @@ function ShowroomSwitch() {
   if (hasWebGLParam) {
     return <FlagshipReview customer />;
   }
-  return <SignatureShowroom />;
+  const sample=params.get("sample") ?? undefined;
+  return <SignatureShowroom initialUnit={sample}/>;
 }
 
 export function ShowroomEntry() {

@@ -103,7 +103,7 @@ export function ResidencePlan({
   const drawing = useRef<SVGSVGElement>(null);
   const patternId = useId().replace(/:/g, "");
   const [furnished, setFurnished] = useState(true);
-  const [dimensions, setDimensions] = useState(true);
+  const [dimensions, setDimensions] = useState(false);
   const scale = Math.sqrt(layout.area / (layout.width * layout.depth));
   const selectedRoom = layout.rooms.find(room=>room.id===selected);
   const surveyed = registered ? stationData[selected as keyof typeof stationData] : undefined;
@@ -120,19 +120,12 @@ export function ResidencePlan({
   return (
     <div className={`residence-plan ${mini ? "mini" : "cad-sheet"}`}>
       {!mini && (
-        <div className="cad-title-strip" aria-label="Tiêu đề bản vẽ kỹ thuật">
+        <div className="cad-title-strip" aria-label="Nguồn sơ đồ">
           <div>
-            <small>ARVESSA ARCHITECTURAL DRAWING · TỶ LỆ 1:50</small>
-            <strong>Mặt bằng kỹ thuật {sheet?.id || `${layout.beds}PN`} · {layout.area} m²</strong>
+            <small>{registered ? "Dựng theo mô hình" : "Sơ đồ minh họa"} · Phiên bản 01</small>
+            <strong>Mặt bằng {sheet?.id || `${layout.beds}PN`} · {layout.area} m²</strong>
           </div>
-          <div className="cad-compass" aria-label="La bàn hướng Bắc">
-            <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
-              <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35" />
-              <path d="M18 5 L22 18 L18 15 L14 18 Z" fill="#c6a15b" />
-              <path d="M18 31 L22 18 L18 21 L14 18 Z" fill="currentColor" opacity="0.3" />
-            </svg>
-            <span>BẮC</span>
-          </div>
+          <small>Diện tích theo hồ sơ mẫu · Bố trí và kích thước ước tính</small>
         </div>
       )}
       {!mini && (
@@ -175,14 +168,14 @@ export function ResidencePlan({
               {sheet.expanded ? "Thu màn hình" : "Toàn màn hình"}
             </button>
           </>}
-          <span aria-label="Hướng Bắc">N ↑</span>
+
         </div>
       )}
       <svg
         ref={drawing}
         style={{touchAction:mini||zoom===1 ? "pan-y" : "none"}}
         viewBox={`-1 -1 ${layout.width + 2} ${layout.depth + 2.25}`}
-        aria-label={`Mặt bằng ${layout.beds} phòng ngủ, ${layout.area} mét vuông`}
+        aria-label={`Mặt bằng ${layout.beds} phòng ngủ, ${layout.area} mét vuông · minh họa`}
         onPointerDown={(e) => {
           moved.current = false;
           if (mini || (zoom === 1 && (e.target as Element).closest('[role="button"]'))) return;
@@ -215,6 +208,7 @@ export function ResidencePlan({
             <path d="M0 0H1.22M.61 0v.16M0 .16h1.22M.19 .16v.16" fill="none" stroke="#9c947f" strokeWidth=".011"/>
           </pattern>
         </defs>
+        {!mini && <text x={layout.width/2} y={layout.depth+1.13} fontSize=".18" textAnchor="middle" fill="#473f32">{sheet?.id} · Minh họa 01 · Kích thước ước tính</text>}
         <g
           data-paper=""
           transform={`translate(${pan.x} ${pan.y}) translate(${layout.width / 2} ${layout.depth / 2}) scale(${zoom}) translate(${-layout.width / 2} ${-layout.depth / 2})`}
@@ -263,7 +257,7 @@ export function ResidencePlan({
               <circle r=".29" fill="#184c3c" stroke="#fffaf0" strokeWidth=".12"/>
             </g>
           )}
-          {!mini && <g aria-hidden="true" pointerEvents="none">
+          {dimensions && !mini && <g aria-hidden="true" pointerEvents="none">
             <path className="plan-axis" d={`M0 -.18V-.85 M${layout.width} -.18V-.85 M-.15 0h-.7 M-.15 ${layout.depth}h-.7`}/>
             <path className="plan-section-mark" d={`M-.6 4.6h.48l-.20-.14z M${layout.width+.6} 4.6h-.48l.20-.14z`}/>
             {dimensions && <g>
@@ -324,7 +318,7 @@ export function ResidencePlan({
       {!mini && (
         <p className="fine-print">
           Chọn phòng trực tiếp trên bản vẽ hoặc bảng thống kê · Kéo để dịch chuyển · Diện tích
-          và kích thước theo mô hình kỹ thuật minh họa.
+          và kích thước chỉ dùng để tham khảo.
         </p>
       )}
     </div>

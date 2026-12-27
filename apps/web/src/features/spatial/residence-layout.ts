@@ -29,15 +29,8 @@ export function residenceCoverage(p: ResidenceRecord) {
     : p.id.slice(1, 3) === "05" ? "sky-duplex"
     : family === "gallery" ? "river-gallery"
     : "river-signature";
-  const description = registered ? "Mặt bằng theo cảnh Blender A0302"
-    : architecturalStyle === "crown-penthouse" ? "Mặt bằng Penthouse hiên 3 mặt thoáng & Jacuzzi trên không"
-    : architecturalStyle === "courtyard-villa" ? "Mặt bằng biệt thự sân trong gỗ óc chó & vườn thiền Tây Hồ"
-    : architecturalStyle === "ocean-terrace" ? "Mặt bằng căn hộ sóng biển ban công kính cong Sơn Trà"
-    : architecturalStyle === "garden-suite" ? "Mặt bằng tầng trệt kèm sân vườn riêng tư trước hiên"
-    : architecturalStyle === "corner-dual" ? "Mặt bằng căn góc 2 mặt thoáng chữ L tối ưu ánh sáng"
-    : architecturalStyle === "sky-duplex" ? "Mặt bằng tầng cao phong cách Gallery & phòng đọc riêng"
-    : family === "gallery" ? "Phương án bếp có vách và lối riêng từ sảnh"
-    : "Phương án phòng khách và bếp liên thông";
+  const description = registered ? "Sơ đồ dựng theo mô hình A0302"
+    : `Sơ đồ minh họa · ${layout.beds} phòng ngủ · ${family==="terrace"?"Hiên rộng":family==="gallery"?"Bếp tách khu tiếp khách":"Bếp liên thông"}`;
   return { layout, registered, tourAsset, description, architecturalStyle };
 }
 export type RoomKind =

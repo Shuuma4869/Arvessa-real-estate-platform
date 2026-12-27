@@ -1,5 +1,5 @@
 """Render a stationary full sphere for the interactive showroom. From repository root:
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P design/spatial/living-v4.py -- proof|final
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P design/spatial/living-v4.py -- proof|final|still|sphere
 """
 import hashlib
 import json
@@ -17,7 +17,7 @@ with path.open("rb") as stream:
     if hashlib.file_digest(stream, "sha256").hexdigest() != record["sha256"]:
         raise ValueError("A0302 source changed")
 mode = sys.argv[sys.argv.index("--")+1]
-width, samples = {"proof": (1200, 5), "final": (4096, 32)}[mode]
+width, samples = {"still": (3840, 10), "sphere": (8192, 12), "proof": (1200, 5), "final": (4096, 32)}[mode]
 out = root/".cache/spatial/v4"/mode
 out.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.open_mainfile(filepath=str(path), use_scripts=False)
@@ -25,7 +25,7 @@ s = bpy.context.scene
 s.render.engine = "CYCLES"
 s.cycles.device = "CPU"
 s.render.threads_mode = "FIXED"
-s.render.threads = 10
+s.render.threads = 8 if mode in ("still","sphere") else 10
 s.cycles.samples = samples
 s.cycles.max_bounces = 9
 s.cycles.transmission_bounces = 6
@@ -74,6 +74,9 @@ cam.location = (5.46,-7.06,1.42)
 cam.rotation_euler = Vector((0,1,0)).to_track_quat("-Z","Y").to_euler()
 cam.data.type = "PANO"
 cam.data.panorama_type = "EQUIRECTANGULAR"
+if mode == "still":
+    cam=next(o for o in s.objects if o.type=="CAMERA" and "living photograph" in o.name.lower())
+    s.render.resolution_y=2160
 s.camera = cam
 s.render.filepath = str(out/"A0302-living-v4.webp")
 start = time.perf_counter()

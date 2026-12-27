@@ -7,6 +7,7 @@ import { createInterior } from "./interior-model";
 import type { ResidenceLayout } from "./residence-layout";
 export default function ResidenceCanvas({
   layout,
+  unitId,
   selected,
   onSelect,
   onFallback,
@@ -14,6 +15,7 @@ export default function ResidenceCanvas({
   reducedMotion,
 }: {
   layout: ResidenceLayout;
+  unitId?: string;
   selected: string;
   onSelect: (id: string) => void;
   onFallback: () => void;
@@ -58,7 +60,7 @@ export default function ResidenceCanvas({
         120,
       ),
       light = el.clientWidth < 600,
-      model = createInterior(layout, false, light);
+      model = createInterior(layout, false, light, unitId);
     renderer.domElement.dataset.quality = light ? "light" : "detail";
     let active = true,
       libraryReady = false;
@@ -82,7 +84,7 @@ export default function ResidenceCanvas({
     scene.add(floor);
     const pmrem = new THREE.PMREMGenerator(renderer),
       envRoom = new RoomEnvironment(),
-      env = pmrem.fromScene(envRoom, 0.04);
+      env = pmrem.fromScene(envRoom, 0.04, .1, 100, {size:light?64:256});
     scene.environment = env.texture;
     scene.environmentIntensity = 0.56;
     envRoom.dispose();
@@ -224,7 +226,7 @@ export default function ResidenceCanvas({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [layout, onFallback]);
+  }, [layout, onFallback, unitId]);
   return (
     <div
       ref={host}

@@ -1303,3 +1303,74 @@ body:has(.sig-showroom) .public-footer {
 .sig-pano-frame:has(.sig-sphere-host) .sig-pano-mode-btn{backdrop-filter:none}
 .sig-pano-frame:has(.sig-sphere-host) .sig-pano-compass{padding:6px 10px;border-radius:12px;background:#101518d9}
 .sig-pano-frame:has(.sig-sphere-host) .sig-pano-scrim{background:linear-gradient(transparent 48%,#0f1114d9 76%,#0f1114fa 100%)}
+
+.sig-sheet-buttons,.sig-dropdown-menu[hidden]{display:none}
+.sig-dropdown-menu { max-height:min(56svh,440px);overflow-y:auto;overscroll-behavior:contain }
+.sig-dropdown-menu button:focus-visible{outline:2px solid #f2d7a2;outline-offset:-3px}
+@media(min-width:901px){
+  .sig-floor-card{
+    --inset:clamp(24px,2vw,36px);
+    left:var(--inset);right:auto;box-sizing:border-box;
+    width:clamp(288px,22vw,336px);border-radius:16px;
+    max-height:calc(100% - 176px);overflow:auto;
+    transform:translate3d(0,-50%,0);
+    transition:transform 370ms cubic-bezier(.22,.7,.18,1);
+  }
+  .is-tower-b .sig-floor-card{transform:translate3d(calc(100vw - 100% - 2 * var(--inset)),-50%,0)}
+}
+@media(max-width:900px){
+  .sig-sheet-buttons {display:flex;justify-content:space-between;margin-bottom:6px}
+  .sig-sheet-buttons button {color:#f3dfb6;font-size:12px;padding:5px 6px;background:none;border:none}
+  .sig-floor-card{max-height:60svh;overflow:auto;bottom:max(10px,env(safe-area-inset-bottom))}
+  .sig-floor-card[data-sheet="low"]>:not(.sig-sheet-buttons,.sig-tower-switch,.sig-floor-tabs){display:none}
+  .sig-floor-card[data-sheet="full"] .sig-unit-honesty{display:block}
+  .sig-floor-card[data-sheet="mid"] :is(.sig-eyebrow,.sig-floor-status){display:none}
+  .sig-tower-stage .sig-floor-overlay{height:calc(100% - 355px);top:64px}
+  .sig-tower-stage:has([data-sheet="low"]) .sig-floor-overlay{height:calc(100% - 210px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .sig-showroom .sig-floor-card {transition:none}
+}
+
+@media(min-width:901px){
+ .is-tower-b .sig-band-badge {left:calc(100% + 16px);right:auto}
+}
+@media(min-width:901px) and (max-width:1240px){
+ .sig-tower-stage .sig-band-badge{left:12px;right:auto}
+}
+
+/* Place the hit map in the same 1600×900 image space as the background. */
+.sig-tower-stage{container-type:size}
+.sig-tower-stage .sig-floor-overlay{
+  --iw:max(100cqw,177.77778cqh);--ih:max(100cqh,56.25cqw);
+  width:calc(.28 * var(--iw));height:var(--ih);left:calc(50% - .01 * var(--iw));top:calc((100% - var(--ih)) * .24)
+}
+.sig-tower-stage .sig-floor-overlay.is-tower-b{left:calc(50% - .25 * var(--iw));width:calc(.225 * var(--iw))}
+.sig-tower-stage .sig-bg-plate{object-position:50% 24%}
+@media(max-width:900px){
+  .sig-tower-stage{--photo:calc(100cqh - 248px)}
+  .sig-tower-stage .sig-bg-plate{height:var(--photo)}
+  .sig-tower-stage .sig-floor-overlay,.sig-tower-stage:has([data-sheet="low"]) .sig-floor-overlay{
+    --ih:max(var(--photo),56.25cqw);
+    height:var(--ih);top:calc((var(--photo) - var(--ih)) * .24);left:16%;width:68%;
+  }
+  .sig-tower-stage .sig-floor-overlay.is-tower-b{top:calc((var(--photo) - var(--ih)) * .32)}
+  .sig-tower-stage .sig-band-badge{max-width:100%;overflow:hidden}
+}
+
+.sig-cutaway-stage{container-type:size;background:#1e2226}
+.sig-cutaway-stage :is(.sig-cutaway-rig,.sig-pins-layer){
+  inset:auto;left:50%;top:52%;width:min(166cqw,142cqh);aspect-ratio:16/9;transform:translate(-50%,-50%);will-change:auto
+}
+.sig-cutaway-stage .sig-pins-layer{pointer-events:none}
+.sig-cutaway-stage .sig-room-pin{pointer-events:auto}
+.sig-cutaway-stage .sig-cutaway-rig{mask-image:radial-gradient(ellipse 44% 72%,#000 71%,transparent 100%)}
+.variant-caption{position:absolute;bottom:16%;left:28px;display:grid;gap:5px;max-width:220px;font-size:12px;color:#faf5eb;z-index:11}
+.variant-caption strong{font-size:16px}
+.variant-caption a{color:#f5d190;text-decoration:underline;text-underline-offset:5px;margin-top:5px}
+@media(max-width:900px){
+ .sig-cutaway-stage :is(.sig-cutaway-rig,.sig-pins-layer){top:48%;width:min(170cqw,108cqh)}
+ .variant-caption{bottom:13%;left:18px;max-width:90%;gap:2px}
+ .sig-cutaway-stage .sig-room-pin{width:36px;height:36px}
+ .sig-cutaway-stage .sig-pin-preview{display:none}
+}
