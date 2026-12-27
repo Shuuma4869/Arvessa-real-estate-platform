@@ -121,12 +121,24 @@ export default function EquirectSphereView({
       scene.add(daylight, new THREE.HemisphereLight(0xffedd7,0xb7a78b,.8));
       const pendant=new THREE.PointLight(0xffd594,9,6);
       pendant.position.copy(camera.position);pendant.position.y=2.58;
+      // The study is stationary. Bake its shadow map once after the furnishings load.
+      renderer.shadowMap.enabled=true;
+      renderer.shadowMap.type=THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate=false;
+      renderer.shadowMap.needsUpdate=true;
+      daylight.castShadow=true;
+      daylight.position.set(-3,4,12);
+      const edge=el.clientWidth<680?768:1536;
+      daylight.shadow.mapSize.set(edge,edge);
+      daylight.shadow.normalBias=.018;
+      Object.assign(daylight.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.2,far:30});
+      daylight.shadow.camera.updateProjectionMatrix();
       scene.add(pendant);
       model.ready.then(()=>{
         if(disposed)return;
         modelReady=true;setStatus("ready");requestDraw.current();
       }).catch(()=>{if(!disposed)callbacksRef.current.onFallback()});
-      releaseScene=()=>{model.dispose();env.dispose()};
+      releaseScene=()=>{daylight.shadow.dispose();model.dispose();env.dispose()};
     }else loader.load(
       src,
       (loaded) => {

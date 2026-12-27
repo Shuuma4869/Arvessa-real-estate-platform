@@ -1,3 +1,4 @@
+import { contractCode } from "@/domain/format";
 import { allocationActive, projectedCommission } from "@/domain/allocations";
 import { describe, expect, it } from "vitest";
 import { createSeed } from "@/services/mocks/seed";
@@ -105,4 +106,11 @@ describe("E08 · effective agency access",()=>{
     const a=d.properties.find(p=>p.id==="B0201")!,b=d.properties.find(p=>p.id==="C0201")!;
     expect(projectedCommission(active,[a,b])).toBe(Math.round(a.price*.02)+Math.round(b.price*.018));
   });
+});
+
+it("keeps contract references separate even when a sequence restarts",()=>{
+  const code=contractCode("contract-1798360529072-4");
+  expect(code).toMatch(/^HĐ-[0-9A-Z]+-04$/);
+  expect(code).not.toBe(contractCode("contract-1798360529073-4"));
+  expect(contractCode("HĐ-A0204")).toBe("HĐ-A0204");
 });

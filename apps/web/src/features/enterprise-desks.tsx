@@ -302,8 +302,8 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                           {compactMoney(pOpen)}
                         </td>
                         <td className="num">
-                          {pVar > 0 ? (
-                            <span className="md-delta-neg">-{money(pVar)}</span>
+                          {pVar !== 0 ? (
+                            <span className="md-delta-neg">{pVar<0?"Thu dư ":""}{money(-pVar)}</span>
                           ) : (
                             "0 ₫"
                           )}

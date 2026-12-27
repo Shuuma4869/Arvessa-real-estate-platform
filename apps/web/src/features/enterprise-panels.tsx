@@ -5,7 +5,7 @@ import "./enterprise-ui.css";
 import { useDemo } from "@/services/store";
 import { commissionPartiesValid } from "@/domain/commission";
 import { activeStaff } from "@/domain/staff";
-import { money, dateTime } from "@/domain/format";
+import { money, dateTime, contractCode } from "@/domain/format";
 import { buyerDues, buyerJourney } from "@/domain/operations";
 import { paymentPoolSummary } from "@/domain/receivables";
 import { handoverStatusNames } from "@/domain/handover";
@@ -600,15 +600,15 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
     >
       <div className="panel-header">
         <div>
-          <small className="eyebrow">HANDOVER &amp; WARRANTY</small>
+          <small className="eyebrow">Bàn giao và bảo hành</small>
           <h2>Bàn giao &amp; danh sách tồn tại</h2>
         </div>
         <Badge>{handovers.length} hồ sơ</Badge>
       </div>
-      {session.role==="buyer" && !handovers.length && <div className="delivery-state">
+      {session.role==="buyer" && (!handovers.length || (contract && !handovers.some(h=>h.contractId===contract.id))) && <div className="delivery-state">
         <h3>{contract ? "Chờ CSKH lập lịch" : record && !reservation ? "Không tìm thấy hồ sơ" : "Chưa có lịch bàn giao"}</h3>
-        {reservation && <p>Căn {reservation.propertyId} · {reservation.id}</p>}
-        {contract ? <Link href={"/buyer/support?handover="+encodeURIComponent(contract.id)}>Liên hệ CSKH về hợp đồng {contract.id} →</Link>
+        {reservation && <p>Căn {reservation.propertyId}{contract && <> · {contractCode(contract.id)} · Phiên bản {contract.version}</>}</p>}
+        {contract ? <Link href={"/buyer/support?handover="+encodeURIComponent(contract.id)}>Liên hệ CSKH để hẹn ngày bàn giao →</Link>
         : <p>Lịch bàn giao sẽ hiển thị sau khi hợp đồng được ký và CSKH xác nhận ngày hẹn. <Link href="/buyer/dashboard">Xem tiến trình</Link></p>}
       </div>}
       {unscheduled.map((c) => (
@@ -642,12 +642,12 @@ export function HandoverWarrantyPanel({ record }: { record?: string }) {
         const owner=data.employees.find(e=>e.id===h.assignee)?.name ?? "Chờ phân công";
         const recordText=[
           "ARVESSA · BIÊN BẢN MÔ PHỎNG · KHÔNG CÓ GIÁ TRỊ PHÁP LÝ",
-          `Căn ${h.propertyId} · Hợp đồng ${h.contractId} · Bản ${version}`,
+          `Căn ${h.propertyId} · Hợp đồng ${contractCode(h.contractId)} · Bản ${version}`,
           "Người nhận · "+(data.customers.find(c=>c.id===h.buyerId)?.name ?? "Chưa xác minh"),
           `Lịch hẹn ${h.scheduledDate} · Phụ trách ${owner}`,
           handoverStatusNames[h.status],
           h.deliveredAt ? "Đã bàn giao "+dateTime(h.deliveredAt) : "Đang chuẩn bị bàn giao",
-          h.readings ? `Điện ${h.readings.power} · Nước ${h.readings.water} · ${h.readings.keys} chìa khóa\n${h.readings.equipment}` : "Chưa kiểm đếm vật tư",
+          h.readings ? `Điện ${h.readings.power} kWh · Nước ${h.readings.water} m³ · ${h.readings.keys} chìa khóa\n${h.readings.equipment}` : "Chưa kiểm đếm vật tư",
           ...h.snags.flatMap((s,i)=>[`${i+1}. ${s.room} · ${s.note} · ${s.acceptedAt?"Đã nghiệm thu":s.status==="OPEN"?"Đang mở":"Chờ khách xác nhận"}`,
              ...(s.changes??[]).map(c=>dateTime(c.at)+" · "+c.message)]),
           h.warrantyUntil ? "Bảo hành đến "+dateTime(h.warrantyUntil) : "Bảo hành 24 tháng từ ngày bàn giao",

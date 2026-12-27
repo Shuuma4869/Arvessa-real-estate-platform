@@ -815,7 +815,7 @@ export default function SignatureShowroom({ initialUnit }: {initialUnit?: string
             {!fallback&&!hintHidden && (
               <div className="sig-pano-hint">
                 {panoMode === "sphere"
-                  ? "KÉO ĐỂ XOAY CẦU 360° · CUỘN ĐỂ ZOOM · PHÍM ← → ↑ ↓"
+                  ? "KÉO ĐỂ QUAN SÁT · CUỘN ĐỂ THU PHÓNG · PHÍM ← → ↑ ↓"
                   : "KÉO NGANG HOẶC DÙNG PHÍM ← → ĐỂ XEM ẢNH"}
               </div>
             )}
@@ -828,14 +828,14 @@ export default function SignatureShowroom({ initialUnit }: {initialUnit?: string
                   onClick={() => {
                     setFallback(false);
                     const angles:Record<string,number>={living:window.innerWidth<600?290:269,"bedroom-1":328,kitchen:45,balcony:276,"bath-1":0};
-                    setYaw(panoMode==="sphere"?68:activeRoom.equirect?.startsWith("model:")?330:angles[activeRoom.id]??0);
+                    setYaw(panoMode==="sphere"?68:activeRoom.equirect?.startsWith("model:")?({living:297,kitchen:8,"bedroom-1":327} as Record<string,number>)[activeRoom.id]??330:angles[activeRoom.id]??0);
                     setPitch(0);
                     setPanoMode(panoMode==="sphere"?"editorial":"sphere");
                     sound("ui.toggle");
                   }}
                 >
                   <Compass size={14} />
-                  <span>{panoMode === "sphere" ? "Ảnh phối cảnh" : isSampleUnit?"Cầu 360° WebGL":"Xoay trong mô hình 360°"}</span>
+                  <span>{panoMode === "sphere" ? "Ảnh phối cảnh" : isSampleUnit?"Tham quan 360°":"Xoay trong mô hình 360°"}</span>
                 </button>
               )}
               <button
