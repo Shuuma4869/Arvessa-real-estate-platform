@@ -605,10 +605,30 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
 
         <small>Hồ sơ theo hoạt động gần nhất · Cơ hội theo ngày dự kiến · Lịch theo ngày hẹn (UTC+7)</small>
         <div className="tw-view-bar">
-          <div className="tw-view-tabs" role="tablist" aria-label="Chế độ xem hồ sơ cùng nguồn dữ liệu">
+          <div
+            className="tw-view-tabs"
+            role="tablist"
+            aria-label="Chế độ xem hồ sơ cùng nguồn dữ liệu"
+            onKeyDown={(event) => {
+              const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+              const index = tabs.findIndex(tab => tab === event.target);
+              if (index < 0) return;
+              const next = {
+                ArrowRight: (index + 1) % tabs.length,
+                ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1,
+              }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              tabs[next].focus();
+              tabs[next].click();
+            }}
+          >
             <button
               type="button"
               role="tab"
+              tabIndex={salesView === "table" ? 0 : -1}
               aria-selected={salesView === "table"}
               onClick={() => setSalesView("table")}
             >
@@ -617,6 +637,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <button
               type="button"
               role="tab"
+              tabIndex={salesView === "kanban" ? 0 : -1}
               aria-selected={salesView === "kanban"}
               onClick={() => setSalesView("kanban")}
             >
@@ -625,6 +646,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <button
               type="button"
               role="tab"
+              tabIndex={salesView === "calendar" ? 0 : -1}
               aria-selected={salesView === "calendar"}
               onClick={() => setSalesView("calendar")}
             >

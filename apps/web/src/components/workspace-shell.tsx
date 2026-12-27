@@ -596,7 +596,14 @@ export function WorkspaceShell({
               )}
             </div>
           )}
-          {moduleKey==="dashboard"&&session.role==="sales"&&<div className="actions sales-shortcuts"><Link className="button" href="/crm/leads?create=1">Tạo khách tiềm năng</Link><Link className="button secondary" href="/crm/tasks">Việc của tôi · {data.tasks.filter(t=>t.assignee===session.id&&t.status!=="Hoàn thành").length}</Link></div>}
+          {moduleKey === "dashboard" && session.role === "sales" && (
+            <div className="actions sales-shortcuts">
+              {!council && <Link className="button" href="/crm/leads?create=1">Tạo khách tiềm năng</Link>}
+              <Link className="button secondary" href="/crm/tasks">
+                Việc của tôi · {data.tasks.filter(t => t.assignee === session.id && t.status !== "Hoàn thành").length}
+              </Link>
+            </div>
+          )}
           {council&&session.role==="platform"&&moduleKey==="dashboard"&&<RoleExecutiveDeck scope={scope}/>}
           {(!council||session.role!=="platform")&&<div key={session.id} style={{display:"contents"}}>{children}</div>}
           {council&&(moduleKey==="dashboard"||moduleKey==="profile"||session.role==="platform")&&<CouncilBoard module={moduleKey} key={session.id+moduleKey}/>}
