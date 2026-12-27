@@ -35,6 +35,8 @@ import {
   Moon,
 } from "lucide-react";
 import { activeStaff } from "@/domain/staff";
+import { useNow } from "@/lib/use-now";
+import { allocationActive } from "@/domain/allocations";
 import { useDemo } from "@/services/store";
 import {
   Role,
@@ -110,6 +112,7 @@ export function WorkspaceShell({
     [opsOpen, setOpsOpen] = useState(false),
     [q, setQ] = useState("");
   const { run, notify } = useDemo();
+  const allocationTime=useNow();
   const pendingApprovalsCount=data.approvals.filter(a=>a.status==="PENDING"&&session&&canApprove(session.role,a.kind)).length;
   const activeHoldsCount = data.reservations.filter((r) => (session?.role!=="buyer"||r.buyerId===session.id)&&["TEMPORARILY_HELD", "EXTENSION_REQUESTED", "PAYMENT_PENDING"].includes(r.status)).length;
   const activeTicketsCount=data.tickets.filter(t=>t.status!=="Đã giải quyết"&&session&&(session.role==="buyer"?t.customerId===session.id:canModule(session.role,"crm","support"))).length;
@@ -253,7 +256,7 @@ export function WorkspaceShell({
     normalize(moduleNames[m]).includes(query),
   );
   const properties = query && session.role!=="hr"&& (!council||session.role!=="platform")
-    ? data.properties.filter((p) => (session.role!=="agency" || data.agencyAllocations?.some(a=>a.agencyId===session.agencyId && a.status==="ACTIVE" && a.propertyIds.includes(p.id))) && normalize([p.id,p.name,data.projects.find(project=>project.id===p.projectId)?.name].join(" ")).includes(query)).slice(0, 5)
+    ? data.properties.filter((p) => (session.role!=="agency" || data.agencyAllocations?.some(a=>a.agencyId===session.agencyId && allocationActive(a,allocationTime) && a.projectId===p.projectId && a.propertyIds.includes(p.id))) && normalize([p.id,p.name,data.projects.find(project=>project.id===p.projectId)?.name].join(" ")).includes(query)).slice(0, 5)
     : [];
   function switchRole(role:Role,id?:string) {
     if (!login(role,id)) return;

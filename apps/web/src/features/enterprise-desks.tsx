@@ -25,20 +25,38 @@ import { balance, confirmed } from "@/domain/payment-balance";
 import { statusNames } from "@/domain/reservation";
 import { roleCatalog, Role, Scope } from "@/domain/types";
 import { Badge, Button, Modal } from "@/components/ui";
+import { allocationActive, projectedCommission } from "@/domain/allocations";
 import { useNow } from "@/lib/use-now";
 
 import { deskScope, leadActivity, type PeriodKey } from "@/domain/desk-scope";
 type SalesView = "table" | "kanban" | "calendar";
 
 export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
-  const { data, session, run, notify, journey } = useDemo();
+  const { data, session, run, notify, journey, sample } = useDemo();
   const now = useNow();
   const role: Role = session?.role ?? "buyer";
   const meta = roleCatalog[role];
 
-  const [period, setPeriod] = useState<PeriodKey>("all");
-  const [projectFilter, setProjectFilter] = useState<string>("");
-  const [salesView, setSalesView] = useState<SalesView>("table");
+  const storageKey=["arvessa.desk",sample,scope,role,session?.id].join(".");
+  const [view,setView]=useState(()=>{
+    const defaults={period:"all" as PeriodKey,projectFilter:"",salesView:"table" as SalesView};
+    try {
+      const saved=JSON.parse(sessionStorage.getItem(storageKey) || "{}");
+      if (["all","7d","30d","q4"].includes(saved.period)) defaults.period=saved.period;
+      if (["table","kanban","calendar"].includes(saved.salesView)) defaults.salesView=saved.salesView;
+      if (data.projects.some(p=>p.id===saved.projectFilter)) defaults.projectFilter=saved.projectFilter;
+    } catch { /* Browser storage may be unavailable. */ }
+    return defaults;
+  });
+  const {period,projectFilter,salesView}=view;
+  function updateView(change:Partial<typeof view>){
+    const next={...view,...change};
+    setView(next);
+    setDrawerLeadId("");
+    setFeedback("");
+    try { sessionStorage.setItem(storageKey,JSON.stringify(next)); } catch { /* Memory only */ }
+  }
+  const setSalesView=(salesView:SalesView)=>updateView({salesView});
   const [drawerLeadId, setDrawerLeadId] = useState<string>("");
   const [detail,setDetail]=useState("");
   const [busy, setBusy] = useState(false);
@@ -135,7 +153,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <select
               aria-label="Kỳ theo dõi"
               value={period}
-              onChange={(e) => setPeriod(e.target.value as PeriodKey)}
+              onChange={(e) => updateView({period:e.target.value as PeriodKey})}
             >
               <option value="7d">7 ngày</option>
               <option value="30d">30 ngày</option>
@@ -145,7 +163,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <select
               aria-label="Phạm vi dự án"
               value={projectFilter}
-              onChange={(e) => setProjectFilter(e.target.value)}
+              onChange={(e) => updateView({projectFilter:e.target.value})}
             >
               <option value="">Tất cả dự án</option>
               {data.projects.map((p) => (
@@ -154,6 +172,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                 </option>
               ))}
             </select>
+            {(period!=="all"||projectFilter) && <button type="button" className="button secondary" onClick={()=>updateView({period:"all",projectFilter:""})}>Xóa bộ lọc</button>}
           </>
         )}
         {primaryAction && (
@@ -218,7 +237,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <strong title={money(confirmedCash)}>{compactMoney(confirmedCash)}</strong>
             <p>
               Dự báo mở {compactMoney(openPipelineValue)} · Lệch chưa khớp{" "}
-              <b className="md-delta-neg">{money(totalVarianceDelta)}</b>.
+              <b className="md-delta-neg">{money(-totalVarianceDelta)}</b>.
             </p>
             <span>Truy ngược khoản lệch →</span>
           </button>
@@ -1030,14 +1049,14 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
   // R09 Channel Manager & R17 External Agency Partner (E08 Strict Isolation)
   if (role === "channel_manager" || role === "agency") {
     const myAgencyId = session?.agencyId;
-    const visibleAllocs =
-      role === "agency"
-        ? agencyAllocations.filter(
-            (a) => a.agencyId === myAgencyId && a.status === "ACTIVE",
-          )
-        : agencyAllocations;
-    const myUnitIds = new Set(visibleAllocs.flatMap((a) => a.propertyIds));
-    const visibleUnits = data.properties.filter((p) => myUnitIds.has(p.id));
+    const activeAllocs = agencyAllocations.filter(a=>allocationActive(a,now) &&
+      (role!=="agency" || a.agencyId===myAgencyId));
+    const visibleAllocs = role==="agency" ? activeAllocs : agencyAllocations;
+    const visibleUnits = data.properties.filter(p=>activeAllocs.some(a=>
+      a.projectId===p.projectId && a.propertyIds.includes(p.id)));
+    const selectedUnit=visibleUnits.find(p=>p.id===agencyUnitId)?.id ?? visibleUnits[0]?.id ?? "";
+    const expires = activeAllocs.map(a=>a.validUntil).sort()[0];
+    const validContact=agencyLeadName.trim().length>=2 && /^(?:0|\+84)[35789]\d{8}$/.test(agencyLeadPhone.trim().replace(/[ .-]/g,""));
     const myLeads =
       role === "agency"
         ? data.leads.filter((l) => l.agencyId === myAgencyId)
@@ -1054,8 +1073,8 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <strong>{visibleUnits.length} căn</strong>
             <p>
               {role === "agency"
-                ? `Cô lập tuyệt đối theo đơn vị ${session?.name}`
-                : `${agencyAllocations.filter((a) => a.status === "ACTIVE").length} hợp đồng phân giỏ đang mở`}
+                ? `Phân phối bởi ${session?.name}`
+                : `${activeAllocs.length} hợp đồng phân giỏ đang mở`}
             </p>
           </div>
           <div className="md-kpi-card">
@@ -1067,17 +1086,17 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <small>HOA HỒNG KÊNH DỰ KIẾN (DEMO)</small>
             <strong>
               {compactMoney(
-                visibleUnits.reduce((s, u) => s + Math.round(u.price * 0.02), 0),
+                projectedCommission(activeAllocs,visibleUnits),
               )}
             </strong>
-            <p>Tính theo chính sách mẫu 2,0% trên giỏ ủy quyền</p>
+            <p>Theo đơn giá và tỷ lệ trong từng hợp đồng còn hiệu lực. Chưa ghi nhận chi trả.</p>
           </div>
           <div className="md-kpi-card">
             <small>HIỆU LỰC ỦY QUYỀN</small>
             <strong>
-              {visibleAllocs[0]?.validUntil ?? "Không còn giỏ hiệu lực"}
+              {expires ? expires.split("-").reverse().join("/") : "Không còn giỏ hiệu lực"}
             </strong>
-            <p>Thu hồi hoặc hết hạn sẽ lập tức đóng quyền đăng ký</p>
+            <p>Ngày hết hạn gần nhất · Giờ Việt Nam</p>
           </div>
         </div>
 
@@ -1095,7 +1114,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
             <div className="md-inline-form" style={{ marginBottom: 16 }}>
               <select
                 aria-label="Chọn căn thuộc giỏ đại lý"
-                value={agencyUnitId}
+                value={selectedUnit} disabled={!visibleUnits.length}
                 onChange={(e) => setAgencyUnitId(e.target.value)}
               >
                 {visibleUnits.map((u) => (
@@ -1103,7 +1122,7 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                     {u.id} · {compactMoney(u.price)} ({statusNames[u.availability]})
                   </option>
                 ))}
-                <option value="C0201">C0201 (Thử căn ngoài phạm vi đại lý — phải bị chặn)</option>
+                {!visibleUnits.length && <option value="">Chưa có căn được ủy quyền</option>}
               </select>
               <input
                 aria-label="Họ tên khách hàng đại lý đăng ký"
@@ -1117,15 +1136,16 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                 value={agencyLeadPhone}
                 onChange={(e) => setAgencyLeadPhone(e.target.value)}
               />
+              {(agencyLeadName||agencyLeadPhone)&&!validContact && <small role="status">Nhập họ tên và số di động Việt Nam hợp lệ.</small>}
               <Button
-                disabled={busy}
+                disabled={busy || !selectedUnit || !validContact}
                 onClick={() =>
                   void exec({
                     type: "agency-allocation",
                     action: "register-lead",
-                    propertyId: agencyUnitId,
-                    leadName: agencyLeadName || "Khách mẫu đại lý",
-                    leadPhone: agencyLeadPhone || "0900112233",
+                    propertyId: selectedUnit,
+                    leadName: agencyLeadName.trim(),
+                    leadPhone: agencyLeadPhone.trim().replace(/[ .-]/g,""),
                   })
                 }
               >
@@ -1159,10 +1179,11 @@ export function EnterpriseRoleDesk({ scope }: { scope: Scope }) {
                       {a.validFrom} → {a.validUntil}
                     </td>
                     <td>
-                      <Badge>{a.status}</Badge>
+                      <Badge>{a.status==="REVOKED"?"Đã thu hồi":allocationActive(a,now)?"Đang mở":a.status==="EXPIRED"||Date.parse(a.validUntil+"T23:59:59.999+07:00")<now?"Hết hạn":"Chưa đến kỳ"}</Badge>
+                      <small>{(a.commissionBps/100).toLocaleString("vi-VN")}%</small>
                     </td>
                     <td>
-                      {role === "channel_manager" && a.status === "ACTIVE" ? (
+                      {role === "channel_manager" && allocationActive(a,now) ? (
                         <Button
                           className="secondary"
                           disabled={busy}

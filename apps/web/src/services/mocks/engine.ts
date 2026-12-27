@@ -1,3 +1,4 @@
+import { allocationActive } from "@/domain/allocations";
 import {populateFixture} from "./fixtures";
 import { advance, checkTicketRevision, deadline, overdue, serviceWindow } from "@/domain/support";
 import { initialPrice, unitType, checkedVnd } from "@/domain/inventory";
@@ -2171,8 +2172,8 @@ export function executeCommand(
         const validAlloc = allocs.find(
           (a) =>
             a.agencyId === actorAgencyId &&
-            a.status === "ACTIVE" &&
-            a.propertyIds.includes(unitId),
+            allocationActive(a,now) &&
+            a.propertyIds.includes(unitId) && state.properties.some(p=>p.id===unitId && p.projectId===a.projectId),
         );
         assert(
           validAlloc,

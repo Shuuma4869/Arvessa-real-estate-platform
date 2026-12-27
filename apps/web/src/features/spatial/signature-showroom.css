@@ -1364,7 +1364,7 @@ body:has(.sig-showroom) .public-footer {
 }
 .sig-cutaway-stage .sig-pins-layer{pointer-events:none}
 .sig-cutaway-stage .sig-room-pin{pointer-events:auto}
-.sig-cutaway-stage .sig-cutaway-rig{mask-image:radial-gradient(ellipse 44% 72%,#000 71%,transparent 100%)}
+.sig-cutaway-stage .sig-cutaway-rig{mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent),radial-gradient(ellipse 44% 72%,#000 71%,transparent 100%);mask-composite:intersect}
 .variant-caption{position:absolute;bottom:16%;left:28px;display:grid;gap:5px;max-width:220px;font-size:12px;color:#faf5eb;z-index:11}
 .variant-caption strong{font-size:16px}
 .variant-caption a{color:#f5d190;text-decoration:underline;text-underline-offset:5px;margin-top:5px}

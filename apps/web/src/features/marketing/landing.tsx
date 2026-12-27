@@ -346,7 +346,7 @@ export default function Landing() {
             </div>
           </div>
           <Link className="atelier-text-link" href="/properties/A0302">
-            Xem bản vẽ CAD &amp; hồ sơ A0302 <ArrowUpRight size={17} />
+            Mặt bằng minh họa và hồ sơ A0302 <ArrowUpRight size={17} />
           </Link>
           {home && (
             <div className="arrival-details">

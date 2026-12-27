@@ -480,7 +480,7 @@ export default function SignatureShowroom({ initialUnit }: {initialUnit?: string
             <p className="sig-unit-honesty">
               {isSampleUnit
                 ? "Khám phá căn mẫu A0302 qua mô hình 3D và ảnh cầu 360°."
-                : `Mặt cắt và bố trí nội thất minh họa cho ${activeUnit.id}. Xem mô hình để khám phá từng phòng.`}
+                : `Mặt bằng 2D và mặt cắt minh họa cho ${activeUnit.id}. Xem mô hình để khám phá từng phòng.`}
             </p>
             <div className="sig-card-cta-stack">
               <button

@@ -25,7 +25,7 @@ import { RoleExecutiveDeck } from "../role-dashboards";
 import { EnterpriseRoleDesk } from "../enterprise-desks";
 export default function Dashboard({ scope }: { scope: Scope }) {
   const now = useNow();
-  const { data, session } = useDemo();
+  const { data, session,sample } = useDemo();
   const days = 30;
   const buyer = scope === "buyer";
   const role = session?.role || "buyer";
@@ -226,7 +226,7 @@ export default function Dashboard({ scope }: { scope: Scope }) {
     : funnel;
   return (
     <>
-      <EnterpriseRoleDesk key={session?.id+"-"+role} scope={scope} />
+      <EnterpriseRoleDesk key={session?.id+"-"+role+"-"+sample} scope={scope} />
       {useDemo.getState().sample ? (
         <div className="r5-liveops-banner">
           <strong>Đang mở bộ tình huống mẫu riêng thẻ này</strong>

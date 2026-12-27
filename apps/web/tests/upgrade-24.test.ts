@@ -1,3 +1,4 @@
+import { allocationActive, projectedCommission } from "@/domain/allocations";
 import { describe, expect, it } from "vitest";
 import { createSeed } from "@/services/mocks/seed";
 import { executeCommand } from "@/services/mocks/engine";
@@ -84,4 +85,24 @@ it("AG12 · wheel steps depend on delta and mode, including micro input",()=>{
  expect(zoomDelta({deltaY:1,deltaMode:0})).toBeCloseTo(.035);
  expect(zoomDelta({deltaY:1,deltaMode:1})).toBeCloseTo(.56);
  expect(zoomDelta({deltaY:-100,deltaMode:2})).toBe(-6);
+});
+
+describe("E08 · effective agency access",()=>{
+  it("ends at midnight in Vietnam even when demo status has not been rotated",()=>{
+    const state=createSeed(now);
+    const deal=state.agencyAllocations![0];
+    deal.validUntil="2026-12-27";
+    expect(allocationActive(deal,Date.parse("2026-12-27T16:59:59.999Z"))).toBe(true);
+    const expired=Date.parse("2026-12-27T17:00Z");
+    expect(allocationActive(deal,expired)).toBe(false);
+    expect(()=>executeCommand(state,{type:"agency-allocation",action:"register-lead",
+      propertyId:"B0201",leadName:"Khách thử",leadPhone:"0900000001"},
+      {role:"agency",id:"staff-agency",agencyId:deal.agencyId},expired)).toThrow(/ủy quyền/);
+  });
+  it("calculates each contract at its own rate",()=>{
+    const d=createSeed(now);
+    const active=d.agencyAllocations!.filter(a=>allocationActive(a,now));
+    const a=d.properties.find(p=>p.id==="B0201")!,b=d.properties.find(p=>p.id==="C0201")!;
+    expect(projectedCommission(active,[a,b])).toBe(Math.round(a.price*.02)+Math.round(b.price*.018));
+  });
 });

@@ -119,12 +119,13 @@ export function LuxurySelect({
         ))}
       </select>
 
+      <span hidden id={listId+"-description"}>{ariaLabel}</span>
       <button
         type="button"
         className="lux-select-trigger"
         ref={trigger}
         aria-label={current?.label ?? placeholder}
-        aria-description={ariaLabel}
+        aria-describedby={listId+"-description"}
         role="combobox"
         aria-activedescendant={open && activeIdx>=0 ? listId+"-"+activeIdx : undefined}
         disabled={disabled}

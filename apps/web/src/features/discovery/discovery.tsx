@@ -470,7 +470,7 @@ export default function Discovery() {
               </dl>
               <div className="r5-quick-actions">
                 <LinkButton href={`/properties/${quick.id}`}>
-                  Mở hồ sơ &amp; CAD 1:50 <ArrowUpRight size={15} />
+                  Xem chi tiết căn <ArrowUpRight size={15} />
                 </LinkButton>
                 <Link
                   className="button secondary"

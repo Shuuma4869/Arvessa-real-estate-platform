@@ -111,7 +111,7 @@ export function CinematicMedia({ item }: { item: Media }) {
         <ArtImage
           src={item.poster}
           alt={item.alt}
-          width={1600}
+          width={Number(item.aspectRatio.split(":")[0]) || 1600}
           height={item.height}
           sizes="100vw"
           fetchPriority="high"

@@ -26,8 +26,10 @@ for (const width of [1440, 390]) {
     await page.getByRole("button", { name: "Không gian", exact: true }).click();
     await expect(page.locator(".hero-scene-image img")).toHaveAttribute(
       "src",
-      "/images/signature/stillwater-360-living.webp",
+      "/images/residences/A0302-interior.webp",
     );
+    await expect.poll(()=>page.locator(".hero-scene-image img").evaluate((img:HTMLImageElement)=>
+      [img.naturalWidth,img.naturalHeight])).toEqual([3840,2160]);
     const collection = page.getByRole("region", { name: "Bộ sưu tập dự án" });
     await collection.scrollIntoViewIfNeeded();
     await collection.focus();

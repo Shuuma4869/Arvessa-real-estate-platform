@@ -36,6 +36,10 @@ test("AG01/02/03 · scope and preparer guard",async({page})=>{
  await desk.getByLabel("Phạm vi dự án").selectOption("horizon");
  await expect(desk).not.toContainText("A0204");
  await expect(desk).toContainText("Không có chứng từ");
+ await page.reload();
+ await expect(desk.getByLabel("Phạm vi dự án")).toHaveValue("horizon");
+ await desk.getByRole("button",{name:"Xóa bộ lọc"}).click();
+ await expect(desk).toContainText("A0204");
 });
 test("AG17 · keyboard-only lookup",async({page})=>{
  await login(page,"sales");
