@@ -32,7 +32,7 @@ const VIEW_ANGLES = [
 type SheetState = "closed" | "peek" | "expanded";
 
 export function DistrictMasterplan({ onSwitchWebGL }: { onSwitchWebGL: () => void }) {
-  const { data, run, notify } = useDemo();
+  const { ready, data, run, notify } = useDemo();
   const [angle, setAngle] = useState("all");
   const [tower, setTower] = useState<string>("");
   const [onlyAvailable, setOnlyAvailable] = useState(true);
@@ -330,6 +330,7 @@ export function DistrictMasterplan({ onSwitchWebGL }: { onSwitchWebGL: () => voi
                       <button
                         type="button"
                         aria-label={fav ? `Bỏ yêu thích ${u.id}` : `Yêu thích ${u.id}`}
+                        disabled={!ready}
                         aria-pressed={fav}
                         onClick={() => void run({ type: "favorite", id: u.id })}
                       >
@@ -338,6 +339,7 @@ export function DistrictMasterplan({ onSwitchWebGL }: { onSwitchWebGL: () => voi
                       <button
                         type="button"
                         aria-label={`So sánh ${u.id}`}
+                        disabled={!ready}
                         aria-pressed={cmp}
                         onClick={() =>
                           void run({ type: "compare", id: u.id }).catch((e) =>

@@ -14,6 +14,7 @@ import { compactMoney } from "@/domain/format";
 import { propertyVisual, resolveVisual } from "@/lib/visual-assets";
 import { sound } from "@/lib/sound";
 export function ImmersivePropertyCarousel() {
+  const ready = useDemo((s) => s.ready);
   const data = useDemo((s) => s.data);
   const projects = data.projects
     .filter((p) => p.published)
@@ -197,6 +198,7 @@ export function ImmersivePropertyCarousel() {
                   <div className="coverflow-actions">
                     <button
                       aria-label={`Yêu thích ${card.id}`}
+                      disabled={!ready}
                       aria-pressed={data.favorites.includes(card.id)}
                       onClick={() =>
                         void useDemo
@@ -208,6 +210,7 @@ export function ImmersivePropertyCarousel() {
                     </button>
                     <button
                       aria-label={`So sánh ${card.id}`}
+                      disabled={!ready}
                       aria-pressed={data.comparisons.includes(card.id)}
                       onClick={() =>
                         void useDemo
