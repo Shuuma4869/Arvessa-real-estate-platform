@@ -166,7 +166,7 @@ export default function Landing() {
             <em>những chi tiết kiểm chứng được.</em>
           </h2>
           <p>
-            ARVESSA đồng hành cùng gia đình từ buổi xem dự án đầu tiên đến ngày nghiệm thu bàn giao. Thay vì dừng ở ảnh phối cảnh đẹp mắt, mọi dự án trong danh mục đều minh bạch diện tích, hướng nắng, bảng giá hiệu lực và người phụ trách ở từng cột mốc.
+            Từ buổi tư vấn đầu tiên, chuyên viên cùng bạn đối chiếu diện tích, hướng căn và chi phí dự kiến. Khi nhận nhà, đội ngũ chăm sóc khách hàng ghi lại từng hạng mục cần sửa để bạn kiểm tra và xác nhận.
           </p>
           <div className="story-metrics-strip" aria-label="Tiêu chí minh bạch tại ARVESSA">
             <div className="story-metric-box">
@@ -175,7 +175,7 @@ export default function Landing() {
             </div>
             <div className="story-metric-box">
               <strong>84 căn</strong>
-              <small>Đồng bộ 1 nguồn dữ liệu mẫu</small>
+              <small>So sánh diện tích và giá</small>
             </div>
             <div className="story-metric-box">
               <strong>4 bước</strong>
@@ -263,15 +263,14 @@ export default function Landing() {
 
       <section className="atelier-spatial container">
         <div>
-          <p className="eyebrow">03 / ARCHITECTURE, BROUGHT TO LIFE</p>
+          <p className="eyebrow">THE STILLWATER · KHÁM PHÁ KHÔNG GIAN</p>
           <h2>
             The Stillwater
             <br />
             <em>trên sa bàn.</em>
           </h2>
           <p>
-            Xoay toàn khu, chọn trực tiếp từng tầng trên mặt đứng hoàng hôn, kéo thanh thời gian
-            ngày ↔ đêm trên mặt cắt 3D và bước vào từng căn hộ bằng cầu panorama 360° thực sự.
+            Chọn tháp và tầng để xem một trong 12 phương án nội thất. So sánh ánh sáng ngày và đêm, sau đó mở căn A0302 để xem ảnh cầu từ phòng khách đến ban công.
           </p>
           <LinkButton href="/showroom">
             Bước vào showroom 3D <ArrowUpRight size={17} />
@@ -280,8 +279,8 @@ export default function Landing() {
             <Link href="/showroom">
               <Sparkles size={13} /> Mặt đứng &amp; chọn tầng
             </Link>
-            <Link href="/showroom?view=cinema&unit=A0302">WebGL chi tiết cao</Link>
-            <Link href="/explorer?mode=aerial">Tổng mặt bằng River View</Link>
+            <Link href="/showroom?view=cinema&unit=A0302">Tham quan A0302</Link>
+            <Link href="/explorer?mode=aerial">Tổng mặt bằng</Link>
           </div>
           <Link
             className="source-study-link"

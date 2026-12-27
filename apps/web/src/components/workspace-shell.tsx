@@ -150,10 +150,10 @@ export function WorkspaceShell({
   }, [session?.id, session?.role, session]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+      if ((e.ctrlKey || e.metaKey) && !e.isComposing && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setMobile(false);
-        setSearch((s) => !s);
+        setQ("");setSearch((s) => !s);
       }
     };
     window.addEventListener("keydown", key);
@@ -236,7 +236,7 @@ export function WorkspaceShell({
     scope === "buyer"
       ? "BUYER PORTAL"
       : scope === "management"
-        ? "MANAGEMENT CONSOLE"
+        ? "ĐIỀU HÀNH"
         : workspaceTitles[session.role];
   const activity = notifications
     ? session.role==="hr"?[]:workspaceActivity(data, session).slice(0, 8)
@@ -253,7 +253,7 @@ export function WorkspaceShell({
     normalize(moduleNames[m]).includes(query),
   );
   const properties = query && session.role!=="hr"&& (!council||session.role!=="platform")
-    ? data.properties.filter((p) => normalize([p.id,p.name,data.projects.find(project=>project.id===p.projectId)?.name].join(" ")).includes(query)).slice(0, 5)
+    ? data.properties.filter((p) => (session.role!=="agency" || data.agencyAllocations?.some(a=>a.agencyId===session.agencyId && a.status==="ACTIVE" && a.propertyIds.includes(p.id))) && normalize([p.id,p.name,data.projects.find(project=>project.id===p.projectId)?.name].join(" ")).includes(query)).slice(0, 5)
     : [];
   function switchRole(role:Role,id?:string) {
     if (!login(role,id)) return;
@@ -386,7 +386,7 @@ export function WorkspaceShell({
               <span>
                 {scope === "management"
                   ? workspaceBreadcrumbs[session.role]
-                  : "Management Console"}
+                  : "Điều hành"}
               </span>
             </Link>
           )}
@@ -397,7 +397,7 @@ export function WorkspaceShell({
           <p className="fine-print nav-label" style={{ paddingInline: 14 }}>
             Dữ liệu mô phỏng.
             <br />
-            Chưa có bảo mật server-side.
+            Chỉ dùng dữ liệu mẫu.
           </p>
         </div>
       </aside>
@@ -416,9 +416,9 @@ export function WorkspaceShell({
             >
               <PanelLeftClose size={18} />
             </button>
-            <button className="search-trigger" aria-label="Tìm trong không gian… ⌘ K" onClick={() => setSearch(true)}>
+            <button className="search-trigger" aria-label="Tìm trong không gian… ⌘ K" onClick={() => {setQ("");setSearch(true)}}>
               <Search size={17} />
-              <span>Tìm trong không gian…</span>
+              <span>Tìm chức năng hoặc mã căn</span>
               <kbd>⌘ K</kbd>
             </button>
           </div>
@@ -512,7 +512,7 @@ export function WorkspaceShell({
             <ChevronRight size={12} />
             <span>
               {scope === "management"
-                ? "Management Console"
+                ? "Điều hành"
                 : workspaceBreadcrumbs[session.role]}
             </span>
             <ChevronRight size={12} />
@@ -610,14 +610,30 @@ export function WorkspaceShell({
           <label className="search-field" style={{ marginBottom: 20 }}>
             <Search size={20} />
             <input
-              autoFocus
+              data-initial-focus
+              aria-controls="command-list"
+              onKeyDown={e=>{
+                if(e.nativeEvent.isComposing)return;
+                if(["ArrowDown","Enter","ArrowUp"].includes(e.key)){
+                  e.preventDefault();
+                  const entries=document.querySelectorAll<HTMLAnchorElement>("#command-list a");
+                  if(e.key==="Enter")entries[0]?.click();
+                  else entries[e.key==="ArrowDown"?0:entries.length-1]?.focus();
+                }
+              }}
               aria-label="Tìm chức năng hoặc mã căn"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Tên chức năng hoặc mã căn…"
             />
           </label>
-          <div className="command-results">
+          <div id="command-list" className="command-results" onKeyDown={e=>{
+            if(e.nativeEvent.isComposing || !["ArrowDown","ArrowUp"].includes(e.key))return;
+            e.preventDefault();
+            const links=Array.from(e.currentTarget.querySelectorAll("a"));
+            const next=links.indexOf(e.target as HTMLAnchorElement)+(e.key==="ArrowDown"?1:-1);
+            (links[next] ?? e.currentTarget.closest("dialog")?.querySelector("input"))?.focus();
+          }}>
             {searchResults.map((m) => (
               <Link
                 key={m}
@@ -633,7 +649,7 @@ export function WorkspaceShell({
                 href={`/properties/${p.id}`}
                 onClick={() => setSearch(false)}
               >
-                <span>{p.name} · {p.area} m²</span>
+                <span>{p.id} · {data.projects.find(project=>project.id===p.projectId)?.name} · {p.area} m²</span>
                 <small>{statusNames[p.availability]}</small>
               </Link>
             ))}

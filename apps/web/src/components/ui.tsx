@@ -140,6 +140,7 @@ export function Modal({
     const d = ref.current;
     const active = document.activeElement as HTMLElement;
     d?.showModal();
+    d?.querySelector<HTMLElement>("[data-initial-focus]")?.focus();
     return () => {
       d?.close();
       active?.focus();

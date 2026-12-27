@@ -54,6 +54,6 @@ export const arrival: Record<"lake" | "home" | "pool", Media> = {
     quality: "editorial",
     preload: "none",
   },
-  home: signatureImage("stillwater-360-living", "Không gian phòng khách căn mẫu A0302"),
+  home: {...signatureImage("stillwater-360-living", "Phòng khách căn mẫu A0302"),poster:"/images/residences/A0302-interior.webp",height:2160,aspectRatio:"3840:2160"},
   pool: signatureImage("stillwater-arrival", "Sảnh đón và đài phun nước lúc chạng vạng"),
 };
